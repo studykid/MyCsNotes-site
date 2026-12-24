@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>并发控制（Locking &amp; MVCC） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　mysql　·　约 2 分钟</p><h1>并发控制（Locking &amp; MVCC）</h1><button id="save" data-id="n-f617c968a42516.html">☆ 收藏</button><p>这是数据库如何处理“多个人同时改一个值”。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>并发控制（Locking &amp; MVCC） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f617c968a42516.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　MySQL</div><h1>并发控制（Locking &amp; MVCC）</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+
+<div class="body"><p>这是数据库如何处理“多个人同时改一个值”。</p>
 <ul>
 <li><strong>元知识点：</strong> <strong>多版本并发控制（MVCC）</strong>。</li>
 <li>**程序员关注点：
@@ -11,12 +22,17 @@
 </ul>
 <p>补充内容：</p>
 <ul>
-<li>MVCC 全称是 Multiversion Concurrency Control（多版本并发控制），通过数据行的多个版本管理实现并发控制[证据2]。</li>
-<li>保存数据历史版本，通过比较版本号决定数据是否显示，读取时无需加锁即可保证事务隔离效果[证据2]。</li>
-<li>快照读（一致性读）：查询特定时间点的快照数据，仅能看到该时间点前提交的结果[证据3]。</li>
-<li>当前读：需要实时读取最新数据的操作，会阻塞写操作[证据3]。</li>
-<li>解决幻读问题：在可重复读隔离级别下通过 MVCC 替代行级锁，避免串行化带来的并发性能下降[证据2]。</li>
-<li>降低死锁概率：采用乐观锁方式，写操作仅锁定必要行[证据3]。</li>
-<li>软件事务内存借鉴数据库经验：MVCC 机制启发了软件层面的事务处理模型[证据4]</li>
+<li>MVCC 全称是 Multiversion Concurrency Control（多版本并发控制），通过数据行的多个版本管理实现并发控制。</li>
+<li>保存数据历史版本，通过比较版本号决定数据是否显示，读取时无需加锁即可保证事务隔离效果。</li>
+<li>快照读（一致性读）：查询特定时间点的快照数据，仅能看到该时间点前提交的结果。</li>
+<li>当前读：需要实时读取最新数据的操作，会阻塞写操作。</li>
+<li>解决幻读问题：在可重复读隔离级别下通过 MVCC 替代行级锁，避免串行化带来的并发性能下降。</li>
+<li>降低死锁概率：采用乐观锁方式，写操作仅锁定必要行。</li>
+<li>软件事务内存借鉴数据库经验：MVCC 机制启发了软件层面的事务处理模型</li>
 </ul>
-<div class="next"><a href="n-9f65ff2d14b8ec.html">← 上一篇<b>存储引擎与存储层（Persistence）</b></a><a href="n-ee665778e64316.html">下一篇 →<b>索引与检索逻辑（How to Find）</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-9f65ff2d14b8ec.html">存储引擎与存储层（Persistence）</a><a href="n-ee665778e64316.html">索引与检索逻辑（How to Find）</a></section>
+<div class="adj"><a href="n-9f65ff2d14b8ec.html">← 上一篇<b>存储引擎与存储层（Persistence）</b></a><a href="n-ee665778e64316.html">下一篇 →<b>索引与检索逻辑（How to Find）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
+<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

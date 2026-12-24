@@ -1,11 +1,27 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深度优先 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　基础　·　约 3 分钟</p><h1>深度优先</h1><button id="save" data-id="n-029c1a8d2ccb7f.html">☆ 收藏</button><h2 id="s0">深度优先搜索</h2>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>深度优先 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-029c1a8d2ccb7f.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">数学与硬件　/　计算机的数学基础　/　基础</div><h1>深度优先</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">深度优先搜索</a></details>
+<div class="body"><h2 id="s0">深度优先搜索</h2>
 <p>？深度优先和广度优先有什么区别？等等。你可以把在学习过程中发现的这些问题看做是花园的入口，而不是障碍。对于在学习编译原理时遇到了困难的同学，我要说，你至少找到了一个入口。</p>
-<p>从这个角度来说，通过这次期中考试的20道题目，你又获得了20个新的入口。我亲自出的这20道题目，可以让你对之前学过的内容查漏补缺。你有一周的时间去回顾内容，弥补不足。在你答题的过程中，分值其实是不重要的，能引起你的思考最为重要，这可能是你又一轮的认知迭代！[证据1]</p>
-<p>深度优先搜索不仅可以用在树里，还可以应用在图里。不过，我们要面临的问题是图中可能存在回路，这会增加通路的长度，这是我们在计算几度好友时所不希望的。所以在使用深度优选搜索的时候，一旦遇到产生回路的边，我们需要将它过滤。具体的操作是，判断新访问的点是不是已经在当前通路中出现过，如果出现过就不再访问。[证据2]</p>
+<p>从这个角度来说，通过这次期中考试的20道题目，你又获得了20个新的入口。我亲自出的这20道题目，可以让你对之前学过的内容查漏补缺。你有一周的时间去回顾内容，弥补不足。在你答题的过程中，分值其实是不重要的，能引起你的思考最为重要，这可能是你又一轮的认知迭代！</p>
+<p>深度优先搜索不仅可以用在树里，还可以应用在图里。不过，我们要面临的问题是图中可能存在回路，这会增加通路的长度，这是我们在计算几度好友时所不希望的。所以在使用深度优选搜索的时候，一旦遇到产生回路的边，我们需要将它过滤。具体的操作是，判断新访问的点是不是已经在当前通路中出现过，如果出现过就不再访问。</p>
 <p>为什么栈可以进行深度优先搜索呢？你可以先回顾一下上一节，我解释深度优先搜索时候的例子。为了方便你回想，我把图放在这里了。然后，我们用栈来实现一下这个过程。（以下按入栈顺序说）</p>
 <p>第1步，将初始结点110压入栈中。</p>
 <p>第2步，弹出结点110，搜出下一级结点123、879、945和131。</p>
-<p>第3步，[证据3]</p>
-<p>广度优先搜索（Breadth First Search），也叫宽度优先搜索，是指从图中的某个结点出发，沿着和这个点相连的边向前走，去寻找和这个点距离为1的所有其他点。只有当和起始点距离为1的所有点都被搜索完毕，才开始搜索和起始点距离为2的点。当所有和起始点距离为2的点都被搜索完了，才开始搜索和起始点距离为3的点，如此类推。[证据4]</p>
-<p>广度优先还是深度优先的策略，都需要遍历所有可能的路线，然后取最优的解。在遍历所有可能的路线时，有几个问题需要注意。第一，由于要遍历所有可能的通路，因此一个点可能会被访问多次。当然，这个“多次”是指某个结点出现在不同通路中，而不是多次出现在同一条通路中。因为我们不想让用户总是兜圈子，所以需要避免回路。[证据5]</p>
-<div class="next"><a href="n-ce2a3e1e63c175.html">← 上一篇<b>数学归纳</b></a><a href="n-1895c3ab547266.html">下一篇 →<b>组合</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">深度优先搜索</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+<p>第3步，</p>
+<p>广度优先搜索（Breadth First Search），也叫宽度优先搜索，是指从图中的某个结点出发，沿着和这个点相连的边向前走，去寻找和这个点距离为1的所有其他点。只有当和起始点距离为1的所有点都被搜索完毕，才开始搜索和起始点距离为2的点。当所有和起始点距离为2的点都被搜索完了，才开始搜索和起始点距离为3的点，如此类推。</p>
+<p>广度优先还是深度优先的策略，都需要遍历所有可能的路线，然后取最优的解。在遍历所有可能的路线时，有几个问题需要注意。第一，由于要遍历所有可能的通路，因此一个点可能会被访问多次。当然，这个“多次”是指某个结点出现在不同通路中，而不是多次出现在同一条通路中。因为我们不想让用户总是兜圈子，所以需要避免回路。</p>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-4b8bcc9a50b20b.html">迭代</a><a href="n-464800b0ec018f.html">广度优先</a><a href="n-e16aa6ea94635c.html">动态规划</a><a href="n-022c062443264f.html">二进制</a><a href="n-4fbe41b330c116.html">取余</a></section>
+<div class="adj"><a href="n-ce2a3e1e63c175.html">← 上一篇<b>数学归纳</b></a><a href="n-1895c3ab547266.html">下一篇 →<b>组合</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">深度优先搜索</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

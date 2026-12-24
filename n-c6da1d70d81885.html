@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>可达性分析知识点总结 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　垃圾回收　·　约 4 分钟</p><h1>可达性分析知识点总结</h1><button id="save" data-id="n-c6da1d70d81885.html">☆ 收藏</button><h3 id="s0">一、垃圾回收的背景</h3>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>可达性分析知识点总结 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c6da1d70d81885.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　垃圾回收</div><h1>可达性分析知识点总结</h1>
+<div class="info">约 4 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、垃圾回收的背景</a><a href="#s6">二、引用计数法</a><a href="#s21">三、可达性分析（核心方法）</a><a href="#s41">四、STW（Stop The World）</a><a href="#s61">五、安全点</a><a href="#s81">六、安全区</a><a href="#s101">七、课后思考题与答疑</a></details>
+<div class="body"><h3 id="s0">一、垃圾回收的背景</h3>
 <p>Java 无需程序员显式释放对象内存，由 JVM 自动执行垃圾回收，解决内存泄露问题，是 JVM 核心功能，对解决线上 OOM、频繁 GC 问题至关重要；JVM 垃圾回收首先需判断可回收对象，常用方法为引用计数和可达性分析，前者因缺陷不常用，后者为讲解重点。</p>
 <h3 id="s6">二、引用计数法</h3>
 <ol>
@@ -34,4 +45,9 @@
 <li><strong>问题</strong>：可达性分析的误报和漏报为何仅针对存活对象，而非死亡对象？</li>
 <li><strong>核心解答</strong>：可达性分析中可达对象即存活对象，概念本身基于存活对象定义；且针对死亡对象无误报可能，漏报（死亡对象判为存活）仅会导致对象暂不被回收，无严重影响。</li>
 </ol>
-<div class="next"><a href="n-a5b1281e2b87b5.html">← 上一篇<b>Java 垃圾回收算法知识点总结</b></a><a href="n-9053d08a88bb96.html">下一篇 →<b>CMS 和 G1 并发垃圾回收实现解析</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、垃圾回收的背景</a><a href="#s6">二、引用计数法</a><a href="#s21">三、可达性分析（核心方法）</a><a href="#s41">四、STW（Stop The World）</a><a href="#s61">五、安全点</a><a href="#s81">六、安全区</a><a href="#s101">七、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-a5b1281e2b87b5.html">Java 垃圾回收算法知识点总结</a></section>
+<div class="adj"><a href="n-a5b1281e2b87b5.html">← 上一篇<b>Java 垃圾回收算法知识点总结</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">一、垃圾回收的背景</a><a href="#s6">二、引用计数法</a><a href="#s21">三、可达性分析（核心方法）</a><a href="#s41">四、STW（Stop The World）</a><a href="#s61">五、安全点</a><a href="#s81">六、安全区</a><a href="#s101">七、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

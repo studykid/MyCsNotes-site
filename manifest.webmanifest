@@ -1,0 +1,16 @@
+{
+  "name": "MyCsNotes 计算机知识库",
+  "short_name": "MyCsNotes",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f9f7",
+  "theme_color": "#123c39",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

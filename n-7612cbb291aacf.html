@@ -1,10 +1,26 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java-高速IO · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　IO　·　约 2 分钟</p><h1>Java-高速IO</h1><button id="save" data-id="n-7612cbb291aacf.html">☆ 收藏</button><h2 id="s0">I/O模型与性能瓶颈</h2>
-<p>我们都知道，I/O的速度要比内存速度慢，尤其是在现在这个大数据时代背景下，I/O的性能问题更是尤为突出，I/O读写已经成为很多应用场景下的系统性能瓶颈[证据2]。</p>
-<p>传统I/O中InputStream的read()是一个while循环操作，会一直等待数据读取，直到数据就绪才会返回。这意味着如果没有数据就绪，这个读取操作将会一直被挂起，用户线程将会处于阻塞状态[证据2]。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>Java-高速IO · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-7612cbb291aacf.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　IO</div><h1>Java-高速IO</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">I/O模型与性能瓶颈</a><a href="#s9">高并发场景下的优化思路</a><a href="#s15">线程池与IO操作</a><a href="#s21">并发处理模式</a></details>
+<div class="body"><h2 id="s0">I/O模型与性能瓶颈</h2>
+<p>我们都知道，I/O的速度要比内存速度慢，尤其是在现在这个大数据时代背景下，I/O的性能问题更是尤为突出，I/O读写已经成为很多应用场景下的系统性能瓶颈。</p>
+<p>传统I/O中InputStream的read()是一个while循环操作，会一直等待数据读取，直到数据就绪才会返回。这意味着如果没有数据就绪，这个读取操作将会一直被挂起，用户线程将会处于阻塞状态。</p>
 <h2 id="s9">高并发场景下的优化思路</h2>
-<p>在大量连接请求时，需要创建大量监听线程，线程没有数据就绪就会被挂起，进入阻塞状态。一旦发生线程阻塞，这些线程会不断抢夺CPU资源，导致大量的CPU上下文切换，增加系统性能开销[证据2]。</p>
+<p>在大量连接请求时，需要创建大量监听线程，线程没有数据就绪就会被挂起，进入阻塞状态。一旦发生线程阻塞，这些线程会不断抢夺CPU资源，导致大量的CPU上下文切换，增加系统性能开销。</p>
 <h2 id="s15">线程池与IO操作</h2>
-<p>设置合理的线程池大小可以有效管理并发任务，减少线程创建和销毁的开销。例如IOTypeTest类中通过线程池控制IO操作的执行[证据5]。</p>
+<p>设置合理的线程池大小可以有效管理并发任务，减少线程创建和销毁的开销。例如IOTypeTest类中通过线程池控制IO操作的执行。</p>
 <h2 id="s21">并发处理模式</h2>
-<p>使用Thread-Per-Message模式，每个请求都创建一个线程处理，这种简单实用的分工方法适用于网络编程场景[证据3]。</p>
-<div class="next"><a href="n-668de08a0a4557.html">← 上一篇<b>Java-NIO</b></a><a href="n-b4bf1a75e75ed6.html">下一篇 →<b>String</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">I/O模型与性能瓶颈</a><a href="#s9">高并发场景下的优化思路</a><a href="#s15">线程池与IO操作</a><a href="#s21">并发处理模式</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+<p>使用Thread-Per-Message模式，每个请求都创建一个线程处理，这种简单实用的分工方法适用于网络编程场景。</p>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-8b8b32f39525b3.html">Java-IO</a><a href="n-668de08a0a4557.html">Java-NIO</a></section>
+<div class="adj"><a href="n-668de08a0a4557.html">← 上一篇<b>Java-NIO</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">I/O模型与性能瓶颈</a><a href="#s9">高并发场景下的优化思路</a><a href="#s15">线程池与IO操作</a><a href="#s21">并发处理模式</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

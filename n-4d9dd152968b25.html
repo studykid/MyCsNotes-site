@@ -1,33 +1,49 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>spring的生命周期 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　面试　·　约 2 分钟</p><h1>spring的生命周期</h1><button id="save" data-id="n-4d9dd152968b25.html">☆ 收藏</button><h2 id="s0">核心阶段</h2>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>spring的生命周期 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4d9dd152968b25.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">面试题</div><h1>spring的生命周期</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心阶段</a><a href="#s37">扩展机制</a><a href="#s64">设计模式关联</a></details>
+<div class="body"><h2 id="s0">核心阶段</h2>
 <ul>
-<li><strong>创建阶段</strong>：通过反射动态生成对象，调用构造函数完成实例化 [证据1]</li>
+<li><strong>创建阶段</strong>：通过反射动态生成对象，调用构造函数完成实例化</li>
 <li><strong>初始化阶段</strong>：包含三个细化步骤：
 <ol>
-<li>初始化前置操作（BeanPostProcessor.postProcessBeforeInitialization）[证据2]</li>
-<li>核心初始化（执行自定义init-method或@Bean注解方法）[证据3]</li>
-<li>初始化后置操作（BeanPostProcessor.postProcessAfterInitialization）[证据4]</li>
+<li>初始化前置操作（BeanPostProcessor.postProcessBeforeInitialization）</li>
+<li>核心初始化（执行自定义init-method或@Bean注解方法）</li>
+<li>初始化后置操作（BeanPostProcessor.postProcessAfterInitialization）</li>
 </ol>
 </li>
-<li><strong>销毁阶段</strong>：通过destroy-method指定的销毁逻辑 [证据1]</li>
+<li><strong>销毁阶段</strong>：通过destroy-method指定的销毁逻辑</li>
 </ul>
 <h2 id="s37">扩展机制</h2>
 <ul>
-<li><strong>模板模式应用</strong>：Spring通过抽象类定义骨架逻辑，子类实现具体步骤 [证据1]</li>
+<li><strong>模板模式应用</strong>：Spring通过抽象类定义骨架逻辑，子类实现具体步骤</li>
 <li><strong>生命周期回调</strong>：
 <ul>
-<li>构造函数 -&gt; 依赖注入 -&gt; init-method（按顺序执行）[证据5]</li>
-<li>BeanPostProcessor提供前后置扩展点（如AOP、事务管理等）[证据2]</li>
+<li>构造函数 -&gt; 依赖注入 -&gt; init-method（按顺序执行）</li>
+<li>BeanPostProcessor提供前后置扩展点（如AOP、事务管理等）</li>
 </ul>
 </li>
 </ul>
 <h2 id="s64">设计模式关联</h2>
 <ul>
-<li><strong>骨架抽象类+模板方法</strong>：Tomcat/Jetty组件设计与Spring生命周期管理共用该模式 [证据1]</li>
-<li><strong>事件驱动机制</strong>：组件状态变化触发子组件事件（如Host启动触发Web应用加载）[证据3]</li>
+<li><strong>骨架抽象类+模板方法</strong>：Tomcat/Jetty组件设计与Spring生命周期管理共用该模式</li>
+<li><strong>事件驱动机制</strong>：组件状态变化触发子组件事件（如Host启动触发Web应用加载）</li>
 </ul>
 <p>【证据补充】</p>
 <ol>
-<li>BeanPostProcessor接口定义及调用流程 [证据4]</li>
-<li>初始化方法配置示例（XML中init-method属性）[证据3]</li>
+<li>BeanPostProcessor接口定义及调用流程</li>
+<li>初始化方法配置示例（XML中init-method属性）</li>
 </ol>
-<div class="next"><a href="n-edbd2f75a53cae.html">← 上一篇<b>kafka的配置</b></a><a href="n-d0abf6783a8ea7.html">下一篇 →<b>三次握手与四次挥手</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">核心阶段</a><a href="#s37">扩展机制</a><a href="#s64">设计模式关联</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a><a href="n-5be9ac7e56f53d.html">get post的区别</a><a href="n-71a439947e0042.html">hashCode 和 equals 要配对实现 why</a><a href="n-edbd2f75a53cae.html">kafka的配置</a><a href="n-d0abf6783a8ea7.html">三次握手与四次挥手</a></section>
+<div class="adj"><a href="n-edbd2f75a53cae.html">← 上一篇<b>kafka的配置</b></a><a href="n-d0abf6783a8ea7.html">下一篇 →<b>三次握手与四次挥手</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">核心阶段</a><a href="#s37">扩展机制</a><a href="#s64">设计模式关联</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

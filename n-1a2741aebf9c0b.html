@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图灵机 · MyCsNotes</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="math/katex.min.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　基础　·　约 3 分钟</p><h1>图灵机</h1><button id="save" data-id="n-1a2741aebf9c0b.html">☆ 收藏</button><p>这是一个非常经典且深刻的问题。简单来说：<strong>图灵机（Turing Machine）是“灵魂”（数学理论），而冯·诺依曼机（Von Neumann Architecture）是“肉身”（物理实现）。</strong></p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>图灵机 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/katex.min.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1a2741aebf9c0b.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">数学与硬件　/　计算机的数学基础　/　基础</div><h1>图灵机</h1>
+<div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s7">1. 图灵机：计算能力的“边界”</a><a href="#s13">图灵机的核心抽象</a><a href="#s52">2. 冯·诺依曼体系结构：物理实现的基石</a></details>
+<div class="body"><p>这是一个非常经典且深刻的问题。简单来说：<strong>图灵机（Turing Machine）是“灵魂”（数学理论），而冯·诺依曼机（Von Neumann Architecture）是“肉身”（物理实现）。</strong></p>
 <p>它们并不是两种“对等”的计算机，而是处于不同的维度。</p>
 <hr>
 <h2 id="s7">1. 图灵机：计算能力的“边界”</h2>
@@ -18,15 +29,20 @@
 </blockquote>
 <p><strong>它的伟大之处在于：</strong> 图灵证明了，只要一个问题是可以通过算法解决的，图灵机就一定能解出来。这就是“通用图灵机”（Universal Turing Machine）的概念——它证明了我们可以用一套硬件执行不同的指令（软件）来处理不同的任务。</p>
 <h2 id="s52">2. 冯·诺依曼体系结构：物理实现的基石</h2>
-<p>冯·诺依曼提出了“存储程序”的计算机设计思想，并“参照”图灵模型设计了历史上第一台电子计算机，即冯·诺依曼机[资料2]。</p>
+<p>冯·诺依曼提出了“存储程序”的计算机设计思想，并“参照”图灵模型设计了历史上第一台电子计算机，即冯·诺依曼机。</p>
 <p>冯·诺依曼机由五个核心部件组成：</p>
 <ol>
 <li>控制器（Control Unit）</li>
 <li>处理器（Arithmetic Logic Unit, ALU）</li>
 <li>存储单元（Memory）</li>
 <li>输入设备（Input Device）</li>
-<li>输出设备（Output Device）[资料3]。</li>
+<li>输出设备（Output Device）。</li>
 </ol>
 <p>这种体系结构通过将程序和数据存储在相同内存中，实现了计算机的通用性。冯·诺依曼被称为“计算机之父”，其设计思想奠定了现代计算机硬件的基础。</p>
-<p>图灵机与冯·诺依曼机的关系可类比为理论物理学家与实验物理学家：前者定义计算的本质边界，后者实现具体的物理运算[资料2]。尽管冯·诺依曼体系结构已存在数十年，但至今仍是主流架构，仅在硬件优化和应用场景上持续演进[资料2]。</p>
-<div class="next"><a href="n-4fbe41b330c116.html">← 上一篇<b>取余</b></a><a href="n-464800b0ec018f.html">下一篇 →<b>广度优先</b></a></div></article><aside><strong>本篇目录</strong><a href="#s7">1. 图灵机：计算能力的“边界”</a><a href="#s13">图灵机的核心抽象</a><a href="#s52">2. 冯·诺依曼体系结构：物理实现的基石</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+<p>图灵机与冯·诺依曼机的关系可类比为理论物理学家与实验物理学家：前者定义计算的本质边界，后者实现具体的物理运算。尽管冯·诺依曼体系结构已存在数十年，但至今仍是主流架构，仅在硬件优化和应用场景上持续演进。</p>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-022c062443264f.html">二进制</a><a href="n-e16aa6ea94635c.html">动态规划</a><a href="n-4fbe41b330c116.html">取余</a><a href="n-464800b0ec018f.html">广度优先</a><a href="n-5203d105a47b01.html">排列</a></section>
+<div class="adj"><a href="n-4fbe41b330c116.html">← 上一篇<b>取余</b></a><a href="n-464800b0ec018f.html">下一篇 →<b>广度优先</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s7">1. 图灵机：计算能力的“边界”</a><a href="#s13">图灵机的核心抽象</a><a href="#s52">2. 冯·诺依曼体系结构：物理实现的基石</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,30 +1,46 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CopyOnWriteArrayList · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　写时复制　·　约 2 分钟</p><h1>CopyOnWriteArrayList</h1><button id="save" data-id="n-134a6712037d55.html">☆ 收藏</button><h2 id="s0">基本特性</h2>
-<p>CopyOnWriteArrayList 是 Java 并发包提供的线程安全列表实现，其核心特征是写时复制（Copy-On-Write）[证据1]。与传统同步容器如 Vector 不同，它通过以下机制实现并发安全：</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>CopyOnWriteArrayList · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-134a6712037d55.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　写时复制</div><h1>CopyOnWriteArrayList</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a></details>
+<div class="body"><h2 id="s0">基本特性</h2>
+<p>CopyOnWriteArrayList 是 Java 并发包提供的线程安全列表实现，其核心特征是写时复制（Copy-On-Write）。与传统同步容器如 Vector 不同，它通过以下机制实现并发安全：</p>
 <ul>
-<li>读操作完全无锁，直接基于数组进行访问 [证据2]</li>
-<li>写操作会创建底层数组的新副本，在新数组上执行修改，完成后将引用指向新数组 [证据3]</li>
+<li>读操作完全无锁，直接基于数组进行访问</li>
+<li>写操作会创建底层数组的新副本，在新数组上执行修改，完成后将引用指向新数组</li>
 </ul>
 <h2 id="s18">实现原理</h2>
 <ol>
-<li>内部维护一个 volatile 数组(array)，所有读操作均基于该数组 [证据3]</li>
-<li>写操作时通过 Arrays.copyOf() 创建新数组，并在新数组上执行修改操作 [证据4]</li>
-<li>读写操作可以并行执行，遍历操作始终基于原数组 [证据3]</li>
+<li>内部维护一个 volatile 数组(array)，所有读操作均基于该数组</li>
+<li>写操作时通过 Arrays.copyOf() 创建新数组，并在新数组上执行修改操作</li>
+<li>读写操作可以并行执行，遍历操作始终基于原数组</li>
 </ol>
 <h2 id="s38">适用场景</h2>
 <ol>
-<li>读多写少的场景（如黑名单管理）[证据1]</li>
-<li>需要无锁读取的场景 [证据2]</li>
-<li>数据变更不实时的场景（可接受最终一致性）[证据1]</li>
+<li>读多写少的场景（如黑名单管理）</li>
+<li>需要无锁读取的场景</li>
+<li>数据变更不实时的场景（可接受最终一致性）</li>
 </ol>
 <h2 id="s58">性能特性</h2>
 <ol>
-<li>写操作性能劣势：在大量写入场景下（如10万次add操作），CopyOnWriteArrayList 的性能可能比同步容器差百倍 [证据4]</li>
-<li>读操作性能优势：并发读取时无锁机制带来显著性能提升 [证据3]</li>
+<li>写操作性能劣势：在大量写入场景下（如10万次add操作），CopyOnWriteArrayList 的性能可能比同步容器差百倍</li>
+<li>读操作性能优势：并发读取时无锁机制带来显著性能提升</li>
 </ol>
 <h2 id="s73">使用注意事项</h2>
 <ol>
-<li>避免在写入频繁的场景使用，可能导致内存和时间开销过大 [证据2]</li>
-<li>注意迭代器行为：迭代期间写入操作会创建新数组，迭代器返回的是原数组快照 [证据3]</li>
-<li>与 CopyOnWriteArraySet 的区别：后者是基于 Set 接口的写时复制实现 [证据5]</li>
+<li>避免在写入频繁的场景使用，可能导致内存和时间开销过大</li>
+<li>注意迭代器行为：迭代期间写入操作会创建新数组，迭代器返回的是原数组快照</li>
+<li>与 CopyOnWriteArraySet 的区别：后者是基于 Set 接口的写时复制实现</li>
 </ol>
-<div class="next"><a href="n-215a3d3529858f.html">← 上一篇<b>ThreadLocal</b></a><a href="n-765a9897ff730a.html">下一篇 →<b>CopyOnWriteArraySet</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a><a href="n-d817078e0ce544.html">写时复制介绍</a></section>
+<div class="adj"><span></span><a href="n-765a9897ff730a.html">下一篇 →<b>CopyOnWriteArraySet</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

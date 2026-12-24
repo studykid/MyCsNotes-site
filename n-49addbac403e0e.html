@@ -1,7 +1,23 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海量数据统计字数 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　面试　·　约 1 分钟</p><h1>海量数据统计字数</h1><button id="save" data-id="n-49addbac403e0e.html">☆ 收藏</button><h3 id="s0">写入操作分布</h3>
-<p>写入尺寸呈现双峰分布，大写入（&gt;256KB）通常源于客户端内部缓冲，而小写入（&lt;64KB）则来自频繁同步或数据生成量较少的场景 [证据3]。集群Y因更激进的GFS调优策略，大型记录追加占比显著高于集群X [证据1]。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>海量数据统计字数 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-49addbac403e0e.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">面试题</div><h1>海量数据统计字数</h1>
+<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">写入操作分布</a><a href="#s6">数据读取特性</a><a href="#s12">Bigtable数据模型</a></details>
+<div class="body"><h3 id="s0">写入操作分布</h3>
+<p>写入尺寸呈现双峰分布，大写入（&gt;256KB）通常源于客户端内部缓冲，而小写入（&lt;64KB）则来自频繁同步或数据生成量较少的场景 。集群Y因更激进的GFS调优策略，大型记录追加占比显著高于集群X 。</p>
 <h3 id="s6">数据读取特性</h3>
-<p>长顺序读取整个文件会导致大尺寸读取（&gt;512KB），而部分读取操作可能返回空数据，尤其当消费者速率超过生产者时 [证据5]。集群X因主要用于短期数据分析任务，此类现象发生频率低于长期分布式应用场景 [证据2]。</p>
+<p>长顺序读取整个文件会导致大尺寸读取（&gt;512KB），而部分读取操作可能返回空数据，尤其当消费者速率超过生产者时 。集群X因主要用于短期数据分析任务，此类现象发生频率低于长期分布式应用场景 。</p>
 <h3 id="s12">Bigtable数据模型</h3>
-<p>表键为任意字符串（当前最大64KB，典型长度10-100字节），单行键下的读写操作具备原子性 [证据4]。系统设计考虑多重数据副本可能性，允许用户指定内存/磁盘存储策略，且不处理复杂查询优化 [证据3]。</p>
-<div class="next"><a href="n-86aa67edc5d2cf.html">← 上一篇<b>分布式事务如何实现的</b></a><a href="n-fafd093a841dee.html">下一篇 →<b>线程池的参数和作用</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">写入操作分布</a><a href="#s6">数据读取特性</a><a href="#s12">Bigtable数据模型</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+<p>表键为任意字符串（当前最大64KB，典型长度10-100字节），单行键下的读写操作具备原子性 。系统设计考虑多重数据副本可能性，允许用户指定内存/磁盘存储策略，且不处理复杂查询优化 。</p>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a><a href="n-5be9ac7e56f53d.html">get post的区别</a><a href="n-71a439947e0042.html">hashCode 和 equals 要配对实现 why</a><a href="n-edbd2f75a53cae.html">kafka的配置</a><a href="n-4d9dd152968b25.html">spring的生命周期</a></section>
+<div class="adj"><a href="n-86aa67edc5d2cf.html">← 上一篇<b>分布式事务如何实现的</b></a><a href="n-fafd093a841dee.html">下一篇 →<b>线程池的参数和作用</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">写入操作分布</a><a href="#s6">数据读取特性</a><a href="#s12">Bigtable数据模型</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

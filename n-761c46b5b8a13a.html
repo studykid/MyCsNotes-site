@@ -1,7 +1,23 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>可见性 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JMM　·　约 1 分钟</p><h1>可见性</h1><button id="save" data-id="n-761c46b5b8a13a.html">☆ 收藏</button><p>二、Store Buffer 与 Invalidate Queue 的引入</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>可见性 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-761c46b5b8a13a.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　内存模型　/　JMM</div><h1>可见性</h1>
+<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+
+<div class="body"><p>二、Store Buffer 与 Invalidate Queue 的引入</p>
 <p>为解决 MESI 协议下写操作耗时、影响 CPU 执行效率的问题，硬件层面引入两个异步存储结构，也是可见性问题的核心诱因：</p>
 <ol>
 <li><strong>Store Buffer</strong>：位于 CPU 和缓存之间，临时存储写操作信息，CPU 写入后可立即执行其他指令，由其异步完成发送 invalidate 消息、接收 ack、更新缓存和内存的操作；CPU 读数据时会优先从这里读取，保证读到自身写入的最新值。</li>
 <li><strong>Invalidate Queue</strong>：位于总线和缓存之间，专门存储 invalidate 消息和 ack 回复，异步执行缓存行失效操作，解决 Store Buffer 因等待其他 CPU 回复导致的数据堆积、阻塞问题，进一步提升写操作效率。</li>
 </ol>
-<div class="next"><a href="n-174c3749c73eef.html">← 上一篇<b>JVM 内存布局与管理 (Memory Management)</b></a><a href="n-a5b1281e2b87b5.html">下一篇 →<b>Java 垃圾回收算法知识点总结</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-fdfc7b66ced8e8.html">JMM</a><a href="n-174c3749c73eef.html">JVM 内存布局与管理 (Memory Management)</a></section>
+<div class="adj"><a href="n-174c3749c73eef.html">← 上一篇<b>JVM 内存布局与管理 (Memory Management)</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
+<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

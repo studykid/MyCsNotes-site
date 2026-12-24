@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原子类 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JUC　·　约 6 分钟</p><h1>原子类</h1><button id="save" data-id="n-60c773eb9bfa78.html">☆ 收藏</button><h2 id="s0">一、原子类核心基础</h2>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>原子类 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-60c773eb9bfa78.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>原子类</h1>
+<div class="info">约 6 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、原子类核心基础</a><a href="#s15">二、原子类四大分类及核心讲解</a><a href="#s21">（一）基本类型原子类</a><a href="#s61">（二）引用类型原子类</a><a href="#s84">（三）数组类型原子类</a><a href="#s90">（四）对象属性原子类</a><a href="#s96">三、CAS 的 ABA 问题详解</a><a href="#s99">1. 问题产生原因</a><a href="#s105">2. 解决方式</a><a href="#s111">四、课后思考题及答疑</a><a href="#s114">1. 思考题</a><a href="#s120">2. 答案及解析</a><a href="#s143">3. 额外答疑</a></details>
+<div class="body"><h2 id="s0">一、原子类核心基础</h2>
 <ol>
 <li>原子类的实现依赖<strong>自旋 + CAS</strong>，其所有操作均为原子操作，多线程环境下无线程安全问题，封装了 Unsafe 对象的 CAS 操作，简化了自旋 + CAS 的代码实现。</li>
 <li>因浮点数无法精确表示和比较，JUC 未提供浮点类型原子类；char 类型可转为 int 类型，通过 AtomicInteger 实现原子操作。</li>
@@ -52,4 +63,9 @@
 <ul>
 <li>理论上存在该情况，但实际发生概率极低，需同时满足 “有限时间内并发操作 42 亿次 + 版本戳刚好溢出回初始值 + 引用值也为初始值” 三个条件，实际开发中可忽略。</li>
 </ul>
-<div class="next"><a href="n-0b1037f63d55a3.html">← 上一篇<b>ConcurrentHashMap</b></a><a href="n-0b23943212f239.html">下一篇 →<b>ConcurrentSkipListMap</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、原子类核心基础</a><a href="#s15">二、原子类四大分类及核心讲解</a><a href="#s21">（一）基本类型原子类</a><a href="#s61">（二）引用类型原子类</a><a href="#s84">（三）数组类型原子类</a><a href="#s90">（四）对象属性原子类</a><a href="#s96">三、CAS 的 ABA 问题详解</a><a href="#s99">1. 问题产生原因</a><a href="#s105">2. 解决方式</a><a href="#s111">四、课后思考题及答疑</a><a href="#s114">1. 思考题</a><a href="#s120">2. 答案及解析</a><a href="#s143">3. 额外答疑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a></section>
+<div class="adj"><a href="n-215a3d3529858f.html">← 上一篇<b>ThreadLocal</b></a><a href="n-2c288d8cd90bde.html">下一篇 →<b>累加器</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">一、原子类核心基础</a><a href="#s15">二、原子类四大分类及核心讲解</a><a href="#s21">（一）基本类型原子类</a><a href="#s61">（二）引用类型原子类</a><a href="#s84">（三）数组类型原子类</a><a href="#s90">（四）对象属性原子类</a><a href="#s96">三、CAS 的 ABA 问题详解</a><a href="#s99">1. 问题产生原因</a><a href="#s105">2. 解决方式</a><a href="#s111">四、课后思考题及答疑</a><a href="#s114">1. 思考题</a><a href="#s120">2. 答案及解析</a><a href="#s143">3. 额外答疑</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

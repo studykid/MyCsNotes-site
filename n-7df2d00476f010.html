@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HashMap · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　集合　·　约 4 分钟</p><h1>HashMap</h1><button id="save" data-id="n-7df2d00476f010.html">☆ 收藏</button><p>Hash+Map
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>HashMap · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-7df2d00476f010.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　集合</div><h1>HashMap</h1>
+<div class="info">约 4 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s82">、默认装载因子 0.75 的设计缘由</a><a href="#s116">二、链表树化阈值 8 的设计缘由</a></details>
+<div class="body"><p>Hash+Map
 HashMap 实现 Map 接口，支持键值对的增删改查，键不可重复（重复则覆盖值）、值可重复，key 可为 null 且仅能有一个 null 键。</p>
 <p>基于哈希表实现，采用<strong>链表法（拉链法）</strong> 解决哈希冲突</p>
 <p>哈希函数</p>
@@ -72,4 +83,9 @@ HashMap 实现 Map 接口，支持键值对的增删改查，键不可重复（�
 <p><strong>未选择更大数值的原因</strong>：在低概率前提下，需尽量控制链表最大长度，避免因链表过长导致性能下降，故选择更小的 8 而非 9 及以上数值。</p>
 </li>
 </ol>
-<div class="next"><a href="n-b4bf1a75e75ed6.html">← 上一篇<b>String</b></a><a href="n-11487601648c88.html">下一篇 →<b>HashMap在不同JDK版本的进化历程</b></a></div></article><aside><strong>本篇目录</strong><a href="#s82">、默认装载因子 0.75 的设计缘由</a><a href="#s116">二、链表树化阈值 8 的设计缘由</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-11487601648c88.html">HashMap在不同JDK版本的进化历程</a><a href="n-9442532a45768d.html">LinkedHashMap</a><a href="n-d4ea0195531767.html">集合框架的物理结构 (Collections)</a></section>
+<div class="adj"><span></span><a href="n-11487601648c88.html">下一篇 →<b>HashMap在不同JDK版本的进化历程</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s82">、默认装载因子 0.75 的设计缘由</a><a href="#s116">二、链表树化阈值 8 的设计缘由</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

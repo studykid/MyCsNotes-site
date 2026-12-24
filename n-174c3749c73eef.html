@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JVM 内存布局与管理 (Memory Management) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JMM　·　约 5 分钟</p><h1>JVM 内存布局与管理 (Memory Management)</h1><button id="save" data-id="n-174c3749c73eef.html">☆ 收藏</button><p>这是 Java “自动管理内存”背后的真相，决定了应用的稳定性。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>JVM 内存布局与管理 (Memory Management) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-174c3749c73eef.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　内存模型　/　JMM</div><h1>JVM 内存布局与管理 (Memory Management)</h1>
+<div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">一、JVM 核心内存分区及核心作用</a><a href="#s60">三、关键细节补充</a><a href="#s66">四、课后思考题及答疑精华</a><a href="#s69">思考题</a><a href="#s75">核心解答</a><a href="#s90">热门疑问解答</a><a href="#s104">五、补充内容（新增）</a><a href="#s107">JVM性能监控工具</a><a href="#s125">对象分配示例</a><a href="#s138">内存管理算法与STW问题</a></details>
+<div class="body"><p>这是 Java “自动管理内存”背后的真相，决定了应用的稳定性。</p>
 <ul>
 <li><strong>元知识点：</strong> <strong>堆 (Heap) 与 栈 (Stack)</strong> 的区别，以及 <strong>元空间 (Metaspace)</strong>。</li>
 <li>**程序员关注点：
@@ -34,17 +45,22 @@
 </blockquote>
 <p>此外，有答疑补充：JDK1.3-JDK1.6 中静态变量存永久代的类元数据末尾；JDK7 及之后存堆中类的镜像（java.lang.Class 实例）末尾。</p>
 <h2 id="s104">五、补充内容（新增）</h2>
-<h3 id="s107">JVM性能监控工具 [证据4]</h3>
+<h3 id="s107">JVM性能监控工具</h3>
 <p>按功能分为 3 类，覆盖 GC 统计、日志分析、内存快照分析全流程，是排查 JVM 问题的基础工具：</p>
 <ol>
 <li><strong>GC 统计信息监控</strong>：jstat（命令行，核心）、JConsole/VisualVM（可视化，可监控 CPU、线程等）；jstat 通过<code>jstat -gcutil [vmid] [time-interval]</code>执行，输出 S0/S1/E/O/M 使用率、YGC/FGC 次数及耗时等核心指标，可判断 GC 整体状态。</li>
 <li><strong>GC 详细日志分析</strong>：通过 JVM 参数<code>-XX:+PrintGCDetails</code>（打印日志）+<code>-Xloggc…</code></li>
 </ol>
-<h3 id="s125">对象分配示例 [证据3]</h3>
+<h3 id="s125">对象分配示例</h3>
 <p>main 线程，执行 main 方法，开始执行第一行代码。此时堆内存中会创建一个 student 对象，对象引用 student 就存放在栈中。</p>
 <ol start="6">
 <li>此时再次创建一个 JVMCase 对象，调用 sayHello 非静态方法，sayHello 方法属于对象 JVMCase，此时 sayHello 方法入栈，并通过栈中的 student 引用调用堆中的 Student 对象；之后，调用静态方…</li>
 </ol>
-<h3 id="s138">内存管理算法与STW问题 [证据5]</h3>
+<h3 id="s138">内存管理算法与STW问题</h3>
 <p>学习内存管理算法，能够让我们正确地使用各种不同的语言，例如在 Python 和 Swift 中你要注意解循环引用等等。而且，你还可以通过学习原理处理各种现实的问题，例如我们前面提到的 Java 程序的 STW 问题，等等。</p>
-<div class="next"><a href="n-fdfc7b66ced8e8.html">← 上一篇<b>JMM</b></a><a href="n-761c46b5b8a13a.html">下一篇 →<b>可见性</b></a></div></article><aside><strong>本篇目录</strong><a href="#s27">一、JVM 核心内存分区及核心作用</a><a href="#s60">三、关键细节补充</a><a href="#s66">四、课后思考题及答疑精华</a><a href="#s69">思考题</a><a href="#s75">核心解答</a><a href="#s90">热门疑问解答</a><a href="#s104">五、补充内容（新增）</a><a href="#s107">JVM性能监控工具 [证据4]</a><a href="#s125">对象分配示例 [证据3]</a><a href="#s138">内存管理算法与STW问题 [证据5]</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-fdfc7b66ced8e8.html">JMM</a><a href="n-761c46b5b8a13a.html">可见性</a></section>
+<div class="adj"><a href="n-fdfc7b66ced8e8.html">← 上一篇<b>JMM</b></a><a href="n-761c46b5b8a13a.html">下一篇 →<b>可见性</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s27">一、JVM 核心内存分区及核心作用</a><a href="#s60">三、关键细节补充</a><a href="#s66">四、课后思考题及答疑精华</a><a href="#s69">思考题</a><a href="#s75">核心解答</a><a href="#s90">热门疑问解答</a><a href="#s104">五、补充内容（新增）</a><a href="#s107">JVM性能监控工具</a><a href="#s125">对象分配示例</a><a href="#s138">内存管理算法与STW问题</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

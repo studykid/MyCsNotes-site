@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>k8s的坑 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java需要注意踩坑的地方　·　约 5 分钟</p><h1>k8s的坑</h1><button id="save" data-id="n-22284967bb6681.html">☆ 收藏</button><h3 id="s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</h3>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>k8s的坑 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-22284967bb6681.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>k8s的坑</h1>
+<div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a></details>
+<div class="body"><h3 id="s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</h3>
 <p>这是迁移后最常见的“首杀”事故。</p>
 <ul>
 <li>
@@ -90,4 +101,9 @@
 <p><strong>解决：</strong> 检查并确保容器网卡的 MTU 与宿主机物理网卡及网络路径上的设备匹配（通常设置为 1450 或 1400）。</p>
 </li>
 </ul>
-<div class="next"><a href="n-3432f6f6978b75.html">← 上一篇<b>NullPointerException</b></a><a href="n-e45dd794706a01.html">下一篇 →<b>云时代的问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-3432f6f6978b75.html">NullPointerException</a><a href="n-e45dd794706a01.html">云时代的问题</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">问题</a><a href="n-8065ba94438c2c.html">问题2</a></section>
+<div class="adj"><a href="n-3432f6f6978b75.html">← 上一篇<b>NullPointerException</b></a><a href="n-e45dd794706a01.html">下一篇 →<b>云时代的问题</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

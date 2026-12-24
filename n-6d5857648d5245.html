@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网景 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　计算机以及大公司的历史　·　约 3 分钟</p><h1>网景</h1><button id="save" data-id="n-6d5857648d5245.html">☆ 收藏</button><p>【课程证据补充内容】</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>网景 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6d5857648d5245.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">拓展阅读　/　计算机以及大公司的历史</div><h1>网景</h1>
+<div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+
+<div class="body"><p>【课程证据补充内容】</p>
 <ol>
 <li>序列化/反序列化实现示例：</li>
 </ol>
@@ -13,7 +24,7 @@ public String serialize(Map&lt;String, String&gt; object) {
  return textBuilder.toString();
 }
 </code></pre>
-<p>虽然经过拆分之后，Serializer类和Deserializer类的职责更加单一了，但也随之带来了新的问题。如果我们修改了协议的格式，数据标识从“UEUEUE”改为“DFDFDF”，或者序列化方式从JSON改为了XML，那Serializer类和Deserializer类都需要做相应的修改，代码的内聚性显然没有原来Serialization高了。而且，如果我们仅仅对Serializer类做了协议修改，而忘记了修改 [资料3]</p>
+<p>虽然经过拆分之后，Serializer类和Deserializer类的职责更加单一了，但也随之带来了新的问题。如果我们修改了协议的格式，数据标识从“UEUEUE”改为“DFDFDF”，或者序列化方式从JSON改为了XML，那Serializer类和Deserializer类都需要做相应的修改，代码的内聚性显然没有原来Serialization高了。而且，如果我们仅仅对Serializer类做了协议修改，而忘记了修改</p>
 <ol start="2">
 <li>JSON转义处理代码：</li>
 </ol>
@@ -24,12 +35,17 @@ if (value != null) {
  jsonGenerator.writeString(HtmlUtils.htmlEscape(value));
 }
 </code></pre>
-<p>可以看到，这次读到的JSON也转义了：其次，我们还需要处理HTML模板。对于Thymeleaf模板引擎，需要注意的是，使用th:utext来显示数据是不会进行转义的，需要使用th:text：经过修改后，即使数据库中已经保存了JavaScript代码，呈现的时候也只能作为HTML显示了。现在，对于进和出两个方向，我们都实现了补漏。但，所谓百密总有一疏。为了避免疏漏，进一步控制XSS可能带来的危害，我们还要考虑一种情况：如果需要在Cookie中写入敏感信息的话，我们可以开启HttpOnly属性。这样 [资料2]</p>
+<p>可以看到，这次读到的JSON也转义了：其次，我们还需要处理HTML模板。对于Thymeleaf模板引擎，需要注意的是，使用th:utext来显示数据是不会进行转义的，需要使用th:text：经过修改后，即使数据库中已经保存了JavaScript代码，呈现的时候也只能作为HTML显示了。现在，对于进和出两个方向，我们都实现了补漏。但，所谓百密总有一疏。为了避免疏漏，进一步控制XSS可能带来的危害，我们还要考虑一种情况：如果需要在Cookie中写入敏感信息的话，我们可以开启HttpOnly属性。这样</p>
 <ol start="3">
 <li>JavaScript核心内容：</li>
 </ol>
 <ul>
 <li>Edition: JavaScript. The Core (older ES3 version)</li>
-<li>JS scope: static, dynamic, and runtime-augmented [资料2]</li>
+<li>JS scope: static, dynamic, and runtime-augmented</li>
 </ul>
-<div class="next"><a href="n-e3cf42b38bfbc3.html">← 上一篇<b>Sun</b></a><a href="n-85215ed217e629.html">下一篇 →<b>英特尔</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-c1b2daed14d40b.html">Google</a><a href="n-644e942fe7775b.html">IBM</a><a href="n-f8b876e92cea60.html">Meta</a><a href="n-e3cf42b38bfbc3.html">Sun</a><a href="n-85215ed217e629.html">英特尔</a></section>
+<div class="adj"><a href="n-e3cf42b38bfbc3.html">← 上一篇<b>Sun</b></a><a href="n-85215ed217e629.html">下一篇 →<b>英特尔</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
+<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

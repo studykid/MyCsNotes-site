@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>贝叶斯 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　概率统计　·　约 3 分钟</p><h1>贝叶斯</h1><button id="save" data-id="n-67534b8e91bd90.html">☆ 收藏</button><ul>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>贝叶斯 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-67534b8e91bd90.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">数学与硬件　/　计算机的数学基础　/　概率统计</div><h1>贝叶斯</h1>
+<div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+
+<div class="body"><ul>
 <li>
 <p><strong>引入背景</strong></p>
 <p>以教孩子区分苹果、甜橙、西瓜的生活案例切入，指出区分事物需结合<strong>概率概念</strong>和<strong>多个判断条件</strong>，引出朴素贝叶斯是计算机实现自动分类的可行方案。</p>
@@ -14,9 +25,9 @@
 <li>核心假设：“朴素” 体现在假定数据对象的<strong>不同属性对归类的影响相互独立</strong>，据此可推导多属性下样本属于某类别的联合概率。</li>
 <li>平滑技巧：训练数据中若出现属性值的条件概率为 0，会导致乘积结果为 0，需用极小值替代零概率，解决该计算问题。</li>
 <li>数值优化：多属性下概率乘积极小，计算机难以处理，实际中会通过<strong>取 log</strong>将小数转换为绝对值大于 1 的负数，不改变判断逻辑。</li>
-<li>公式形式：贝叶斯公式改写为 P(c|f) = [P(f|c)*P(c)] / P(f)，其中 c 表示分类，f 表示属性字段[资料2]。</li>
-<li>多属性处理：若数据对象 o 同时出现属性 fi 与 fj，则属于类别 c 的概率为 P(c) * ΠP(fi|c) [资料3]。</li>
-<li>实例说明：苹果分类中共包含 3 个数据实例，形状统计概率为 0.67（不规则圆）、0.33（圆形）、0.00（椭圆形）[资料3]。</li>
+<li>公式形式：贝叶斯公式改写为 P(c|f) = [P(f|c)*P(c)] / P(f)，其中 c 表示分类，f 表示属性字段。</li>
+<li>多属性处理：若数据对象 o 同时出现属性 fi 与 fj，则属于类别 c 的概率为 P(c) * ΠP(fi|c) 。</li>
+<li>实例说明：苹果分类中共包含 3 个数据实例，形状统计概率为 0.67（不规则圆）、0.33（圆形）、0.00（椭圆形）。</li>
 </ul>
 </li>
 <li>
@@ -70,4 +81,9 @@
 </ul>
 </li>
 </ul>
-<div class="next"><a href="n-e16aa6ea94635c.html">← 上一篇<b>动态规划</b></a><a href="n-9885fa64a355de.html">下一篇 →<b>CPU</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-f352d6aaf420db.html">概率基础</a><a href="n-7fca7f81cbb47b.html">自然语言处理实现新闻文本自动分类</a><a href="n-655f7946b000c1.html">链式法则与马尔科夫假设的简化应用</a><a href="n-8898e12c3dee39.html">马尔科夫模型</a></section>
+<div class="adj"><a href="n-7fca7f81cbb47b.html">← 上一篇<b>自然语言处理实现新闻文本自动分类</b></a><a href="n-655f7946b000c1.html">下一篇 →<b>链式法则与马尔科夫假设的简化应用</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
+<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

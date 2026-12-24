@@ -1,21 +1,37 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分布式事务如何实现的 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　面试　·　约 3 分钟</p><h1>分布式事务如何实现的</h1><button id="save" data-id="n-86aa67edc5d2cf.html">☆ 收藏</button><p>【课程证据补充内容】</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>分布式事务如何实现的 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-86aa67edc5d2cf.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">面试题</div><h1>分布式事务如何实现的</h1>
+<div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">分布式事务实现原理</a></details>
+<div class="body"><p>【课程证据补充内容】</p>
 <h3 id="s3">分布式事务实现原理</h3>
 <h4 id="s6">什么是分布式事务？</h4>
 <p>允许一个成功而另一个失败的情况出现。在订单库中插入一条订单数据，创建订单；1. 发消息给消息队列，消息的内容就是刚刚创建的订单。2. 创建了订单，没有清理购物车；订单没创建成功，购物车里面的商品却被清掉了。这就是事务需要解决的问题。</p>
-<p>什么是事务？如果我们需要对若干数据进行更新操作，为了保证这些数据的完整性和一致性，我们希望这些更新操作要么都成功，要么都失败。至于更深入的ACID特性，我们通过一个订单购物车的例子学习了事务的ACID四个特性，以及如何使用消息队列来实现分布式事务 [证据4]。</p>
+<p>什么是事务？如果我们需要对若干数据进行更新操作，为了保证这些数据的完整性和一致性，我们希望这些更新操作要么都成功，要么都失败。至于更深入的ACID特性，我们通过一个订单购物车的例子学习了事务的ACID四个特性，以及如何使用消息队列来实现分布式事务 。</p>
 <h4 id="s15">分布式事务挑战</h4>
-<p>在分布式系统中，在保证可用性和不严重牺牲性能的前提下，光是要实现数据的一致性就已经非常困难了，所以出现了很多『残血版』的一致性，比如顺序一致性、最终一致性等等。显然实现严格的分布式事务是更加不可能完成的任务。所以，目前大家所说的分布式事务，更多情况下，是在分布式系统中事务的不完整实现 [证据3]。</p>
+<p>在分布式系统中，在保证可用性和不严重牺牲性能的前提下，光是要实现数据的一致性就已经非常困难了，所以出现了很多『残血版』的一致性，比如顺序一致性、最终一致性等等。显然实现严格的分布式事务是更加不可能完成的任务。所以，目前大家所说的分布式事务，更多情况下，是在分布式系统中事务的不完整实现 。</p>
 <h4 id="s21">分布式事务解决方案</h4>
-<p>我们讲过，在单个数据库的情况下，数据事务操作具有ACID四个特性，但如果在一个事务中操作多个数据库，则无法使用数据库事务来保证一致性。也就是说，当两个数据库操作数据时，可能存在一个数据库操作成功，而另一个数据库操作失败的情况，我们无法通过单个数据库事务来回 [证据2]。</p>
+<p>我们讲过，在单个数据库的情况下，数据事务操作具有ACID四个特性，但如果在一个事务中操作多个数据库，则无法使用数据库事务来保证一致性。也就是说，当两个数据库操作数据时，可能存在一个数据库操作成功，而另一个数据库操作失败的情况，我们无法通过单个数据库事务来回 。</p>
 <h5 id="s27">事务消息实现</h5>
-<p>RocketMQ事务消息功能实现分布式事务的流程如下图：
-小结：我们通过一个订单购物车的例子学习了事务的ACID四个特性，以及如何使用消息队列来实现分布式事务。然后我们给出了现有的几种分布式事务的解决方案，包括事务消息，但是这几种方案都不能解决分布式系统中的所有问题，每一种方案都有局限性和特定的适用场景 [证据1]。</p>
+<p>RocketMQ事务消息功能实现分布式事务的流程如下：
+小结：我们通过一个订单购物车的例子学习了事务的ACID四个特性，以及如何使用消息队列来实现分布式事务。然后我们给出了现有的几种分布式事务的解决方案，包括事务消息，但是这几种方案都不能解决分布式系统中的所有问题，每一种方案都有局限性和特定的适用场景 。</p>
 <h5 id="s33">事务反查机制</h5>
-<p>RocketMQ的事务反查机制通过定期反查事务状态来补偿提交事务消息可能出现的通信失败。业务代码需要实现一个反查本地事务状态的接口，告知RocketMQ本地事务是成功还是失败。例如在订单库中查询订单是否存在，若存在则返回成功 [证据2]。</p>
+<p>RocketMQ的事务反查机制通过定期反查事务状态来补偿提交事务消息可能出现的通信失败。业务代码需要实现一个反查本地事务状态的接口，告知RocketMQ本地事务是成功还是失败。例如在订单库中查询订单是否存在，若存在则返回成功 。</p>
 <h5 id="s39">其他方案</h5>
 <ol>
 <li>业务侵入式方案——TCC（Try-Confirm-Cancel）</li>
 <li>业务无侵入方案——Seata(Fescar)
-Seata是阿里去年开源的一套分布式事务解决方案，开源一年多已经有一万多star了，可见受欢迎程度非常之高。其基础建模和DTP模型类似，但将事务管理器分得更细，抽出一个事务协调器（Transaction Coordinator） [证据5]。</li>
+Seata是阿里去年开源的一套分布式事务解决方案，开源一年多已经有一万多star了，可见受欢迎程度非常之高。其基础建模和DTP模型类似，但将事务管理器分得更细，抽出一个事务协调器（Transaction Coordinator） 。</li>
 </ol>
-<div class="next"><a href="n-d0abf6783a8ea7.html">← 上一篇<b>三次握手与四次挥手</b></a><a href="n-49addbac403e0e.html">下一篇 →<b>海量数据统计字数</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">分布式事务实现原理</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-9f0a295b2a5529.html">Spring事务</a><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a><a href="n-5be9ac7e56f53d.html">get post的区别</a><a href="n-71a439947e0042.html">hashCode 和 equals 要配对实现 why</a></section>
+<div class="adj"><a href="n-d0abf6783a8ea7.html">← 上一篇<b>三次握手与四次挥手</b></a><a href="n-49addbac403e0e.html">下一篇 →<b>海量数据统计字数</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">分布式事务实现原理</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AQS · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JUC　·　约 7 分钟</p><h1>AQS</h1><button id="save" data-id="n-17574e41ad2dd6.html">☆ 收藏</button><h2 id="s0">一、AQS 核心定位</h2>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>AQS · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-17574e41ad2dd6.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>AQS</h1>
+<div class="info">约 7 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a></details>
+<div class="body"><h2 id="s0">一、AQS 核心定位</h2>
 <ol>
 <li>
 <p>AQS 是 AbstractQueueSynchronizer 的简称，是 JUC 中锁（Lock、ReadWriteLock）和同步工具（Condition、Semaphore、CountDownLatch）的<strong>核心基础组件</strong>。</p>
@@ -101,4 +112,9 @@
 <li>文中未提及的细节：acquireQueued () 中阻塞线程前，还会通过 shouldParkAfterFailedAcquire () 将前置节点状态设为 SIGNAL，是线程挂起的前置条件。</li>
 <li>课后思考题：需阅读源码分析 ReentrantLock 中无参 tryLock () 的实现逻辑（无参 tryLock () 为非阻塞加锁，直接调用 tryAcquire ()，失败则立即返回 false，不进入等待队列）。</li>
 </ol>
-<div class="next"><a href="n-22716b885e5bbc.html">← 上一篇<b>CAS</b></a><a href="n-64d1a9a6e1dc21.html">下一篇 →<b>CountDownLatch</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-cc6cfdeaaadc12.html">线程安全</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-2f23c70b74b17a.html">线程池</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a></section>
+<div class="adj"><span></span><a href="n-64d1a9a6e1dc21.html">下一篇 →<b>CountDownLatch</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

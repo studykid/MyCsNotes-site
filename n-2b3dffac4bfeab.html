@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>临界区 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 2 分钟</p><h1>临界区</h1><button id="save" data-id="n-2b3dffac4bfeab.html">☆ 收藏</button><ol>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>临界区 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-2b3dffac4bfeab.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>临界区</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+
+<div class="body"><ol>
 <li>
 <p><strong>临界区</strong>：可能引发线程不安全的局部代码块，需同时满足两个特征</p>
 <ul>
@@ -10,16 +21,21 @@
 <p>补充内容：</p>
 <ol start="2">
 <li>
-<p><strong>竞态条件</strong>：两个线程竞争执行临界区的状态，此状态下代码存在执行出错的可能性 [证据1]。</p>
+<p><strong>竞态条件</strong>：两个线程竞争执行临界区的状态，此状态下代码存在执行出错的可能性 。</p>
 </li>
 <li>
-<p><strong>RMW操作</strong>：需要修改数据时，基本流程分成两步：读取-修改-写回（Read-Modify-Write）。当有多个客户端对同一份数据执行RMW操作时，需保证该操作的原子性。访问同一份数据的RMW操作代码即为临界区代码 [证据5]。</p>
+<p><strong>RMW操作</strong>：需要修改数据时，基本流程分成两步：读取-修改-写回（Read-Modify-Write）。当有多个客户端对同一份数据执行RMW操作时，需保证该操作的原子性。访问同一份数据的RMW操作代码即为临界区代码 。</p>
 </li>
 <li>
-<p><strong>典型场景</strong>：如库存更新操作，客户端执行读取(current)→修改（-1）→写回的三个步骤构成临界区。若无控制机制，多个客户端并发执行将导致数据错误。例如两个客户端A/B同时执行时，可能因中间状态覆盖导致最终值明显更新错 [证据3]。</p>
+<p><strong>典型场景</strong>：如库存更新操作，客户端执行读取(current)→修改（-1）→写回的三个步骤构成临界区。若无控制机制，多个客户端并发执行将导致数据错误。例如两个客户端A/B同时执行时，可能因中间状态覆盖导致最终值明显更新错 。</p>
 </li>
 <li>
-<p><strong>解决方案</strong>：通过锁将并行操作转为串行（互斥性），确保每次只有一个客户端持有锁进行修改。伪代码示例显示... [证据4]</p>
+<p><strong>解决方案</strong>：通过锁将并行操作转为串行（互斥性），确保每次只有一个客户端持有锁进行修改。伪代码示例显示...</p>
 </li>
 </ol>
-<div class="next"><a href="n-8ceedcf641f0d9.html">← 上一篇<b>volatile</b></a><a href="n-4941f6cb49e702.html">下一篇 →<b>信号量</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
+<div class="adj"><a href="n-8ceedcf641f0d9.html">← 上一篇<b>volatile</b></a><a href="n-4941f6cb49e702.html">下一篇 →<b>信号量</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
+<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

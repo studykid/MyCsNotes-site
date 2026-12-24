@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java的序列化 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 5 分钟</p><h1>Java的序列化</h1><button id="save" data-id="n-819628f7a4837d.html">☆ 收藏</button><p>只有<strong>实现了 <code>Serializable</code> 接口</strong>的类，才需要生成这个值，分<strong>两种极简方式</strong>，按需选择：</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>Java的序列化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-819628f7a4837d.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>Java的序列化</h1>
+<div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s4">方式 1：手写固定值 `1L`（90% 项目首选，最简单）</a><a href="#s24">方式 2：IDEA 自动生成唯一 UID（更严谨，适合框架 / 公共类）</a><a href="#s30">生成步骤（新手跟着点）：</a><a href="#s74">二、为什么必须加 `@Serial` 注解？（核心重点）</a><a href="#s80">核心作用（3 个关键理由）</a><a href="#s83">1. ✅ 编译期强校验（最重要！防坑神器）</a><a href="#s110">2. ✅ 代码可读性拉满</a><a href="#s116">3. ✅ 遵循官方标准</a><a href="#s123">三、完整标准写法（直接复制用）</a><a href="#s134">四、关键补充（新手必看）</a><a href="#s182">总结</a></details>
+<div class="body"><p>只有<strong>实现了 <code>Serializable</code> 接口</strong>的类，才需要生成这个值，分<strong>两种极简方式</strong>，按需选择：</p>
 <hr>
 <h2 id="s4">方式 1：手写固定值 <code>1L</code>（90% 项目首选，最简单）</h2>
 <p>直接写死 <code>1L</code>，<strong>最常用、最推荐</strong>，兼容所有 Java 版本，无需工具：</p>
@@ -97,4 +108,9 @@ public class User implements Serializable {
 <li><strong>@Serial 注解</strong>：Java14+ <strong>必加</strong>，核心作用是<strong>编译期防错</strong>+ 规范代码；</li>
 <li>这是 Java 序列化的<strong>官方最佳实践</strong>，记住这套写法就够了！</li>
 </ol>
-<div class="next"><a href="n-172da089ffbc0a.html">← 上一篇<b>Java序列化漏洞</b></a><a href="n-db868c5eea3126.html">下一篇 →<b>内部类</b></a></div></article><aside><strong>本篇目录</strong><a href="#s4">方式 1：手写固定值 `1L`（90% 项目首选，最简单）</a><a href="#s24">方式 2：IDEA 自动生成唯一 UID（更严谨，适合框架 / 公共类）</a><a href="#s30">生成步骤（新手跟着点）：</a><a href="#s74">二、为什么必须加 `@Serial` 注解？（核心重点）</a><a href="#s80">核心作用（3 个关键理由）</a><a href="#s83">1. ✅ 编译期强校验（最重要！防坑神器）</a><a href="#s110">2. ✅ 代码可读性拉满</a><a href="#s116">3. ✅ 遵循官方标准</a><a href="#s123">三、完整标准写法（直接复制用）</a><a href="#s134">四、关键补充（新手必看）</a><a href="#s182">总结</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-db868c5eea3126.html">内部类</a></section>
+<div class="adj"><a href="n-172da089ffbc0a.html">← 上一篇<b>Java序列化漏洞</b></a><a href="n-db868c5eea3126.html">下一篇 →<b>内部类</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s4">方式 1：手写固定值 `1L`（90% 项目首选，最简单）</a><a href="#s24">方式 2：IDEA 自动生成唯一 UID（更严谨，适合框架 / 公共类）</a><a href="#s30">生成步骤（新手跟着点）：</a><a href="#s74">二、为什么必须加 `@Serial` 注解？（核心重点）</a><a href="#s80">核心作用（3 个关键理由）</a><a href="#s83">1. ✅ 编译期强校验（最重要！防坑神器）</a><a href="#s110">2. ✅ 代码可读性拉满</a><a href="#s116">3. ✅ 遵循官方标准</a><a href="#s123">三、完整标准写法（直接复制用）</a><a href="#s134">四、关键补充（新手必看）</a><a href="#s182">总结</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

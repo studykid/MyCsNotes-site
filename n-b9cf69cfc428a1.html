@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>上下文 作用域 闭包 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　JavaScript　·　约 8 分钟</p><h1>上下文 作用域 闭包</h1><button id="save" data-id="n-b9cf69cfc428a1.html">☆ 收藏</button><p>JS 引擎运行代码时有两个核心结构：</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>上下文 作用域 闭包 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b9cf69cfc428a1.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　前端技术栈　/　前端基础　/　JavaScript</div><h1>上下文 作用域 闭包</h1>
+<div class="info">约 7 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s28">二、什么是执行上下文（Execution Context）</a><a href="#s101">三、执行上下文内部结构</a><a href="#s129">四、作用域链的真实结构</a><a href="#s176">五、词法作用域（JS 的核心）</a><a href="#s231">六、闭包到底是什么（真正定义）</a><a href="#s301">七、JS 引擎真实运行流程</a><a href="#s307">1 代码加载</a><a href="#s317">2 创建阶段（Creation Phase）</a><a href="#s345">3 执行阶段（Execution Phase）</a><a href="#s355">八、一个完整例子（全部知识点）</a><a href="#s393">九、一个 90% 程序员解释错的题</a><a href="#s436">十、终极总结（JS 运行模型）</a></details>
+<div class="body"><p>JS 引擎运行代码时有两个核心结构：</p>
 <p>调用栈 (Call Stack)<br>
 +<br>
 词法环境 (Lexical Environment)</p>
@@ -298,4 +309,9 @@ Closure</p>
 <p><strong>JS 引擎是怎么实现闭包的（V8 内部结构）</strong></p>
 </blockquote>
 <p>看完你会理解为什么 <strong>闭包有时会导致内存泄漏</strong>，以及 <strong>Chrome DevTools 里 Scope 面板到底在看什么</strong>。这个是很多高级前端都没真正理解的。</p>
-<div class="next"><a href="n-94cbda67362595.html">← 上一篇<b>JavaScript作用域</b></a><a href="n-7d31f92f16c8aa.html">下一篇 →<b>CSS问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s28">二、什么是执行上下文（Execution Context）</a><a href="#s101">三、执行上下文内部结构</a><a href="#s129">四、作用域链的真实结构</a><a href="#s176">五、词法作用域（JS 的核心）</a><a href="#s231">六、闭包到底是什么（真正定义）</a><a href="#s301">七、JS 引擎真实运行流程</a><a href="#s307">1 代码加载</a><a href="#s317">2 创建阶段（Creation Phase）</a><a href="#s345">3 执行阶段（Execution Phase）</a><a href="#s355">八、一个完整例子（全部知识点）</a><a href="#s393">九、一个 90% 程序员解释错的题</a><a href="#s436">十、终极总结（JS 运行模型）</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-ef7355fb3d4422.html">JavaScript</a><a href="n-94cbda67362595.html">JavaScript作用域</a></section>
+<div class="adj"><a href="n-94cbda67362595.html">← 上一篇<b>JavaScript作用域</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s28">二、什么是执行上下文（Execution Context）</a><a href="#s101">三、执行上下文内部结构</a><a href="#s129">四、作用域链的真实结构</a><a href="#s176">五、词法作用域（JS 的核心）</a><a href="#s231">六、闭包到底是什么（真正定义）</a><a href="#s301">七、JS 引擎真实运行流程</a><a href="#s307">1 代码加载</a><a href="#s317">2 创建阶段（Creation Phase）</a><a href="#s345">3 执行阶段（Execution Phase）</a><a href="#s355">八、一个完整例子（全部知识点）</a><a href="#s393">九、一个 90% 程序员解释错的题</a><a href="#s436">十、终极总结（JS 运行模型）</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

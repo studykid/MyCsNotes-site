@@ -1,17 +1,33 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ConcurrentSkipListSet · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　并发 SkipList　·　约 2 分钟</p><h1>ConcurrentSkipListSet</h1><button id="save" data-id="n-5e9926ab01f9b2.html">☆ 收藏</button><p>ConcurrentSkipListSet 是 Java 并发包中提供的线程安全 Set 实现类，底层基于跳表（Skip List）数据结构。其核心特性如下：</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>ConcurrentSkipListSet · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5e9926ab01f9b2.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　并发 SkipList</div><h1>ConcurrentSkipListSet</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+
+<div class="body"><p>ConcurrentSkipListSet 是 Java 并发包中提供的线程安全 Set 实现类，底层基于跳表（Skip List）数据结构。其核心特性如下：</p>
 <ol>
 <li>
-<p><strong>有序性</strong>：与 ConcurrentSkipListMap 类似，ConcurrentSkipListSet 的元素默认按照自然顺序排列（或通过自定义 Comparator 指定排序规则），因此能保证元素的有序性 [证据2]。</p>
+<p><strong>有序性</strong>：与 ConcurrentSkipListMap 类似，ConcurrentSkipListSet 的元素默认按照自然顺序排列（或通过自定义 Comparator 指定排序规则），因此能保证元素的有序性 。</p>
 </li>
 <li>
-<p><strong>并发性能</strong>：跳表结构的插入、删除和查询操作平均时间复杂度为 O(log n)，且与并发线程数无关，适合高并发场景。相比 ConcurrentHashMap 的分段锁机制，其整体性能在极端并发下可能更优 [证据2]。</p>
+<p><strong>并发性能</strong>：跳表结构的插入、删除和查询操作平均时间复杂度为 O(log n)，且与并发线程数无关，适合高并发场景。相比 ConcurrentHashMap 的分段锁机制，其整体性能在极端并发下可能更优 。</p>
 </li>
 <li>
-<p><strong>使用限制</strong>：元素不能为空，否则会抛出 NullPointerException。该特性与其他并发容器（如 ConcurrentHashMap）保持一致 [证据2]。</p>
+<p><strong>使用限制</strong>：元素不能为空，否则会抛出 NullPointerException。该特性与其他并发容器（如 ConcurrentHashMap）保持一致 。</p>
 </li>
 <li>
-<p><strong>与 List 操作的关联</strong>：虽然 ConcurrentSkipListSet 属于 Set 接口，但其底层实现与 List 的子列表操作（subList）存在不同。例如，List 的 subList 方法可能因并发修改导致异常，而 ConcurrentSkipListSet 的有序性保证了元素访问的安全性 [证据1][证据3]。</p>
+<p><strong>与 List 操作的关联</strong>：虽然 ConcurrentSkipListSet 属于 Set 接口，但其底层实现与 List 的子列表操作（subList）存在不同。例如，List 的 subList 方法可能因并发修改导致异常，而 ConcurrentSkipListSet 的有序性保证了元素访问的安全性 。</p>
 </li>
 </ol>
 <p>【补充说明】</p>
-<div class="next"><a href="n-0b23943212f239.html">← 上一篇<b>ConcurrentSkipListMap</b></a><a href="n-2c288d8cd90bde.html">下一篇 →<b>累加器</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a></section>
+<div class="adj"><a href="n-0b23943212f239.html">← 上一篇<b>ConcurrentSkipListMap</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
+<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

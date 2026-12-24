@@ -1,10 +1,21 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>索引与检索逻辑（How to Find） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　mysql　·　约 7 分钟</p><h1>索引与检索逻辑（How to Find）</h1><button id="save" data-id="n-ee665778e64316.html">☆ 收藏</button><p>这是数据库性能的命脉。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>索引与检索逻辑（How to Find） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ee665778e64316.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　MySQL</div><h1>索引与检索逻辑（How to Find）</h1>
+<div class="info">约 7 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s54">三、创建二级索引的三大代价</a><a href="#s74">四、索引使用的核心误区</a><a href="#s77">误区 1：索引越多越好</a><a href="#s100">误区 2：建了索引就一定有效</a><a href="#s123">五、MySQL 索引选择的底层逻辑：基于成本决策</a><a href="#s148">六、重点总结</a><a href="#s173">七、延伸思考与解答</a></details>
+<div class="body"><p>这是数据库性能的命脉。</p>
 <ul>
 <li><strong>元知识点：</strong> <strong>B+树 vs 哈希索引 vs LSM Tree</strong>。</li>
 <li><strong>程序员关注点：</strong>
 <ul>
 <li>
-<p><strong>B+树</strong>：为什么它是关系型数据库（MySQL等）的首选？因为它对<strong>范围查询</strong>和**磁盘预读（Cache Locality）**极度友好。</p>
+<p><strong>B+树</strong>：为什么它是关系型数据库（MySQL等）的首选？因为它对<strong>范围查询</strong>和<strong>磁盘预读（Cache Locality）</strong>极度友好。</p>
 </li>
 <li>
 <p><strong>聚簇索引 vs 非聚簇索引</strong>：理解“回表”查询带来的 I/O 开销。</p>
@@ -19,47 +30,55 @@
 </li>
 <li></li>
 </ul>
+<p><img tabindex="0" loading="lazy" src="assets/3c6cd7d48bc699ca.png" alt="InnoDB 数据页与页目录"></p>
 <p>聚簇索引和二级索引说到索引，页目录就是最简单的索引，是通过对记录进行一级分组来降低搜索的时间复杂度。但，这样能够降低的时间复杂度数量级，非常有限。当有无数个数据页来存储表数据的时候，我们就需要考虑如何建立合适的索引，才能方便定位记录所在的页。为了解决这个问题，InnoDB 引入了 B+ 树。如下图所示，B+ 树是一棵倒过来的树：B+ 树的特点包括：最底层的节点叫作叶子节点，用来存放数据；其他上层节点叫作非叶子节点，仅用来存放目录项，作为索引；非叶子节点分为不同层次，通过分层来降低每一层的搜索量；所有节点按照索引键大小排序，构成一个双向链表，加速范围查找。因此，InnoDB 使用 B+ 树，既可以保存实际数据，也可以加速数据搜索，这就是聚簇索引。如果把上图叶子节点下面方块中的省略号看作实际数据的话，那么它就是聚簇索引的示意图。由于数据在物理上只会保存一份，所以包含实际数据的聚簇索引只能有一个。InnoDB 会自动使用主键（唯一定义一条记录的单个或多个字段）作为聚簇索引的索引键（如果没有主键，就选择第一个不包含 NULL 值的唯一列）。上图方框中的数字代表了索引键的值，对聚簇索引而言一般就是主键。我们再看看 B+ 树如何实现快速查找主键。比如，我们要搜索 PK=4 的数据，通过根节点中的索引可以知道数据在第一个记录指向的 2 号页中，通过 2 号页的索引又可以知道数据在 5 号页，5 号页就是实际的数据页，然后再通过二分法查找页目录马上可以找到记录的指针。为了实现非主键字段的快速搜索，就引出了二级索引，也叫作非聚簇索引、辅助索引。二级索引，也是利用的 B+ 树的数据结构，如下图所示：这次二级索引的叶子节点中保存的不是实际数据，而是主键，获得主键值后去聚簇索引中获得数据行。这个过程就叫作回表。举个例子，有个索引是针对用户名字段创建的，索引记录上面方块中的字母是用户名，按照顺序形成链表。如果我们要搜索用户名为 b 的数据，经过两次定位可以得出在 #5 数据页中，查出所有的主键为 7 和 6，再拿着这两个主键继续使用聚簇索引进行两次回表得到完整数据。</p>
+<p><img tabindex="0" loading="lazy" src="assets/d7d97e8a2a85b0cf.png" alt="以主键组织的聚簇索引"></p>
+<p><img tabindex="0" loading="lazy" src="assets/b02fb5a1d780a566.png" alt="二级索引与主键值"></p>
 <p>虑额外创建二级索引的代价</p>
-<h2 id="s45">三、创建二级索引的三大代价</h2>
+<h2 id="s54">三、创建二级索引的三大代价</h2>
 <ol>
 <li><strong>维护代价</strong>：新增 N 个二级索引需维护 N 棵 B + 树，增删改数据时需同步更新聚簇索引和所有二级索引；数据页满会触发<strong>页分裂</strong>，数据空闲会触发<strong>页合并</strong>，二者均有 IO 代价且可能产生死锁。</li>
 <li><strong>空间代价</strong>：二级索引需存储索引列数据，会占用额外磁盘空间，示例中 10 万行表的索引空间远超数据本身。</li>
 <li><strong>回表代价</strong>：二级索引查询非索引列时需回表，若查询列均在二级索引 / 联合索引中，可实现<strong>索引覆盖</strong>，避免回表，提升查询效率。</li>
 </ol>
-<h2 id="s65">四、索引使用的核心误区</h2>
-<h3 id="s68">误区 1：索引越多越好</h3>
+<h2 id="s74">四、索引使用的核心误区</h2>
+<h3 id="s77">误区 1：索引越多越好</h3>
 <p>需按需创建索引，同时遵循最佳实践：</p>
 <ol>
 <li>数据量超 1 万、查询变慢或业务场景明确后，再为查询 / 排序 / 分组字段建索引，用 EXPLAIN 验证索引有效性；</li>
 <li>优先索引轻量级字段（如 int），长文本搜索建议用 Elasticsearch；</li>
 <li>避免 SELECT *，使用联合索引实现索引覆盖，减少回表。</li>
 </ol>
-<h3 id="s91">误区 2：建了索引就一定有效</h3>
+<h3 id="s100">误区 2：建了索引就一定有效</h3>
 <p>以下场景索引必然失效，会触发全表扫描：</p>
 <ol>
 <li>索引仅支持<strong>前缀匹配</strong>，后缀 / 模糊匹配（如 LIKE % xxx）无法走索引；</li>
 <li>查询条件对索引列做<strong>函数计算</strong>（如 LENGTH (name)），索引无法匹配计算后的值；</li>
 <li>联合索引遵循<strong>最左匹配原则</strong>，仅查询非最左列时无法走索引，查询条件列的顺序不影响（优化器会调整）。</li>
 </ol>
-<h2 id="s114">五、MySQL 索引选择的底层逻辑：基于成本决策</h2>
+<h2 id="s123">五、MySQL 索引选择的底层逻辑：基于成本决策</h2>
 <ol>
 <li>MySQL 优化器会计算不同执行计划的成本，选择成本最低的方案，成本包含<strong>IO 成本</strong>（磁盘读入内存，默认 1 页成本为 1）和<strong>CPU 成本</strong>（检测 / 排序数据，默认 1 条记录成本为 0.2）。</li>
 <li>全表扫描的成本基于表的统计信息（聚簇索引页数、记录数）估算，二级索引查询成本还需叠加回表的 IO 和 CPU 成本。</li>
 <li>即使列有索引，若索引查询成本高于全表扫描，MySQL 会选择全表扫描；统计信息不准可能导致索引选择错误，可使用<strong>FORCE INDEX</strong>强制指定索引。</li>
 <li>可通过<strong>optimizer trace</strong>（MySQL5.6+）查看优化器执行计划的生成过程，分析各方案的成本细节，辅助优化查询。</li>
 </ol>
-<h2 id="s139">六、重点总结</h2>
+<h2 id="s148">六、重点总结</h2>
 <ol>
 <li>索引存在维护、空间、回表三大代价，并非越多越好，需轻量、按需创建，充分利用索引覆盖减少回表；</li>
 <li>索引失效有明确场景，需规避后缀匹配、索引列函数计算、违背联合索引最左匹配原则等操作；</li>
 <li>MySQL 基于 IO 和 CPU 成本选择是否走索引及走哪个索引，可通过 EXPLAIN 验证执行计划，用 optimizer trace 分析成本细节，必要时强制指定索引；</li>
 <li>不合理创建索引不仅无法优化性能，还会增加数据库增删改的负担，需通过实际执行效果验证索引有效性。</li>
 </ol>
-<h2 id="s164">七、延伸思考与解答</h2>
+<h2 id="s173">七、延伸思考与解答</h2>
 <ol>
 <li><strong>索引覆盖与回表的成本差异</strong>：示例中索引覆盖查询成本为 1.21，回表查询成本为 2.21，回表因多了聚簇索引查询步骤，成本显著更高；</li>
 <li><strong>索引在排序中的作用</strong>：ORDER BY 索引列时，执行计划 Extra 字段会出现 Using index，利用索引的有序性避免额外排序；若出现<strong>Using filesort</strong>则表示索引排序失效，需磁盘 / 内存辅助排序；</li>
 <li><strong>排序时索引失效场景</strong>：对索引列做函数计算、排序字段违背联合索引最左匹配原则等，会导致索引排序失效。</li>
 </ol>
-<div class="next"><a href="n-f617c968a42516.html">← 上一篇<b>并发控制（Locking &amp; MVCC）</b></a><a href="n-233d67631ea936.html">下一篇 →<b>内存布局与访问模式（Physical Reality）</b></a></div></article><aside><strong>本篇目录</strong><a href="#s45">三、创建二级索引的三大代价</a><a href="#s65">四、索引使用的核心误区</a><a href="#s68">误区 1：索引越多越好</a><a href="#s91">误区 2：建了索引就一定有效</a><a href="#s114">五、MySQL 索引选择的底层逻辑：基于成本决策</a><a href="#s139">六、重点总结</a><a href="#s164">七、延伸思考与解答</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-09d13c00112be6.html">倒排索引</a><a href="n-1853cc88f4dc2f.html">Query DSL</a><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-9f65ff2d14b8ec.html">存储引擎与存储层（Persistence）</a><a href="n-f617c968a42516.html">并发控制（Locking &amp; MVCC）</a></section>
+<div class="adj"><a href="n-f617c968a42516.html">← 上一篇<b>并发控制（Locking &amp; MVCC）</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s54">三、创建二级索引的三大代价</a><a href="#s74">四、索引使用的核心误区</a><a href="#s77">误区 1：索引越多越好</a><a href="#s100">误区 2：建了索引就一定有效</a><a href="#s123">五、MySQL 索引选择的底层逻辑：基于成本决策</a><a href="#s148">六、重点总结</a><a href="#s173">七、延伸思考与解答</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

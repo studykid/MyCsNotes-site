@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>异常 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 5 分钟</p><h1>异常</h1><button id="save" data-id="n-c14d5a4c6651c4.html">☆ 收藏</button><ol>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>异常 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c14d5a4c6651c4.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>异常</h1>
+<div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a></details>
+<div class="body"><ol>
 <li><strong>核心关键字</strong>：throw（抛出异常）、throws（方法声明可能抛出的异常）、try（标记监控异常代码）、catch（捕获并处理异常）、finally（兜底执行，用于资源清理，如关闭文件）。</li>
 <li><strong>catch使用要点</strong>：需按<strong>先子类异常、后父类异常</strong>的顺序捕获，否则子类异常捕获代码会失效。</li>
 <li><strong>JDK7新特性</strong>：①catch可一次性捕获多个异常，用<code>|</code>分隔；②支持try-with-resources语句，实现实现<code>AutoClosable</code>接口的资源自动关闭，替代finally显式释放资源，避免资源泄露。</li>
@@ -51,4 +62,9 @@
 </ol>
 <h2 id="s165">六、课后思考题解答</h2>
 <p>异常调用栈中的<code>...2 more</code>/<code>...3 more</code>，指<strong>已经在上级异常中打印过的重复调用栈信息</strong>，为简化输出做的省略；如MidLevelException的调用栈中<code>...2 more</code>，省略了HighLevelException已打印的main和fe函数，LowLevelException的<code>...3 more</code>则省略了main、fe、fd函数。</p>
-<div class="next"><a href="n-2cf89ffb59cf65.html">← 上一篇<b>反射</b></a><a href="n-46193858d755d9.html">下一篇 →<b>异常的优雅处理方式</b></a></div></article><aside><strong>本篇目录</strong><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
+<div class="adj"><a href="n-2cf89ffb59cf65.html">← 上一篇<b>反射</b></a><a href="n-46193858d755d9.html">下一篇 →<b>异常的优雅处理方式</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

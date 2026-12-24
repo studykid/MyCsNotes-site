@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　JavaScript　·　约 5 分钟</p><h1>JavaScript</h1><button id="save" data-id="n-ef7355fb3d4422.html">☆ 收藏</button><p><strong>JavaScript（简称 JS）</strong> 是<strong>网页的「大脑和动作」</strong>，负责让网页<strong>动起来、有交互、能计算</strong>。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>JavaScript · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ef7355fb3d4422.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　前端技术栈　/　前端基础　/　JavaScript</div><h1>JavaScript</h1>
+<div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s24">1. 一句话讲清 JS 是干嘛的</a><a href="#s64">2. JS 最核心特点（新手必懂）</a><a href="#s95">3. 最简单的 JS 语法（一看就会）</a><a href="#s98">① 输出一句话（最基础）</a><a href="#s105">② 变量（存数据）</a><a href="#s112">③ 函数（做动作）</a><a href="#s119">④ 操作网页（和 HTML 互动）</a><a href="#s127">4. JS 能做什么？（超实用清单）</a><a href="#s130">网页交互</a><a href="#s145">数据处理</a><a href="#s160">网络请求</a><a href="#s175">全平台开发</a><a href="#s201">5. JS 放在哪里？</a><a href="#s204">① 直接写在 HTML 里</a><a href="#s211">② 单独 .js 文件（最常用）</a><a href="#s219">6. JS 三大核心模块（必学路线）</a><a href="#s247">7. 超简单总结（3 秒记住）</a><a href="#s273">总结</a><a href="#s293">进阶主题</a><a href="#s318">推荐资源</a></details>
+<div class="body"><p><strong>JavaScript（简称 JS）</strong> 是<strong>网页的「大脑和动作」</strong>，负责让网页<strong>动起来、有交互、能计算</strong>。</p>
 <p>它和 HTML、CSS 一起，组成<strong>前端开发三剑客</strong>：</p>
 <ul>
 <li><strong>HTML</strong>：网页骨架（结构、内容）</li>
@@ -24,7 +35,7 @@
 <li><strong>弱类型语言</strong>，写起来非常简单自由</li>
 <li><strong>脚本语言</strong>，写完直接运行，不用复杂编译</li>
 <li><strong>全能语言</strong>：前端、后端、APP、小程序、游戏都能用</li>
-<li><strong>作用域机制</strong>：支持块级作用域和函数作用域（如 var 声明的变量会提升）[证据1]</li>
+<li><strong>作用域机制</strong>：支持块级作用域和函数作用域（如 var 声明的变量会提升）</li>
 </ol>
 <hr>
 <h2 id="s95">3. 最简单的 JS 语法（一看就会）</h2>
@@ -103,7 +114,7 @@ document.getElementById(&quot;title&quot;).innerText = &quot;我被JS改了！&q
 <li><strong>BOM / 异步</strong>
 定时器、网络请求、本地存储
 <ul>
-<li>包括 Promise、async/await 等异步编程模式[证据5]</li>
+<li>包括 Promise、async/await 等异步编程模式</li>
 </ul>
 </li>
 </ol>
@@ -124,15 +135,20 @@ document.getElementById(&quot;title&quot;).innerText = &quot;我被JS改了！&q
 </ul>
 <h2 id="s293">进阶主题</h2>
 <ul>
-<li><strong>作用域机制</strong>：JavaScript 使用 var 声明的变量存在函数作用域和全局作用域，且变量提升现象需要注意[证据1]</li>
-<li><strong>异步编程</strong>：通过 Promise、async/await 实现非阻塞操作，优化性能[证据5]</li>
-<li><strong>ES6+特性</strong>：包括let/const、箭头函数、模块化开发等现代语法[证据3]</li>
-<li><strong>性能优化</strong>：涉及网络请求优化、动画渲染优化等技巧[证据4]</li>
+<li><strong>作用域机制</strong>：JavaScript 使用 var 声明的变量存在函数作用域和全局作用域，且变量提升现象需要注意</li>
+<li><strong>异步编程</strong>：通过 Promise、async/await 实现非阻塞操作，优化性能</li>
+<li><strong>ES6+特性</strong>：包括let/const、箭头函数、模块化开发等现代语法</li>
+<li><strong>性能优化</strong>：涉及网络请求优化、动画渲染优化等技巧</li>
 </ul>
 <h2 id="s318">推荐资源</h2>
 <ul>
-<li>《You Don’t Know JS》系列（涵盖作用域、异步等核心主题）[证据5]</li>
-<li>JavaScript Algorithms（算法实现库）[证据3]</li>
-<li>JavaScript 30 秒代码（快速学习实用代码片段）[证据3]</li>
+<li>《You Don’t Know JS》系列（涵盖作用域、异步等核心主题）</li>
+<li>JavaScript Algorithms（算法实现库）</li>
+<li>JavaScript 30 秒代码（快速学习实用代码片段）</li>
 </ul>
-<div class="next"><a href="n-9b6758a57e7ac1.html">← 上一篇<b>高性能网络通信 (Networking &amp; Protocol)</b></a><a href="n-94cbda67362595.html">下一篇 →<b>JavaScript作用域</b></a></div></article><aside><strong>本篇目录</strong><a href="#s24">1. 一句话讲清 JS 是干嘛的</a><a href="#s64">2. JS 最核心特点（新手必懂）</a><a href="#s95">3. 最简单的 JS 语法（一看就会）</a><a href="#s98">① 输出一句话（最基础）</a><a href="#s105">② 变量（存数据）</a><a href="#s112">③ 函数（做动作）</a><a href="#s119">④ 操作网页（和 HTML 互动）</a><a href="#s127">4. JS 能做什么？（超实用清单）</a><a href="#s130">网页交互</a><a href="#s145">数据处理</a><a href="#s160">网络请求</a><a href="#s175">全平台开发</a><a href="#s201">5. JS 放在哪里？</a><a href="#s204">① 直接写在 HTML 里</a><a href="#s211">② 单独 .js 文件（最常用）</a><a href="#s219">6. JS 三大核心模块（必学路线）</a><a href="#s247">7. 超简单总结（3 秒记住）</a><a href="#s273">总结</a><a href="#s293">进阶主题</a><a href="#s318">推荐资源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-94cbda67362595.html">JavaScript作用域</a><a href="n-b9cf69cfc428a1.html">上下文 作用域 闭包</a></section>
+<div class="adj"><span></span><a href="n-94cbda67362595.html">下一篇 →<b>JavaScript作用域</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s24">1. 一句话讲清 JS 是干嘛的</a><a href="#s64">2. JS 最核心特点（新手必懂）</a><a href="#s95">3. 最简单的 JS 语法（一看就会）</a><a href="#s98">① 输出一句话（最基础）</a><a href="#s105">② 变量（存数据）</a><a href="#s112">③ 函数（做动作）</a><a href="#s119">④ 操作网页（和 HTML 互动）</a><a href="#s127">4. JS 能做什么？（超实用清单）</a><a href="#s130">网页交互</a><a href="#s145">数据处理</a><a href="#s160">网络请求</a><a href="#s175">全平台开发</a><a href="#s201">5. JS 放在哪里？</a><a href="#s204">① 直接写在 HTML 里</a><a href="#s211">② 单独 .js 文件（最常用）</a><a href="#s219">6. JS 三大核心模块（必学路线）</a><a href="#s247">7. 超简单总结（3 秒记住）</a><a href="#s273">总结</a><a href="#s293">进阶主题</a><a href="#s318">推荐资源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

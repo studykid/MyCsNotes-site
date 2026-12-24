@@ -1,4 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JMM · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JMM　·　约 12 分钟</p><h1>JMM</h1><button id="save" data-id="n-fdfc7b66ced8e8.html">☆ 收藏</button><p>Java内存模型</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>JMM · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-fdfc7b66ced8e8.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　内存模型　/　JMM</div><h1>JMM</h1>
+<div class="info">约 11 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a></details>
+<div class="body"><p>Java内存模型</p>
 <h2 id="s3">一、CPU 缓存引发可见性问题</h2>
 <ol>
 <li><strong>CPU 缓存的设计初衷</strong>：弥补 CPU 与内存的读写速度差距，利用<strong>时间局部性</strong>（数据短时间内被反复读写）和<strong>空间局部性</strong>（相邻数据易被连续访问，CPU 按缓存行读取）原理提升内存访问效率。</li>
@@ -149,4 +160,9 @@
 </ul>
 </li>
 </ol>
-<div class="next"><a href="n-12eeee997d4179.html">← 上一篇<b>性能优化</b></a><a href="n-174c3749c73eef.html">下一篇 →<b>JVM 内存布局与管理 (Memory Management)</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-174c3749c73eef.html">JVM 内存布局与管理 (Memory Management)</a><a href="n-761c46b5b8a13a.html">可见性</a></section>
+<div class="adj"><span></span><a href="n-174c3749c73eef.html">下一篇 →<b>JVM 内存布局与管理 (Memory Management)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
