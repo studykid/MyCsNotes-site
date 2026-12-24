@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AQS · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JUC　·　约 7 分钟</p><h1>AQS</h1><button id="save" data-id="n-17574e41ad2dd6.html">☆ 收藏</button><h2 id="s0">一、AQS 核心定位</h2>
+<ol>
+<li>
+<p>AQS 是 AbstractQueueSynchronizer 的简称，是 JUC 中锁（Lock、ReadWriteLock）和同步工具（Condition、Semaphore、CountDownLatch）的<strong>核心基础组件</strong>。</p>
+</li>
+<li>
+<p>功能上与 synchronized 底层的 ObjectMonitor 相似，均实现排队线程存储、线程阻塞 / 唤醒；实现上差异显著，核心区别如下：</p>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>ObjectMonitor</th>
+<th>AQS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实现语言 / 层</td>
+<td>JVM 层，C++ 实现</td>
+<td>JDK 层，Java 语言实现</td>
+</tr>
+<tr>
+<td>队列设计</td>
+<td>多队列（锁 / 条件变量分离）</td>
+<td>单队列（兼顾锁和条件变量）</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>AQS 采用<strong>模板方法设计模式</strong>，定义通用同步逻辑，由子类实现定制化的锁竞争 / 释放逻辑。</p>
+</li>
+</ol>
+<h2 id="s62">二、AQS 核心数据结构</h2>
+<p>AQS 继承 AbstractOwnableSynchronizer，核心仅 4 个成员变量，构成同步实现的基础，且所有变量均用<code>volatile</code>保证可见性：</p>
+<ol>
+<li><strong>state</strong>：int 类型，标记锁的状态，0 = 未占用，1 = 已占用，&gt;1 = 重入次数；通过 CAS 操作更新，是锁竞争的核心标识。</li>
+<li><strong>exclusiveOwnerThread</strong>：存储持有独占锁的线程，配合 state 实现<strong>锁的重入机制</strong>。</li>
+<li><strong>head/tail</strong>：双向等待队列的头 / 尾指针，队列节点为 Node 类，队列支持存储等待锁和等待条件变量的线程，且带有<strong>虚拟头节点</strong>。</li>
+<li><strong>Node 节点</strong>：包含线程引用、前后指针、等待状态（CANCELLED/SIGNAL/CONDITION/PROPAGATE）、模式（SHARED 共享 / EXCLUSIVE 独占）等核心属性。</li>
+</ol>
+<h2 id="s90">三、AQS 的模板方法与抽象方法设计</h2>
+<p>AQS 将同步逻辑拆分为<strong>通用模板方法</strong>和<strong>定制化抽象方法</strong>，子类只需实现抽象方法即可完成同步组件的开发，无需关注通用逻辑。</p>
+<ol>
+<li>
+<p><strong>8 个模板方法</strong>：分<strong>独占模式</strong>（前 4 个）和<strong>共享模式</strong>（后 4 个），Lock 为独占锁，仅使用独占模式方法；ReadWriteLock/ Semaphore 等兼顾两种模式。</p>
+<ul>
+<li>独占模式：acquire ()、acquireInterruptibly ()、tryAcquireNanos ()、release ()</li>
+<li>共享模式：acquireShared ()、acquireSharedInterruptibly ()、tryAcquireSharedNanos ()、releaseShared ()</li>
+</ul>
+</li>
+<li>
+<p><strong>4 个抽象方法</strong>：未用 abstract 修饰，默认抛出 UnsupportedOperationException，子类<strong>按需实现</strong>即可，前两个对应独占模式，后两个对应共享模式：</p>
+<ul>
+<li>独占模式：tryAcquire ()（竞争锁）、tryRelease ()（释放锁）</li>
+<li>共享模式：tryAcquireShared ()（竞争共享锁）、tryReleaseShared ()（释放共享锁）</li>
+</ul>
+</li>
+</ol>
+<h2 id="s132">四、AQS 在 ReentrantLock 中的实现</h2>
+<p>ReentrantLock（可重入锁）支持公平 / 非公平锁，通过继承 AQS 的三个内部类实现：Sync（公共父类）、NonfairSync（非公平锁）、FairSync（公平锁），核心调用 AQS 的独占模式模板方法。</p>
+<ol>
+<li>
+<p><strong>加锁核心：acquire ()</strong></p>
+<ul>
+<li>执行逻辑：<code>tryAcquire(arg) → 失败则addWaiter() → acquireQueued()</code></li>
+<li>tryAcquire ()：非公平 / 公平锁的核心差异点，公平锁会通过 hasQueuedPredecessors () 检查队列是否有等待线程，<strong>禁止插队</strong>；非公平锁直接 CAS 竞争，支持插队。</li>
+<li>addWaiter ()：将线程封装为 Node 节点，通过<strong>自旋 + CAS</strong>添加到等待队列尾部，解决多线程添加节点的线程安全问题。</li>
+<li>acquireQueued ()：自旋竞争锁，仅当前节点为头节点后继时可竞争；竞争失败则通过 LockSupport.park () 阻塞，被唤醒后重新竞争，且 acquire () 实现的加锁<strong>不可中断</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>解锁核心：release ()</strong></p>
+<ul>
+<li>执行逻辑：<code>tryRelease(arg) → 成功则unparkSuccessor()唤醒队列首节点后继线程</code></li>
+<li>tryRelease ()：公平 / 非公平锁逻辑一致，state 减 1，减至 0 时才真正释放锁（清空 exclusiveOwnerThread），否则仅更新重入次数，<strong>不支持其他线程释放锁</strong>（否则抛异常）。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s184">五、AQS 的中断与超时机制</h2>
+<p>AQS 通过两个特殊模板方法，为 ReentrantLock 提供<strong>可中断加锁</strong>和<strong>超时加锁</strong>能力，弥补了 synchronized 的不足：</p>
+<ol>
+<li>
+<p><strong>中断机制：acquireInterruptibly ()</strong></p>
+<ul>
+<li>实现 ReentrantLock 的 lockInterruptibly ()，线程阻塞等待时<strong>可被中断</strong>，中断后直接抛出 InterruptedException，终止锁等待。</li>
+<li>核心差异：与 acquire () 的 acquireQueued () 不同，其对应的 doAcquireInterruptibly () 在检测到中断时，不会恢复中断标记，而是直接抛异常。</li>
+</ul>
+</li>
+<li>
+<p><strong>超时机制：tryAcquireNanos ()</strong></p>
+<ul>
+<li>实现 ReentrantLock 的带超时 tryLock ()，<strong>同时支持中断和超时</strong>，超时后直接返回 false，不再等待锁。</li>
+<li>核心实现：通过 System.nanoTime () 计算超时截止时间，调用 LockSupport.parkNanos () 实现超时阻塞，超时后直接退出自旋。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s226">六、补充要点与思考题</h2>
+<ol>
+<li>文中未提及的细节：acquireQueued () 中阻塞线程前，还会通过 shouldParkAfterFailedAcquire () 将前置节点状态设为 SIGNAL，是线程挂起的前置条件。</li>
+<li>课后思考题：需阅读源码分析 ReentrantLock 中无参 tryLock () 的实现逻辑（无参 tryLock () 为非阻塞加锁，直接调用 tryAcquire ()，失败则立即返回 false，不进入等待队列）。</li>
+</ol>
+<div class="next"><a href="n-22716b885e5bbc.html">← 上一篇<b>CAS</b></a><a href="n-64d1a9a6e1dc21.html">下一篇 →<b>CountDownLatch</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

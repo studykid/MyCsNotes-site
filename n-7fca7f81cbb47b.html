@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自然语言处理实现新闻文本自动分类 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　概率统计　·　约 3 分钟</p><h1>自然语言处理实现新闻文本自动分类</h1><button id="save" data-id="n-7fca7f81cbb47b.html">☆ 收藏</button><ul>
+<li>
+<p><strong>文本分类系统基本框架</strong></p>
+<p>实现文本分类需完成四个核心步骤，是分类的整体流程：</p>
+<ul>
+<li><strong>采集训练样本</strong>：为新闻打上政治、军事、财经等分类标签，标签质量决定分类效果，可预留样本用于测试；</li>
+<li><strong>预处理自然语言</strong>：将自然语言转化为计算机可处理的数据，是核心步骤；</li>
+<li><strong>训练模型</strong>：通过训练数据拟合朴素贝叶斯模型，获取分类、属性的先验概率及分类下属性的条件概率；</li>
+<li><strong>实时分类预测</strong>：利用训练好的模型，根据新文本属性计算后验概率，预测所属分类。</li>
+</ul>
+</li>
+<li>
+<p><strong>自然语言预处理方法</strong></p>
+<p>基于<strong>词袋模型</strong>（忽略词序和语法，将文本视为单词集合，与朴素贝叶斯独立假设契合），通过以下方法提取文本关键词特征：</p>
+<ul>
+<li>
+<p><strong>分词</strong>：英文依空格分割，中文需算法划分，主流方法有基于字符串匹配（字典匹配，效率高、处理歧义词差）和基于统计与机器学习（HMM、CRF 模型，需人工标注语料）两类；</p>
+</li>
+<li>
+<p><strong>取词干和归一化</strong>：英文将派生词转为基本形式（如 is/are→be），统一大小写、拼写等；</p>
+</li>
+<li>
+<p><strong>停用词</strong>：过滤无实际语义的词（如中文 “的”、英文 “the”），减少数据量、提升效率，特殊场景（如观点分析）需保留部分停用词并提高权重；</p>
+</li>
+<li>
+<p><strong>同义词和扩展词</strong>：维护同义词典实现等价替换（如番茄 = 西红柿），扩展词则单向关联（如多芬→Dove、德芙→Dove，反之不成立），避免语义混淆。</p>
+<p>此外，对未在某分类中出现的单词，需用<strong>平滑技术</strong>设置极小词频 / 概率（如设为 1）。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>朴素贝叶斯模型的运用</strong></p>
+<ul>
+<li><strong>公式适配</strong>：将新闻文本作为对象、分类为类别、提取的单词为属性，套用朴素贝叶斯公式计算后验概率，判断文本所属分类；</li>
+<li><strong>实例计算</strong>：“中国航母” 经计算，属于政治、军事分类的概率远高于其他分类；</li>
+<li><strong>工程优化</strong>：为提高效率，需将中文词和分类名转换为数字 ID；针对多篇单词连续乘积导致数值过小的问题，通过<strong>取 log</strong>转换，不改变概率相对大小，解决计算机识别难题；</li>
+<li><strong>多词拓展</strong>：文本含多个单词时，将公式扩展为多属性联合概率计算，单词重复出现时可通过累乘词频纳入计算。</li>
+</ul>
+</li>
+<li>
+<p><strong>核心总结</strong></p>
+<ul>
+<li>自然语言预处理是文本分类的关键，通过分词、停用词过滤等方法将文本转化为单词集合，便于统计各类概率；</li>
+<li>朴素贝叶斯模型适配文本分类，因单词词频为离散值，适合概率统计，且支持文本跨多领域的多分类场景；</li>
+<li>实际应用中需通过 ID 转换、取 log、平滑技术等解决工程实现问题。</li>
+</ul>
+</li>
+<li>
+<p><strong>思考题与留言答疑</strong></p>
+<ul>
+<li>思考题：利用同款模型和概率分布，计算 “美国电影” 在各新闻分类下的概率；</li>
+<li>核心答疑：明确了多属性联合概率的独立假设推导、词频与分类概率的计算单位、中文分词工具选择、重复单词的处理方式（累乘 / TF-IDF）等问题，还指出 Python/Spark 机器学习包可实现相关代码开发。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-f352d6aaf420db.html">← 上一篇<b>概率基础</b></a><a href="n-655f7946b000c1.html">下一篇 →<b>链式法则与马尔科夫假设的简化应用</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

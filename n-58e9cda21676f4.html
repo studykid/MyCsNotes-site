@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基本概念：节点、集群、分片及副本 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 6 分钟</p><h1>基本概念：节点、集群、分片及副本</h1><button id="save" data-id="n-58e9cda21676f4.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 010 节 ｜ 时长：00:16:29</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了Elasticsearch中的基本概念，包括集群、节点、分片和副本，以及集群健康状态和配置。</p>
+<ul>
+<li>Elasticsearch集群是一个分布式的系统，具有高可用性和可扩展性。当节点停止响应或部分节点丢失时，集群仍能正常工作，数据不会丢失。</li>
+<li>Elasticsearch集群可以通过配置文件或命令行指定集群名称，默认名称为elasticsearch。节点在集群中通过名称区分，每个节点启动后会分配一个UID。</li>
+<li>Elasticsearch节点有多种类型，包括master eligible节点、master节点、data节点、coordinate节点、冷热节点、machine learning节点等。每个节点承担不同的角色。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch集群</strong>（00:00:00 - 00:00:35）</li>
+<li><strong>集群配置</strong>（00:01:06 - 00:02:09）</li>
+<li><strong>节点类型</strong>（00:02:18 - 00:05:38）</li>
+<li><strong>分片</strong>（00:05:40 - 00:09:16）</li>
+<li><strong>副本</strong>（00:06:36 - 00:07:14）</li>
+<li><strong>集群健康状态</strong>（00:09:57 - 00:10:29）</li>
+<li><strong>集群状态查询</strong>（00:10:33 - 00:13:56）</li>
+<li><strong>集群健康状态与节点故障</strong>（00:13:52 - 00:16:21）</li>
+</ul>
+<h2 id="s73">原理解释</h2>
+<h3 id="s76">Elasticsearch集群</h3>
+<p>Elasticsearch集群是一个分布式的系统，具有高可用性和可扩展性。当节点停止响应或部分节点丢失时，集群仍能正常工作，数据不会丢失。</p>
+<h3 id="s82">集群配置</h3>
+<p>Elasticsearch集群可以通过配置文件或命令行指定集群名称，默认名称为elasticsearch。节点在集群中通过名称区分，每个节点启动后会分配一个UID。</p>
+<h3 id="s88">节点类型</h3>
+<p>Elasticsearch节点有多种类型，包括master eligible节点、master节点、data节点、coordinate节点、冷热节点、machine learning节点等。每个节点承担不同的角色。</p>
+<h3 id="s94">分片</h3>
+<p>分片分为主分片和副本分片。主分片用于水平扩展，副本分片用于高可用性。主分片数在索引创建时指定，后续无法修改。</p>
+<h3 id="s100">副本</h3>
+<p>副本分片是主分片的拷贝，用于提高查询性能和数据高可用性。副本分片数量可以动态调整。</p>
+<h3 id="s106">集群健康状态</h3>
+<p>Elasticsearch集群健康状态分为绿色、黄色和红色。绿色表示所有分片和副本分片正常分配，黄色表示副本分片未分配，红色表示主分片未分配。</p>
+<h3 id="s112">集群状态查询</h3>
+<p>可以通过Kibana和Citabrew工具查询集群状态，包括分片分布、节点角色和健康状态。</p>
+<h3 id="s118">集群健康状态与节点故障</h3>
+<p>演示如何通过导客环境改变ES集群的健康状态，当某个节点停止工作时，集群健康状态会从绿色变为黄色。</p>
+<h2 id="s124">技术实现过程</h2>
+<h3 id="s127">Elasticsearch集群</h3>
+<ul>
+<li>分布式系统需要满足高可用性</li>
+<li>高可用性指集群在节点故障时仍能正常工作</li>
+<li>可扩展性指系统能水平扩展以应对数据增长和请求量增加</li>
+</ul>
+<h3 id="s147">集群配置</h3>
+<ul>
+<li>集群名称默认为elasticsearch</li>
+<li>可通过配置文件或命令行修改集群名称</li>
+<li>每个节点启动后会分配一个UID，保存在data目录下</li>
+</ul>
+<h3 id="s167">节点类型</h3>
+<ul>
+<li>master eligible节点可以参与选举master节点</li>
+<li>master节点负责修改集群状态</li>
+<li>data节点负责存储数据</li>
+<li>coordinate节点负责接收请求并分发结果</li>
+<li>冷热节点用于优化硬件开销</li>
+<li>machine learning节点用于异常检测</li>
+</ul>
+<h3 id="s202">分片</h3>
+<ul>
+<li>主分片用于解决数据水平扩展问题</li>
+<li>副本分片用于数据高可用性</li>
+<li>主分片数在索引创建时指定，后续无法修改</li>
+</ul>
+<h3 id="s222">副本</h3>
+<ul>
+<li>副本分片用于数据高可用性</li>
+<li>副本分片数量可以动态调整</li>
+<li>增加副本数可提高查询性能</li>
+</ul>
+<h3 id="s242">集群健康状态</h3>
+<ul>
+<li>绿色表示集群健康</li>
+<li>黄色表示副本分片未分配</li>
+<li>红色表示主分片未分配</li>
+</ul>
+<h3 id="s262">集群状态查询</h3>
+<ul>
+<li>使用Kibana的clusterhealth API查询集群健康状态</li>
+<li>使用Citabrew查看集群状态和分片分布</li>
+</ul>
+<h3 id="s277">集群健康状态与节点故障</h3>
+<ul>
+<li>集群健康状态由ES集群的健康状态决定</li>
+<li>绿色代表集群安全且正常工作</li>
+<li>黄色表示集群中存在无法工作的节点</li>
+<li>节点故障可能导致副本分片无法分配</li>
+<li>集群健康状态通过颜色变化直观显示</li>
+</ul>
+<h2 id="s307">代码及关键配置</h2>
+<h3 id="s310">集群配置（配置）</h3>
+<pre><code>集群名称配置
+</code></pre>
+<h3 id="s314">节点类型（配置）</h3>
+<pre><code>节点角色配置
+</code></pre>
+<h2 id="s318">技术细节和注意事项</h2>
+<ul>
+<li>生产环境中建议为每个节点设置单一角色</li>
+<li>分片数设置过大会影响搜索结果和性能</li>
+<li>课程此处未展开解释副本分片无法分配的具体机制</li>
+<li>课程此处未展开解释Health API的具体使用方法</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s360">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch集群是一个分布式的系统，具有高可用性和可扩展性，即使部分节点丢失，数据也不会丢失。</li>
+<li>集群名称默认为elasticsearch，可通过配置文件或命令行修改，每个节点启动后会分配一个UID。</li>
+<li>Elasticsearch节点有多种类型，包括master eligible节点、master节点、data节点、coordinate节点等，每个节点承担不同的角色。</li>
+<li>分片分为主分片和副本分片，主分片用于水平扩展，副本分片用于提高查询性能和数据高可用性。</li>
+<li>副本分片数量可以动态调整，增加副本数可提高查询性能。</li>
+<li>集群健康状态分为绿色、黄色和红色，分别表示集群正常、副本分片未分配和主分片未分配。</li>
+<li>可以通过Kibana和Citabrew工具查询集群状态，包括分片分布、节点角色和健康状态。</li>
+</ul>
+<h2 id="s400">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 010 节（lesson_010）</li>
+<li>视频时间：00:00:00 - 00:16:29</li>
+</ul>
+<div class="next"><a href="n-012b860bcafa28.html">← 上一篇<b>ElasticStack家族成员及其应用场景</b></a><a href="n-8bba2a86cc6469.html">下一篇 →<b>文档的基本CRUD与批量操作</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">Elasticsearch集群</a><a href="#s82">集群配置</a><a href="#s88">节点类型</a><a href="#s94">分片</a><a href="#s100">副本</a><a href="#s106">集群健康状态</a><a href="#s112">集群状态查询</a><a href="#s118">集群健康状态与节点故障</a><a href="#s124">技术实现过程</a><a href="#s127">Elasticsearch集群</a><a href="#s147">集群配置</a><a href="#s167">节点类型</a><a href="#s202">分片</a><a href="#s222">副本</a><a href="#s242">集群健康状态</a><a href="#s262">集群状态查询</a><a href="#s277">集群健康状态与节点故障</a><a href="#s307">代码及关键配置</a><a href="#s310">集群配置（配置）</a><a href="#s314">节点类型（配置）</a><a href="#s318">技术细节和注意事项</a><a href="#s360">本节知识点总结</a><a href="#s400">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

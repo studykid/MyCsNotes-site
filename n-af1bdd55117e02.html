@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分片设计及管理 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>分片设计及管理</h1><button id="save" data-id="n-af1bdd55117e02.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 061 节 ｜ 时长：00:06:49</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了Elasticsearch中分片的设定与管理，包括分片数的设定建议、分片的优缺点以及副本分片的影响。</p>
+<ul>
+<li>讲解了Elasticsearch中分片的设定和管理，包括默认分片数的变化、单分片的优缺点、分片数过多的问题以及分片数的设定建议。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>分片设定与管理</strong>（00:00:00 - 00:06:42）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">分片设定与管理</h3>
+<p>讲解了Elasticsearch中分片的设定和管理，包括默认分片数的变化、单分片的优缺点、分片数过多的问题以及分片数的设定建议。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">分片设定与管理</h3>
+<ul>
+<li>ES早期版本默认创建5个分片，7.0版本后改为1个分片</li>
+<li>单个分片可解决查询和聚合不准的问题，但无法实现水平扩展</li>
+<li>设置多个分片可实现水平扩展，ES会自动分配分片</li>
+<li>分片数过多会导致性能开销和Master节点负担增加</li>
+<li>推荐日志类应用单分片不超过50GB，搜索类应用不超过20GB</li>
+<li>副本分片可提高可用性但会占用资源，影响写入性能</li>
+<li>可通过配置参数控制分片分布，如totalshardpernode和index routing allocation</li>
+</ul>
+<h2 id="s80">代码及关键配置</h2>
+<h3 id="s83">分片设定与管理（配置）</h3>
+<pre><code>totalshardpernode
+</code></pre>
+<h3 id="s87">分片设定与管理（配置）</h3>
+<pre><code>index routing allocation
+</code></pre>
+<h2 id="s91">技术细节和注意事项</h2>
+<ul>
+<li>分片数过多会增加性能开销和Master节点负担</li>
+<li>副本分片会影响写入性能</li>
+<li>分片分布不均可能导致数据不均匀</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Lucine</li>
+<li>Shot</li>
+</ul>
+</blockquote>
+<h2 id="s128">本节知识点总结</h2>
+<ul>
+<li>ES早期版本默认创建5个分片，7.0版本后改为1个分片</li>
+<li>单个分片可解决查询和聚合不准的问题，但无法实现水平扩展</li>
+<li>设置多个分片可实现水平扩展，ES会自动分配分片</li>
+<li>分片数过多会导致性能开销和Master节点负担增加</li>
+<li>推荐日志类应用单分片不超过50GB，搜索类应用不超过20GB</li>
+<li>副本分片可提高可用性但会占用资源，影响写入性能</li>
+</ul>
+<h2 id="s163">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 061 节（lesson_061）</li>
+<li>视频时间：00:00:00 - 00:06:49</li>
+</ul>
+<div class="next"><a href="n-b0ffd04c68e725.html">← 上一篇<b>Hot&amp;Warm架构与ShardFiltering</b></a><a href="n-042a4d38cb4d73.html">下一篇 →<b>如何对集群进行容量规划</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">分片设定与管理</a><a href="#s37">技术实现过程</a><a href="#s40">分片设定与管理</a><a href="#s80">代码及关键配置</a><a href="#s83">分片设定与管理（配置）</a><a href="#s87">分片设定与管理（配置）</a><a href="#s91">技术细节和注意事项</a><a href="#s128">本节知识点总结</a><a href="#s163">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hot&amp;Warm架构与ShardFiltering · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 6 分钟</p><h1>Hot&amp;Warm架构与ShardFiltering</h1><button id="save" data-id="n-b0ffd04c68e725.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 060 节 ｜ 时长：00:11:59</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍Elasticsearch的Hot and Warm架构与Reca Awareness，用于优化资源使用、成本控制及提高数据可靠性。</p>
+<ul>
+<li>介绍Elasticsearch的Hot and Warm架构，用于将频繁查询的数据放在Hot节点，旧数据放在Warm节点以降低硬件成本。</li>
+<li>介绍Reca Awareness，确保主分片和副本分片分配在不同机架上以提高数据可靠性。</li>
+</ul>
+<h2 id="s23">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch Hot and Warm Architecture</strong>（00:00:00 - 00:11:52）</li>
+<li><strong>Reca Awareness</strong>（00:05:58 - 00:11:52）</li>
+</ul>
+<h2 id="s38">原理解释</h2>
+<h3 id="s41">Elasticsearch Hot and Warm Architecture</h3>
+<p>介绍Elasticsearch的Hot and Warm架构，用于将频繁查询的数据放在Hot节点，旧数据放在Warm节点以降低硬件成本。</p>
+<h3 id="s47">Reca Awareness</h3>
+<p>介绍Reca Awareness，确保主分片和副本分片分配在不同机架上以提高数据可靠性。</p>
+<h2 id="s53">技术实现过程</h2>
+<h3 id="s56">Elasticsearch Hot and Warm Architecture</h3>
+<ul>
+<li>Hot节点用于频繁写入和查询，配置较高，建议使用SSD。</li>
+<li>Warm节点用于存储较少查询的索引，建议使用大容量磁盘。</li>
+<li>通过标记节点属性（如node.attribute.mynodetype）来区分Hot和Warm节点。</li>
+<li>创建索引时通过index.routing.allocation.require指定节点类型。</li>
+<li>可通过API将索引从Hot节点迁移到Warm节点。</li>
+<li>Hot and Warm架构有助于优化资源使用和成本控制。</li>
+</ul>
+<h3 id="s91">Reca Awareness</h3>
+<ul>
+<li>Reca Awareness通过标记节点属性（如myrecid）实现。</li>
+<li>设置awareness后，Elasticsearch会自动将主分片和副本分片分配到不同机架。</li>
+<li>若仅有一个机架可用，副本分片无法分配。</li>
+<li>通过API设置awareness并指定force参数强制分配。</li>
+<li>Reca Awareness有助于防止机架故障导致的数据丢失。</li>
+</ul>
+<h2 id="s121">代码及关键配置</h2>
+<h3 id="s124">Elasticsearch Hot and Warm Architecture</h3>
+<pre><code>node.attribute.mynodetype: hot
+</code></pre>
+<h3 id="s128">Elasticsearch Hot and Warm Architecture</h3>
+<pre><code>node.attribute.mynodetype: warm
+</code></pre>
+<h3 id="s132">Elasticsearch Hot and Warm Architecture</h3>
+<pre><code>elasticsearchcat.nodes attributes
+</code></pre>
+<h3 id="s136">Elasticsearch Hot and Warm Architecture</h3>
+<pre><code>index.routing.allocation.require: mynodetype: hot
+</code></pre>
+<h3 id="s140">Elasticsearch Hot and Warm Architecture</h3>
+<pre><code>POST /_cluster/reroute
+</code></pre>
+<h3 id="s144">Elasticsearch Hot and Warm Architecture（配置）</h3>
+<pre><code>node.attribute.mynodetype
+</code></pre>
+<h3 id="s148">Reca Awareness</h3>
+<pre><code>PUT /_cluster/settings { &quot;persistent&quot;: { &quot;cluster&quot;: { &quot;awareness&quot;: { &quot;host&quot;: &quot;myrecid&quot; } } } }
+</code></pre>
+<h3 id="s152">Reca Awareness</h3>
+<pre><code>POST /_cluster/reroute
+</code></pre>
+<h3 id="s156">Reca Awareness（配置）</h3>
+<pre><code>cluster.awareness
+</code></pre>
+<h2 id="s160">技术细节和注意事项</h2>
+<ul>
+<li>在本地测试时需清空数据目录以避免启动失败。</li>
+<li>配置更改后需重启节点。</li>
+<li>迁移索引时需确保目标节点可用。</li>
+<li>需确保节点属性标记正确。</li>
+<li>在仅有单个机架时，副本分片无法分配。</li>
+<li>需在创建索引前清除数据目录。</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elisex这个社区会就自动的帮你</li>
+</ul>
+</blockquote>
+<h2 id="s207">本节知识点总结</h2>
+<ul>
+<li>Hot节点用于频繁写入和查询，配置较高，建议使用SSD；Warm节点用于存储较少查询的索引，建议使用大容量磁盘。</li>
+<li>通过标记节点属性（如node.attribute.mynodetype）来区分Hot和Warm节点，并在创建索引时通过index.routing.allocation.require指定节点类型。</li>
+<li>Hot and Warm架构有助于优化资源使用和成本控制，可通过API将索引从Hot节点迁移到Warm节点。</li>
+<li>Reca Awareness通过标记节点属性（如myrecid）实现，确保主分片和副本分片分配在不同机架上以提高数据可靠性。</li>
+<li>设置awareness后，Elasticsearch会自动将主分片和副本分片分配到不同机架；若仅有一个机架可用，副本分片无法分配。</li>
+<li>Reca Awareness有助于防止机架故障导致的数据丢失，可通过API设置awareness并指定force参数强制分配。</li>
+</ul>
+<h2 id="s242">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 060 节（lesson_060）</li>
+<li>视频时间：00:00:00 - 00:11:59</li>
+</ul>
+<div class="next"><a href="n-33308d53d0eb52.html">← 上一篇<b>常见的集群部署方式</b></a><a href="n-af1bdd55117e02.html">下一篇 →<b>分片设计及管理</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s23">核心技术概念</a><a href="#s38">原理解释</a><a href="#s41">Elasticsearch Hot and Warm Architecture</a><a href="#s47">Reca Awareness</a><a href="#s53">技术实现过程</a><a href="#s56">Elasticsearch Hot and Warm Architecture</a><a href="#s91">Reca Awareness</a><a href="#s121">代码及关键配置</a><a href="#s124">Elasticsearch Hot and Warm Architecture</a><a href="#s128">Elasticsearch Hot and Warm Architecture</a><a href="#s132">Elasticsearch Hot and Warm Architecture</a><a href="#s136">Elasticsearch Hot and Warm Architecture</a><a href="#s140">Elasticsearch Hot and Warm Architecture</a><a href="#s144">Elasticsearch Hot and Warm Architecture（配置）</a><a href="#s148">Reca Awareness</a><a href="#s152">Reca Awareness</a><a href="#s156">Reca Awareness（配置）</a><a href="#s160">技术细节和注意事项</a><a href="#s207">本节知识点总结</a><a href="#s242">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

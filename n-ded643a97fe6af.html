@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>注解 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 2 分钟</p><h1>注解</h1><button id="save" data-id="n-ded643a97fe6af.html">☆ 收藏</button><p>【注解基础概念】
+注解（Annotation）是Java提供的一种元程序设计机制，用于在编译时向程序添加元数据。注解本身不会直接影响程序运行，但可通过注解处理器（Annotation Processor）实现特定功能。</p>
+<p>【注解生命周期】
+注解共有三种不同的生命周期：SOURCE、CLASS或RUNTIME，分别表示注解只出现在源代码中，只出现在源代码和字节码中，以及出现在源代码、字节码和运行过程中。例如@Override注解仅对Java编译器有用，其生命周期被限定在源代码中 [证据2]。</p>
+<p>【注解定义与处理器】</p>
+<ol>
+<li>定义注解时需指定生命周期，如@CheckGetter注解可标注类或字段，并通过edSourceVersion声明支持的Java版本 [证据3]。</li>
+<li>注解处理器实现需遍历被标注类中的实例字段，检查对应getter方法是否存在 [证据4]。</li>
+</ol>
+<p>【注解调试方法】
+若需查看注解的实际动作，可在代码中全文搜索注解关键字，或通过抓包分析网络请求细节（如SSL握手过程）[证据1]。</p>
+<p>【通用知识补充】
+注解处理器在编译阶段运行，可生成额外源文件或校验代码规范。常见注解如@Deprecated用于标记过时方法，@SuppressWarnings抑制特定警告信息。</p>
+<div class="next"><a href="n-7f4cee4508c627.html">← 上一篇<b>泛型</b></a><a href="n-22716b885e5bbc.html">下一篇 →<b>CAS</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

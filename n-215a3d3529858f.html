@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadLocal · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JUC　·　约 5 分钟</p><h1>ThreadLocal</h1><button id="save" data-id="n-215a3d3529858f.html">☆ 收藏</button><h2 id="s0">一、ThreadLocal 的核心定位</h2>
+<p>共享变量是线程安全问题的核心原因之一，ThreadLocal 作为无锁编程方案，其作用域介于类的成员变量和函数内局部变量之间：<strong>线程私有且支持多函数共享</strong>，既避免线程安全问题，又解决函数间变量频繁参数传递的耦合问题。</p>
+<h2 id="s6">二、基本用法</h2>
+<ol>
+<li><strong>核心方法</strong>：ThreadLocal 提供<code>set()</code>（存值）、<code>get()</code>（取值）、<code>remove()</code>（删值）方法，<code>initialValue()</code>为受保护方法，可子类重写提供变量初始值。</li>
+<li><strong>应用示例</strong>：以后端三层架构的<strong>调用链追踪</strong>为例，对比了传统局部变量通过参数传递 traceId 的耦合问题，以及使用 ThreadLocal 封装 Context 类实现 traceId 跨函数共享的优雅方案，消除了非业务代码与业务代码的耦合。</li>
+</ol>
+<h2 id="s21">三、底层实现原理</h2>
+<ol>
+<li>
+<p><strong>数据存储位置</strong>：ThreadLocal 本身不存储数据，数据实际存放在<strong>当前 Thread 对象的 threadLocals 成员变量</strong>中，该变量类型为 ThreadLocal 内部类<code>ThreadLocalMap</code>。</p>
+</li>
+<li>
+<p><strong>ThreadLocalMap</strong>：类似 HashMap，键为 ThreadLocal 变量，值为 ThreadLocal 设置的变量值，实现一个 ThreadLocal 对应多线程的独立数据存储。</p>
+</li>
+<li>
+<p>**核心方法实现`</p>
+<ul>
+<li><code>set()</code>：获取当前线程→获取线程的 ThreadLocalMap→非空则存入键值对，空则创建 Map 后存入。</li>
+<li><code>get()</code>：获取当前线程的 ThreadLocalMap→非空则查找对应值，无值 / Map 为空则调用<code>initialValue()</code>初始化，再创建 Map 并存入初始值后返回。</li>
+<li><code>remove()</code>：获取当前线程的 ThreadLocalMap，非空则删除当前 ThreadLocal 对应的键值对。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s58">四、内存泄露问题</h2>
+<ol>
+<li><strong>泄露原因</strong>：ThreadLocal 使用完毕若未显式调用<code>remove()</code>，长期运行的线程会持续持有其数据，导致数据无法被垃圾回收。</li>
+<li><strong>典型场景</strong>：Tomcat 部署应用时，若使用<strong>应用共享线程池</strong>，线程池生命周期与 Tomcat 一致，应用热部署 / 热更新不会销毁线程池，未删除的 ThreadLocal 数据会不断累积，最终可能导致 Tomcat 的 JVM PermGen OOM。</li>
+<li><strong>解决方案</strong>：线程使用完 ThreadLocal 对象后，<strong>主动调用 remove ()</strong> 从 ThreadLocalMap 中删除对应数据。</li>
+</ol>
+<h2 id="s78">五、典型应用场景</h2>
+<p>以<code>ReentrantReadWriteLock</code>的底层实现为例：AQS 的 state 变量高 16 位存储读锁总获取次数，无法记录<strong>单个线程的读锁重入次数</strong>，通过 ThreadLocal 存储每个线程的读锁重入次数（HoldCounter），实现线程私有的重入次数统计，保证读锁重入逻辑的正确性。</p>
+<h2 id="s84">六、课后思考题与答疑</h2>
+<ol>
+<li>
+<p><strong>问题</strong>：将 traceId 生成方式改为静态变量 id 自增实现，代码是否线程安全？</p>
+</li>
+<li>
+<p><strong>结论</strong>：<strong>非线程安全</strong>，原因是静态变量 id 为所有线程共享，<code>id++</code>非原子操作，多线程同时执行<code>initialValue()</code>会生成重复 traceId。</p>
+</li>
+<li>
+<p>**解决方案`</p>
+<ul>
+<li>给<code>initialValue()</code>方法添加<code>synchronized</code>关键字，保证同一时间只有一个线程执行。</li>
+<li>使用<code>AtomicInteger</code>替代普通 int，通过其原子自增方法<code>incrementAndGet()</code>实现安全的 id 自增。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s116">七、内存泄漏补充说明 [证据2]</h2>
+<ol>
+<li><strong>Entry 弱引用机制</strong>：ThreadLocalMap 的 Entry 使用弱引用（WeakReference）指向 ThreadLocal 对象，但 Value 值是强引用。当线程结束时，弱引用的 ThreadLocal 会被回收，但其对应的强引用 Value 仍会留在内存中，导致内存泄漏。</li>
+<li><strong>事故案例</strong>：在高频接口中使用 ThreadLocal 缓存用户信息时，未及时调用 remove() 导致老年代内存持续增长，需重启才能释放。</li>
+<li><strong>Tomcat 线程池复用问题 [证据4]</strong>：线程池中的线程被复用时，若前一个请求未清理 ThreadLocal 数据，后续请求可能获取到之前的数据。因此必须在业务逻辑结束时显式调用 remove() 清理数据。</li>
+</ol>
+<div class="next"><a href="n-2a59313cb295c5.html">← 上一篇<b>LOCK</b></a><a href="n-134a6712037d55.html">下一篇 →<b>CopyOnWriteArrayList</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明 [证据2]</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

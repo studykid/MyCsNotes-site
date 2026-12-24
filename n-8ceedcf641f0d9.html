@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>volatile · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 4 分钟</p><h1>volatile</h1><button id="save" data-id="n-8ceedcf641f0d9.html">☆ 收藏</button><pre><code>@Slf4j
+public class Interesting {
+
+    volatile int a = 1;
+    volatile int b = 1;
+
+    public void add() {
+        log.info(&quot;add start&quot;);
+        for (int i = 0; i &lt; 10000; i++) {
+            a++;
+            b++;
+        }
+        log.info(&quot;add done&quot;);
+    }
+
+    public void compare() {
+        log.info(&quot;compare start&quot;);
+        for (int i = 0; i &lt; 10000; i++) {
+            //a始终等于b吗？
+            if (a &lt; b) {
+                log.info(&quot;a:{},b:{},{}&quot;, a, b, a &gt; b);
+            
+            }
+        }
+        log.info(&quot;compare done&quot;);
+    }
+}最后的a&gt;b应该始终是false吗？
+</code></pre>
+<h3 id="s1">为什么 <code>a &gt; b</code> 会变成 true？</h3>
+<p>问题的核心在于：<strong><code>volatile</code> 只能保证可见性，不能保证原子性</strong>。</p>
+<h4 id="s7">1. 读取操作是非原子的</h4>
+<p>在 <code>log.info(&quot;a:{},b:{},{}&quot;, a, b, a &gt; b);</code> 这行代码执行时，Java 需要多次从主内存读取 <code>a</code> 和 <code>b</code> 的值。</p>
+<ul>
+<li>
+<p>第一次读取 <code>a</code> 用于第一个占位符。</p>
+</li>
+<li>
+<p>第二次读取 <code>b</code> 用于第二个占位符。</p>
+</li>
+<li>
+<p>第三次<strong>再次读取 <code>a</code> 和 <code>b</code></strong> 来计算 <code>a &gt; b</code> 的布尔值。</p>
+</li>
+</ul>
+<h4 id="s30">2. 典型的执行时序冲突</h4>
+<p>假设此时 <code>add()</code> 方法正在另一个线程中疯狂执行：</p>
+<ol>
+<li>
+<p><strong>比较阶段</strong>：<code>compare</code> 线程执行 <code>if (a &lt; b)</code>。此时可能 <code>a=100</code>, <code>b=101</code>（因为 <code>add</code> 线程刚执行完 <code>a++</code> 还没执行 <code>b++</code>）。条件成立，进入 <code>if</code> 内部。</p>
+</li>
+<li>
+<p><strong>日志准备阶段</strong>：<code>compare</code> 线程准备打印日志。</p>
+</li>
+<li>
+<p><strong>被插队</strong>：此时 <code>add</code> 线程瞬间执行了多次循环，将 <code>a</code> 加到了 <code>200</code>，<code>b</code> 加到了 <code>200</code>。</p>
+</li>
+<li>
+<p><strong>计算阶段</strong>：<code>compare</code> 线程开始计算最后一个表达式 <code>a &gt; b</code>。它重新读取 <code>a</code> 发现是 <code>200</code>，读取 <code>b</code> 发现是 <code>200</code>。</p>
+</li>
+<li>
+<p><strong>极端情况</strong>：如果 <code>add</code> 线程恰好执行完 <code>a++</code>（a 变成 201）但还没执行 <code>b++</code>（b 还是 200），<code>compare</code> 线程读取到的就会是 <code>a=201, b=200</code>。</p>
+</li>
+</ol>
+<p>此时，<code>a &gt; b</code> 的结果就是 <strong>true</strong>。</p>
+<hr>
+<h3 id="s67">核心知识点拆解</h3>
+<h4 id="s70"><code>volatile</code> 救不了原子性</h4>
+<p><code>volatile</code> 只能确保当一个线程修改了 <code>a</code> 后，其他线程能立即看到最新值。但 <code>a++</code> 本质上是三个指令：<strong>读取 -&gt; 加一 -&gt; 写入</strong>。在多线程环境下，这三个步骤中间随时会被穿插执行。</p>
+<h4 id="s76">变量快照问题</h4>
+<p>你的日志打印并不是对某一时刻 <code>a</code> 和 <code>b</code> 状态的“快照”。在多参数的 <code>log.info</code> 中，每个参数的求值是有先后顺序的。在这个极短的时间差内，另一个线程可能已经改变了这些变量成百上千次。</p>
+<hr>
+<h3 id="s83">如何观察到这个现象？</h3>
+<p>如果你直接运行可能很难触发，因为执行太快了。你可以尝试：</p>
+<ol>
+<li>
+<p>在 <code>if (a &lt; b)</code> 后面加一个微小的延迟 <code>Thread.yield()</code>。</p>
+</li>
+<li>
+<p>增加 <code>add</code> 线程的循环次数。</p>
+</li>
+<li>
+<p>在高负载的多核 CPU 上运行。</p>
+</li>
+</ol>
+<h3 id="s106">总结</h3>
+<p>在并发编程中，<strong>“先检查再执行” (Check-Then-Act)</strong> 如果没有同步锁（synchronized）或显式的原子类（AtomicInteger）保护，其状态在检查完的一瞬间就可能已经失效了。</p>
+<div class="next"><a href="n-b65b4ff38a6fa8.html">← 上一篇<b>synchronized</b></a><a href="n-2b3dffac4bfeab.html">下一篇 →<b>临界区</b></a></div></article><aside><strong>本篇目录</strong><a href="#s1">为什么 `a &gt; b` 会变成 true？</a><a href="#s67">核心知识点拆解</a><a href="#s83">如何观察到这个现象？</a><a href="#s106">总结</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

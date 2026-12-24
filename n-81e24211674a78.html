@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>观测性与反馈 (Observability) 1 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">进阶专题　/　前端项目　·　约 1 分钟</p><h1>观测性与反馈 (Observability) 1</h1><button id="save" data-id="n-81e24211674a78.html">☆ 收藏</button><p>这是程序在生产环境的“生命体征检测”。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>指标 (Metrics)、日志 (Logs)、追踪 (Tracing)</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>全链路追踪</strong>：在分布式系统中，如何通过一个 <code>trace_id</code> 串联起跨越几十个微服务的请求路径。</li>
+<li><strong>监控告警</strong>：理解“黄金指标”（延迟、流量、错误、饱和度）。</li>
+</ul>
+</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li><strong>设计模式关联</strong>：
+<ul>
+<li>观察者模式通过被观察者与观察者的依赖关系实现状态同步，适用于需要实时反馈的场景 [证据1]</li>
+<li>中介模式通过引入中间层简化复杂交互，可对比观察者模式的单向通信特性 [证据1]</li>
+<li>Java标准库中Observer/Observable的实现细节：
+<ul>
+<li>被观察者(Observable)维护changed状态变量，通过notifyObservers()触发更新 [证据5]</li>
+<li>观察者(Observer)接口定义update()方法，实现具体观察逻辑 [证据2]</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-c2c7472f173c2d.html">← 上一篇<b>环境一致性与隔离 (Environment &amp; Isolation) 1</b></a><a href="n-894403fa1666cd.html">下一篇 →<b>应对变化的“金科玉律” (Core Principles)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

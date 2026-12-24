@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>spring的生命周期 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　面试　·　约 2 分钟</p><h1>spring的生命周期</h1><button id="save" data-id="n-4d9dd152968b25.html">☆ 收藏</button><h2 id="s0">核心阶段</h2>
+<ul>
+<li><strong>创建阶段</strong>：通过反射动态生成对象，调用构造函数完成实例化 [证据1]</li>
+<li><strong>初始化阶段</strong>：包含三个细化步骤：
+<ol>
+<li>初始化前置操作（BeanPostProcessor.postProcessBeforeInitialization）[证据2]</li>
+<li>核心初始化（执行自定义init-method或@Bean注解方法）[证据3]</li>
+<li>初始化后置操作（BeanPostProcessor.postProcessAfterInitialization）[证据4]</li>
+</ol>
+</li>
+<li><strong>销毁阶段</strong>：通过destroy-method指定的销毁逻辑 [证据1]</li>
+</ul>
+<h2 id="s37">扩展机制</h2>
+<ul>
+<li><strong>模板模式应用</strong>：Spring通过抽象类定义骨架逻辑，子类实现具体步骤 [证据1]</li>
+<li><strong>生命周期回调</strong>：
+<ul>
+<li>构造函数 -&gt; 依赖注入 -&gt; init-method（按顺序执行）[证据5]</li>
+<li>BeanPostProcessor提供前后置扩展点（如AOP、事务管理等）[证据2]</li>
+</ul>
+</li>
+</ul>
+<h2 id="s64">设计模式关联</h2>
+<ul>
+<li><strong>骨架抽象类+模板方法</strong>：Tomcat/Jetty组件设计与Spring生命周期管理共用该模式 [证据1]</li>
+<li><strong>事件驱动机制</strong>：组件状态变化触发子组件事件（如Host启动触发Web应用加载）[证据3]</li>
+</ul>
+<p>【证据补充】</p>
+<ol>
+<li>BeanPostProcessor接口定义及调用流程 [证据4]</li>
+<li>初始化方法配置示例（XML中init-method属性）[证据3]</li>
+</ol>
+<div class="next"><a href="n-edbd2f75a53cae.html">← 上一篇<b>kafka的配置</b></a><a href="n-d0abf6783a8ea7.html">下一篇 →<b>三次握手与四次挥手</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">核心阶段</a><a href="#s37">扩展机制</a><a href="#s64">设计模式关联</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

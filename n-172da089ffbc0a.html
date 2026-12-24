@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java序列化漏洞 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 3 分钟</p><h1>Java序列化漏洞</h1><button id="save" data-id="n-172da089ffbc0a.html">☆ 收藏</button><p><strong>Java 序列化漏洞 = 攻击者构造恶意的二进制字节流 → 传给你的服务器 → 服务器执行 Java 原生反序列化 → 自动执行恶意代码（删库、挖矿、控制服务器）</strong></p>
+<p>它是 Java 后端<strong>最危险、最常见的高危漏洞之一</strong>。</p>
+<hr>
+<h1 id="s7">二、核心原理（新手秒懂）</h1>
+<p>我们之前学过：</p>
+<ol>
+<li><strong>序列化</strong>：对象 → 字节流</li>
+<li><strong>反序列化</strong>：字节流 → 对象</li>
+</ol>
+<p><strong>漏洞的根源：</strong>
+Java 原生反序列化机制 <strong>完全信任输入的字节流</strong>，<strong>不做任何安全检查</strong>。</p>
+<p>并且：</p>
+<blockquote>
+<p><strong>反序列化的过程中，会自动执行类里的 <code>readObject()</code> 等方法</strong></p>
+</blockquote>
+<p>如果攻击者构造一个<strong>包含恶意代码的字节流</strong>，你的服务器一旦调用：</p>
+<p>java</p>
+<p>运行</p>
+<pre><code>objectInputStream.readObject(); // 反序列化
+</code></pre>
+<p>✅ 正常情况：还原对象
+❌ 恶意情况：<strong>直接执行攻击者写的命令</strong></p>
+<hr>
+<h1 id="s50">三、漏洞为什么能触发？（3 个必要条件）</h1>
+<p>你的代码必须<strong>同时满足</strong>这 3 点，才会出现序列化漏洞：</p>
+<ol>
+<li><strong>使用了 Java 原生反序列化</strong>（<code>ObjectInputStream.readObject()</code>）</li>
+<li><strong>接收外部不可信的字节流</strong>（用户上传、网络传输、Redis 读取）</li>
+<li><strong>项目依赖了带 &quot;利用链&quot; 的库</strong>（如老版 CommonsCollections、Spring、Log4j）</li>
+</ol>
+<p>只要缺一个，就不会触发！</p>
+<hr>
+<h1 id="s77">四、攻击示例及风险</h1>
+<p>2015 年 FoxGlove Security 安全团队的 breenmachine 发布过一篇长博客，主要内容是：通过 Apache Commons Collections，Java 反序列化漏洞可以实现攻击。一度横扫了 WebLogic、WebSphere、JBoss、Jenkins、OpenNMS 的最新版，各大 Java Web Server 分纷纷躺枪 [证据2]。</p>
+<p>攻击原理就是：Apache Commons Collections 允许链式的任意的类函数反射调用，攻击者通过&quot;实现了 Java 序列化协议&quot;的端口，把攻击代码上传到服务器上，再由 Apache Commons Collections 里的 TransformedMap 来执行 [证据5]。</p>
+<p>此外，反序列化过程中可能引发栈溢出异常。例如循环对象链会导致 hashCode 方法被调用次数呈次方爆发式增长，从而触发栈溢出 [证据3]。</p>
+<hr>
+<h1 id="s90">五、替代方案建议</h1>
+<p>SpringCloud 用的是 Json 序列化，Dubbo 虽然兼容了 Java 序列化，但默认使用的是 Hessian 序列化。这是为什么呢？因为 JSON/Hessian 等协议通过制定数据结构限制实例化范围，避免反序列化创建不确定的实例 [证据4]。</p>
+<p>如今 Protobuf 等新型序列化协议因设计简单且安全，已广泛用于替代 Java 原生序列化 [证据5]。</p>
+<div class="next"><a href="n-3f2afefa8d7ace.html">← 上一篇<b>Java对象</b></a><a href="n-819628f7a4837d.html">下一篇 →<b>Java的序列化</b></a></div></article><aside><strong>本篇目录</strong><a href="#s7">二、核心原理（新手秒懂）</a><a href="#s50">三、漏洞为什么能触发？（3 个必要条件）</a><a href="#s77">四、攻击示例及风险</a><a href="#s90">五、替代方案建议</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

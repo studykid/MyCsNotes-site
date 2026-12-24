@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cover-view原生视图容器 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>cover-view原生视图容器</h1><button id="save" data-id="n-52c587ba9c2b43.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 034 节 ｜ 时长：00:04:41</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>CoverView和CoverImage是小程序中用于覆盖在原生组件上进行操作的原生视图容器组件。</p>
+<ul>
+<li>小程序提供了CoverView和CoverImage两个原生组件，用于覆盖在原生组件上进行操作。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>CoverView和CoverImage组件</strong>（00:00:00 - 00:04:34）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">CoverView和CoverImage组件</h3>
+<p>小程序提供了CoverView和CoverImage两个原生组件，用于覆盖在原生组件上进行操作。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">CoverView和CoverImage组件</h3>
+<ul>
+<li>CoverView是覆盖在原生组件上的文本视图</li>
+<li>CoverImage是覆盖在原生组件上的图片视图</li>
+<li>CoverView只能嵌套CoverView和CoverImage</li>
+<li>CoverImage通过src属性引入图片，支持网络地址和临时路径，不支持base64格式</li>
+<li>CoverView在CSS样式上限制较多，1.9.90版本后支持overflow screw属性，但安卓不支持水平滚动</li>
+<li>CoverView和CoverImage用于在原生组件上控制表现</li>
+</ul>
+<h2 id="s75">代码及关键配置</h2>
+<h3 id="s78">CoverView和CoverImage组件</h3>
+<pre><code>&lt;video src=&quot;...&quot; id=&quot;myvideo&quot;&gt;
+</code></pre>
+<h3 id="s82">CoverView和CoverImage组件</h3>
+<pre><code>&lt;coverview class=&quot;Play&quot; bindtap=&quot;Play&quot;&gt;
+</code></pre>
+<h3 id="s86">CoverView和CoverImage组件</h3>
+<pre><code>&lt;coverimage src=&quot;...&quot;&gt;
+</code></pre>
+<h3 id="s90">CoverView和CoverImage组件</h3>
+<pre><code>VX.CreateVideoContext('myvideo')
+</code></pre>
+<h2 id="s94">技术细节和注意事项</h2>
+<ul>
+<li>CoverView在安卓上不支持水平滚动</li>
+<li>CoverView不支持base64格式图片</li>
+<li>CoverView的overflow screw属性在1.9.90版本后才支持</li>
+</ul>
+<h2 id="s114">本节知识点总结</h2>
+<ul>
+<li>CoverView是覆盖在原生组件上的文本视图，CoverImage是覆盖在原生组件上的图片视图。</li>
+<li>CoverView只能嵌套CoverView和CoverImage，CoverImage通过src属性引入图片，支持网络地址和临时路径，不支持base64格式。</li>
+<li>CoverView在CSS样式上限制较多，1.9.90版本后支持overflow screw属性，但安卓不支持水平滚动。</li>
+<li>CoverView和CoverImage用于在原生组件上控制表现。</li>
+</ul>
+<h2 id="s139">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 034 节（lesson_034）</li>
+<li>视频时间：00:00:00 - 00:04:41</li>
+</ul>
+<div class="next"><a href="n-edc7877f9b21bd.html">← 上一篇<b>movable-view移动缩放容器</b></a><a href="n-ddcea5eb03fac2.html">下一篇 →<b>微信小程序基础内容组件之icon</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">CoverView和CoverImage组件</a><a href="#s37">技术实现过程</a><a href="#s40">CoverView和CoverImage组件</a><a href="#s75">代码及关键配置</a><a href="#s78">CoverView和CoverImage组件</a><a href="#s82">CoverView和CoverImage组件</a><a href="#s86">CoverView和CoverImage组件</a><a href="#s90">CoverView和CoverImage组件</a><a href="#s94">技术细节和注意事项</a><a href="#s114">本节知识点总结</a><a href="#s139">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

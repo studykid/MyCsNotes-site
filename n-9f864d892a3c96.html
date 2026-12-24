@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集群身份认证与用户鉴权 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 5 分钟</p><h1>集群身份认证与用户鉴权</h1><button id="save" data-id="n-9f864d892a3c96.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 056 节 ｜ 时长：00:11:35</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了Elasticsearch的安全机制，包括身份认证、权限管理、数据加密和审计日志，以及实现安全需求的几种方式。</p>
+<ul>
+<li>讲解了Elasticsearch中安全机制的重要性，包括身份认证、权限管理、数据加密和审计日志。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch安全机制</strong>（00:00:00 - 00:11:27）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch安全机制</h3>
+<p>讲解了Elasticsearch中安全机制的重要性，包括身份认证、权限管理、数据加密和审计日志。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch安全机制</h3>
+<ul>
+<li>Elasticsearch默认未开启安全功能，导致用户敏感信息泄露</li>
+<li>需要提供身份认证机制来验证用户合法性</li>
+<li>需判断用户是否有权限访问相应索引</li>
+<li>需确保数据在传输过程中加密</li>
+<li>需有审计日志机制记录集群操作</li>
+<li>可通过反向代理或社区安全插件实现基本安全需求</li>
+<li>从ES7.0开始，Security功能被纳入基本版本</li>
+<li>Authentication分为用户名密码和密钥/票据两种方式</li>
+<li>REMS是Elasticsearch的认证服务，有免费和收费版本</li>
+<li>RBAC（基于角色的访问控制）用于管理用户权限</li>
+<li>Elasticsearch内置了一些用户和角色，如Elastic用户和Kibana用户</li>
+<li>可通过Security API创建用户和角色</li>
+<li>在elasticsearch.yaml中启用XPack安全功能</li>
+<li>使用elasticsearch-password-interactive命令设置用户密码</li>
+<li>Kibana配置中设置elasticsearch.username和elasticsearch.password</li>
+<li>创建角色并分配权限，如读取订单数据的权限</li>
+<li>通过创建测试用户并赋予特定权限进行演示</li>
+<li>演示了用户权限不足时会触发安全异常</li>
+</ul>
+<h2 id="s135">代码及关键配置</h2>
+<h3 id="s138">Elasticsearch安全机制</h3>
+<pre><code>elasticsearch setpassword interactive
+</code></pre>
+<h3 id="s142">Elasticsearch安全机制</h3>
+<pre><code>elasticsearch-password-interactive
+</code></pre>
+<h3 id="s146">Elasticsearch安全机制</h3>
+<pre><code>elasticsearch.yaml
+</code></pre>
+<h3 id="s150">Elasticsearch安全机制</h3>
+<pre><code>elasticsearch.username
+</code></pre>
+<h3 id="s154">Elasticsearch安全机制</h3>
+<pre><code>elasticsearch.password
+</code></pre>
+<h3 id="s158">Elasticsearch安全机制（配置）</h3>
+<pre><code>xpacsecurity.enabled=true
+</code></pre>
+<h3 id="s162">Elasticsearch安全机制（配置）</h3>
+<pre><code>elasticsearch.username
+</code></pre>
+<h3 id="s166">Elasticsearch安全机制（配置）</h3>
+<pre><code>elasticsearch.password
+</code></pre>
+<h2 id="s170">技术细节和注意事项</h2>
+<ul>
+<li>默认安装时未提供安全保护</li>
+<li>配置server.host为0.0.0.0可能导致安全漏洞</li>
+<li>部分高级功能需要付费</li>
+<li>权限管理需合理分配角色和权限</li>
+<li>需确保数据传输加密</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+<li>XPEC.SecurityEnable</li>
+<li>XPAC</li>
+</ul>
+</blockquote>
+<h2 id="s222">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch默认未开启安全功能，可能导致用户敏感信息泄露</li>
+<li>需要提供身份认证机制来验证用户合法性</li>
+<li>需判断用户是否有权限访问相应索引</li>
+<li>需确保数据在传输过程中加密</li>
+<li>需有审计日志机制记录集群操作</li>
+<li>可通过反向代理或社区安全插件实现基本安全需求</li>
+</ul>
+<h2 id="s257">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 056 节（lesson_056）</li>
+<li>视频时间：00:00:00 - 00:11:35</li>
+</ul>
+<div class="next"><a href="n-cfb6d428ac0f73.html">← 上一篇<b>第二部分总结回顾</b></a><a href="n-90a297312f91d5.html">下一篇 →<b>集群内部安全通信</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch安全机制</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch安全机制</a><a href="#s135">代码及关键配置</a><a href="#s138">Elasticsearch安全机制</a><a href="#s142">Elasticsearch安全机制</a><a href="#s146">Elasticsearch安全机制</a><a href="#s150">Elasticsearch安全机制</a><a href="#s154">Elasticsearch安全机制</a><a href="#s158">Elasticsearch安全机制（配置）</a><a href="#s162">Elasticsearch安全机制（配置）</a><a href="#s166">Elasticsearch安全机制（配置）</a><a href="#s170">技术细节和注意事项</a><a href="#s222">本节知识点总结</a><a href="#s257">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

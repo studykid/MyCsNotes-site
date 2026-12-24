@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序开放功能之微信支付 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 8 分钟</p><h1>微信小程序开放功能之微信支付</h1><button id="save" data-id="n-88dd0c00dc6b05.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 079 节 ｜ 时长：00:15:15</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节详细介绍了微信小程序开放功能中的微信支付，包括开通条件、配置要求、支付流程、API参数、返回结果、签名算法及回调函数。</p>
+<ul>
+<li>在小程序管理后台开通微信支付功能需要满足一定条件，如微信认证。个人主体类型无法开通微信支付。开通方式包括申请新商户号或绑定已有商户号。</li>
+<li>配置微信支付需要设置密钥、证书，并确保外部代理服务器开通HTTPS服务。配置文件中包含SSL监听端口、证书、私钥、超时时间、加密协议和算法等参数。</li>
+<li>用户触发支付行为后，小程序向服务端发起下单请求，服务端生成商户订单并调用微信支付统一下单API生成预支付交易单。支付凭证通过统一下单API获取。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>微信支付功能开通</strong>（00:00:00 - 00:12:20）</li>
+<li><strong>微信支付配置</strong>（00:02:06 - 00:03:51）</li>
+<li><strong>微信支付流程</strong>（00:03:54 - 00:12:15）</li>
+<li><strong>统一下单API参数</strong>（00:05:17 - 00:10:06）</li>
+<li><strong>统一下单API返回结果</strong>（00:10:14 - 00:12:20）</li>
+<li><strong>签名参数与算法</strong>（00:12:15 - 00:14:00）</li>
+<li><strong>小程序支付回调函数</strong>（00:14:00 - 00:14:54）</li>
+</ul>
+<h2 id="s68">原理解释</h2>
+<h3 id="s71">微信支付功能开通</h3>
+<p>在小程序管理后台开通微信支付功能需要满足一定条件，如微信认证。个人主体类型无法开通微信支付。开通方式包括申请新商户号或绑定已有商户号。</p>
+<h3 id="s77">微信支付配置</h3>
+<p>配置微信支付需要设置密钥、证书，并确保外部代理服务器开通HTTPS服务。配置文件中包含SSL监听端口、证书、私钥、超时时间、加密协议和算法等参数。</p>
+<h3 id="s83">微信支付流程</h3>
+<p>用户触发支付行为后，小程序向服务端发起下单请求，服务端生成商户订单并调用微信支付统一下单API生成预支付交易单。支付凭证通过统一下单API获取。</p>
+<h3 id="s89">统一下单API参数</h3>
+<p>统一下单API需要传入多个参数，包括小程序ID、商户号、随机字符、签名、商品描述、订单号、支付金额、用户IP、时间范围、优惠标记、回调地址、交易类型、商品ID、支付限制、OpenID等。</p>
+<h3 id="s95">统一下单API返回结果</h3>
+<p>统一下单API返回结果包含Return Code和Result Code，分别表示通信标识和交易标识。成功时返回PrepayID、TradeTab、Codeurl等字段。</p>
+<h3 id="s101">签名参数与算法</h3>
+<p>讲解了微信支付签名所需的五个参数字段及其生成方式，以及签名算法的选择。</p>
+<h3 id="s107">小程序支付回调函数</h3>
+<p>讲解了小程序端调用微信request payment API时的参数字段及回调函数。</p>
+<h2 id="s113">技术实现过程</h2>
+<h3 id="s116">微信支付功能开通</h3>
+<ul>
+<li>个人主体类型无法开通微信支付</li>
+<li>开通微信支付需要微信认证</li>
+<li>开通方式包括申请新商户号或绑定已有商户号</li>
+</ul>
+<h3 id="s136">微信支付配置</h3>
+<ul>
+<li>需要设置32位密钥用于微信支付接口加密</li>
+<li>需下载并部署商户证书到外部代理服务器</li>
+<li>外部代理服务器需开通HTTPS服务</li>
+<li>配置文件包含SSL监听端口、证书、私钥、超时时间、加密协议和算法等参数</li>
+</ul>
+<h3 id="s161">微信支付流程</h3>
+<ul>
+<li>用户触发支付行为并传递给小程序</li>
+<li>小程序向服务端发起下单请求</li>
+<li>服务端生成商户订单并调用微信支付统一下单API</li>
+<li>统一下单API生成预支付交易单</li>
+<li>支付凭证通过统一下单API获取</li>
+<li>Error Code字段表示预支付交易失败时返回的错误码</li>
+<li>Description字段表示预支付交易失败时返回的信息描述</li>
+<li>服务端调用微信支付统一下单接口成功后返回Prepay ID</li>
+<li>Prepay ID是商户系统预支付交易单的标识</li>
+<li>服务端组合参数进行再次签名后下发给微信小程序</li>
+<li>小程序通过调用微信request payment API发起支付操作</li>
+<li>调用request payment API前需对五个参数字段进行组合签名</li>
+</ul>
+<h3 id="s226">统一下单API参数</h3>
+<ul>
+<li>需要传入小程序ID、商户号、随机字符、签名</li>
+<li>商品描述、订单号、支付金额、用户IP、时间范围、优惠标记、回调地址</li>
+<li>交易类型、商品ID、支付限制、OpenID等参数</li>
+</ul>
+<h3 id="s246">统一下单API返回结果</h3>
+<ul>
+<li>Return Code表示通信标识，Result Code表示交易标识</li>
+<li>成功时返回PrepayID、TradeTab、Codeurl等字段</li>
+<li>PrepayID用于后续接口调用，有效期为两小时</li>
+</ul>
+<h3 id="s266">签名参数与算法</h3>
+<ul>
+<li>签名参数包括APPID、Time Stamp、NonStream、Package、Sign Type</li>
+<li>Time Stamp由服务端语言的时间函数生成</li>
+<li>NonStream是统一下单接口返回的随机字符串</li>
+<li>Package是统一下单接口返回的Prepay ID</li>
+<li>Sign Type是组合签名的类型，支持MD5和HMAC算法</li>
+<li>MD5签名方式将参数包裹成键值对并进行MD5算法签名</li>
+<li>生成的PaySign字符串随参数下发给小程序</li>
+</ul>
+<h3 id="s306">小程序支付回调函数</h3>
+<ul>
+<li>小程序端需要调用微信request payment API发起支付</li>
+<li>参数字段包括timestamp、nonstream、package、signtype、paysign</li>
+<li>回调函数包括success、fail、complete</li>
+<li>success回调函数在微信支付接口调用成功时触发</li>
+<li>fail回调函数在微信支付接口调用失败时触发</li>
+<li>complete回调函数在微信支付接口调用完成时触发</li>
+</ul>
+<h2 id="s341">代码及关键配置</h2>
+<h3 id="s344">微信支付配置（配置）</h3>
+<pre><code>SSL监听端口
+</code></pre>
+<h3 id="s348">微信支付配置（配置）</h3>
+<pre><code>ServerName
+</code></pre>
+<h3 id="s352">微信支付配置（配置）</h3>
+<pre><code>SSL-On
+</code></pre>
+<h3 id="s356">微信支付配置（配置）</h3>
+<pre><code>SSL Certificate
+</code></pre>
+<h3 id="s360">微信支付配置（配置）</h3>
+<pre><code>SSL Certificate Key
+</code></pre>
+<h3 id="s364">微信支付配置（配置）</h3>
+<pre><code>SSL Session Timeout
+</code></pre>
+<h3 id="s368">微信支付配置（配置）</h3>
+<pre><code>SSL Protocols
+</code></pre>
+<h3 id="s372">微信支付配置（配置）</h3>
+<pre><code>SSL Cypress
+</code></pre>
+<h3 id="s376">微信支付配置（配置）</h3>
+<pre><code>SSL Session Cache
+</code></pre>
+<h3 id="s380">微信支付配置（配置）</h3>
+<pre><code>SSL Preferred Server Cypress On
+</code></pre>
+<h3 id="s384">微信支付配置（配置）</h3>
+<pre><code>location
+</code></pre>
+<h2 id="s388">技术细节和注意事项</h2>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Ingex外部代理服务器</li>
+<li>Injix Web代理服务器</li>
+<li>Injix Web Daddy服务器</li>
+</ul>
+</blockquote>
+<h2 id="s413">本节知识点总结</h2>
+<ul>
+<li>个人主体类型无法开通微信支付</li>
+<li>开通微信支付需要微信认证，方式包括申请新商户号或绑定已有商户号</li>
+<li>配置微信支付需要设置32位密钥、部署商户证书到外部代理服务器并确保HTTPS服务</li>
+<li>统一下单API生成预支付交易单，支付凭证通过该API获取</li>
+<li>签名参数包括APPID、Time Stamp、NonStream、Package、Sign Type，支持MD5和HMAC算法</li>
+<li>小程序端调用微信request payment API发起支付，回调函数包括success、fail、complete</li>
+</ul>
+<h2 id="s448">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 079 节（lesson_079）</li>
+<li>视频时间：00:00:00 - 00:15:15</li>
+</ul>
+<div class="next"><a href="n-cb00166de0f58d.html">← 上一篇<b>微信小程序开放功能之登录授权</b></a><a href="n-696ba75b292e54.html">下一篇 →<b>微信小程序开放功能之模板消息</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s68">原理解释</a><a href="#s71">微信支付功能开通</a><a href="#s77">微信支付配置</a><a href="#s83">微信支付流程</a><a href="#s89">统一下单API参数</a><a href="#s95">统一下单API返回结果</a><a href="#s101">签名参数与算法</a><a href="#s107">小程序支付回调函数</a><a href="#s113">技术实现过程</a><a href="#s116">微信支付功能开通</a><a href="#s136">微信支付配置</a><a href="#s161">微信支付流程</a><a href="#s226">统一下单API参数</a><a href="#s246">统一下单API返回结果</a><a href="#s266">签名参数与算法</a><a href="#s306">小程序支付回调函数</a><a href="#s341">代码及关键配置</a><a href="#s344">微信支付配置（配置）</a><a href="#s348">微信支付配置（配置）</a><a href="#s352">微信支付配置（配置）</a><a href="#s356">微信支付配置（配置）</a><a href="#s360">微信支付配置（配置）</a><a href="#s364">微信支付配置（配置）</a><a href="#s368">微信支付配置（配置）</a><a href="#s372">微信支付配置（配置）</a><a href="#s376">微信支付配置（配置）</a><a href="#s380">微信支付配置（配置）</a><a href="#s384">微信支付配置（配置）</a><a href="#s388">技术细节和注意事项</a><a href="#s413">本节知识点总结</a><a href="#s448">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集群内部安全通信 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>集群内部安全通信</h1><button id="save" data-id="n-90a297312f91d5.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 057 节 ｜ 时长：00:06:09</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Elasticsearch集群内部通信安全涉及加密传输、证书验证及不同环境下的验证级别配置。</p>
+<ul>
+<li>讲解了Elasticsearch集群内部通信安全问题，强调需要对节点间数据传输进行加密以防止数据泄露。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch集群内部通信安全</strong>（00:00:00 - 00:06:33）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch集群内部通信安全</h3>
+<p>讲解了Elasticsearch集群内部通信安全问题，强调需要对节点间数据传输进行加密以防止数据泄露。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch集群内部通信安全</h3>
+<ul>
+<li>Elasticsearch集群内部通过9300端口进行数据传输</li>
+<li>未加密的数据传输可能导致敏感信息泄露</li>
+<li>使用TLS加密节点间通信</li>
+<li>通过CA证书为每个节点签发证书</li>
+<li>证书验证方式分为三种级别：证书要求、hostname/IP验证、无验证</li>
+<li>在开发环境中使用无验证方式用于问题诊断</li>
+<li>通过elasticsearch工具创建CA证书并签发节点证书</li>
+<li>配置elasticsearch.yaml文件启用TLS加密</li>
+<li>未正确配置证书会导致节点无法加入集群</li>
+</ul>
+<h2 id="s90">代码及关键配置</h2>
+<h3 id="s93">Elasticsearch集群内部通信安全</h3>
+<pre><code>elasticsearch
+</code></pre>
+<h3 id="s97">Elasticsearch集群内部通信安全</h3>
+<pre><code>search.utl
+</code></pre>
+<h3 id="s101">Elasticsearch集群内部通信安全</h3>
+<pre><code>sert
+</code></pre>
+<h3 id="s105">Elasticsearch集群内部通信安全</h3>
+<pre><code>elasticsearch.yaml
+</code></pre>
+<h3 id="s109">Elasticsearch集群内部通信安全（配置）</h3>
+<pre><code>elasticsearch.yaml
+</code></pre>
+<h2 id="s113">技术细节和注意事项</h2>
+<ul>
+<li>未正确配置证书会导致节点无法加入集群</li>
+<li>开发环境中使用无验证方式用于问题诊断</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>TIS</li>
+</ul>
+</blockquote>
+<h2 id="s140">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch集群内部通过9300端口进行数据传输</li>
+<li>未加密的数据传输可能导致敏感信息泄露</li>
+<li>使用TLS加密节点间通信以防止数据泄露</li>
+<li>通过CA证书为每个节点签发证书以确保身份验证</li>
+<li>证书验证方式分为三种级别：证书要求、hostname/IP验证、无验证</li>
+<li>在开发环境中使用无验证方式用于问题诊断</li>
+</ul>
+<h2 id="s175">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 057 节（lesson_057）</li>
+<li>视频时间：00:00:00 - 00:06:09</li>
+</ul>
+<div class="next"><a href="n-9f864d892a3c96.html">← 上一篇<b>集群身份认证与用户鉴权</b></a><a href="n-2a1b16c9810d51.html">下一篇 →<b>集群与外部间的安全通信</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch集群内部通信安全</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch集群内部通信安全</a><a href="#s90">代码及关键配置</a><a href="#s93">Elasticsearch集群内部通信安全</a><a href="#s97">Elasticsearch集群内部通信安全</a><a href="#s101">Elasticsearch集群内部通信安全</a><a href="#s105">Elasticsearch集群内部通信安全</a><a href="#s109">Elasticsearch集群内部通信安全（配置）</a><a href="#s113">技术细节和注意事项</a><a href="#s140">本节知识点总结</a><a href="#s175">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

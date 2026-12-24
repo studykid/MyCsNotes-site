@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线程池的参数和作用 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 3 分钟</p><h1>线程池的参数和作用</h1><button id="save" data-id="n-c70fbcbcc0f9d3.html">☆ 收藏</button><p>我给你用<strong>最清晰、最实用、面试必问</strong>的方式，总结 <strong>ThreadPoolExecutor 7 大参数 + 每个参数的作用</strong>。</p>
+<hr>
+<h1 id="s4">ThreadPoolExecutor 核心参数 &amp; 作用</h1>
+<pre><code class="language-java">new ThreadPoolExecutor(
+    int corePoolSize,
+    int maximumPoolSize,
+    long keepAliveTime,
+    TimeUnit unit,
+    BlockingQueue&lt;Runnable&gt; workQueue,
+    ThreadFactory threadFactory,
+    RejectedExecutionHandler handler
+)
+</code></pre>
+<h2 id="s8">1. corePoolSize —— 核心线程数</h2>
+<ul>
+<li>作用：<strong>常驻线程数</strong>，即使空闲也不会被回收（默认）。</li>
+<li>特点：
+<ul>
+<li>懒加载：来任务才创建</li>
+<li>一直存活，除非开启 <code>allowCoreThreadTimeOut(true)</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="s35">2. maximumPoolSize —— 最大线程数</h2>
+<ul>
+<li>作用：线程池<strong>最多能创建多少线程</strong>。</li>
+<li>时机：<strong>队列满了之后</strong>，才会继续创建线程直到此值。</li>
+</ul>
+<h2 id="s50">3. keepAliveTime —— 空闲线程存活时间</h2>
+<ul>
+<li>作用：超过 core 数量的<strong>非核心线程</strong>，空闲多久会被回收。</li>
+</ul>
+<h2 id="s60">4. unit —— 时间单位</h2>
+<ul>
+<li>秒、毫秒等，配合 keepAliveTime 使用。</li>
+</ul>
+<h2 id="s70">5. workQueue —— 任务队列</h2>
+<p>作用：<strong>核心线程满了，任务先放这里排队</strong>。
+常用：</p>
+<ul>
+<li><strong>ArrayBlockingQueue</strong>：有界队列，稳定安全（推荐生产用）</li>
+<li>LinkedBlockingQueue：无界队列，容易OOM</li>
+<li>SynchronousQueue：不存任务，直接交给线程</li>
+</ul>
+<h2 id="s93">6. threadFactory —— 线程工厂</h2>
+<ul>
+<li>作用：<strong>自定义线程名、优先级、守护线程</strong>。</li>
+<li>好处：出问题时能快速定位是哪个线程池。</li>
+</ul>
+<h2 id="s108">7. handler —— 拒绝策略</h2>
+<p>任务达到 <strong>最大线程 + 队列满</strong> 时触发。
+4 种内置策略：</p>
+<ol>
+<li><strong>AbortPolicy（默认）</strong>：直接抛异常</li>
+<li>CallerRunsPolicy：让提交任务的线程自己执行</li>
+<li>DiscardPolicy：直接丢掉任务</li>
+<li>DiscardOldestPolicy：丢掉队列最老任务，再尝试提交</li>
+</ol>
+<hr>
+<h1 id="s137">一句话记住执行流程（非常重要）</h1>
+<ol>
+<li>任务进来 → 小于 core → <strong>新建核心线程</strong></li>
+<li>核心满 → <strong>放入队列</strong></li>
+<li>队列满 → <strong>新建非核心线程</strong>，直到 max</li>
+<li>达到 max + 队列满 → <strong>执行拒绝策略</strong></li>
+</ol>
+<hr>
+<h1 id="s163">最简单记忆口诀</h1>
+<p><strong>核心先上，队列再排，满了扩容，爆了拒绝。</strong></p>
+<hr>
+<div class="next"><a href="n-2f23c70b74b17a.html">← 上一篇<b>线程池</b></a><a href="n-6e9368d205a7d7.html">下一篇 →<b>读写锁</b></a></div></article><aside><strong>本篇目录</strong><a href="#s4">ThreadPoolExecutor 核心参数 &amp; 作用</a><a href="#s8">1. corePoolSize —— 核心线程数</a><a href="#s35">2. maximumPoolSize —— 最大线程数</a><a href="#s50">3. keepAliveTime —— 空闲线程存活时间</a><a href="#s60">4. unit —— 时间单位</a><a href="#s70">5. workQueue —— 任务队列</a><a href="#s93">6. threadFactory —— 线程工厂</a><a href="#s108">7. handler —— 拒绝策略</a><a href="#s137">一句话记住执行流程（非常重要）</a><a href="#s163">最简单记忆口诀</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

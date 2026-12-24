@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>性能优化 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JVM实战　·　约 4 分钟</p><h1>性能优化</h1><button id="save" data-id="n-12eeee997d4179.html">☆ 收藏</button><h2 id="s0">一、JVM 性能核心评估指标</h2>
+<p>应用层直接关注<strong>GC 频率</strong>和<strong>GC 时间</strong>，其由 JVM 内部 4 个关键指标综合决定：</p>
+<ol>
+<li>年轻代中对象的增长速率</li>
+<li>每次 YoungGC 后存活对象大小</li>
+<li>每次 YoungGC 后进入老年代的对象大小</li>
+<li>老年代对象的增长速率</li>
+</ol>
+<h2 id="s28">二、常用 JVM 参数设置</h2>
+<p>JVM 参数分标准参数（- 开头）、X 参数（-X 开头）、XX 参数（-XX 开头），稳定性依次降低，多数参数默认值即可满足需求，常用参数集中在内存分配和垃圾回收器设置，核心如下：</p>
+<ol>
+<li><strong>堆大小</strong>：-Xms（初始）、-Xmx（最大），通常设为相同值避免性能损耗</li>
+<li><strong>年轻代 / 老年代</strong>：-Xmn、-XX:NewSize/MaxNewSize 设置年轻代，-XX:NewRatio 设置年轻代与老年代比值，老年代大小 = 堆大小 - 年轻代大小</li>
+<li><strong>永久代 / 元空间</strong>：Java1.7 及以前用 - XX:PermSize/MaxPermSize，Java1.8 及以后用 - XX:MetaspaceSize/MaxMetaspaceSize</li>
+<li><strong>Eden/Survivor 区</strong>：-XX:SurvivorRatio 设置比例，如 8 表示 1 个 Survivor:Eden=1:8</li>
+<li><strong>线程栈</strong>：-Xss 设置大小，默认 512KB/1MB，非必要不调整</li>
+<li><strong>垃圾回收器</strong>：-XX:+UseSerialGC/UseParallelGC/UseConcMarkSweepGC/UseG1GC 分别对应串行、并行、CMS、G1 收集器</li>
+</ol>
+<h2 id="s66">三、JVM 性能预估方法</h2>
+<p>可通过业务场景预估内存使用，结合期望的 GC 频率 / 时间设置初始参数，核心步骤为：</p>
+<ol>
+<li>分析核心接口，得到单次请求创建对象的平均大小</li>
+<li>结合系统 QPS，计算每秒产生的对象总大小，预估 YoungGC 频率</li>
+<li>根据 YoungGC 存活对象占比、动态年龄判定机制，确定 Survivor 区和年轻代合理大小</li>
+<li>依据每次 YoungGC 进入老年代的对象大小，预估老年代大小和 FullGC 频率</li>
+<li>结合系统特性选择垃圾回收器，搭配上述参数得到初始配置（文中以 3G 堆、1.2G 年轻代、CMS 收集器为例给出配置示例）</li>
+</ol>
+<h2 id="s99">四、JVM 性能调优核心思路</h2>
+<ol>
+<li><strong>调优目标</strong>：减少 GC 频率和时间，重点降低 FullGC 的频率和耗时（YoungGC 耗时短，轻微频繁影响可忽略）</li>
+<li><strong>核心手段</strong>：增大年轻代、Survivor 区大小，让对象尽量在年轻代回收，减少老年代对象增长速率；增大老年代可降低 FullGC 频率，但会增加单次耗时</li>
+<li><strong>回收器选择</strong>：堆不大且无大对象 / 内存泄漏时，CMS 收集器可优化 FullGC 时间；若效果不佳，选用 GC 时间可控的 G1 收集器</li>
+<li><strong>合理标准</strong>：无统一答案，离线系统对 STW 时间不敏感，FullGC 稍频繁 / 耗时久可接受；接口服务等响应敏感系统，FullGC 时间超 1 秒不可接受</li>
+<li><strong>调优时机</strong>：仅当监控发现 GC 频率 / 时间严重影响系统性能时才调优，初始经验值可满足大部分系统需求</li>
+</ol>
+<h2 id="s129">五、相关问题解决案例（课程答疑区）</h2>
+<p>留言区分享了 GC 频繁、OOM 的常见场景及解决方法，核心案例如下：</p>
+<ol>
+<li><strong>Excel 导出易引发 OOM / 频繁 GC</strong>：可通过限制单次导出数量、引入导出队列、服务端流式响应由前端导出解决，也可使用 poi 流式方案处理海量导出</li>
+<li><strong>压测 OOM</strong>：曾出现因 log4j2 的 disruptor 队列满导致的 OOM，原因是日志级别开至 debug，调整为 error 后问题解决</li>
+<li><strong>OOM 分析方法</strong>：生成内存快照，用 MAT 工具分析是否有内存泄漏、哪种类型对象数量异常，结合日志推断根因</li>
+</ol>
+<div class="next"><a href="n-21e16cb0266b6f.html">← 上一篇<b>JVM问题</b></a><a href="n-fdfc7b66ced8e8.html">下一篇 →<b>JMM</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、JVM 性能核心评估指标</a><a href="#s28">二、常用 JVM 参数设置</a><a href="#s66">三、JVM 性能预估方法</a><a href="#s99">四、JVM 性能调优核心思路</a><a href="#s129">五、相关问题解决案例（课程答疑区）</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

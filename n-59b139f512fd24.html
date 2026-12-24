@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序宿主环境差异 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>小程序宿主环境差异</h1><button id="save" data-id="n-59b139f512fd24.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 022 节 ｜ 时长：00:02:44</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>不同平台的JavaScript运行环境存在差异，影响代码执行和渲染方式。</p>
+<ul>
+<li>不同平台的JavaScript运行环境不同，主要体现在LS平台、安卓平台和微信开发者工具中。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>小程序JavaScript运行环境差异</strong>（00:00:00 - 00:02:35）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">小程序JavaScript运行环境差异</h3>
+<p>不同平台的JavaScript运行环境不同，主要体现在LS平台、安卓平台和微信开发者工具中。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">小程序JavaScript运行环境差异</h3>
+<ul>
+<li>LS平台的JavaScript代码运行在JS Call中，由WKWebView渲染</li>
+<li>安卓平台的JavaScript代码通过X5.js解析，由X5内核渲染</li>
+<li>微信开发者工具中的JavaScript运行在NW.js中，由ChromeWebView渲染</li>
+<li>NW.js基于Chrome和Node.js，封装了WebKit内核和Node.js，提供桌面应用运行环境</li>
+<li>不同平台的JavaScript运行环境实现的ECMA Script标准不同</li>
+</ul>
+<h2 id="s70">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s76">技术细节和注意事项</h2>
+<ul>
+<li>iOS 8和iOS 9的运行环境未完全兼容ES6标准</li>
+<li>ES6中的一些语法和观念字在这些环境中不被兼容</li>
+<li>开发者工具和真机上的代码表现可能不一致</li>
+<li>可使用开发者工具的远程调试功能进行真机调试</li>
+</ul>
+<h2 id="s101">本节知识点总结</h2>
+<ul>
+<li>LS平台的JavaScript代码运行在JS Call中，由WKWebView渲染。</li>
+<li>安卓平台的JavaScript代码通过X5.js解析，由X5内核渲染。</li>
+<li>微信开发者工具中的JavaScript运行在NW.js中，由ChromeWebView渲染。</li>
+<li>NW.js基于Chrome和Node.js，封装了WebKit内核和Node.js，提供桌面应用运行环境。</li>
+<li>不同平台的JavaScript运行环境实现的ECMA Script标准不同。</li>
+</ul>
+<h2 id="s131">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 022 节（lesson_022）</li>
+<li>视频时间：00:00:00 - 00:02:44</li>
+</ul>
+<div class="next"><a href="n-1840720195af21.html">← 上一篇<b>小程序JavaScript实现</b></a><a href="n-20ce97323dc1f0.html">下一篇 →<b>学会使用WXS</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">小程序JavaScript运行环境差异</a><a href="#s37">技术实现过程</a><a href="#s40">小程序JavaScript运行环境差异</a><a href="#s70">代码及关键配置</a><a href="#s76">技术细节和注意事项</a><a href="#s101">本节知识点总结</a><a href="#s131">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

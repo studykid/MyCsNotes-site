@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>存储引擎与存储层（Persistence） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　mysql　·　约 1 分钟</p><h1>存储引擎与存储层（Persistence）</h1><button id="save" data-id="n-9f65ff2d14b8ec.html">☆ 收藏</button><p>这是数据落地的物理真相。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>随机读写 vs 顺序读写</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>日志型数据库（NoSQL/LSM Tree）</strong>：如 Cassandra 或 RocksDB，牺牲查询性能换取极高的写入速度（顺序写）。</li>
+<li><strong>内存 vs 磁盘</strong>：Redis 为什么快？不仅是因为内存，还因为其高效的数据结构和避免了磁盘 I/O 的阻塞。</li>
+</ul>
+</li>
+</ul>
+<h2 id="s27">补充内容：</h2>
+<p>存储器层次结构说明：</p>
+<ul>
+<li>计算机存储系统由多级设备构成，从高速缓存（SRAM）到主存（DRAM），再到硬盘（HDD/SSD），形成金字塔结构[证据1]</li>
+<li>SSD 采用闪存技术，随机读写性能优于 HDD 的机械磁盘[证据1]</li>
+<li>持久化存储设备同时具备 I/O 设备特性，直接影响系统响应时间和吞吐量[证据1]</li>
+</ul>
+<p>注：补充内容基于《深入浅出计算机组成原理》课程中关于存储器层次结构的说明</p>
+<div class="next"><a href="n-7d225c01e0af7c.html">← 上一篇<b>事务与一致性（ACID）</b></a><a href="n-f617c968a42516.html">下一篇 →<b>并发控制（Locking &amp; MVCC）</b></a></div></article><aside><strong>本篇目录</strong><a href="#s27">补充内容：</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

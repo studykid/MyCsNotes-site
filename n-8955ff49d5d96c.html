@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单字符串多字段查询：DisMaxQuery · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>单字符串多字段查询：DisMaxQuery</h1><button id="save" data-id="n-8955ff49d5d96c.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 028 节 ｜ 时长：00:07:25</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了单字段多字段查询的常见性，并引入DisjunctionMax Query来解决多个字段评分叠加导致的不一致问题。</p>
+<ul>
+<li>讲解了单字段多字段查询的常见性，并引入DisjunctionMax Query来解决多个字段评分叠加导致的不一致问题。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>单字段多字段查询与DisjunctionMax Query</strong>（00:00:00 - 00:07:17）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">单字段多字段查询与DisjunctionMax Query</h3>
+<p>讲解了单字段多字段查询的常见性，并引入DisjunctionMax Query来解决多个字段评分叠加导致的不一致问题。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">单字段多字段查询与DisjunctionMax Query</h3>
+<ul>
+<li>单字段多字段查询在搜索引擎中很常见</li>
+<li>布尔查询的should子句会将多个字段的评分相加</li>
+<li>DisjunctionMax Query返回多个字段中评分最高的作为最终评分</li>
+<li>DisjunctionMax Query通过tearbreaker参数调整其他字段评分的影响</li>
+</ul>
+<h2 id="s65">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s71">技术细节和注意事项</h2>
+<ul>
+<li>布尔查询的should子句评分方式可能导致结果与预期不符</li>
+<li>不同字段之间可能存在竞争关系，不应简单叠加评分</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>DistructionMax Query</li>
+</ul>
+</blockquote>
+<h2 id="s98">本节知识点总结</h2>
+<ul>
+<li>单字段多字段查询在搜索引擎中很常见</li>
+<li>布尔查询的should子句会将多个字段的评分相加</li>
+<li>DisjunctionMax Query返回多个字段中评分最高的作为最终评分</li>
+<li>DisjunctionMax Query通过tearbreaker参数调整其他字段评分的影响</li>
+</ul>
+<h2 id="s123">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 028 节（lesson_028）</li>
+<li>视频时间：00:00:00 - 00:07:25</li>
+</ul>
+<div class="next"><a href="n-2528a024c43acd.html">← 上一篇<b>Query&amp;Filtering与多字符串多字段查询</b></a><a href="n-f028978c92b754.html">下一篇 →<b>单字符串多字段查询：MultiMatch</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">单字段多字段查询与DisjunctionMax Query</a><a href="#s37">技术实现过程</a><a href="#s40">单字段多字段查询与DisjunctionMax Query</a><a href="#s65">代码及关键配置</a><a href="#s71">技术细节和注意事项</a><a href="#s98">本节知识点总结</a><a href="#s123">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

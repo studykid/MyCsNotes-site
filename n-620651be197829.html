@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java 垃圾回收器学习总结 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　垃圾回收器　·　约 4 分钟</p><h1>Java 垃圾回收器学习总结</h1><button id="save" data-id="n-620651be197829.html">☆ 收藏</button><h2 id="s0">一、垃圾回收器性能评价指标</h2>
+<p>核心从三个维度评价，回收延迟、频率并非回收器本身决定，与 JVM 回收策略、堆内存设置相关：</p>
+<ol>
+<li><strong>吞吐量</strong>：应用运行时间 / 总运行时间（应用 + GC），占比越高 GC 耗时越少；</li>
+<li><strong>停顿时间</strong>：GC 导致应用完全停止的 STW 时间；</li>
+<li><strong>资源消耗</strong>：GC 过程中占用的 CPU、内存资源。</li>
+</ol>
+<h2 id="s23">二、四大类常用垃圾回收器</h2>
+<p>按串行 / 并行、是否 STW、针对分代等维度划分，各有实现算法、执行特点与适用分代，永久代通常复用老年代回收器：</p>
+<ol>
+<li>
+<p><strong>Serial 垃圾回收器</strong>：单线程执行且全程 STW，分 Serial New（年轻代，标记 - 复制算法）、Serial Old（老年代，标记 - 整理算法）；</p>
+</li>
+<li>
+<p><strong>Parallel 垃圾回收器</strong>：多线程执行且全程 STW，充分利用 CPU，包含 Parallel Scavenge/ParNew（年轻代，标记 - 复制）、Parallel Old（老年代，标记 - 整理），PS 与 ParOld 配合、ParNew 与 CMS 配合；</p>
+</li>
+<li>
+<p><strong>CMS 垃圾回收器</strong>：全称 Concurrent Mark Sweep，多线程执行，仅初始标记、重新标记阶段 STW，并发标记 / 清理可与应用并行，STW 时间更短，仅用于老年代，年轻代默认配 ParNew（可通过参数改为 Serial New）；</p>
+<ul>
+<li>执行分 4 个阶段：初始标记→并发标记→重新标记→并发清理；</li>
+<li>会争抢 CPU / 内存资源，并发线程数默认 =(CPU 内核数 + 3)/4，需老年代未存满时触发 GC，可通过参数指定触发的内存占比，内存预留不足会出现 Concurrent Mode Failure，转而使用 Serial Old；</li>
+<li>基于标记 - 清除算法，存在内存碎片，多次回收后会进行一次内存整理；</li>
+</ul>
+</li>
+<li>
+<p><strong>G1 垃圾回收器</strong>：全称 Garbage First，适用于整个堆，是多线程且支持并发执行的回收器；</p>
+<ul>
+<li>将堆划分为多个小 Region，年轻代、老年代的内存分布非连续，回收时可仅处理部分 Region，缩短 STW 时间；</li>
+<li>年轻代用标记 - 复制算法，老年代用标记 - 清除算法；</li>
+<li>STW 时间可预期，通过参数设置最大 STW 时间，回收器会据此决定每次回收的 Region 数量，时间设置越小，回收频率越高。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s85">三、垃圾回收器的对比与选型</h2>
+<ol>
+<li>
+<p><strong>默认配置</strong>：Java7/8 默认用 Parallel，Java9 默认用 G1，均可通过 JVM 参数手动指定，各回收器对应参数及适配分代如下：</p>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>垃圾回收器</th>
+<th>JVM 参数设置</th>
+<th>年轻代</th>
+<th>老年代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serial</td>
+<td>-XX:+UseSerialGC</td>
+<td>Serial New</td>
+<td>Serial Old</td>
+</tr>
+<tr>
+<td>Parallel</td>
+<td>-XX:+UseParallelGC</td>
+<td>Parallel Scavenge</td>
+<td>Parallel Old</td>
+</tr>
+<tr>
+<td>CMS</td>
+<td>-XX:+UseConcMarkSweepGC</td>
+<td>Parallel New</td>
+<td>CMS</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>-XX:+UseG1GC</td>
+<td>G1</td>
+<td>G1</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>选型原则</strong>：</p>
+<ul>
+<li>Serial：适用于单核系统、多应用争用 CPU、需限制 JVM 资源的场景（如移动端客户端），单线程无线程切换开销，执行高效；</li>
+<li>Parallel：吞吐量更高，适用于离线系统；</li>
+<li>CMS：停顿时间更少，适用于对响应时间敏感的实时系统，但 Java9 中被标记为 Deprecated；</li>
+<li>G1：STW 时间可控，适用于堆内存较大（大于 6GB）的场景，是 CMS 的替代方案。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s201">四、课后思考题与答疑</h2>
+<ol>
+<li><strong>问题</strong>：为什么 G1 比 CMS 更适合大堆的垃圾回收？</li>
+<li><strong>答疑</strong>：CMS 回收老年代用标记 - 清除算法，多次回收后串行整理内存碎片，堆内存越大，该阶段 STW 时间越长；而 G1 可自定义最大 STW 时间，会根据该时间调整回收的 Region 数量，即便堆内存大，也能保证系统稳定运行，且底层设计在性能和稳定性上综合更优，这也是 CMS 被逐步淘汰的原因。</li>
+</ol>
+<div class="next"><a href="n-9053d08a88bb96.html">← 上一篇<b>CMS 和 G1 并发垃圾回收实现解析</b></a><a href="n-e01a1e2a817f2b.html">下一篇 →<b>JIT 编译器</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、垃圾回收器性能评价指标</a><a href="#s23">二、四大类常用垃圾回收器</a><a href="#s85">三、垃圾回收器的对比与选型</a><a href="#s201">四、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

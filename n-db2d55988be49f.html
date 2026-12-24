@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PriorityBlockingQueue · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　阻塞队列　·　约 2 分钟</p><h1>PriorityBlockingQueue</h1><button id="save" data-id="n-db2d55988be49f.html">☆ 收藏</button><h2 id="s0">PriorityBlockingQueue</h2>
+<p><strong>无界</strong>的优先级队列，底层基于动态扩容的堆实现，写操作永不阻塞，仅读阻塞 [资料2]。</p>
+<h2 id="s6">三、特殊阻塞并发队列实现与用法</h2>
+<h3 id="s9">1. DelayQueue</h3>
+<ul>
+<li><strong>延迟阻塞无界队列</strong>，底层基于优先级队列 PriorityQueue（小顶堆）实现，支持动态扩容；</li>
+<li>存储元素必须实现<strong>Delayed 接口</strong>，通过<code>getDelay()</code>提供延迟时间，按延迟时间排序，堆顶元素最先出队；</li>
+<li>核心阻塞方法<code>take()</code>采用<strong>leader-follower 模式</strong>：首个调用线程为 leader 线程，按延迟时间调用<code>awaitNanos()</code>阻塞，其余为 follower 线程直接 await；leader 线程唤醒后校验元素是否到期，未到期则重新阻塞，到期则出队并唤醒下一个 follower 线程成为新 leader；</li>
+<li>存在<strong>插队行为</strong>：若有线程执行 take () 时发现队首元素已到期，可直接读取，因此 leader 线程唤醒后需重新检查元素状态；</li>
+<li>典型应用：实现任务延迟执行框架 [资料1]。</li>
+</ul>
+<h3 id="s39">2. SynchronousQueue</h3>
+<ul>
+<li>特殊的阻塞队列，<strong>不存储任何元素</strong>，用于两个线程间的直接数据传递；</li>
+<li>核心特性：执行<code>put()</code>的线程必须阻塞，直到有其他线程执行<code>take()</code>操作，否则一直等待 [资料3]。</li>
+</ul>
+<div class="next"><a href="n-e8eba8612ce0ec.html">← 上一篇<b>LinkedTransferQueue</b></a><a href="n-b08e228958b57a.html">下一篇 →<b>SynchronousQueue</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">PriorityBlockingQueue</a><a href="#s6">三、特殊阻塞并发队列实现与用法</a><a href="#s9">1. DelayQueue</a><a href="#s39">2. SynchronousQueue</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

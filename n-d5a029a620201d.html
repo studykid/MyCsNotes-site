@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序实战项目小书架之登录授权 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 5 分钟</p><h1>小程序实战项目小书架之登录授权</h1><button id="save" data-id="n-d5a029a620201d.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 085 节 ｜ 时长：00:16:10</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了小程序登录授权模块的实现，包括登录态校验、用户信息获取、授权流程以及服务端的登录态存储和维护。</p>
+<ul>
+<li>讲解了小程序中登录授权模块的实现，包括登录态校验、用户信息获取、授权流程以及服务端的登录态存储和维护。</li>
+<li>通过调用微信后台获取SessionK和OpenID，生成应用自身的登录态标识，并对客户端传来的加密数据进行解密，获取用户敏感信息。</li>
+<li>根据用户是否首次登录，分别插入或更新用户数据表中的记录，包括用户基本信息、登录时间、SK等字段。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>小程序登录授权模块</strong>（00:00:00 - 00:11:22）</li>
+<li><strong>微信登录流程</strong>（00:10:47 - 00:16:03）</li>
+<li><strong>用户数据存储</strong>（00:12:28 - 00:14:10）</li>
+<li><strong>登录态维护</strong>（00:14:12 - 00:15:48）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">小程序登录授权模块</h3>
+<p>讲解了小程序中登录授权模块的实现，包括登录态校验、用户信息获取、授权流程以及服务端的登录态存储和维护。</p>
+<h3 id="s62">微信登录流程</h3>
+<p>通过调用微信后台获取SessionK和OpenID，生成应用自身的登录态标识，并对客户端传来的加密数据进行解密，获取用户敏感信息。</p>
+<h3 id="s68">用户数据存储</h3>
+<p>根据用户是否首次登录，分别插入或更新用户数据表中的记录，包括用户基本信息、登录时间、SK等字段。</p>
+<h3 id="s74">登录态维护</h3>
+<p>在用户登录后，将用户信息和登录态标识存储在本地缓存中，并在后续访问时使用这些信息避免重复授权。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">小程序登录授权模块</h3>
+<ul>
+<li>通过checkloginstatus函数校验登录态</li>
+<li>使用微信的check session API校验session key是否过期</li>
+<li>通过微信的getuserinfo API获取用户信息</li>
+<li>with credentials参数为true时返回加密数据和IV字段</li>
+<li>服务端通过code换取session key和openID</li>
+<li>使用中间件处理登录请求和登录态存储</li>
+<li>使用Crypto模块进行数据加解密</li>
+</ul>
+<h3 id="s123">微信登录流程</h3>
+<ul>
+<li>调用微信后台获取SessionK和OpenID</li>
+<li>使用EncryptShot1函数生成登录态标识</li>
+<li>使用Decrapt by AES函数解密encrypted data</li>
+<li>解密后的数据包含用户敏感信息</li>
+<li>将用户数据、SessionK和SK存入用户数据表</li>
+</ul>
+<h3 id="s153">用户数据存储</h3>
+<ul>
+<li>使用moment库生成并格式化时间</li>
+<li>首次登录时插入用户完整信息</li>
+<li>已存在用户时更新部分字段</li>
+<li>字段包括openID、createTime、uname、ugender等</li>
+</ul>
+<h3 id="s178">登录态维护</h3>
+<ul>
+<li>用户信息授权弹框点击允许后存储user info和login flag</li>
+<li>登录态标识存储在Storage本地缓存中</li>
+<li>刷新用户数据表生成用户记录</li>
+<li>再次访问时使用Storage中的Login Flag和UserInfo</li>
+</ul>
+<h2 id="s203">代码及关键配置</h2>
+<h3 id="s206">小程序登录授权模块</h3>
+<pre><code>checkloginstatus
+</code></pre>
+<h3 id="s210">小程序登录授权模块</h3>
+<pre><code>do login
+</code></pre>
+<h3 id="s214">小程序登录授权模块</h3>
+<pre><code>getuserinfo
+</code></pre>
+<h3 id="s218">小程序登录授权模块</h3>
+<pre><code>EncryptShot1
+</code></pre>
+<h3 id="s222">小程序登录授权模块（配置）</h3>
+<pre><code>loginURL
+</code></pre>
+<h2 id="s226">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s263">本节知识点总结</h2>
+<ul>
+<li>通过checkloginstatus函数校验登录态</li>
+<li>使用微信的check session API校验session key是否过期</li>
+<li>通过微信的getuserinfo API获取用户信息</li>
+<li>with credentials参数为true时返回加密数据和IV字段</li>
+<li>服务端通过code换取session key和openID</li>
+<li>使用中间件处理登录请求和登录态存储</li>
+<li>调用微信后台获取SessionK和OpenID</li>
+<li>使用EncryptShot1函数生成登录态标识</li>
+</ul>
+<h2 id="s308">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 085 节（lesson_085）</li>
+<li>视频时间：00:00:00 - 00:16:10</li>
+</ul>
+<div class="next"><a href="n-23aa8fa426f4fa.html">← 上一篇<b>小程序实战项目小书架之书籍列表模块</b></a><a href="n-2d1b779f2607d6.html">下一篇 →<b>小程序实战项目小书架之个人中心模块</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序登录授权模块</a><a href="#s62">微信登录流程</a><a href="#s68">用户数据存储</a><a href="#s74">登录态维护</a><a href="#s80">技术实现过程</a><a href="#s83">小程序登录授权模块</a><a href="#s123">微信登录流程</a><a href="#s153">用户数据存储</a><a href="#s178">登录态维护</a><a href="#s203">代码及关键配置</a><a href="#s206">小程序登录授权模块</a><a href="#s210">小程序登录授权模块</a><a href="#s214">小程序登录授权模块</a><a href="#s218">小程序登录授权模块</a><a href="#s222">小程序登录授权模块（配置）</a><a href="#s226">技术细节和注意事项</a><a href="#s263">本节知识点总结</a><a href="#s308">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

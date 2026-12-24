@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>排列 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　基础　·　约 3 分钟</p><h1>排列</h1><button id="save" data-id="n-5203d105a47b01.html">☆ 收藏</button><h2 id="s0">基本概念</h2>
+<p>我们初高中的时候，都学过排列，它的概念是这么说的：从 n 个不同的元素中取出 m（1≤m≤n）个不同的元素，按照一定的顺序排成一列，这个过程就叫排列（Permutation）。当 m=n 这种特殊情况出现的时候，比如说，在田忌赛马的故事中，田忌的三匹马必须全部出战，这就是全排列（All Permutation）[证据1]。</p>
+<p>如果选择出的这 m 个元素可以有重复的，这样的排列就是为重复排列（Permutation with Repetition），否则就是不重复排列（Permutation without Repetition）。看出来没有？这其实是一个树状结构。从树的根结点到叶子结点，每种路径都是一种排列。有多少个叶子结点就有多…[证据3]。</p>
+<h2 id="s9">田忌赛马案例分析</h2>
+<p>田忌是齐国有名的将领，他常常和齐王赛马，可是总是败下阵来。孙膑让田忌用自己的下等马来应战齐王的上等马，用上等马应战齐王的中等马，用中等马应战齐王的下等马。三场比赛结束后，田忌只输了第一场，赢了后面两场，最终赢得与齐王的整场比赛。</p>
+<p>表示齐王的上、中、下等马跑全程所需的时间，因此，q1&lt;t1&lt;q2&lt;t2&lt;q3&lt;t3。如果你将这些可能的排列，仔细地和齐王的上等、中等和下等马进行对比，只有{下等，上等，中等}这一种可能战胜齐王，也就是 t3&gt;q1，t1&lt;q2，t2&lt;q3[证据5]。</p>
+<h2 id="s18">排列数量计算</h2>
+<p>对于 n 个元素的全排列，所有可能的排列数量就是 nx(n-1)x(n-2)x…x2x1，也就是 n!；对于 n 个元素里取出 m(0&lt;m≤n) 个元素的不重复排列数量是 nx(n-1)x(n-2)x…x(n - m + 1)，也就是 n!/(n-m)![证据3]。</p>
+<h2 id="s24">计算机实现思路</h2>
+<p>如何让计算机为田忌安排赛马？我们刚才讨论了 3 匹马的情况，这倒还好。可是，如果有 30 匹马、300 匹马，怎么办？30 的阶乘已经是天文数字了。更糟糕的是，如果两组马之间的速度关系也是非常随机的，例如 q1&lt;q2&lt;t1&lt;t2&lt;q3&lt;t3，那就不能再使用“最差的马和对方最好的马比赛”这种战术了[证据5]。</p>
+<p>【证据2】中展示的代码片段（虽不完整）体现了排列算法的实现思路，可作为编程实践参考。</p>
+<div class="next"><a href="n-464800b0ec018f.html">← 上一篇<b>广度优先</b></a><a href="n-ce2a3e1e63c175.html">下一篇 →<b>数学归纳</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">基本概念</a><a href="#s9">田忌赛马案例分析</a><a href="#s18">排列数量计算</a><a href="#s24">计算机实现思路</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

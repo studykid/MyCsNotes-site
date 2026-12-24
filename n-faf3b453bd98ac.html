@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集群数据备份 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>集群数据备份</h1><button id="save" data-id="n-faf3b453bd98ac.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 098 节 ｜ 时长：00:07:49</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍Elasticsearch的备份与恢复API，包括备份和恢复的使用场景、操作方式及注意事项。</p>
+<ul>
+<li>介绍ES的Backup and Restore API，包括备份和恢复的使用场景，以及如何通过snapshot和restore API进行操作。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch Backup and Restore API</strong>（00:00:00 - 00:07:42）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch Backup and Restore API</h3>
+<p>介绍ES的Backup and Restore API，包括备份和恢复的使用场景，以及如何通过snapshot和restore API进行操作。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch Backup and Restore API</h3>
+<ul>
+<li>备份和恢复是集群升级失败时的重要手段</li>
+<li>备份分为索引数据、配置文件和证书三部分</li>
+<li>应使用snapshot和restore API进行备份和恢复，而非直接备份data目录</li>
+<li>创建快照前需先创建Repository，支持文件系统、S3、HDFS、Google Cloud等存储方式</li>
+<li>快照支持增量创建，可针对整个集群或特定索引进行</li>
+<li>恢复数据时需注意目标索引是否存在，避免冲突</li>
+<li>快照文件存储在指定的目录下</li>
+</ul>
+<h2 id="s80">代码及关键配置</h2>
+<h3 id="s83">Elasticsearch Backup and Restore API</h3>
+<pre><code>PUT /_snapshot/myFiresystemBackup
+</code></pre>
+<h3 id="s87">Elasticsearch Backup and Restore API</h3>
+<pre><code>PUT /_snapshot/myfsbackup/snapshot2
+</code></pre>
+<h3 id="s91">Elasticsearch Backup and Restore API</h3>
+<pre><code>POST /_snapshot/myfsbackup/snapshot1/_restore
+</code></pre>
+<h3 id="s95">Elasticsearch Backup and Restore API（配置）</h3>
+<pre><code>在Elasticsearch的YAML文件中加入PathRepo配置
+</code></pre>
+<h3 id="s99">Elasticsearch Backup and Restore API（配置）</h3>
+<pre><code>指定Repository的类型和location
+</code></pre>
+<h3 id="s103">Elasticsearch Backup and Restore API（配置）</h3>
+<pre><code>设置压缩选项
+</code></pre>
+<h2 id="s107">技术细节和注意事项</h2>
+<ul>
+<li>直接备份data目录不可行</li>
+<li>恢复时目标索引需不存在或被删除</li>
+<li>快照创建需等待响应返回</li>
+<li>恢复操作可能因索引存在而报错</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>myFiresystemBackup</li>
+<li>myfsbackup</li>
+</ul>
+</blockquote>
+<h2 id="s149">本节知识点总结</h2>
+<ul>
+<li>备份和恢复是集群升级失败时的重要手段</li>
+<li>备份分为索引数据、配置文件和证书三部分</li>
+<li>应使用snapshot和restore API进行备份和恢复，而非直接备份data目录</li>
+<li>创建快照前需先创建Repository，支持文件系统、S3、HDFS、Google Cloud等存储方式</li>
+<li>快照支持增量创建，可针对整个集群或特定索引进行</li>
+<li>恢复数据时需注意目标索引是否存在，避免冲突</li>
+</ul>
+<h2 id="s184">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 098 节（lesson_098）</li>
+<li>视频时间：00:00:00 - 00:07:49</li>
+</ul>
+<div class="next"><a href="n-5d153e183cda53.html">← 上一篇<b>考点梳理</b></a><a href="n-3af8f14609f5fd.html">下一篇 →<b>基于Java和Elasticseach构建应用</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch Backup and Restore API</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch Backup and Restore API</a><a href="#s80">代码及关键配置</a><a href="#s83">Elasticsearch Backup and Restore API</a><a href="#s87">Elasticsearch Backup and Restore API</a><a href="#s91">Elasticsearch Backup and Restore API</a><a href="#s95">Elasticsearch Backup and Restore API（配置）</a><a href="#s99">Elasticsearch Backup and Restore API（配置）</a><a href="#s103">Elasticsearch Backup and Restore API（配置）</a><a href="#s107">技术细节和注意事项</a><a href="#s149">本节知识点总结</a><a href="#s184">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

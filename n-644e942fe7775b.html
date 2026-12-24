@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IBM · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　计算机以及大公司的历史　·　约 3 分钟</p><h1>IBM</h1><button id="save" data-id="n-644e942fe7775b.html">☆ 收藏</button><h2 id="s0">x86 架构成为开放平台的历史脉络</h2>
+<ol>
+<li><strong>早期困境</strong>：早期计算机厂商 CPU 架构各自为营，无统一标准，导致软件难以通用，阻碍了计算机产业的规模化发展。</li>
+<li><strong>IBM 的关键选择</strong>：IBM 研发 PC 时，采用英特尔 8088 芯片为 CPU、微软 MS-DOS 为操作系统，因产品热销形成市场规模，后因垄断诉讼公开部分技术。</li>
+<li><strong>x86 架构的形成</strong>：IBM-PC 兼容机大量出现，英特尔的 8086 系列技术成为<strong>行业开放事实标准</strong>，该架构因此被命名为 x86，惠普、康柏、戴尔等厂商均基于此发展，形成了庞大的软硬件生态。</li>
+<li><strong>架构核心原则</strong>：英特尔后续升级 CPU 时，始终坚持<strong>标准、开放、兼容</strong>，成为 x86 架构持续发展的关键，也让其成为计算机领域的通用架构。</li>
+</ol>
+<h2 id="s25">三、8086 处理器的核心原理</h2>
+<p>8086 是 x86 架构的经典初代处理器，其设计奠定了 x86 架构的基础，虽性能有限但为后续兼容设计提供了依据：</p>
+<ol>
+<li><strong>数据单元</strong>：含 8 个 16 位通用寄存器（AX、BX 等），其中 AX/BX/CX/DX 可拆分为两个 8 位寄存器使用，兼顾不同长度数据的暂存。</li>
+<li><strong>控制单元</strong>：通过<strong>IP 指令指针寄存器</strong>指向代码段下一条指令；通过 CS（代码段）、DS（数据段）、SS（栈寄存器）、ES 四个段寄存器指向不同进程的地址空间，栈寄存器遵循 “后进先出” 原则，支撑函数调用操作。</li>
+<li><strong>地址计算方式</strong>：8086 地址总线为 20 位，通过<strong>段起始地址 ×16 + 偏移量</strong>（段寄存器左移 4 位加偏移量）凑出 20 位地址，最大仅能访问 1M 内存，且单个段因偏移量为 16 位，最大为 64K。
+BM 开始做 IBM PC 时，一开始并没有让最牛的华生实验室去研发，而是交给另一个团队。一年时间，软硬件全部自研根本不可能完成，于是他们采用了英特尔的 8088 芯片作为 CPU，使用微软的 MS-DOS 做操作系统。谁能想到 IBM PC 卖得超级好，好到因为垄断市场而被起诉。IBM 就在被逼的情况下公开了一些技术，使得后来无数 IBM-PC 兼容机公司的出现，也就有了后来占据市场的惠普、康柏、戴尔等等。能够开放自己的技术是一件了不起的事。从技术和发展的层面来讲，它会使得一项技术大面积铺开，形成行业标准。就比如现在常用的 Android 手机，如果没有开放的 Android 系统，我们也没办法享受到这么多不同类型的手机。对于当年的 PC 机来说，其实也是这样。英特尔的技术因此成为了行业的开放事实标准。由于这个系列开端于 8086，因此称为 x86 架构。</li>
+</ol>
+<div class="next"><a href="n-c1b2daed14d40b.html">← 上一篇<b>Google</b></a><a href="n-f8b876e92cea60.html">下一篇 →<b>Meta</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">x86 架构成为开放平台的历史脉络</a><a href="#s25">三、8086 处理器的核心原理</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

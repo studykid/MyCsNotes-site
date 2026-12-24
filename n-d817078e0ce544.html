@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>写时复制介绍 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　写时复制　·　约 3 分钟</p><h1>写时复制介绍</h1><button id="save" data-id="n-d817078e0ce544.html">☆ 收藏</button><ul>
+<li>
+<p><strong>写时复制基本原理</strong></p>
+<p>写时复制是解决并发容器读写线程安全的技术，写操作（增删改）时复制原始容器数据到新容器，在新容器完成写操作，读操作仍在原容器执行，写完成后新容器替代原容器；写操作通过加锁保证串行执行，读读、读写可并行，避免数据访问冲突。</p>
+<ul>
+<li>CopyOnWriteArrayList：ArrayList 的线程安全版本，底层基于数组，包含 lock 锁和 volatile 修饰的数组，get（读）无锁，add、remove、set（写）均实现写时复制逻辑，依赖 System.arrayCopy () 完成数组快速拷贝。</li>
+<li>CopyOnWriteArraySet：基于 CopyOnWriteArrayList 实现，Set 的核心方法均委托给底层 List，其 contains 方法因基于数组遍历实现，执行效率低于 HashSet/TreeSet。</li>
+</ul>
+</li>
+<li>
+<p><strong>写时复制容器三大核心特点</strong></p>
+<ul>
+<li><strong>读多写少</strong>：写操作涉及加锁和大量数据拷贝，执行效率极低，仅适用于读多写少场景；若写操作频繁，建议使用 SynchronizedList，示例中 10000 次写入操作，CopyOnWriteArrayList 耗时是 ArrayList 的 20 多倍。</li>
+<li><strong>弱一致性</strong>：写操作结果对读操作并非立即可见，写在新数组、读在原数组，会出现短暂数据不一致；解决方式为使用 CopyOnWriteArrayList 专属迭代器，迭代器创建时会保存原数组快照，遍历基于快照执行，不受后续数组替换影响。</li>
+<li><strong>连续存储</strong>：数组在内存中连续存储，可通过 JVM 的 native 方法 System.arrayCopy () 实现内存块快速拷贝，保证写操作性能在可接受范围。</li>
+</ul>
+</li>
+<li>
+<p><strong>JUC 仅支持数组类型写时复制容器的原因</strong></p>
+<p>链表、哈希表等非数组容器的数据在内存中非连续存储，写操作时拷贝原始数据耗时极大，无法满足工业级通用类的性能要求；而 CopyOnWriteArrayList 和 CopyOnWriteArraySet 底层基于数组，借助原生方法实现高效拷贝，因此 JUC 仅提供这两种数组类型的写时复制容器。</p>
+</li>
+<li>
+<p><strong>非数组容器的写时复制拓展使用</strong></p>
+<p>非数组容器并非不能实现写时复制，在性能满足业务要求的前提下可自定义开发；举例系统配置热更新场景，将配置存储在 HashMap 中，读多写少，更新时创建新 HashMap 加载配置后替换原容器，读操作无需加锁，性能优于 ConcurrentHashMap。</p>
+</li>
+<li>
+<p><strong>相关拓展与答疑</strong></p>
+<ul>
+<li>课后思考：写时复制是通用技术，可应用于其他技术场景（如留言区提到的 MySQL 的 MVCC、Redis 的 Snapshot）。</li>
+<li>版本更新：JDK11 中 CopyOnWriteArrayList 的锁机制修改为使用 synchronized。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-765a9897ff730a.html">← 上一篇<b>CopyOnWriteArraySet</b></a><a href="n-0b1037f63d55a3.html">下一篇 →<b>ConcurrentHashMap</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

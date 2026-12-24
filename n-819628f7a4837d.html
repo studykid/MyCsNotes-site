@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java的序列化 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 5 分钟</p><h1>Java的序列化</h1><button id="save" data-id="n-819628f7a4837d.html">☆ 收藏</button><p>只有<strong>实现了 <code>Serializable</code> 接口</strong>的类，才需要生成这个值，分<strong>两种极简方式</strong>，按需选择：</p>
+<hr>
+<h2 id="s4">方式 1：手写固定值 <code>1L</code>（90% 项目首选，最简单）</h2>
+<p>直接写死 <code>1L</code>，<strong>最常用、最推荐</strong>，兼容所有 Java 版本，无需工具：</p>
+<p>java</p>
+<p>运行</p>
+<pre><code>@Serial
+private static final long serialVersionUID = 1L;
+</code></pre>
+<p>✅ 优点：简单、不会变、保证反序列化兼容</p>
+<p>✅ 适用：业务代码、普通实体类、分布式 / 缓存对象</p>
+<hr>
+<h2 id="s24">方式 2：IDEA 自动生成唯一 UID（更严谨，适合框架 / 公共类）</h2>
+<p>IDEA 会根据<strong>类结构自动计算哈希值</strong>，生成唯一的长数字，适合开源 SDK、公共工具类：</p>
+<h3 id="s30">生成步骤（新手跟着点）：</h3>
+<ol>
+<li>打开 IDEA 设置 → 搜索 <code>serialVersionUID</code></li>
+<li>勾选 <strong>Serializable class without serialVersionUID</strong>（开启检查）</li>
+<li>回到你的类，类名会飘黄警告</li>
+<li>光标放在类名上 → 按 <code>Alt + Enter</code> → 选择 <code>Generate serialVersionUID</code></li>
+<li>自动生成代码：</li>
+</ol>
+<p>java</p>
+<p>运行</p>
+<pre><code>@Serial
+private static final long serialVersionUID = 8683452568758123456L;
+</code></pre>
+<p>✅ 优点：唯一标识类版本，严谨规范</p>
+<p>✅ 适用：公共组件、框架类、第三方 SDK</p>
+<hr>
+<h1 id="s74">二、为什么必须加 <code>@Serial</code> 注解？（核心重点）</h1>
+<p><code>@Serial</code> 是 <strong>Java 14 官方新增的标准注解</strong>（<code>java.io.Serial</code>），<strong>专门为序列化设计</strong>，是现代 Java 开发的<strong>强制规范</strong>，不是可选的！</p>
+<h2 id="s80">核心作用（3 个关键理由）</h2>
+<h3 id="s83">1. ✅ 编译期强校验（最重要！防坑神器）</h3>
+<p>没有 <code>@Serial</code> 时，如果你<strong>手滑写错</strong>：</p>
+<ul>
+<li>拼写错误：<code>SerialVersionUid</code>（大小写错）</li>
+<li>修饰符错误：漏写 <code>static</code>/<code>final</code></li>
+</ul>
+<p>👉 <strong>编译器完全不报错</strong>，运行时序列化直接失效，排查极难！</p>
+<p>加了 <code>@Serial</code> 后：</p>
+<p>👉 <strong>编译器直接爆红报错</strong>，瞬间发现错误，从根源避免 bug。</p>
+<h3 id="s110">2. ✅ 代码可读性拉满</h3>
+<p>一眼就能看出：这个常量<strong>不是普通变量</strong>，是<strong>Java 序列化专用的版本号</strong>，团队协作一目了然。</p>
+<h3 id="s116">3. ✅ 遵循官方标准</h3>
+<p>Java 官方明确规定：<strong>所有序列化相关元素（serialVersionUID、readObject/writeObject 方法）必须用 <code>@Serial</code> 标记</strong>。</p>
+<hr>
+<h1 id="s123">三、完整标准写法（直接复制用）</h1>
+<p>java</p>
+<p>运行</p>
+<pre><code>import java.io.Serial;
+import java.io.Serializable;
+
+// 只有需要Java原生序列化的类才这么写！Web DTO不用！
+public class User implements Serializable {
+
+    // ✅ 现代Java标准写法：注解 + 序列化UID
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private String username;
+    private Integer age;
+
+    // getter/setter
+}
+</code></pre>
+<hr>
+<h1 id="s134">四、关键补充（新手必看）</h1>
+<ol>
+<li>
+<p><strong>Java 版本限制</strong></p>
+<p>Java &lt; 14：没有 <code>@Serial</code> 注解，直接省略即可，老项目兼容；</p>
+<p>Java ≥ 14：<strong>必须加 <code>@Serial</code></strong>，这是现代规范。</p>
+</li>
+<li>
+<p><strong>Web 接口的 DTO/VO</strong></p>
+<p>依旧：<strong>不需要 <code>Serializable</code> + 不需要 <code>serialVersionUID</code> + 不需要 <code>@Serial</code></strong></p>
+</li>
+<li>
+<p><strong>注解的作用范围</strong></p>
+<p><code>@Serial</code> 只能标记序列化相关内容：</p>
+<ul>
+<li>
+<p><code>serialVersionUID</code> 字段</p>
+</li>
+<li>
+<p><code>readObject()</code>/<code>writeObject()</code> 序列化方法</p>
+<p>标记其他代码会直接编译报错。</p>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="s182">总结</h3>
+<ol>
+<li><strong>生成 UID</strong>：业务类手写 <code>1L</code> 即可，公共类用 IDEA 自动生成；</li>
+<li><strong>@Serial 注解</strong>：Java14+ <strong>必加</strong>，核心作用是<strong>编译期防错</strong>+ 规范代码；</li>
+<li>这是 Java 序列化的<strong>官方最佳实践</strong>，记住这套写法就够了！</li>
+</ol>
+<div class="next"><a href="n-172da089ffbc0a.html">← 上一篇<b>Java序列化漏洞</b></a><a href="n-db868c5eea3126.html">下一篇 →<b>内部类</b></a></div></article><aside><strong>本篇目录</strong><a href="#s4">方式 1：手写固定值 `1L`（90% 项目首选，最简单）</a><a href="#s24">方式 2：IDEA 自动生成唯一 UID（更严谨，适合框架 / 公共类）</a><a href="#s30">生成步骤（新手跟着点）：</a><a href="#s74">二、为什么必须加 `@Serial` 注解？（核心重点）</a><a href="#s80">核心作用（3 个关键理由）</a><a href="#s83">1. ✅ 编译期强校验（最重要！防坑神器）</a><a href="#s110">2. ✅ 代码可读性拉满</a><a href="#s116">3. ✅ 遵循官方标准</a><a href="#s123">三、完整标准写法（直接复制用）</a><a href="#s134">四、关键补充（新手必看）</a><a href="#s182">总结</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序API之操作动画 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 5 分钟</p><h1>微信小程序API之操作动画</h1><button id="save" data-id="n-46d62dc9a0d2c8.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 076 节 ｜ 时长：00:09:29</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了微信小程序中动画的创建方式、使用方法、参数配置、操作方法及导出步骤。</p>
+<ul>
+<li>在小程序中创建动画有两种方式：通过微信.createAnimation API创建，或通过Canvas组件的上下文对象绘制。</li>
+<li>微信.createAnimation API创建动画实例，通过实例添加动画动作，最后通过export方法导出动画数据到组件的animation属性。</li>
+<li>微信.createAnimation API接受一个object类型的参数，包含duration、timing function、delay、transform等字段。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>小程序动画创建方式</strong>（00:00:00 - 00:09:22）</li>
+<li><strong>微信.createAnimation API使用</strong>（00:00:00 - 00:09:22）</li>
+<li><strong>动画参数配置</strong>（00:00:00 - 00:09:22）</li>
+<li><strong>动画操作方法</strong>（00:00:00 - 00:09:22）</li>
+<li><strong>动画步骤与导出</strong>（00:00:00 - 00:09:22）</li>
+</ul>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">小程序动画创建方式</h3>
+<p>在小程序中创建动画有两种方式：通过微信.createAnimation API创建，或通过Canvas组件的上下文对象绘制。</p>
+<h3 id="s67">微信.createAnimation API使用</h3>
+<p>微信.createAnimation API创建动画实例，通过实例添加动画动作，最后通过export方法导出动画数据到组件的animation属性。</p>
+<h3 id="s73">动画参数配置</h3>
+<p>微信.createAnimation API接受一个object类型的参数，包含duration、timing function、delay、transform等字段。</p>
+<h3 id="s79">动画操作方法</h3>
+<p>通过动画实例调用各种操作方法，如opacity、backgroundColor、width、height、rotate、scale、translate、skew等，来设置动画效果。</p>
+<h3 id="s85">动画步骤与导出</h3>
+<p>在调用动画操作方法后，需要调用step方法表示一组动画的完成，最后通过export方法导出动画数据到组件的animation属性。</p>
+<h2 id="s91">技术实现过程</h2>
+<h3 id="s94">小程序动画创建方式</h3>
+<ul>
+<li>微信.createAnimation API创建动画实例</li>
+<li>通过Canvas组件上下文对象绘制动画</li>
+</ul>
+<h3 id="s109">微信.createAnimation API使用</h3>
+<ul>
+<li>创建动画实例</li>
+<li>通过实例添加动画动作</li>
+<li>通过export方法导出动画数据</li>
+</ul>
+<h3 id="s129">动画参数配置</h3>
+<ul>
+<li>duration：动画持续时间</li>
+<li>timing function：动画效果（如linear、ease等）</li>
+<li>delay：动画延迟时间</li>
+<li>transform：设置CSS transform属性</li>
+</ul>
+<h3 id="s154">动画操作方法</h3>
+<ul>
+<li>opacity：设置透明度</li>
+<li>backgroundColor：设置背景颜色</li>
+<li>width/height：设置宽度和高度</li>
+<li>rotate/scale/translate/skew：设置旋转、缩放、平移、倾斜效果</li>
+</ul>
+<h3 id="s179">动画步骤与导出</h3>
+<ul>
+<li>调用step方法表示动画完成</li>
+<li>通过export方法导出动画数据</li>
+</ul>
+<h2 id="s194">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s200">技术细节和注意事项</h2>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>transform orange</li>
+<li>West</li>
+<li>Hat</li>
+<li>ScrewView</li>
+</ul>
+</blockquote>
+<h2 id="s230">本节知识点总结</h2>
+<ul>
+<li>微信小程序中创建动画有两种方式：通过微信.createAnimation API创建，或通过Canvas组件的上下文对象绘制。</li>
+<li>创建动画实例后，通过实例添加动画动作，最后通过export方法导出动画数据到组件的animation属性。</li>
+<li>微信.createAnimation API接受一个object类型的参数，包含duration、timing function、delay、transform等字段。</li>
+<li>通过动画实例调用各种操作方法，如opacity、backgroundColor、width、height、rotate、scale、translate、skew等，来设置动画效果。</li>
+<li>在调用动画操作方法后，需要调用step方法表示一组动画的完成，最后通过export方法导出动画数据到组件的animation属性。</li>
+</ul>
+<h2 id="s260">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 076 节（lesson_076）</li>
+<li>视频时间：00:00:00 - 00:09:29</li>
+</ul>
+<div class="next"><a href="n-29de735b99261d.html">← 上一篇<b>微信小程序API之页面路由控制</b></a><a href="n-67a11421a503d8.html">下一篇 →<b>微信小程序API之绘图介绍</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">小程序动画创建方式</a><a href="#s67">微信.createAnimation API使用</a><a href="#s73">动画参数配置</a><a href="#s79">动画操作方法</a><a href="#s85">动画步骤与导出</a><a href="#s91">技术实现过程</a><a href="#s94">小程序动画创建方式</a><a href="#s109">微信.createAnimation API使用</a><a href="#s129">动画参数配置</a><a href="#s154">动画操作方法</a><a href="#s179">动画步骤与导出</a><a href="#s194">代码及关键配置</a><a href="#s200">技术细节和注意事项</a><a href="#s230">本节知识点总结</a><a href="#s260">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Term&amp;PhraseSuggester · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 5 分钟</p><h1>Term&amp;PhraseSuggester</h1><button id="save" data-id="n-50ef4f795e163d.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 034 节 ｜ 时长：00:05:15</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了Elasticsearch中Search As You Type功能的实现方式，包括Term和Freeze两种suggestor类型，以及Phrase Suggestor的配置参数。</p>
+<ul>
+<li>现代搜索引擎中Search As You Type是一个常见功能，如Google在用户输入时提供自动完成和拼写纠正。</li>
+<li>Elasticsearch通过Suggest API实现搜索建议，包括Term和Freeze两种suggestor类型。</li>
+<li>Term Suggestor是一种特殊类型的搜索，通过指定Missing模式处理未找到的输入。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Search As You Type功能</strong>（00:00:00 - 00:05:07）</li>
+<li><strong>Elasticsearch Suggest API</strong>（00:00:28 - 00:05:07）</li>
+<li><strong>Term Suggestor</strong>（00:00:49 - 00:02:20）</li>
+<li><strong>Freeze Suggestor</strong>（00:04:01 - 00:04:19）</li>
+<li><strong>Phrase Suggestor</strong>（00:04:19 - 00:04:50）</li>
+</ul>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">Search As You Type功能</h3>
+<p>现代搜索引擎中Search As You Type是一个常见功能，如Google在用户输入时提供自动完成和拼写纠正。</p>
+<h3 id="s67">Elasticsearch Suggest API</h3>
+<p>Elasticsearch通过Suggest API实现搜索建议，包括Term和Freeze两种suggestor类型。</p>
+<h3 id="s73">Term Suggestor</h3>
+<p>Term Suggestor是一种特殊类型的搜索，通过指定Missing模式处理未找到的输入。</p>
+<h3 id="s79">Freeze Suggestor</h3>
+<p>Freeze Suggestor在Term Suggestor基础上增加额外逻辑和参数控制推荐范围。</p>
+<h3 id="s85">Phrase Suggestor</h3>
+<p>Phrase Suggestor通过配置参数控制返回建议的范围和类型。</p>
+<h2 id="s91">技术实现过程</h2>
+<h3 id="s94">Search As You Type功能</h3>
+<ul>
+<li>Search As You Type是现代搜索引擎常见功能</li>
+<li>Google在用户输入时提供自动完成和拼写纠正</li>
+<li>Elasticsearch通过Suggest API实现类似功能</li>
+</ul>
+<h3 id="s114">Elasticsearch Suggest API</h3>
+<ul>
+<li>Elasticsearch通过Suggest API实现搜索建议</li>
+<li>Suggest API将输入文本分解为token并在索引字典中查找相似term</li>
+<li>Elasticsearch设计了四种suggestor类型，课程介绍term和freeze两种</li>
+<li>Term Suggestor在找不到结果时提供推荐</li>
+<li>Freeze Suggestor在Term基础上增加额外逻辑和参数控制</li>
+</ul>
+<h3 id="s144">Term Suggestor</h3>
+<ul>
+<li>Term Suggestor是一种特殊类型的搜索</li>
+<li>Term Suggestor在找不到结果时提供推荐</li>
+<li>Term Suggestor使用Added Distance算法计算相似度</li>
+<li>Term Suggestor支持控制相似性模糊程度的参数</li>
+</ul>
+<h3 id="s169">Freeze Suggestor</h3>
+<ul>
+<li>Freeze Suggestor在Term Suggestor基础上增加额外逻辑</li>
+<li>Freeze Suggestor支持更多参数控制推荐范围</li>
+<li>Freeze Suggestor通过配置参数控制推荐范围</li>
+</ul>
+<h3 id="s189">Phrase Suggestor</h3>
+<ul>
+<li>Phrase Suggestor通过配置参数控制返回建议的范围</li>
+<li>Phrase Suggestor支持修改confidence值控制返回结果</li>
+</ul>
+<h2 id="s204">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s210">技术细节和注意事项</h2>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Lucine</li>
+</ul>
+</blockquote>
+<h2 id="s225">本节知识点总结</h2>
+<ul>
+<li>Search As You Type是现代搜索引擎常见功能，如Google在用户输入时提供自动完成和拼写纠正。</li>
+<li>Elasticsearch通过Suggest API实现搜索建议，包括Term和Freeze两种suggestor类型。</li>
+<li>Term Suggestor在找不到结果时提供推荐，并使用Added Distance算法计算相似度，支持控制相似性模糊程度的参数。</li>
+<li>Freeze Suggestor在Term Suggestor基础上增加额外逻辑和参数控制推荐范围。</li>
+<li>Phrase Suggestor通过配置参数控制返回建议的范围和类型，支持修改confidence值控制返回结果。</li>
+</ul>
+<h2 id="s255">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 034 节（lesson_034）</li>
+<li>视频时间：00:00:00 - 00:05:15</li>
+</ul>
+<div class="next"><a href="n-ac31dca358c7db.html">← 上一篇<b>综合排序：FunctionScoreQuery优化算分</b></a><a href="n-9d84580e087fad.html">下一篇 →<b>自动补全与基于上下文的提示</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Search As You Type功能</a><a href="#s67">Elasticsearch Suggest API</a><a href="#s73">Term Suggestor</a><a href="#s79">Freeze Suggestor</a><a href="#s85">Phrase Suggestor</a><a href="#s91">技术实现过程</a><a href="#s94">Search As You Type功能</a><a href="#s114">Elasticsearch Suggest API</a><a href="#s144">Term Suggestor</a><a href="#s169">Freeze Suggestor</a><a href="#s189">Phrase Suggestor</a><a href="#s204">代码及关键配置</a><a href="#s210">技术细节和注意事项</a><a href="#s225">本节知识点总结</a><a href="#s255">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

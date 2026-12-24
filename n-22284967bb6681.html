@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>k8s的坑 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java需要注意踩坑的地方　·　约 5 分钟</p><h1>k8s的坑</h1><button id="save" data-id="n-22284967bb6681.html">☆ 收藏</button><h3 id="s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</h3>
+<p>这是迁移后最常见的“首杀”事故。</p>
+<ul>
+<li>
+<p><strong>VM 模式：</strong> 你的虚拟机通常有固定的内网或外网 IP，第三方（如支付网关、短信平台）直接把这些 IP 加白。</p>
+</li>
+<li>
+<p><strong>容器模式：</strong> Pod 的 IP 是随机且随时变化的。当 Pod 访问外部接口时，出口 IP 取决于 <strong>Node 节点的 IP</strong> 或者 <strong>NAT 网关的 IP</strong>。</p>
+</li>
+<li>
+<p><strong>避坑指南：</strong> * 确认集群的 <strong>Egress（出站）策略</strong>。通常需要固定一套 NAT 网关的公网 IP，让第三方加白这一组 IP，而不是单个 Pod IP。</p>
+<ul>
+<li>不要假设 Pod 能通过宿主机 IP 访问外部，容器网络插件（如 Calico, Flannel）会有自己的封包逻辑。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s31">2. 域名解析的“ndots”性能陷阱</h3>
+<p>这是一个非常资深的坑，直接影响接口调用的响应时间。</p>
+<ul>
+<li>
+<p><strong>现象：</strong> 迁移到 K8s 后，调用第三方接口（如 <code>api.foo.com</code>）突然变慢了几百毫秒。</p>
+</li>
+<li>
+<p><strong>底层原因：</strong> K8s 的 <code>/etc/resolv.conf</code> 默认配置了 <code>ndots:5</code>。这意味着如果你访问的域名点号（dots）少于 5 个，K8s 会先在集群内部的各种 <code>search</code> 域（如 <code>.default.svc.cluster.local</code>）里轮询一遍，全部失败后才去查真正的公网。</p>
+</li>
+<li>
+<p><strong>解决：</strong> * 在调用外部全限定域名时，末尾加个点（例如 <code>api.foo.com.</code>），强制跳过搜索域。</p>
+<ul>
+<li>或者在 Pod 的 <code>dnsConfig</code> 中手动调优 <code>ndots</code> 值。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s62">3. <code>/etc/hosts</code> 的硬编码清理</h3>
+<ul>
+<li>
+<p><strong>VM 时代：</strong> 很多老兵习惯在 <code>/etc/hosts</code> 里写死其他服务的 IP 或测试环境的域名。</p>
+</li>
+<li>
+<p><strong>容器时代：</strong> Pod 重启后 <code>/etc/hosts</code> 会被覆盖。手动修改是无效的。</p>
+</li>
+<li>
+<p><strong>解决：</strong> * <strong>K8s 原生方案：</strong> 使用 <code>HostAliases</code> 功能，在 Deployment 的 YAML 里定义需要硬编码的映射。</p>
+<ul>
+<li><strong>架构建议：</strong> 尽量通过 <strong>CoreDNS</strong> 做自定义域名解析，或者直接利用 K8s 的 <strong>Service 名字</strong> 进行内部通信。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</h3>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 你的 Java 应用使用了连接池访问第三方接口或数据库，连接看似正常，但请求时偶尔报 <code>Connection reset</code> 或长时间无响应。</p>
+</li>
+<li>
+<p><strong>原因：</strong> K8s 的 Service 是通过 <code>kube-proxy</code> (IPVS/IPTables) 实现的，中间有一层隐形的虚拟负载均衡。如果连接长时间空闲，中间的内核连接表项可能被回收，但你的 Java 客户端连接池并不知情，拿着“死连接”去发请求。</p>
+</li>
+<li>
+<p><strong>对策：</strong> * <strong>保活策略：</strong> 调优 TCP Keep-alive。</p>
+<ul>
+<li><strong>主动检测：</strong> Java 连接池（如 HikariCP, HttpClient）务必设置 <code>maxLifetime</code>（必须小于中间层超时时间）和 <code>testOnBorrow</code>。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s118">5. 第三方回调（Webhook）的接入</h3>
+<ul>
+<li>
+<p><strong>场景：</strong> 权益系统在用户支付成功后，第三方支付平台会通过 Webhook 回调你的接口。</p>
+</li>
+<li>
+<p><strong>挑战：</strong> 在 VM 时代，你可能直接暴露了机器端口。在容器里，Pod 隐藏在 Service 和 Ingress 后面。</p>
+</li>
+<li>
+<p><strong>注意点：</strong> * <strong>Ingress 配置：</strong> 确保 Ingress 能够正确透传 <code>X-Forwarded-For</code>，否则你的后端拿到的永远是负载均衡器的 IP，无法做风控或日志记录。</p>
+<ul>
+<li><strong>HTTPS 卸载：</strong> 外部回调通常是 HTTPS。如果是 Ingress 负责卸载 SSL，确保后端 Java 应用能识别并处理 <code>X-Forwarded-Proto</code> 头部，避免重定向死循环。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s146">6. MTU 导致的“诡异大包丢包”</h3>
+<p>这在使用了某些 Overlay 网络（如 VxLAN）的集群中很常见。</p>
+<ul>
+<li>
+<p><strong>坑：</strong> 由于容器网络插件在包头加了额外的封包信息，导致实际可承载的数据（MTU）变小。如果第三方返回的报文非常大，且链路中没有正确处理分片，会导致请求超时或连接重置。</p>
+</li>
+<li>
+<p><strong>解决：</strong> 检查并确保容器网卡的 MTU 与宿主机物理网卡及网络路径上的设备匹配（通常设置为 1450 或 1400）。</p>
+</li>
+</ul>
+<div class="next"><a href="n-3432f6f6978b75.html">← 上一篇<b>NullPointerException</b></a><a href="n-e45dd794706a01.html">下一篇 →<b>云时代的问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

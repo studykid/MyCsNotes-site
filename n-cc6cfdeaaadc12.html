@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线程安全 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 3 分钟</p><h1>线程安全</h1><button id="save" data-id="n-cc6cfdeaaadc12.html">☆ 收藏</button><h2 id="s0">一、线程安全概念</h2>
+<ol>
+<li>描述对象：可用于 Java 中的类或函数，二者的线程安全判定标准不同。</li>
+<li><strong>线程安全函数</strong>：两个线程并发执行时，无论指令如何交叉，执行结果始终确定、符合预期。</li>
+<li><strong>线程安全类</strong>：不仅类中每个函数单独线程安全，任意两个函数并发执行时，结果也需确定、符合预期；<strong>类中所有函数线程安全≠类本身线程安全</strong>。</li>
+</ol>
+<h2 id="s20">二、临界区和竞态</h2>
+<ol start="2">
+<li>典型复合操作示例：非双重检测的单例模式（先检查再执行）、自增 / 自减操作（先读取再修改后写入）。</li>
+</ol>
+<h2 id="s30">三、线程安全分析方法</h2>
+<ol>
+<li>
+<p>核心前提：临界区和竞态是线程不安全的<strong>必要非充分条件</strong>，存在二者仅说明有线程不安全风险，需进一步分析指令交叉执行的结果是否异常。</p>
+</li>
+<li>
+<p>基础分析步骤：判断代码是否包含临界区，再模拟多线程交叉执行临界区，验证结果是否符合预期。</p>
+</li>
+<li>
+<p>特殊分析场景</p>
+<ul>
+<li>多共享资源：需检查<strong>指令重排序</strong>是否会导致执行结果错误；</li>
+<li>依赖外部类 / 函数：需关注所使用的类 / 函数的线程安全性，<strong>使用线程安全的类 / 函数，编写的代码未必线程安全</strong>（如线程安全类的方法组合成复合操作时，仍会出现线程不安全）。</li>
+</ul>
+</li>
+<li>
+<p>典型案例：Counter 类的 add/substract 方法因操作共享变量的复合操作线程不安全；Demo 类中 test 方法将线程安全的 IdGenerator 类的两个方法组合成复合操作，最终线程不安全。</p>
+</li>
+</ol>
+<h2 id="s67">四、线程不安全问题的解决：互斥和同步</h2>
+<ol>
+<li>特殊问题解决：指令重排序导致的线程不安全，可通过<strong>volatile 关键字</strong>禁止重排序解决（该情况不常见）。</li>
+<li>常见问题解决：多线程交叉执行非原子操作导致的不安全，通过<strong>对临界区加锁</strong>实现<strong>互斥操作</strong>，保证临界区代码串行执行。</li>
+<li>多线程核心问题：互斥和同步，同步指多个线程间的协同执行（如一个线程等待另一个线程执行完成）。</li>
+<li>多线程模块核心内容：围绕高效实现互斥和同步展开，分为基础理论、互斥锁、无锁编程、同步工具、并发容器、线程管理六部分，各部分分别提供对应的实现手段和工具。</li>
+</ol>
+<h2 id="s92">五、课后思考题</h2>
+<p>结合工作实际，列举线程不安全的代码例子，并验证其是否符合临界区的两个核心特征（访问共享资源、包含复合操作）。</p>
+<div class="next"><a href="n-071e3c63a22733.html">← 上一篇<b>线程中断</b></a><a href="n-4c0b4fb55d9e6a.html">下一篇 →<b>线程执行框架核心价值</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、线程安全概念</a><a href="#s20">二、临界区和竞态</a><a href="#s30">三、线程安全分析方法</a><a href="#s67">四、线程不安全问题的解决：互斥和同步</a><a href="#s92">五、课后思考题</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

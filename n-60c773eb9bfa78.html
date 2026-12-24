@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原子类 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JUC　·　约 6 分钟</p><h1>原子类</h1><button id="save" data-id="n-60c773eb9bfa78.html">☆ 收藏</button><h2 id="s0">一、原子类核心基础</h2>
+<ol>
+<li>原子类的实现依赖<strong>自旋 + CAS</strong>，其所有操作均为原子操作，多线程环境下无线程安全问题，封装了 Unsafe 对象的 CAS 操作，简化了自旋 + CAS 的代码实现。</li>
+<li>因浮点数无法精确表示和比较，JUC 未提供浮点类型原子类；char 类型可转为 int 类型，通过 AtomicInteger 实现原子操作。</li>
+</ol>
+<h2 id="s15">二、原子类四大分类及核心讲解</h2>
+<p>原子类按处理数据类型分为 4 类，重点讲解基本类型和引用类型原子类，数组类型和对象属性原子类做基础介绍。</p>
+<h3 id="s21">（一）基本类型原子类</h3>
+<p>包含 AtomicBoolean、AtomicInteger、AtomicLong，三者使用和实现原理相似，以 AtomicInteger 为例：</p>
+<ol>
+<li>
+<p>核心属性：通过<code>volatile</code>修饰 value 保证可见性，借助 Unsafe 对象获取 value 的内存偏移量。</p>
+</li>
+<li>
+<p>四大核心原子操作：</p>
+<ul>
+<li><strong>CAS 函数</strong>：compareAndSet () 底层调用 Unsafe 的 compareAndSwapInt ()，实现值的比较并更新。</li>
+<li><strong>增加函数</strong>：getAndAdd () 返回旧值、addAndGet () 返回新值，均基于 Unsafe 的 getAndAddInt ()（自旋 + CAS 实现）。</li>
+<li><strong>自增函数</strong>：getAndIncrement ()、incrementAndGet ()，本质是 delta=1 的增加操作。</li>
+<li><strong>自减函数</strong>：getAndDecrement ()、decrementAndGet ()，本质是 delta=-1 的增加操作。</li>
+</ul>
+</li>
+</ol>
+<h3 id="s61">（二）引用类型原子类</h3>
+<p>包含 AtomicReference、AtomicStampedReference、AtomicMarkableReference，底层依赖 Unsafe 的 compareAndSwapObject () 实现 CAS：</p>
+<ol>
+<li><strong>AtomicReference</strong>：实现引用类型的原子操作，用法与 AtomicInteger 类似，可用于简单的引用类型 CAS 更新。</li>
+<li><strong>AtomicStampedReference</strong>：解决 CAS 的 ABA 问题，在引用对象基础上增加<strong>int 类型版本戳 stamp</strong>，将引用和版本戳封装为 Pair 对象进行 CAS 操作，版本戳随操作递增，避免仅判断引用值导致的 ABA 问题。</li>
+<li><strong>AtomicMarkableReference</strong>：同样解决 ABA 问题，区别是用<strong>boolean 类型的 mark</strong>替代版本戳，通过 mark 的状态变化判断引用是否被修改。</li>
+</ol>
+<h3 id="s84">（三）数组类型原子类</h3>
+<p>包含 AtomicIntegerArray、AtomicLongArray、AtomicReferenceArray，原子操作与对应基本 / 引用类型原子类一一对应，仅在操作时增加数组下标，底层仍依赖 Unsafe 的 CAS 方法，需复杂计算数组元素的内存偏移位置。</p>
+<h3 id="s90">（四）对象属性原子类</h3>
+<p>包含 AtomicIntegerFiledUpdater、AtomicLongFieldUpdater、AtomicReferenceFiledUpdater，用于对类的<strong>public 属性</strong>实现原子操作，弥补类属性无原生原子操作的问题，实际开发中使用较少。</p>
+<h2 id="s96">三、CAS 的 ABA 问题详解</h2>
+<h3 id="s99">1. 问题产生原因</h3>
+<p>当一个值从 A 变为 B，再重新变为 A 时，仅通过 CAS 判断值是否为 A，会误判该值未被修改，但若期间数据结构（如链表）发生变化，会导致程序执行结果出错。以线程安全的链表头操作为例，多线程交叉执行增删操作时，引用值回到初始状态但链表结构改变，会引发节点数量异常等问题。</p>
+<h3 id="s105">2. 解决方式</h3>
+<p>通过 AtomicStampedReference（版本戳）或 AtomicMarkableReference（标记位），将<strong>引用值 + 版本戳 / 标记位</strong>作为整体进行 CAS 判断，即使引用值出现 ABA，版本戳 / 标记位的变化也能避免误判。</p>
+<h2 id="s111">四、课后思考题及答疑</h2>
+<h3 id="s114">1. 思考题</h3>
+<p>AtomicInteger 的 getAndAdd () 若直接通过<code>oldValue = value; value += delta; return oldValue;</code>实现，是否线程安全？</p>
+<h3 id="s120">2. 答案及解析</h3>
+<p><strong>非线程安全</strong>，核心原因：</p>
+<ul>
+<li>value += delta 是<strong>非原子操作</strong>，可拆分为 “取值 - 计算 - 赋值”，多线程下会产生竞态条件，导致值更新错误。</li>
+<li>直接获取 value 赋值给 oldValue，会脱离 volatile 的可见性保证，多线程下无法保证返回的是本次更新前的最新旧值。</li>
+<li>正确实现需通过自旋 + CAS，循环获取最新的 volatile 值并尝试更新，直到 CAS 成功。</li>
+</ul>
+<h3 id="s143">3. 额外答疑</h3>
+<p>AtomicStampedReference 的 int 版本戳存在溢出可能，是否会再次引发 ABA 问题？</p>
+<ul>
+<li>理论上存在该情况，但实际发生概率极低，需同时满足 “有限时间内并发操作 42 亿次 + 版本戳刚好溢出回初始值 + 引用值也为初始值” 三个条件，实际开发中可忽略。</li>
+</ul>
+<div class="next"><a href="n-0b1037f63d55a3.html">← 上一篇<b>ConcurrentHashMap</b></a><a href="n-0b23943212f239.html">下一篇 →<b>ConcurrentSkipListMap</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、原子类核心基础</a><a href="#s15">二、原子类四大分类及核心讲解</a><a href="#s21">（一）基本类型原子类</a><a href="#s61">（二）引用类型原子类</a><a href="#s84">（三）数组类型原子类</a><a href="#s90">（四）对象属性原子类</a><a href="#s96">三、CAS 的 ABA 问题详解</a><a href="#s99">1. 问题产生原因</a><a href="#s105">2. 解决方式</a><a href="#s111">四、课后思考题及答疑</a><a href="#s114">1. 思考题</a><a href="#s120">2. 答案及解析</a><a href="#s143">3. 额外答疑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

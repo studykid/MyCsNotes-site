@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序表单组件之checkbox · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>微信小程序表单组件之checkbox</h1><button id="save" data-id="n-614498642e47d2.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 040 节 ｜ 时长：00:04:01</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>微信小程序表单组件中，CheckBox多选组件需与CheckBox Group配合使用，并通过BannerChange事件获取多选框值。</p>
+<ul>
+<li>CheckBox多选组件需要结合CheckBox Group一起使用，通过CheckBox Group的BannerChange事件可以获取多选框的值。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>CheckBox多选组件</strong>（00:00:00 - 00:03:53）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">CheckBox多选组件</h3>
+<p>CheckBox多选组件需要结合CheckBox Group一起使用，通过CheckBox Group的BannerChange事件可以获取多选框的值。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">CheckBox多选组件</h3>
+<ul>
+<li>CheckBox多选组件需要结合CheckBox Group一起使用</li>
+<li>通过CheckBox Group的BannerChange事件可以获取多选框的值</li>
+<li>CheckBox组件提供了四种属性：Value、disabled、checked、color</li>
+<li>Value属性代表多选框的唯一标识</li>
+<li>disabled属性用于禁用多选框</li>
+<li>checked属性表示当前多选框是否选中</li>
+<li>color属性用于设置多选框的颜色</li>
+<li>CheckBox组件未嵌套在CheckBoxGroup中时，无法获取其状态变化</li>
+<li>CheckBoxGroup通过列表渲染将atoms数组中的数据展示</li>
+<li>CheckBoxGroup绑定bandchange事件回调checkboxchange</li>
+<li>事件回调中将状态实时同步到Atoms数组</li>
+<li>点击列表中的CheckBox时，事件对象的detail值包含当前选中的value值</li>
+</ul>
+<h2 id="s105">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s111">技术细节和注意事项</h2>
+<ul>
+<li>CheckBox组件未嵌套在CheckBoxGroup中时，无法获取其状态变化</li>
+</ul>
+<h2 id="s121">本节知识点总结</h2>
+<ul>
+<li>CheckBox多选组件需要结合CheckBox Group一起使用</li>
+<li>通过CheckBox Group的BannerChange事件可以获取多选框的值</li>
+<li>CheckBox组件提供了四种属性：Value、disabled、checked、color</li>
+<li>Value属性代表多选框的唯一标识</li>
+<li>disabled属性用于禁用多选框</li>
+<li>checked属性表示当前多选框是否选中</li>
+</ul>
+<h2 id="s156">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 040 节（lesson_040）</li>
+<li>视频时间：00:00:00 - 00:04:01</li>
+</ul>
+<div class="next"><a href="n-d97a842352f36c.html">← 上一篇<b>微信小程序表单组件之button</b></a><a href="n-893f12c8e91ffa.html">下一篇 →<b>微信小程序表单组件之form</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">CheckBox多选组件</a><a href="#s37">技术实现过程</a><a href="#s40">CheckBox多选组件</a><a href="#s105">代码及关键配置</a><a href="#s111">技术细节和注意事项</a><a href="#s121">本节知识点总结</a><a href="#s156">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

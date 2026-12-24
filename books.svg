@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 310">
+<defs>
+<pattern id="grid" width="34" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L34 20M0 20L34 0" stroke="#56a190" opacity=".21" stroke-width=".7"/></pattern>
+<g id="book" stroke="#124d45" stroke-width="2.2" stroke-linejoin="round">
+<path d="M93 136l147-76 100 51v25l-147 78-100-51Z" fill="currentColor"/>
+<path d="M193 186l143-74v20l-143 76Z" fill="#fffcef"/>
+<path d="M93 136l100 50 147-77-101-50Z" fill="currentColor"/>
+<path d="M193 186v27M110 145v26m9-21v26" fill="none"/>
+<path d="M205 190l120-63M205 198l70-37" fill="none" stroke="#98b9ac" stroke-width="1"/>
+</g></defs>
+<rect x="12" y="14" width="395" height="280" rx="80" fill="url(#grid)"/>
+<path d="M42 168l180-90 147 74-181 96z" fill="#175f51" opacity=".12" transform="translate(0 37)"/>
+<use href="#book" x="-12" y="49" color="#499c85"/>
+<use href="#book" x="5" y="17" color="#f2bf61"/>
+<use href="#book" x="-9" y="-17" color="#84c9ab"/>
+<path d="M145 91l101 51" stroke="#124d45" stroke-width="2"/>
+<path d="M222 77l-21 3-4 12m54 0-4 12-21 3m13-34-29 38" fill="none" stroke="#124d45" stroke-width="5" stroke-linecap="round"/>
+<path d="M244 149v39l9-13 10 3v-40Z" fill="#e87948" stroke="#124d45" stroke-width="2"/>
+<g stroke="#18816b" stroke-width="2.4" fill="none"><path d="M75 152l-32-16V96l28-15m218 143 67-36v-32l29-15M148 63l-30-16-34 17"/><g fill="#ffc662"><circle cx="71" cy="81" r="6"/><circle cx="385" cy="141" r="6"/><circle cx="289" cy="224" r="6"/><circle cx="84" cy="64" r="5"/></g></g></svg>

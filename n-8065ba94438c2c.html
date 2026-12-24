@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问题2 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java需要注意踩坑的地方　·　约 5 分钟</p><h1>问题2</h1><button id="save" data-id="n-8065ba94438c2c.html">☆ 收藏</button><h3 id="s0">1. JVM 的 DNS 缓存之谜</h3>
+<p>这可能是最让人抓狂的生产事故之一。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 云环境做数据库切换（Failover）或下游域名更换了 IP，虽然 DNS 已经生效，但你的 Java 应用依然在疯狂请求旧的 IP，导致全线报警。</p>
+</li>
+<li>
+<p><strong>原因：</strong> JVM 默认的 DNS 缓存策略（<code>networkaddress.cache.ttl</code>）在开启了 Security Manager 时是<strong>永久缓存（Forever）</strong>。即使没开启，默认值往往也长达 30 秒甚至更久。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 必须在启动参数中显式设置 <code>-Dsun.net.inetaddr.ttl=60</code>（或者更短），确保服务对基础设施的变化有感。</p>
+</li>
+</ul>
+<h3 id="s23">2. &quot;Too many open files&quot; 与句柄泄露</h3>
+<p>当系统运行几天后突然无法建立连接、无法读取文件时，大概率是这个原因。</p>
+<ul>
+<li>
+<p><strong>踩坑点：</strong> * 使用了 <code>Files.list()</code> 或 <code>Files.walk()</code> 却没用 <code>try-with-resources</code> 关闭（它们返回的是 <code>Stream</code>，底层占用文件句柄）。</p>
+<ul>
+<li>自定义 HttpClient 忘记关闭 Response 响应流。</li>
+</ul>
+</li>
+<li>
+<p><strong>排查：</strong> 生产环境要熟练使用 <code>lsof -p [pid]</code> 查看进程占用的句柄数。</p>
+</li>
+</ul>
+<h3 id="s48">3. ORM 的“N+1”查询与笛卡尔积</h3>
+<p>无论是 MyBatis 还是 Hibernate，在处理复杂关联（比如权益系统中的“账户-权益-规则”多级关联）时，极易中招。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 逻辑看起来没问题，但由于在循环里查库，一个简单的分页列表接口触发了成千上万次数据库 IO，直接把 DB 瞬间打挂。</p>
+</li>
+<li>
+<p><strong>深度坑：</strong> 如果在 Join 查询中配置不当，由于多对多关联产生了<strong>笛卡尔积</strong>，JVM 内存会瞬间被几十万条重复数据塞满导致 Full GC。</p>
+</li>
+</ul>
+<hr>
+<h3 id="s67">4. 分布式锁的“看门狗”与时钟漂移</h3>
+<p>在分布式环境下，我们常用 Redis (Redisson) 做分布式锁，但这里有个“逻辑闭环”缺陷。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 线程 A 拿到锁处理业务，结果业务太重（或遇到了长达 10s 的 STW GC），锁过期自动释放了。此时线程 B 拿到锁开始处理，线程 A 醒来后继续处理。</p>
+</li>
+<li>
+<p><strong>后果：</strong> 两个线程同时操作同一份数据，幂等性失效，账户余额或权益状态对不上了。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 1. 业务逻辑必须有最终的数据库乐观锁兜底；2. 严格评估 GC 时间和锁的租约时间（Lease Time）。</p>
+</li>
+</ul>
+<h3 id="s90">5. Java 8 之后的“堆外内存”泄露</h3>
+<p>Java 8 移除了 PermGen 引入了 Metaspace，但更危险的是 <strong>Direct Memory（堆外内存）</strong>。</p>
+<ul>
+<li>
+<p><strong>场景：</strong> 现在的系统大量使用 Netty、GZIP 压缩或 NIO 操作。</p>
+</li>
+<li>
+<p><strong>坑：</strong> 堆外内存不受 <code>-Xmx</code> 限制。如果你的代码（或引用的第三方库）分配了堆外内存却没手动释放，或者由于频繁创建 DirectByteBuffer 导致回收不及时，你会发现进程占用的物理内存在不断上涨，但 <code>jmap -heap</code> 看起来却很正常，最后被系统 <strong>OOM Killer</strong> 强杀。</p>
+</li>
+</ul>
+<h3 id="s108">6. 线程池的“默认拒绝策略”</h3>
+<p>很多开发者只关注核心线程数，却忽略了 <code>RejectedExecutionHandler</code>。</p>
+<ul>
+<li>
+<p><strong>事故：</strong> 默认的 <code>AbortPolicy</code> 会直接抛异常。在流量洪峰到来时，如果你的异步任务（比如发通知、记流水）抛了异常而你没捕获，可能会导致主流程莫名其妙中断。</p>
+</li>
+<li>
+<p><strong>更坑的策略：</strong> <code>CallerRunsPolicy</code>。它会让调用者线程（通常是 Tomcat/Netty 的工作线程）亲自去跑任务。看似解决了任务丢失问题，实则导致整个 Web 容器响应变慢，引发雪崩。</p>
+</li>
+</ul>
+<hr>
+<h3 id="s127">7. 枚举与序列化的“兼容性炸弹”</h3>
+<ul>
+<li>
+<p><strong>事故：</strong> 在上游接口增加了枚举值（比如权益类型增加了一种），但下游系统没升级。当下游接收到这个新枚举的 JSON 时，反序列化直接报错，导致下游整个服务不可用。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 在分布式通信中，枚举要慎用。如果一定要用，Jackson 序列化时务必配置 <code>READ_UNKNOWN_ENUM_VALUES_AS_NULL</code>。</p>
+</li>
+</ul>
+<h3 id="s142">8. CPU 100% 的常见元凶：死循环与不当的数据结构</h3>
+<p>除了著名的 <code>HashMap</code> 在 Java 7 之前的多线程死循环坑（虽然 Java 8 解决了，但多线程下它依然不安全），现在最常见的是：</p>
+<ul>
+<li>
+<p><strong>正则回溯：</strong> 写了一个极其复杂的正则表达式去匹配长文本，导致 CPU 在做指数级的回溯计算。</p>
+</li>
+<li>
+<p><strong>自旋锁死循环：</strong> 在并发编程中过度依赖 <code>while(true)</code> 的 CAS 自旋，如果没有合理的退避策略（Backoff），在竞争激烈时会吃干所有 CPU。</p>
+</li>
+</ul>
+<div class="next"><a href="n-740b160f63972a.html">← 上一篇<b>问题</b></a><a href="n-b9ca7647642b48.html">下一篇 →<b>jstack</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1. JVM 的 DNS 缓存之谜</a><a href="#s23">2. &quot;Too many open files&quot; 与句柄泄露</a><a href="#s48">3. ORM 的“N+1”查询与笛卡尔积</a><a href="#s67">4. 分布式锁的“看门狗”与时钟漂移</a><a href="#s90">5. Java 8 之后的“堆外内存”泄露</a><a href="#s108">6. 线程池的“默认拒绝策略”</a><a href="#s127">7. 枚举与序列化的“兼容性炸弹”</a><a href="#s142">8. CPU 100% 的常见元凶：死循环与不当的数据结构</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

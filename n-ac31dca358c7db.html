@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>综合排序：FunctionScoreQuery优化算分 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>综合排序：FunctionScoreQuery优化算分</h1><button id="save" data-id="n-ac31dca358c7db.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 033 节 ｜ 时长：00:07:54</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Functional Score Query 是 Elasticsearch 中用于对搜索结果进行精确排序控制的一种查询方式，允许通过多种函数和脚本对文档进行重新算分并排序。</p>
+<ul>
+<li>Functional Score Query 是 Elasticsearch 中用于对搜索结果进行精确排序控制的一种查询方式，它可以在查询结束后对每个匹配文档进行重新算分，并根据该算分进行排序。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Functional Score Query</strong>（00:00:00 - 00:07:46）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Functional Score Query</h3>
+<p>Functional Score Query 是 Elasticsearch 中用于对搜索结果进行精确排序控制的一种查询方式，它可以在查询结束后对每个匹配文档进行重新算分，并根据该算分进行排序。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Functional Score Query</h3>
+<ul>
+<li>Functional Score Query 可以结合相关度对排序进行精确控制</li>
+<li>它提供了多种默认的计算分值的函数，如 weight 和指定字段</li>
+<li>支持通过脚本进行精确的算分控制</li>
+<li>可以对算分进行平滑处理，如使用 log 或 modifier 参数</li>
+<li>支持通过 boost mode 的不同方式（如 sum、max）计算新的算分</li>
+<li>提供一致性随机函数，通过指定 seed 值实现随机排序但保持一致性</li>
+</ul>
+<h2 id="s75">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s81">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<h2 id="s91">本节知识点总结</h2>
+<ul>
+<li>Functional Score Query 可以结合相关度对排序进行精确控制</li>
+<li>它提供了多种默认的计算分值的函数，如 weight 和指定字段</li>
+<li>支持通过脚本进行精确的算分控制</li>
+<li>可以对算分进行平滑处理，如使用 log 或 modifier 参数</li>
+<li>支持通过 boost mode 的不同方式（如 sum、max）计算新的算分</li>
+<li>提供一致性随机函数，通过指定 seed 值实现随机排序但保持一致性</li>
+</ul>
+<h2 id="s126">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 033 节（lesson_033）</li>
+<li>视频时间：00:00:00 - 00:07:54</li>
+</ul>
+<div class="next"><a href="n-927563b7b5f501.html">← 上一篇<b>使用SearchTemplate和IndexAlias查询</b></a><a href="n-50ef4f795e163d.html">下一篇 →<b>Term&amp;PhraseSuggester</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Functional Score Query</a><a href="#s37">技术实现过程</a><a href="#s40">Functional Score Query</a><a href="#s75">代码及关键配置</a><a href="#s81">技术细节和注意事项</a><a href="#s91">本节知识点总结</a><a href="#s126">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

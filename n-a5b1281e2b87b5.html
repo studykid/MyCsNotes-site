@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java 垃圾回收算法知识点总结 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　垃圾回收　·　约 5 分钟</p><h1>Java 垃圾回收算法知识点总结</h1><button id="save" data-id="n-a5b1281e2b87b5.html">☆ 收藏</button><h2 id="s0">一、基础垃圾回收算法</h2>
+<p>所有基础算法第一步均为<strong>标记</strong>（通过可达性分析标记死亡对象），核心差异在后续处理环节，各算法特性对比如下：</p>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>垃圾回收速度</th>
+<th>内存碎片</th>
+<th>内存利用率</th>
+<th>内存分配效率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标记 - 清除</td>
+<td>快</td>
+<td>有</td>
+<td>低</td>
+<td>低</td>
+</tr>
+<tr>
+<td>标记 - 整理</td>
+<td>慢</td>
+<td>无</td>
+<td>高</td>
+<td>高</td>
+</tr>
+<tr>
+<td>标记 - 复制</td>
+<td>快</td>
+<td>无</td>
+<td>低</td>
+<td>高</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>标记 - 清除</strong>：释放死亡对象内存并加入空闲列表，逻辑简单、回收快，但产生内存碎片，影响分配效率与利用率，CMS 垃圾回收器基于此改进。</li>
+<li><strong>标记 - 整理</strong>：标记存活对象并移动至内存一端，解决碎片问题，内存分配效率高，回收速度慢，Serial 垃圾回收器采用该算法。</li>
+<li><strong>标记 - 复制</strong>：将内存分为工作和备用区，存活对象复制至备用区后互换分区角色，无碎片、回收快，但内存利用率仅 50%，长存活对象反复复制会耗时。【证据1】</li>
+</ol>
+<h2 id="s100">二、分代垃圾回收算法核心逻辑</h2>
+<ol>
+<li><strong>垃圾回收重点区域</strong>：JVM 内存中，程序计数器、虚拟机栈、本地方法栈随生命周期结束自动回收，<strong>堆</strong>是垃圾回收核心（存储共享对象，生命周期长），方法区也会回收无用类和无引用的 String 常量。</li>
+<li><strong>无用类判定条件</strong>：类的所有对象已回收、Class 对象无引用、加载该类的类加载器已卸载，三者需同时满足。</li>
+<li><strong>分代设计原因</strong>：根据对象生命周期差异划分区域，短生命周期对象高频率回收，长生命周期对象低频率回收，提升回收效率。</li>
+<li><strong>堆分区</strong>：分为<strong>年轻代</strong>（存储短生命周期对象）和<strong>老年代</strong>（存储长生命周期对象），针对不同分区使用不同基础垃圾回收算法。</li>
+</ol>
+<h2 id="s125">三、年轻代与 YoungGC</h2>
+<ol>
+<li><strong>回收算法</strong>：采用<strong>优化后的标记 - 复制算法</strong>，因年轻代对象存活率低，复制少量存活对象效率高。</li>
+<li><strong>年轻代分区</strong>：分为 1 个 Eden 区 + 2 个大小相等的 Survivor 区（From Survivor/To Survivor），Eden+From 为工作区，To 为备用区。</li>
+<li><strong>内存比例</strong>：默认动态调整，可通过<code>-XX:SurvivorRatio</code>设置固定比例（如 8:1 表示 Eden 占 80%，两个 Survivor 各占 10%），工作区利用率达 90%。</li>
+<li><strong>回收流程</strong>：工作区存满后，将存活对象复制至 To Survivor，回收后两个 Survivor 区角色互换。</li>
+<li><strong>空间分配担保</strong>：若 To Survivor 存不下存活对象，借用老年代空间存储；若老年代无足够空间，触发 FullGC，仍无空间则抛出 OOM 异常。</li>
+<li><strong>YoungGC 特点</strong>：仅针对年轻代回收，遍历和复制对象少，执行速度快，也被称为 MinorGC。</li>
+</ol>
+<h2 id="s160">四、老年代与 FullGC</h2>
+<ol>
+<li>
+<p><strong>进入老年代的对象类型</strong>：年轻代存不下的对象（空间分配担保）、大对象、长期存活对象。</p>
+</li>
+<li>
+<p><strong>大对象处理</strong>：默认在年轻代创建，可通过<code>-XX:PretenureSizeThreshold</code>设置阈值，超过阈值的大对象直接在老年代创建，避免反复复制。</p>
+</li>
+<li>
+<p><strong>长期存活对象处理</strong></p>
+<ul>
+<li>基础规则：对象头记录 GC 年龄，每经历一次 YoungGC 年龄 + 1，默认年龄达 15 晋升老年代，可通过<code>-XX:MaxTenuringThreshold</code>设置阈值。</li>
+<li>动态年龄判定机制：统计 YoungGC 后各年龄对象占 To Survivor 的比例，从小到大累加，当累计比例超 50%（可通过<code>-XX:TargetSurvivorRatio</code>设置），≥该年龄的对象直接晋升老年代。</li>
+</ul>
+</li>
+<li>
+<p><strong>老年代回收算法</strong>：采用标记 - 整理或标记 - 清除算法，因老年代对象存活率高，标记 - 复制算法复制成本过高。</p>
+</li>
+<li>
+<p><strong>FullGC 特点</strong>：主流虚拟机（如 HotSpot）中，FullGC 会同时回收年轻代、老年代、永久代 / 元空间，遍历和处理的对象多，执行速度慢，也被称为 MajorGC，这也是 FullGC 比 YoungGC 慢的核心原因。</p>
+</li>
+</ol>
+<h2 id="s202">五、课后思考题解答</h2>
+<p><code>-XX:MaxTenuringThreshold</code>参数值最大为 15，原因有二：</p>
+<ol>
+<li>JVM 内部仅用<strong>4 位</strong>表示对象的 GC 年龄，4 位二进制数的取值范围为 0-15，因此参数值受限于此。</li>
+<li>若对象存活超过 15 次 GC，基本判定为长期存活对象，应晋升老年代，避免占用年轻代空间。</li>
+</ol>
+<p>【证据3】Scavenge 算法中使用碰撞指针（Bump-pointer）技术实现高效内存分配，新对象按顺序紧邻前一个对象分配，消除内存碎片。【证据1】现代垃圾回收器综合多种算法优势，例如在 YoungGC 中结合标记-复制的高效率与标记-整理的低碎片特性。</p>
+<div class="next"><a href="n-761c46b5b8a13a.html">← 上一篇<b>可见性</b></a><a href="n-c6da1d70d81885.html">下一篇 →<b>可达性分析知识点总结</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、基础垃圾回收算法</a><a href="#s100">二、分代垃圾回收算法核心逻辑</a><a href="#s125">三、年轻代与 YoungGC</a><a href="#s160">四、老年代与 FullGC</a><a href="#s202">五、课后思考题解答</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

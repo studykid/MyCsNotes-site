@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HashMap在不同JDK版本的进化历程 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　集合　·　约 2 分钟</p><h1>HashMap在不同JDK版本的进化历程</h1><button id="save" data-id="n-11487601648c88.html">☆ 收藏</button><p><strong>链表树化</strong></p>
+<ul>
+<li><strong>树化条件</strong>：JDK8 中，当链表节点数≥8 且数组大小≥64 时，链表转为红黑树，将操作时间复杂度从 O (n) 降至 O (logn)；若数组大小 &lt; 64，链表过长仅触发扩容而非树化。</li>
+<li><strong>反树化条件</strong>：红黑树节点数降至 [2,6] 区间时触发，将红黑树转回链表，避免维护红黑树平衡的高成本；树化阈值 8 与反树化阈值 [2,6] 不相等，防止节点数在阈值附近波动导致频繁的树化 / 反树化。</li>
+<li>扩容时红黑树会拆分为 lt（下标不变）和 ht（下标改变）两个结构，若拆分后节点数≤6，会转为链表存储。</li>
+</ul>
+<p><strong>扩容机制补充</strong>：</p>
+<ul>
+<li>JDK1.7 中 HashMap 扩容通过遍历链表元素重新计算下标并交换，存在头插法导致的死循环风险 [证据3]。</li>
+<li>JDK1.8 采用尾插法，减少遍历消耗，并在链表长度≥8 时转为红黑树，降低查询时间复杂度 [证据4]。</li>
+</ul>
+<p><strong>性能优化补充</strong>：</p>
+<ul>
+<li>链表转红黑树后查询效率提升显著，尤其在节点数增多时 [证据4]。</li>
+<li>通过重写 key 的 hashCode() 方法可降低哈希冲突，减少链表产生 [证据3]。</li>
+</ul>
+<p><strong>负载因子说明</strong>：</p>
+<ul>
+<li>默认负载因子 0.75 是平衡时间和空间成本的折中值，与泊松分布的冲突概率特性相关 [证据5]。</li>
+</ul>
+<div class="next"><a href="n-7df2d00476f010.html">← 上一篇<b>HashMap</b></a><a href="n-9442532a45768d.html">下一篇 →<b>LinkedHashMap</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

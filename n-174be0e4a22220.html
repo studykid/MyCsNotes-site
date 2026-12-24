@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>跨端与运行时抽象 (Runtime Abstraction) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　前端底层　·　约 1 分钟</p><h1>跨端与运行时抽象 (Runtime Abstraction)</h1><button id="save" data-id="n-174be0e4a22220.html">☆ 收藏</button><p>这是前端能力延伸的元动力。</p>
+<ul>
+<li><strong>元知识点：JS 引擎与宿主环境的交互</strong>。
+<ul>
+<li>JS 引擎通过宿主环境实现底层系统调用，例如 Java 中的 Runtime 类允许应用与运行环境交互 [证据5]。</li>
+</ul>
+</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>V8 引擎</strong>：JIT 编译原理。</li>
+<li><strong>Bridge 机制</strong>：在 React Native 或 Electron 中，JS 是如何通过“桥”调用原生系统的摄像头、文件系统的。</li>
+<li>桥接模式应用：支持不同类型和渠道的消息推送系统，例如通过 RuntimeException 处理驱动注册异常 [证据3]。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-e81c53888a9211.html">← 上一篇<b>资源加载与模块化 (Modern Bundling)</b></a><a href="n-d97fe7ea141d9a.html">下一篇 →<b>持续集成与交付 CICD Pipeline 1</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

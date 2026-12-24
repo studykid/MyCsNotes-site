@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序表单组件之button · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 6 分钟</p><h1>微信小程序表单组件之button</h1><button id="save" data-id="n-d97a842352f36c.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 039 节 ｜ 时长：00:13:34</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了微信小程序中表单组件的使用，包括Button组件的属性和功能，以及获取用户信息、手机号码等操作的相关知识。</p>
+<ul>
+<li>讲解了小程序中表单类组件的使用，包括按钮、多选框、表单等基础组件。</li>
+<li>点击获取用户信息后，控制台打印出返回的信息，其中包含Encrypt Data字段，该字段是用户敏感信息加密后的数据。</li>
+<li>返回的user info字段包含用户的公有信息，不涉及敏感数据。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>表单组件</strong>（00:00:00 - 00:12:09）</li>
+<li><strong>获取用户信息</strong>（00:11:29 - 00:12:18）</li>
+<li><strong>用户非敏感信息</strong>（00:12:20 - 00:12:32）</li>
+<li><strong>获取手机号码</strong>（00:12:34 - 00:13:13）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">表单组件</h3>
+<p>讲解了小程序中表单类组件的使用，包括按钮、多选框、表单等基础组件。</p>
+<h3 id="s62">获取用户信息</h3>
+<p>点击获取用户信息后，控制台打印出返回的信息，其中包含Encrypt Data字段，该字段是用户敏感信息加密后的数据。</p>
+<h3 id="s68">用户非敏感信息</h3>
+<p>返回的user info字段包含用户的公有信息，不涉及敏感数据。</p>
+<h3 id="s74">获取手机号码</h3>
+<p>通过GatePhoneNumber组件获取当前用户手机号码，但需要先调用微信login进行登录。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">表单组件</h3>
+<ul>
+<li>表单类组件包括Button、Checkbox、Form、Import、Label、Picker、PickerView、Radio、Switch、TextRare</li>
+<li>Button组件有Size、Type、plain、Disable、Loading、Form Type、OpenTab等属性</li>
+<li>OpenTab属性支持contact、share、getUserInfo、getPhoneNumber、launchAPP等开放能力</li>
+<li>Button组件可以通过事件回调实现按钮状态切换、加载状态切换等功能</li>
+<li>部分开放能力需要在手机上调试，如客服绘画、转发功能等</li>
+</ul>
+<h3 id="s113">获取用户信息</h3>
+<ul>
+<li>点击获取用户信息后，控制台打印返回信息</li>
+<li>返回信息包含Encrypt Data字段，是加密后的敏感数据</li>
+<li>获取敏感信息需将Encrypt Data、APP ID和session key发送给第三方服务器进行解密</li>
+</ul>
+<h3 id="s133">用户非敏感信息</h3>
+<ul>
+<li>返回的user info字段包含公有信息</li>
+<li>公有信息不涉及敏感数据</li>
+</ul>
+<h3 id="s148">获取手机号码</h3>
+<ul>
+<li>通过GatePhoneNumber组件获取手机号码</li>
+<li>获取手机号码需先调用微信login进行登录</li>
+<li>APP ID需有权限，否则会弹出无权限提示</li>
+</ul>
+<h2 id="s168">代码及关键配置</h2>
+<h3 id="s171">表单组件</h3>
+<pre><code>&lt;button type=&quot;default&quot; size=&quot;{{defaultsize}}&quot; loading=&quot;{{loading}}&quot; plane=&quot;{{plane}}&quot; disabled=&quot;{{disabled}}&quot;&gt;
+</code></pre>
+<h3 id="s175">表单组件</h3>
+<pre><code>&lt;button type=&quot;primary&quot; size=&quot;{{primarysize}}&quot;&gt;
+</code></pre>
+<h3 id="s179">表单组件</h3>
+<pre><code>&lt;button type=&quot;warn&quot;&gt;
+</code></pre>
+<h3 id="s183">表单组件</h3>
+<pre><code>&lt;button bindtap=&quot;setDisabled&quot;&gt;
+</code></pre>
+<h3 id="s187">表单组件</h3>
+<pre><code>&lt;button bindtap=&quot;setplane&quot;&gt;
+</code></pre>
+<h3 id="s191">表单组件</h3>
+<pre><code>&lt;button bindtap=&quot;setLoading&quot;&gt;
+</code></pre>
+<h3 id="s195">表单组件</h3>
+<pre><code>&lt;button open-type=&quot;contact&quot; bindgetcontactinfo=&quot;getcontactinfo&quot;&gt;
+</code></pre>
+<h3 id="s199">表单组件</h3>
+<pre><code>&lt;button open-type=&quot;share&quot;&gt;
+</code></pre>
+<h3 id="s203">表单组件</h3>
+<pre><code>&lt;button open-type=&quot;getUserInfo&quot; bindgetuserinfo=&quot;getInfo&quot;&gt;
+</code></pre>
+<h2 id="s207">技术细节和注意事项</h2>
+<ul>
+<li>部分开放能力需要在手机上调试，微信开发者工具不支持功能调试</li>
+<li>获取用户信息需要处理encrypt data、APP ID和session key</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s234">本节知识点总结</h2>
+<ul>
+<li>表单类组件包括Button、Checkbox、Form、Import、Label、Picker、PickerView、Radio、Switch、TextRare</li>
+<li>Button组件有Size、Type、plain、Disable、Loading、Form Type、OpenTab等属性</li>
+<li>OpenTab属性支持contact、share、getUserInfo、getPhoneNumber、launchAPP等开放能力</li>
+<li>点击获取用户信息后，控制台打印出返回的信息，其中包含Encrypt Data字段，该字段是用户敏感信息加密后的数据</li>
+<li>获取敏感信息需将Encrypt Data、APP ID和session key发送给第三方服务器进行解密</li>
+<li>返回的user info字段包含用户的公有信息，不涉及敏感数据</li>
+<li>通过GatePhoneNumber组件获取手机号码，但需要先调用微信login进行登录</li>
+<li>获取手机号码需先调用微信login进行登录</li>
+</ul>
+<h2 id="s279">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 039 节（lesson_039）</li>
+<li>视频时间：00:00:00 - 00:13:34</li>
+</ul>
+<div class="next"><a href="n-4f9a61a4fa613e.html">← 上一篇<b>微信小程序基础内容组件之progress</b></a><a href="n-614498642e47d2.html">下一篇 →<b>微信小程序表单组件之checkbox</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">表单组件</a><a href="#s62">获取用户信息</a><a href="#s68">用户非敏感信息</a><a href="#s74">获取手机号码</a><a href="#s80">技术实现过程</a><a href="#s83">表单组件</a><a href="#s113">获取用户信息</a><a href="#s133">用户非敏感信息</a><a href="#s148">获取手机号码</a><a href="#s168">代码及关键配置</a><a href="#s171">表单组件</a><a href="#s175">表单组件</a><a href="#s179">表单组件</a><a href="#s183">表单组件</a><a href="#s187">表单组件</a><a href="#s191">表单组件</a><a href="#s195">表单组件</a><a href="#s199">表单组件</a><a href="#s203">表单组件</a><a href="#s207">技术细节和注意事项</a><a href="#s234">本节知识点总结</a><a href="#s279">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

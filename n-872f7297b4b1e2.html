@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>配置跨集群搜索 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>配置跨集群搜索</h1><button id="save" data-id="n-872f7297b4b1e2.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 036 节 ｜ 时长：00:06:36</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Elasticsearch支持跨集群搜索以实现横向扩展，ES5.3后引入该功能并推荐使用。</p>
+<ul>
+<li>Elasticsearch支持跨集群搜索，用于实现横向扩展。早期版本通过TripeNode实现，但存在性能瓶颈和配置问题。ES5.3后引入跨集群搜索功能，推荐使用。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>跨集群搜索</strong>（00:00:00 - 00:06:28）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">跨集群搜索</h3>
+<p>Elasticsearch支持跨集群搜索，用于实现横向扩展。早期版本通过TripeNode实现，但存在性能瓶颈和配置问题。ES5.3后引入跨集群搜索功能，推荐使用。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">跨集群搜索</h3>
+<ul>
+<li>Elasticsearch支持跨集群搜索以实现横向扩展</li>
+<li>早期版本通过TripeNode实现跨集群搜索，但存在性能瓶颈和配置问题</li>
+<li>ES5.3后引入跨集群搜索功能，推荐使用</li>
+<li>跨集群搜索中任何节点都可以扮演Federation节点，轻量代理搜索请求</li>
+<li>需要为每个集群配置远程集群信息，并指定集群名称</li>
+<li>跨集群搜索可配置跳过无响应的远程集群</li>
+<li>通过配置节点名称、集群名称和端口实现跨集群搜索</li>
+<li>在Kibana中可查看跨集群搜索结果</li>
+</ul>
+<h2 id="s85">代码及关键配置</h2>
+<h3 id="s88">跨集群搜索（配置）</h3>
+<pre><code>配置节点名称、集群名称和端口
+</code></pre>
+<h3 id="s92">跨集群搜索（配置）</h3>
+<pre><code>为每个集群配置远程集群信息
+</code></pre>
+<h3 id="s96">跨集群搜索（配置）</h3>
+<pre><code>指定集群名称进行搜索
+</code></pre>
+<h2 id="s100">技术细节和注意事项</h2>
+<ul>
+<li>TripeNode存在性能瓶颈和配置问题</li>
+<li>TripeNode不保存集群state信息，重启初始化慢</li>
+<li>TripeNode不支持索引重鸣情况</li>
+<li>TripeNode已被弃用</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>TripeNode</li>
+<li>Deprocated Node</li>
+<li>cross class的search</li>
+</ul>
+</blockquote>
+<h2 id="s147">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch支持跨集群搜索以实现横向扩展</li>
+<li>早期版本通过TripeNode实现跨集群搜索，但存在性能瓶颈和配置问题</li>
+<li>ES5.3后引入跨集群搜索功能，推荐使用</li>
+<li>跨集群搜索中任何节点都可以扮演Federation节点，轻量代理搜索请求</li>
+<li>需要为每个集群配置远程集群信息，并指定集群名称</li>
+<li>跨集群搜索可配置跳过无响应的远程集群</li>
+</ul>
+<h2 id="s182">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 036 节（lesson_036）</li>
+<li>视频时间：00:00:00 - 00:06:36</li>
+</ul>
+<div class="next"><a href="n-9d84580e087fad.html">← 上一篇<b>自动补全与基于上下文的提示</b></a><a href="n-16a6c71bad64da.html">下一篇 →<b>集群分布式模型及选主与脑裂问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">跨集群搜索</a><a href="#s37">技术实现过程</a><a href="#s40">跨集群搜索</a><a href="#s85">代码及关键配置</a><a href="#s88">跨集群搜索（配置）</a><a href="#s92">跨集群搜索（配置）</a><a href="#s96">跨集群搜索（配置）</a><a href="#s100">技术细节和注意事项</a><a href="#s147">本节知识点总结</a><a href="#s182">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

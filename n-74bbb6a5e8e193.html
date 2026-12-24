@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spring的容器 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　Spring　·　约 2 分钟</p><h1>Spring的容器</h1><button id="save" data-id="n-74bbb6a5e8e193.html">☆ 收藏</button><p>Spring容器是Spring框架的核心组件，主要负责管理应用中的Bean生命周期和依赖注入。其与Servlet容器的关系可归纳为：</p>
+<ol>
+<li>Spring容器依赖Servlet容器实现，但二者无直接血缘关系[证据1]</li>
+<li>Spring容器遵循Servlet规范进行实现，例如通过DispatcherServlet初始化SpringMVC容器时，会将根容器设为父容器[证据4]</li>
+<li>Servlet容器概念源于早期Web应用开发，Spring容器继承了其配置文件加载机制和Bean管理理念[证据3]</li>
+</ol>
+<p>Spring Boot内嵌式Web容器创建流程：</p>
+<ol>
+<li>通过WebServerFactoryCustomizer接口实现定制化配置[证据2]</li>
+<li>ServletWebServerApplicationContext重写onRefresh方法创建容器</li>
+<li>容器启动过程包含寻找并调用定制化Bean的customize方法[证据2]</li>
+</ol>
+<p>容器协作机制：</p>
+<ol>
+<li>ContextLoaderListener监听Servlet事件，初始化根容器并存储至ServletContext[证据5]</li>
+<li>DispatcherServlet建立SpringMVC容器，作为Spring根容器的子容器[证据4]</li>
+<li>容器层级关系体现为：SpringMVC容器→根容器→Servlet容器[证据1]</li>
+</ol>
+<div class="next"><a href="n-9f0a295b2a5529.html">← 上一篇<b>Spring事务</b></a><a href="n-b4cbf2c56f8c76.html">下一篇 →<b>控制反转 (IoC) 与 依赖注入 (DI)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>云时代的问题 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java需要注意踩坑的地方　·　约 6 分钟</p><h1>云时代的问题</h1><button id="save" data-id="n-e45dd794706a01.html">☆ 收藏</button><h3 id="s0">1. 容器内存限制与 JVM 的“视而不见” (CGroup Unawareness)</h3>
+<p>这是云原生时代最经典的“下马威”。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 你给 Docker 容器限制了 4G 内存（<code>--limit-memory 4G</code>），JVM 启动参数没设 <code>-Xmx</code>。结果程序运行一段时间后，容器被系统 <strong>OOM Killer</strong> 直接杀掉，但 JVM 日志里没有任何 OOM 报错。</p>
+</li>
+<li>
+<p><strong>原因：</strong> 在早期的 Java 8 版本中，JVM 无法感知容器的 CGroup 限制，它看到的依然是宿主机的总内存（比如 64G）。于是 JVM 按宿主机内存的 1/4 去分配堆内存，远超 4G，直接被操作系统干掉。</p>
+</li>
+<li>
+<p><strong>解决：</strong> * 升级到 <strong>Java 8u191</strong> 或 <strong>Java 11+</strong>，这些版本支持 <code>-XX:+UseContainerSupport</code>。</p>
+<ul>
+<li>使用百分比配置：<code>-XX:MaxRAMPercentage=75.0</code>，这样无论容器规格怎么变，堆内存都会自动适应。</li>
+</ul>
+</li>
+</ul>
+<h3 id="s30">2. CPU Throttling（CFS 调度限流）带来的性能抖动</h3>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 压测时发现，容器的 CPU 使用率才 50%，但接口响应时间（RT）大幅飙升，甚至出现长达几百毫秒的停顿。</p>
+</li>
+<li>
+<p><strong>深层坑：</strong> K8s 的 CPU Limit 是通过 CFS (Completely Fair Scheduler) 周期性限流实现的。如果 Java 应用线程数过多（比如使用了默认的 ForkJoinPool），即使 CPU 总使用率不高，但由于在极短的时间片段内超过了 Limit，会被内核强制“挂起”一段时间。</p>
+</li>
+<li>
+<p><strong>对策：</strong> 1. <strong>别把 Limit 设得太小</strong>，至少给 2 核以上。 2. 使用 <code>Uber</code> 开源的 <strong><code>lxcfs</code></strong> 或者在 Java 11+ 中利用 <code>ActiveProcessorCount</code> 参数，让 JVM 感知真实的容器 CPU 核心数，从而自动调整线程池大小。</p>
+</li>
+</ul>
+<h3 id="s50">3. K8s 探针（Liveness/Readiness）的“死亡循环”</h3>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 系统在高并发时突然开始大规模重启。</p>
+</li>
+<li>
+<p><strong>原因：</strong> * <strong>Liveness（存活探针）</strong>：如果你检查的是一个需要查库的接口，当数据库慢时，探针超时，K8s 认为应用挂了，强制重启。重启过程中压力转移到其他节点，引发雪崩。</p>
+<ul>
+<li><strong>Readiness（就绪探针）</strong>：同理，如果判定太严格，会导致服务频繁下线。</li>
+</ul>
+</li>
+<li>
+<p><strong>教训：</strong> * Liveness 探针<strong>绝对不要</strong>依赖外部依赖（如 DB、Redis）。它只应该检查进程是否还在活着。</p>
+<ul>
+<li>Java 应用启动慢（Spring 加载、JIT 编译），务必配置 <code>initialDelaySeconds</code> 或者使用 Java 11 引入的 <code>StartupProbe</code>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="s84">4. 优雅停机（Graceful Shutdown）的伪命题</h3>
+<p>在云原生环境下，Pod 随时可能被飘移、缩容。</p>
+<ul>
+<li>
+<p><strong>事故：</strong> 每次发布时，总有几笔支付单或者权益发放记录处于“中间态”，数据库连接被硬生生切断。</p>
+</li>
+<li>
+<p><strong>坑：</strong> K8s 发送 <code>SIGTERM</code> 信号后，如果 Java 应用没在 <code>terminationGracePeriodSeconds</code>（默认 30s）内完成收尾，会被 <code>SIGKILL</code> 强杀。</p>
+</li>
+<li>
+<p><strong>解决：</strong> * Spring Boot 2.3+ 开启 <code>server.shutdown=graceful</code>。</p>
+<ul>
+<li>在代码中监听 <code>ContextClosedEvent</code>，确保线程池执行完 <code>shutdown()</code>，并等待连接归还。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s115">5. 堆外内存泄露：Metaspace 与容器总内存</h3>
+<p>在物理机时代，内存很大，Metaspace 溢出可能只是频繁 GC。但在容器里：</p>
+<ul>
+<li>
+<p><strong>坑：</strong> Metaspace 占用的是<strong>原生内存（Native Memory）</strong>。如果你动态生成了太多的类（比如大量反射、CGLib），或者使用了 Netty 的堆外缓冲区，容器总内存会超过 K8s Limit。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 在容器环境下，除了设置 <code>-Xmx</code>，务必设置 <code>-XX:MaxMetaspaceSize</code> 和 <code>-XX:MaxDirectMemorySize</code>，把“围墙”筑在 JVM 内部，而不是等操作系统来杀你。</p>
+</li>
+</ul>
+<h3 id="s133">6. 镜像体积与启动速度的博弈</h3>
+<ul>
+<li>
+<p><strong>坑：</strong> 一个基础的 Spring Boot 镜像动辄 500MB+。在 K8s 扩容时，下载镜像 2 分钟，Spring 启动 1 分钟，JIT 预热 1 分钟。对于瞬时流量高峰，这根本来不及。</p>
+</li>
+<li>
+<p><strong>优化方向：</strong> * 使用 <strong>Alpine</strong> 或 <strong>Distroless</strong> 极简镜像。</p>
+<ul>
+<li>
+<p><strong>Java 17 + 分层构建（Layered Jar）</strong>：利用 Docker 缓存，只推送改变的代码层，不重复推送 100MB 的依赖层。</p>
+</li>
+<li>
+<p>关注 <strong>GraalVM Native Image</strong>：将 Java 编译成二进制，实现秒开（虽然目前对复杂 Spring 应用仍有适配成本）。</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="s161">7. 熵池（Entropy）导致的启动阻塞</h3>
+<p>这是一个非常冷门但极具杀伤力的坑。</p>
+<ul>
+<li>
+<p><strong>场景：</strong> 在某些云环境或精简版镜像里，<code>/dev/random</code> 产生随机数的效率极低。</p>
+</li>
+<li>
+<p><strong>后果：</strong> Tomcat 启动时生成 Session ID、或者加解密模块初始化时，会阻塞在随机数获取上，导致应用启动耗时从 30s 变成 5 分钟，触发 K8s 启动超时重启。</p>
+</li>
+<li>
+<p><strong>解决：</strong> 启动参数加上 <code>-Djava.security.egd=file:/dev/./urandom</code>，使用非阻塞熵池。</p>
+</li>
+</ul>
+<h3 id="s184">8. 分布式链路追踪（Tracing）的缺失</h3>
+<p>在 K8s 几百个微服务里，没有链路追踪就等于是瞎子。</p>
+<ul>
+<li>
+<p><strong>痛点：</strong> 以前看一个服务器日志就能排错。现在请求跨了 5 个 Pod，日志散落在各处。</p>
+</li>
+<li>
+<p><strong>避雷：</strong> 必须接入 <strong>SkyWalking</strong> 或 <strong>Jaeger</strong>。对于 Java 应用，利用 Java Agent 无侵入接入是最优选。</p>
+</li>
+</ul>
+<div class="next"><a href="n-22284967bb6681.html">← 上一篇<b>k8s的坑</b></a><a href="n-793c2fc43da323.html">下一篇 →<b>坑满地的List列表操作</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1. 容器内存限制与 JVM 的“视而不见” (CGroup Unawareness)</a><a href="#s30">2. CPU Throttling（CFS 调度限流）带来的性能抖动</a><a href="#s50">3. K8s 探针（Liveness/Readiness）的“死亡循环”</a><a href="#s84">4. 优雅停机（Graceful Shutdown）的伪命题</a><a href="#s115">5. 堆外内存泄露：Metaspace 与容器总内存</a><a href="#s133">6. 镜像体积与启动速度的博弈</a><a href="#s161">7. 熵池（Entropy）导致的启动阻塞</a><a href="#s184">8. 分布式链路追踪（Tracing）的缺失</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

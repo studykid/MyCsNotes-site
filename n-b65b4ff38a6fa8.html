@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>synchronized · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 10 分钟</p><h1>synchronized</h1><button id="save" data-id="n-b65b4ff38a6fa8.html">☆ 收藏</button><h2 id="s0">一、synchronized 的两种作用范围</h2>
+<p><code>synchronized</code>可作用于<strong>方法</strong>和<strong>方法内局部代码块</strong>，核心是通过缩小加锁范围提升并发度，底层依赖寄生于对象的 Monitor 锁。</p>
+<ol>
+<li><strong>作用于方法</strong>：在方法声明处添加关键字，隐式使用当前对象（this）的 Monitor 锁，整个方法为同步区域，多线程下该类的同步方法间无法并发执行。</li>
+<li><strong>作用于局部代码块</strong>：通过<code>synchronized (锁对象)</code>指定锁，仅代码块为同步区域，可精准锁定临界区；若多个临界区无共享资源，可使用不同锁对象，让各代码块实现并发执行。</li>
+</ol>
+<h2 id="s18">二、对象锁和类锁</h2>
+<p><code>synchronized</code>的锁分为对象锁和类锁，均基于 Monitor 锁实现，只是锁的载体不同。</p>
+<ol>
+<li><strong>对象锁</strong>：锁载体为普通对象，每个对象对应一个 Monitor 锁，<code>synchronized</code>修饰普通方法、指定普通对象为锁时，使用的是对象锁，仅限制同一对象的同步操作并发执行。</li>
+<li><strong>类锁</strong>：锁载体为类的 Class 对象（每个类在 JVM 中仅有一个），通过<code>synchronized (类名.class)</code>显式使用，或修饰<strong>静态方法</strong>隐式使用；可限制该类<strong>所有对象</strong>的同步操作并发执行，适用于多对象共享资源的同步场景（如钱包转账）。</li>
+</ol>
+<h2 id="s36">三、synchronized 对应的字节码实现</h2>
+<p>编译器对<code>synchronized</code>的两种使用方式，会生成不同的字节码，是底层实现的基础表现。</p>
+<ol>
+<li><strong>作用于方法</strong>：仅在方法的 flags 中添加<code>ACC_SYNCHRONIZED</code>标记，无额外字节码指令，JVM 通过该标记识别同步方法。</li>
+<li><strong>作用于局部代码块</strong>：通过<code>monitorenter</code>（加锁）和<code>monitorexit</code>（解锁）标记同步代码块范围；包含两个<code>monitorexit</code>，确保代码抛出异常时仍能解锁；锁对象由<code>monitorenter</code>前的字节码指定。</li>
+</ol>
+<h2 id="s54">四、重量级锁（Monitor 锁）的底层实现原理</h2>
+<p><code>synchronized</code>在 JDK1.6 后有多种锁优化，本节核心讲解<strong>重量级锁</strong>（即 Monitor 锁），其在 Hotspot JVM 中由 C++ 的<code>ObjectMonitor</code>类实现，核心解决锁的竞争、排队、释放通知、线程阻塞与唤醒问题。</p>
+<ol>
+<li>
+<p><strong>ObjectMonitor 核心成员变量</strong>：包含所属对象<code>_object</code>、持有锁线程<code>_owner</code>、锁竞争失败排队的单链表<code>_cxq</code>、等待唤醒的双向链表<code>_EntryList</code>、存储 wait () 线程的<code>_WaitSet</code>。</p>
+</li>
+<li>
+<p><strong>Monitor 锁与对象的关联</strong>：对象头的 Mark Word 字段记录对象对应的 Monitor 锁，Mark Word 为可变字段，适配不同锁场景。</p>
+</li>
+<li>
+<p><strong>重量级锁的核心执行逻辑</strong></p>
+<ul>
+<li><strong>竞争锁</strong>：多线程通过<strong>CAS 操作</strong>（基于 CPU 的 cmpxchg 指令，硬件层面保证线程安全）设置<code>_owner</code>字段，设置成功则获取锁。</li>
+<li><strong>排队等待</strong>：竞争失败的线程被放入单链表<code>_cxq</code>，节点为<code>ObjectWaiter</code>类（封装线程信息，适配单 / 双向链表）。</li>
+<li><strong>释放锁的通知机制</strong>：持有锁线程释放锁时，先将<code>_cxq</code>线程搬移至双向链表<code>_EntryList</code>，再从<code>_EntryList</code>取线程竞争锁；分离<code>_cxq</code>（存）和<code>_EntryList</code>（取）减少操作冲突，<code>_EntryList</code>为双向链表提升扩展性。</li>
+<li><strong>线程阻塞</strong>：未获取锁的 Java 线程（1:1 对应内核线程）调用<code>park()</code>函数，通过 Linux 的<code>pthread_cond_wait()</code>实现阻塞，内核线程不再分配 CPU 时间片。</li>
+<li><strong>线程唤醒</strong>：释放锁的线程从<code>_EntryList</code>取线程后，调用<code>unpark()</code>函数，通过 Linux 的<code>pthread_cond_signal()</code>唤醒阻塞线程，恢复内核线程的 CPU 时间片，让其重新竞争锁。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s104">五、关键补充与思考题</h2>
+<ol>
+<li><strong>Java 线程模型</strong>：Java1.3 之后采用 1:1 的本地线程模型，一个 Java 线程对应一个内核线程。</li>
+<li><strong>课后思考题解答</strong>：Java 不直接使用操作系统的现成锁实现<code>synchronized</code>，核心原因是<strong>减少用户态与内核态的切换开销</strong>（系统调用耗时），同时<strong>实现跨操作系统的兼容</strong>（不同系统底层锁实现不同），仅将线程阻塞 / 唤醒的核心操作委托给操作系统系统调用。
+<code>synchronized</code>的性能优化手段，详细讲解了偏向锁、轻量级锁、锁消除、锁粗化的实现原理、使用场景及锁状态转换，同时解答了学习过程中的常见疑问，核心是通过分层锁机制和编译优化减少重量级锁的使用，降低用户态与内核态切换的性能损耗。</li>
+</ol>
+<h2 id="s119">一、优化背景</h2>
+<p>原始<code>synchronized</code>依赖重量级锁实现，需维护等待队列并调用操作系统系统调用，涉及用户态和内核态切换，加锁、解锁耗时，因此 JDK1.6 引入多种优化手段，基于<strong>大部分场景下锁仅被单个线程使用，多线程竞争概率低</strong>的推断设计。</p>
+<h2 id="s125">二、核心优化手段</h2>
+<h3 id="s128">（一）偏向锁</h3>
+<ol>
+<li>
+<p><strong>适用场景</strong>：锁仅被<strong>单个线程</strong>重复使用，是性能最优的锁状态。</p>
+</li>
+<li>
+<p><strong>实现原理</strong>：基于 64 位 JVM 的 Mark Word（8 字节可变字段）实现，首次获取锁时，线程通过 CAS 原子操作将 Mark Word 中的 threadID 设为自身 ID，后续该线程再次获取锁时，仅需检查 threadID 匹配，无需重复执行 CAS。</p>
+</li>
+<li>
+<p><strong>关键特性</strong>：线程执行完同步代码后<strong>不会主动释放偏向锁</strong>（threadID 不置 0），大幅减少 CAS 操作次数。</p>
+</li>
+<li>
+<p><strong>锁升级</strong>：当有其他线程请求偏向锁时，触发升级，虚拟机通过<strong>STW（Stop The World）</strong> 暂停持有锁的线程：</p>
+<ul>
+<li>若持有线程已不使用锁，将 Mark Word 置为无锁状态；</li>
+<li>若持有线程仍在使用锁，直接升级为轻量级锁。</li>
+</ul>
+</li>
+</ol>
+<h3 id="s165">（二）轻量级锁</h3>
+<ol>
+<li>
+<p><strong>适用场景</strong>：多个线程<strong>交叉使用</strong>锁（无同时竞争），无需线程排队等待。</p>
+</li>
+<li>
+<p><strong>获取过程</strong></p>
+<ul>
+<li>无锁状态：线程在自身栈中创建 Lock Record，拷贝 Mark Word 到 Displaced Mark Word，再通过 CAS 将 Mark Word 的指针指向该 Lock Record；</li>
+<li>轻量级锁状态：新线程通过<strong>自旋</strong>（循环执行 CAS）尝试获取锁，自旋次数可通过 JVM 参数设置。</li>
+</ul>
+</li>
+<li>
+<p><strong>自旋优化</strong>：采用<strong>自适应自旋</strong>，根据上次自旋结果动态调整次数（成功则增加，失败则减少），平衡 CPU 资源占用和锁获取效率。</p>
+</li>
+<li>
+<p><strong>锁升级</strong>：自旋多次仍未获取锁时，升级为重量级锁，由请求线程更新 Mark Word 锁标志位、创建 Monitor 锁并进入等待队列，<strong>升级无需 STW</strong>（操作可通过原子 CAS 完成）。</p>
+</li>
+<li>
+<p><strong>解锁过程</strong></p>
+<ul>
+<li>未升级：将 Displaced Mark Word 赋值回 Mark Word，恢复无锁状态；</li>
+<li>已升级：唤醒 Monitor 锁等待队列中的线程。</li>
+</ul>
+</li>
+</ol>
+<h3 id="s219">（三）锁消除</h3>
+<ol>
+<li><strong>实现原理</strong>：JIT 编译时通过<strong>逃逸分析</strong>，判断锁对象是否被多线程共享，若为线程私有，则消除不必要的锁。</li>
+<li><strong>示例</strong>：局部变量<code>StringBuffer</code>的<code>append()</code>方法自带锁，但因变量仅当前线程使用，编译时会移除该锁。</li>
+</ol>
+<h3 id="s234">（四）锁粗化</h3>
+<ol>
+<li><strong>实现原理</strong>：针对多次连续的小范围加锁 / 解锁操作，JIT 编译时扩大加锁范围，将多次操作合并为一次加锁 / 解锁，减少锁操作开销。</li>
+<li><strong>示例</strong>：循环中多次调用<code>StringBuffer.append()</code>（每次均加锁），编译器会将锁移到循环外，仅执行一次加锁和解锁。</li>
+</ol>
+<h2 id="s249">三、锁状态核心规则</h2>
+<ol>
+<li><strong>只能升级，不能降级</strong>：偏向锁→轻量级锁→重量级锁，一旦升级为更严格的锁，无法回退，保证锁机制的稳定性。</li>
+<li><strong>各锁解锁特性不同</strong>：偏向锁不主动解锁，轻量级锁解锁后恢复无锁，重量级锁通过 Monitor 机制管理解锁。</li>
+<li><strong>Mark Word 的作用</strong>：作为对象头的可变字段，根据锁标志位存储不同信息（threadID、Lock Record 指针、Monitor 指针等），节省内存空间。</li>
+</ol>
+<h2 id="s269">四、课后思考题与答疑</h2>
+<h3 id="s272">（一）核心问题</h3>
+<p>Mark Word 处于偏向锁 / 轻量级锁 / 重量级锁状态时，无法记录 hashCode、cms_free、GC age 等信息，如何解决？</p>
+<h3 id="s278">（二）核心解答</h3>
+<ol>
+<li>hashCode：对象自身的<code>hashCode()</code>方法可独立获取，若同步块前调用该方法，锁不会使用偏向锁；若同步块中调用，偏向锁直接升级为重量级锁；</li>
+<li>cms_free、GC age：轻量级锁可存储在 Lock Record 中，重量级锁可存储在 Monitor 对象中；</li>
+<li>Mark Word 的 hashCode 为<strong>延迟加载</strong>，仅当调用<code>hashCode()</code>时才会存储。</li>
+</ol>
+<h3 id="s298">（三）教程勘误</h3>
+<p>原教程中 “新诞生的对象进入偏向锁状态” 为表述错误，正确结论是<strong>新对象初始为无锁状态</strong>，后续按需升级为偏向锁。</p>
+<h2 id="s304">五、锁状态转换整体逻辑</h2>
+<p>无锁状态→（单个线程获取）偏向锁→（其他线程请求）轻量级锁→（自旋失败）重量级锁；同时可通过 JIT 编译的锁消除、锁粗化，在源头减少无效锁操作，整体优化<code>synchronized</code>的执行性能。</p>
+<div class="next"><a href="n-4b9bebc410cc9a.html">← 上一篇<b>copyonwritearraylist</b></a><a href="n-8ceedcf641f0d9.html">下一篇 →<b>volatile</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

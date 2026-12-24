@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>应用层协议的设计模式 (Application Layer) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　计算机网络　·　约 1 分钟</p><h1>应用层协议的设计模式 (Application Layer)</h1><button id="save" data-id="n-6524641b488d48.html">☆ 收藏</button><p>这是你直接控制的逻辑。</p>
+<ul>
+<li><strong>核心痛点：</strong> 数据的序列化与状态管理。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>HTTP 的无状态性</strong>：如何通过 Cookie/Session/Token 维护状态。</li>
+<li><strong>Keep-Alive 与长连接</strong>：如何减少频繁建立连接带来的性能损耗。</li>
+<li><strong>幂等性 (Idempotency)</strong>：在网络不稳定的情况下，重复发送同一个请求会产生什么后果。</li>
+</ul>
+</li>
+</ul>
+<p>补充内容：</p>
+<p>设计模式本质是解耦策略[证据1]：</p>
+<ul>
+<li>创建型模式（如单例/工厂）解耦对象创建与使用</li>
+<li>结构型模式（如代理/装饰器）处理类组合问题</li>
+<li>行为型模式（如观察者/策略）管理对象交互</li>
+</ul>
+<p>应用层依赖传输层可靠性[证据3]：</p>
+<ul>
+<li>TCP 层通过编号/重传机制保证网络可靠性</li>
+<li>应用层（HTTP/Servlet）基于此实现数据传输</li>
+</ul>
+<p>解耦是设计模式核心目的[证据2]：</p>
+<ul>
+<li>通过职责单一化应对代码复杂性</li>
+<li>复杂项目需更充分的前期设计</li>
+</ul>
+<div class="next"><a href="n-74ae6af08b5d8c.html">← 上一篇<b>寻址与路由 (Addressing &amp; Routing)</b></a><a href="n-7d225c01e0af7c.html">下一篇 →<b>事务与一致性（ACID）</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAS · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 4 分钟</p><h1>CAS</h1><button id="save" data-id="n-22716b885e5bbc.html">☆ 收藏</button><h2 id="s0">一、CAS 的核心定位</h2>
+<p>CAS 是<strong>Compare And Set/Swap/Check And Set</strong>（先检查后更新）的复合操作，是 Java 多线程开发的基础，被广泛应用在 synchronized、Lock、原子类、并发容器、AQS 等待队列等的底层实现中，用于在不使用锁的情况下保证操作的原子性，解决临界区的线程安全问题。</p>
+<h2 id="s6">二、CAS 的底层硬件实现</h2>
+<ol>
+<li><strong>X86 架构指令</strong>：底层依赖 X86 的<code>cmpxchg</code>指令，该指令包含目标操作数（当前值 C）、源操作数（更新值 N）、隐藏操作数 AX 寄存器（期望值 E），执行时判断 C 和 E 是否相等，相等则更新为 N，否则不更新，并通过 ZF 标志位标识执行结果。</li>
+<li><strong>单核与多核的区别</strong>：单核下<code>cmpxchg</code>是原子操作，因 CPU 指令执行不可中断；多核下需为指令添加<strong>LOCK 前缀</strong>，通过锁定总线、同步缓存，保证同一时刻只有一个 CPU 执行该指令，实现原子性。</li>
+</ol>
+<h2 id="s21">三、JVM 层面的 CAS 封装：Unsafe 类</h2>
+<ol>
+<li>JVM 的<code>Unsafe</code>类提供 3 个封装 CAS 指令的 native 方法，分别支持 int、long、Object 类型的原子更新，方法需指定操作对象、变量偏移量、期望值、更新值，匹配成功则更新并返回 true。</li>
+<li>底层实现：native 方法由 C++ 编写，调用 Atomic 类的<code>cmpxchg</code>方法，最终通过汇编代码执行<code>cmpxchg</code>指令，实现跨平台的 CAS 操作。</li>
+<li>实战示例：通过<code>Unsafe</code>类的 CAS 方法重构锁的<code>tryAcquire()</code>函数，实现无锁的锁竞争原子性判断。</li>
+</ol>
+<h2 id="s41">四、CAS 的失败处理策略</h2>
+<ol>
+<li>
+<p><strong>两种处理方式</strong>：CAS 竞争失败时，可转去执行失败逻辑，或<strong>自旋执行 CAS</strong>直到成功。</p>
+</li>
+<li>
+<p><strong>自旋 + CAS 的实战</strong>：实现线程安全的自增操作时，单纯 CAS 可能因竞争失败导致自增失效，自旋循环执行 CAS 可保证自增逻辑的正确性。</p>
+</li>
+<li>
+<p><strong>悲观锁与乐观锁</strong></p>
+<ul>
+<li>悲观锁：认为资源竞争必然发生，通过 synchronized/Lock 加锁实现，线程阻塞会带来上下文切换损耗，但不浪费 CPU 资源。</li>
+<li>乐观锁：认为资源竞争概率低，通过<strong>自旋 + CAS</strong>实现，无上下文切换损耗，但竞争激烈时线程自旋会浪费 CPU 资源。</li>
+<li>适用场景：竞争不激烈用乐观锁，竞争激烈用悲观锁。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s78">五、CAS 的核心应用：实现 AQS 无锁等待队列</h2>
+<p>AQS 的等待队列是基于双向链表的实现，核心操作是<strong>入队</strong>（锁竞争失败）和<strong>出队</strong>（获取锁成功），通过 CAS 保证操作的线程安全性，关键要点：</p>
+<ol>
+<li><strong>入队操作</strong>：多线程同时入队时，通过 CAS 自旋更新 tail 尾指针，保证只有一个线程成功入队，解决入队之间的线程安全问题。</li>
+<li><strong>入队与出队</strong>：因虚拟头节点的设计，入队操作仅修改尾节点的 next 指针，出队操作仅修改头节点的 prev 指针，二者互不影响，天然线程安全。</li>
+<li><strong>出队操作</strong>：通过 CAS 自旋更新 head 头指针可解决出队之间的线程安全问题；但 AQS 独享锁场景下，一次仅一个线程出队，实际无需此处理。</li>
+</ol>
+<h2 id="s101">六、课后思考题与答疑</h2>
+<ol>
+<li>问题：使用 CAS 或自旋 + CAS 是否属于严谨的无锁编程？</li>
+<li>答疑：该说法不合理，因为多核环境下 CAS 的<code>cmpxchg</code>指令需添加 LOCK 前缀，底层使用了<strong>总线锁</strong>，并非真正的无锁。</li>
+</ol>
+<div class="next"><a href="n-ded643a97fe6af.html">← 上一篇<b>注解</b></a><a href="n-17574e41ad2dd6.html">下一篇 →<b>AQS</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、CAS 的核心定位</a><a href="#s6">二、CAS 的底层硬件实现</a><a href="#s21">三、JVM 层面的 CAS 封装：Unsafe 类</a><a href="#s41">四、CAS 的失败处理策略</a><a href="#s78">五、CAS 的核心应用：实现 AQS 无锁等待队列</a><a href="#s101">六、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

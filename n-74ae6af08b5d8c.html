@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>寻址与路由 (Addressing &amp; Routing) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　计算机网络　·　约 2 分钟</p><h1>寻址与路由 (Addressing &amp; Routing)</h1><button id="save" data-id="n-74ae6af08b5d8c.html">☆ 收藏</button><p>这是数据在互联网中“寻路”的逻辑。</p>
+<ul>
+<li><strong>核心痛点：</strong> 网络不可达与延迟分布。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>DNS 解析</strong>：理解 DNS 缓存和递归查询，减少请求的首包延迟。</li>
+<li><strong>负载均衡 (Load Balancing)</strong>：数据包是如何通过四层（IP/端口）或七层（URL/Header）分发到不同服务器的。</li>
+<li><strong>内网穿透与 NAT</strong>：理解为什么你的内网 IP 无法被外网直接访问。</li>
+</ul>
+</li>
+</ul>
+<h3 id="s32">路由表与数据包发送流程补充</h3>
+<ul>
+<li>Linux 内核通过 FIB（Forwarding Information Base，转发信息库）实现路由查找，路由表包含主表 RT_TABLE_MAIN [证据1]</li>
+<li>路由表查找使用 fib_table_lookup 函数，通过 Trie 树结构实现最长前缀匹配 [证据1]</li>
+<li>数据包发送流程：
+<ol>
+<li>IP 层调用 ip_finish_output 进行 MAC 层处理</li>
+<li>使用 ARP 获取目标 MAC 地址，调用 ___neigh_lookup_noref 查找邻居 [证据1]</li>
+<li>调用 dev_queue_xmit 将包放入队列，触发 NET_TX_SOFTIRQ 软中断</li>
+<li>软中断处理函数 net_tx_action 调用设备传输函数完成发送 [证据1]</li>
+</ol>
+</li>
+</ul>
+<div class="next"><a href="n-3e3fcdca9d339f.html">← 上一篇<b>协议栈的代价</b></a><a href="n-6524641b488d48.html">下一篇 →<b>应用层协议的设计模式 (Application Layer)</b></a></div></article><aside><strong>本篇目录</strong><a href="#s32">路由表与数据包发送流程补充</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

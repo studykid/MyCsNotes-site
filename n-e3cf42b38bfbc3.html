@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　计算机以及大公司的历史　·　约 4 分钟</p><h1>Sun</h1><button id="save" data-id="n-e3cf42b38bfbc3.html">☆ 收藏</button><h3 id="s0">一、硬件与处理器架构</h3>
+<h4 id="s3">1. SPARC 处理器（Scalable Processor Architecture，1987）</h4>
+<ul>
+<li>基于<strong>RISC 精简指令集</strong>，完全自主设计，挑战当时 Intel 的 CISC 架构垄断</li>
+<li>特点：可扩展性强，支持多核心、64 位计算，成为高端工作站与服务器的核心算力</li>
+<li>影响：推动 RISC 架构普及，为 HPC（高性能计算）提供基础，衍生出 UltraSPARC 等系列，至今仍用于特定企业级场景</li>
+</ul>
+<h4 id="s23">2. Sun 工作站 / 服务器产品线（1982 年起）</h4>
+<ul>
+<li>首款产品 Sun-1（Stanford University Network）：全球首台<strong>开放系统工作站</strong>，兼容 Unix</li>
+<li>后续系列：SPARCstation、Ultra、Sun Blade 工作站，SPARCserver、Sun Fire 服务器</li>
+<li>地位：奠定 Sun 在工作站市场龙头地位，为 SPARC 芯片与 Solaris 系统生态提供硬件载体</li>
+</ul>
+<hr>
+<h3 id="s44">二、操作系统与核心软件</h3>
+<h4 id="s47">3. Solaris 操作系统（1992 年正式发布，前身 SunOS）</h4>
+<ul>
+<li>
+<p>基于 Unix，深度适配 SPARC 硬件，以<strong>稳定性、多核扩展、高并发</strong>著称</p>
+</li>
+<li>
+<p>核心创新：</p>
+<ul>
+<li><strong>DTrace</strong>：动态追踪工具，实时定位系统性能瓶颈，影响 Linux eBPF 技术</li>
+<li><strong>Zones</strong>：早期容器化技术，为 Docker 等现代容器奠定基础</li>
+<li><strong>Solaris Cluster</strong>：高可用集群方案，支撑金融、电信等关键业务</li>
+</ul>
+</li>
+<li>
+<p>地位：企业级 Unix 标杆，定义高端服务器操作系统标准</p>
+</li>
+</ul>
+<h4 id="s84">4. ZFS 文件系统（2005 年）</h4>
+<ul>
+<li>革命性设计，解决传统文件系统的可靠性与扩展性问题</li>
+<li>核心特性：数据校验（防比特腐烂）、快照 / 克隆、存储池管理、自动精简配置、压缩</li>
+<li>影响：至今仍是最先进的文件系统之一，被广泛用于企业存储与云环境，启发 Linux Btrfs 等系统</li>
+</ul>
+<hr>
+<h3 id="s105">三、网络与分布式计算</h3>
+<h4 id="s108">5. NFS 网络文件系统（Network File System，1984）</h4>
+<ul>
+<li>首次将文件 I/O 抽象为 RPC 调用，让客户端<strong>透明访问远程文件如同本地磁盘</strong></li>
+<li>成为<strong>TCP/IP 网络文件共享的全球标准</strong>（RFC 1094）</li>
+<li>影响：催生 NAS（网络附加存储）产业，为 HDFS、Ceph、S3 等分布式存储提供协议与架构蓝本</li>
+</ul>
+<h4 id="s128">6. NIS/LDAP 集中式用户管理</h4>
+<ul>
+<li>简化企业网络中用户账号与权限的统一管理</li>
+<li>成为<strong>企业级身份认证与访问控制的基础标准</strong>，支撑大型网络运维</li>
+</ul>
+<hr>
+<h3 id="s144">四、开发工具与企业技术</h3>
+<h4 id="s147">7. JSP（JavaServer Pages，1999）</h4>
+<ul>
+<li>动态网页技术标准，将 Java 代码嵌入 HTML，实现前后端分离</li>
+<li>与 Servlet 共同构成 Java EE（企业版）核心，支撑早期企业级 Web 应用开发</li>
+</ul>
+<h4 id="s162">8. 其他关键贡献：</h4>
+<ul>
+<li><strong>Java EE</strong>（Java Platform, Enterprise Edition）：定义企业级 Java 开发规范，支撑全球金融、电商核心系统</li>
+<li><strong>GlassFish</strong>：开源 Java EE 应用服务器，推动企业级 Java 开源生态</li>
+<li>收购<strong>VirtualBox</strong>（2008）：跨平台虚拟化软件，成为个人与开发环境的主流选择</li>
+</ul>
+<div class="next"><a href="n-f8b876e92cea60.html">← 上一篇<b>Meta</b></a><a href="n-6d5857648d5245.html">下一篇 →<b>网景</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、硬件与处理器架构</a><a href="#s44">二、操作系统与核心软件</a><a href="#s105">三、网络与分布式计算</a><a href="#s144">四、开发工具与企业技术</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

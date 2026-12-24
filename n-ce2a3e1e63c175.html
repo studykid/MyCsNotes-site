@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数学归纳 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　基础　·　约 3 分钟</p><h1>数学归纳</h1><button id="save" data-id="n-ce2a3e1e63c175.html">☆ 收藏</button><h3 id="s0">一、数学归纳法的核心定义与步骤</h3>
+<ol>
+<li>
+<p><strong>与日常归纳法的区别</strong>：日常归纳法是从经验 / 样本中总结普遍特征，而数学归纳法是从理论上证明任意给定情形的正确性，适用于无穷数列类问题。</p>
+</li>
+<li>
+<p><strong>通用证明步骤</strong></p>
+<ul>
+<li>证明<strong>基本情况</strong>（通常 n=1）成立；</li>
+<li>假设 n=k-1 时命题成立，推导出 n=k 时命题也成立（k 为大于 1 的自然数）。</li>
+</ul>
+</li>
+<li>
+<p><strong>案例验证</strong>：以舍罕王赏麦为例，证明两个核心命题</p>
+<ul>
+<li>第 n 个棋格的麦粒数为2^n−1；</li>
+<li>前 n 个棋格的麦粒总数为2^(n+1)−1，并由此算出 64 格麦粒总数为2^65−1 [证据2]。</li>
+</ul>
+</li>
+</ol>
+<h3 id="s44">二、数学归纳法对代码效率的提升</h3>
+<ol>
+<li><strong>与迭代法的对比</strong>：迭代法需要逐步推算，消耗计算资源；数学归纳法通过证明规律直接计算，几乎无运行时间损耗。</li>
+<li><strong>代码实现验证</strong>：用 Java 代码分别实现迭代法和数学归纳法计算麦粒数，结果显示归纳法耗时远低于迭代法（63 格时迭代法 4 毫秒，归纳法 0 毫秒），仅存在 Math.pow () 的精度小误差。</li>
+<li><strong>核心优势</strong>：在生产项目中，此类性能差距会不断累积，数学归纳法能有效节约计算资源和时间。</li>
+</ol>
+<h3 id="s64">三、数学归纳法与递归调用的逻辑关联</h3>
+<ol>
+<li>
+<p><strong>逻辑一致性</strong>：递归调用的执行过程与数学归纳法的证明步骤完全契合，可通过编程模拟数学归纳法的证明。</p>
+</li>
+<li>
+<p><strong>递归实现思路</strong></p>
+<ul>
+<li>第一步：验证 n=1 时命题成立，返回对应状态值；</li>
+<li>第二步：递归调用 n=k-1 的逻辑，基于其结果验证 n=k 时命题成立，通过自定义类（如 Result）传递状态值（当前格麦粒数、累计总数）。</li>
+</ul>
+</li>
+<li>
+<p><strong>递归的递推过程</strong></p>
+<ul>
+<li><strong>逆向递推</strong>：从 n=k 开始嵌套调用至 n=1，体现数学归纳法核心思想；</li>
+<li><strong>正向递推</strong>：从 n=1 开始逐步返回结果至 n=k，与迭代法的循环计算一致。</li>
+</ul>
+</li>
+<li>
+<p><strong>注意事项</strong>：Java 中因 long 型数据限制，麦粒数计算最多测试到 63 格，64 格会出现数据溢出。</p>
+</li>
+</ol>
+<h3 id="s113">四、核心小结</h3>
+<ol>
+<li>数学归纳法与迭代法的本质区别：前者<strong>理论证明规律</strong>直接计算，后者<strong>重复步骤推算</strong>，前者能大幅提升系统性能；</li>
+<li>数学归纳法的使用前提：需要对问题做出合理的命题假设，这需要通过积累解题经验实现；</li>
+<li>递归是数学归纳法的编程实现，但其返回值过程与迭代法一致，后续将深入探讨递归的使用价值。</li>
+</ol>
+<h3 id="s133">五、思考题与读者互动</h3>
+<ol>
+<li>思考题：日常项目中何处可运用数学归纳法提升代码效率，或通过实验验证其提升效果；</li>
+<li>读者留言核心观点：
+<ul>
+<li>归纳法是 &quot;用人的时间换计算机的计算成本&quot;，递归是 &quot;用计算机的计算成本换人的时间&quot;；</li>
+<li>迭代 / 递归层次过深时，数学归纳法可简化逻辑，解决耗时、内存占用等问题；</li>
+<li>有读者提供了 Python 版本的实现代码，解决了 math.pow () 的精度问题，也有简洁的一行递归代码实现麦粒数计算。</li>
+</ul>
+</li>
+</ol>
+<div class="next"><a href="n-5203d105a47b01.html">← 上一篇<b>排列</b></a><a href="n-029c1a8d2ccb7f.html">下一篇 →<b>深度优先</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、数学归纳法的核心定义与步骤</a><a href="#s44">二、数学归纳法对代码效率的提升</a><a href="#s64">三、数学归纳法与递归调用的逻辑关联</a><a href="#s113">四、核心小结</a><a href="#s133">五、思考题与读者互动</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

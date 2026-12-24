@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面路由 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 4 分钟</p><h1>页面路由</h1><button id="save" data-id="n-6fec93dc9a5fd7.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 028 节 ｜ 时长：00:03:59</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了小程序页面路由方式、页面生命周期函数及触发路由方式的方法。</p>
+<ul>
+<li>小程序页面路由方式有六种，每种方式对应不同的页面站表现。</li>
+<li>不同路由方式触发不同的页面生命周期函数。</li>
+<li>不同路由方式可以通过API或组件触发。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>小程序页面路由方式</strong>（00:00:00 - 00:03:51）</li>
+<li><strong>页面生命周期函数</strong>（00:00:00 - 00:03:51）</li>
+<li><strong>触发路由方式的方法</strong>（00:00:00 - 00:03:51）</li>
+</ul>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">小程序页面路由方式</h3>
+<p>小程序页面路由方式有六种，每种方式对应不同的页面站表现。</p>
+<h3 id="s57">页面生命周期函数</h3>
+<p>不同路由方式触发不同的页面生命周期函数。</p>
+<h3 id="s63">触发路由方式的方法</h3>
+<p>不同路由方式可以通过API或组件触发。</p>
+<h2 id="s69">技术实现过程</h2>
+<h3 id="s72">小程序页面路由方式</h3>
+<ul>
+<li>小程序页面路由由框架管理，以站的形式维护所有页面</li>
+<li>六种路由方式包括：初始化、打开新页面、页面重定项、页面返回、Type切换、重加载</li>
+<li>初始化路由方式对应新页面入站</li>
+<li>打开新页面路由方式对应新页面入站，原页面保留</li>
+<li>页面重定项路由方式对应原页面出站，新页面入站</li>
+<li>页面返回路由方式对应当前页面出站，上一页面入站</li>
+<li>Type切换和重加载路由方式对应所有页面出站，仅保留最新页面</li>
+</ul>
+<h3 id="s112">页面生命周期函数</h3>
+<ul>
+<li>初始化路由方式触发unload和unshow生命周期函数</li>
+<li>打开新页面时，原页面触发onhead生命周期函数，新页面触发unload和unshow方法</li>
+<li>页面重定项后，新页面触发unload和onshow方法</li>
+<li>页面返回时，当前页面触发unload生命周期函数，返回页面触发onshow方法</li>
+<li>Type切换时，所有页面触发unload和unshow方法</li>
+<li>重启动路由方式触发unload和unshow方法</li>
+</ul>
+<h3 id="s147">触发路由方式的方法</h3>
+<ul>
+<li>打开新页面可以通过调用微信.navigate2 API或使用navigate组件设置open type为navigate2</li>
+<li>页面重定项可以通过调用微信.redirect2 API或使用navigator组件</li>
+<li>页面返回可以通过API调用、组件navigator调用或用户点击左上角返回按钮</li>
+<li>Type切换可以通过API调用、组件或点击页面下方的Type组</li>
+<li>重启动可以通过调用微信.relaunch API或使用navigator组件</li>
+</ul>
+<h2 id="s177">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s183">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s189">本节知识点总结</h2>
+<ul>
+<li>小程序页面路由方式有六种，包括初始化、打开新页面、页面重定项、页面返回、Type切换、重加载，每种方式对应不同的页面进出站行为。</li>
+<li>不同路由方式会触发不同的页面生命周期函数，如初始化触发unload和unshow，打开新页面时原页面触发onhead，新页面触发unload和unshow。</li>
+<li>页面重定项后，新页面触发unload和onshow，页面返回时当前页面触发unload，返回页面触发onshow。</li>
+<li>Type切换和重加载会触发所有页面的unload和unshow生命周期函数。</li>
+<li>打开新页面可通过navigate2 API或navigate组件，页面重定项可通过redirect2 API或navigator组件。</li>
+<li>页面返回可通过API、组件或用户点击返回按钮，Type切换可通过API、组件或点击Type组，重加载可通过relaunch API或navigator组件。</li>
+</ul>
+<h2 id="s224">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 028 节（lesson_028）</li>
+<li>视频时间：00:00:00 - 00:03:59</li>
+</ul>
+<div class="next"><a href="n-ca2e3d95cca0e6.html">← 上一篇<b>生命周期</b></a><a href="n-f3ce1b4caf2873.html">下一篇 →<b>小程序事件流</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">小程序页面路由方式</a><a href="#s57">页面生命周期函数</a><a href="#s63">触发路由方式的方法</a><a href="#s69">技术实现过程</a><a href="#s72">小程序页面路由方式</a><a href="#s112">页面生命周期函数</a><a href="#s147">触发路由方式的方法</a><a href="#s177">代码及关键配置</a><a href="#s183">技术细节和注意事项</a><a href="#s189">本节知识点总结</a><a href="#s224">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

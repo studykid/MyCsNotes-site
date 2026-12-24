@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux 如何使用 CopyOnWrite · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　文件系统与 IO 栈　·　约 2 分钟</p><h1>Linux 如何使用 CopyOnWrite</h1><button id="save" data-id="n-0287ce9e332fdc.html">☆ 收藏</button><p>Linux 把 COW 用在<strong>进程创建（fork）、内存管理、文件系统</strong>三大核心场景，核心是<strong>减少内存拷贝、提升 fork 效率</strong>。</p>
+<h4 id="s3">1. 进程 fork () 时的 COW（最经典）</h4>
+<ul>
+<li>
+<p><strong>传统 fork 问题</strong>：创建子进程时，要完整复制父进程的所有内存（代码段、数据段、堆、栈），内存开销大、速度慢。</p>
+</li>
+<li>
+<p><strong>COW 优化</strong>：</p>
+<ol>
+<li>
+<p>fork 时，<strong>不复制物理内存</strong>，只复制页表（虚拟地址结构）；父子进程共享同一份物理页。</p>
+</li>
+<li>
+<p>所有共享页被内核标记为<strong>只读</strong>，并增加引用计数。</p>
+</li>
+<li>
+<p>读操作：父子进程正常读，无开销、无冲突。</p>
+</li>
+<li>
+<p>写操作：任一进程尝试写入时，触发<strong>页异常（Page Fault）</strong>。</p>
+<ul>
+<li>内核检查引用计数：若 &gt;1，<strong>复制该页</strong>，分配新物理页，更新当前进程页表指向新页并设为可写。</li>
+<li>原页仍被另一进程共享（只读），互不影响。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>收益</strong>：</p>
+<ul>
+<li>fork 几乎瞬间完成，内存占用极低。</li>
+<li>只有真正被修改的页才复制，适合 “fork 后立即 exec” 的常见场景（几乎不触发复制）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="s69">2. 其他 Linux COW 场景</h4>
+<ul>
+<li><strong>内存映射文件（mmap）</strong>：多个进程映射同一文件时，先共享物理页；写时复制，保证各自修改独立。</li>
+<li><strong>内核态内存管理</strong>：如页缓存、slab 分配器，用 COW 减少重复内存分配。</li>
+<li><strong>文件系统（如 Btrfs、ZFS）</strong>：快照、写时复制文件系统，修改文件时不覆盖原数据，而是写新块，保留历史版本。</li>
+</ul>
+<div class="next"><a href="n-3524379bd9aa17.html">← 上一篇<b>并发原语与同步锁</b></a><a href="n-d836e9cc6ec29e.html">下一篇 →<b>文件系统与 IO 栈</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

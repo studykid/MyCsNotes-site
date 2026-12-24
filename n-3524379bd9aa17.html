@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>并发原语与同步锁 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　并发原语与同步锁　·　约 1 分钟</p><h1>并发原语与同步锁</h1><button id="save" data-id="n-3524379bd9aa17.html">☆ 收藏</button><p>这是多核时代<strong>安全</strong>协作的基础。</p>
+<ul>
+<li><strong>核心痛点：</strong> <strong>数据一致性</strong>与<strong>可见性</strong>。</li>
+<li><strong>程序员关注点：</strong> 操作系统提供的信号量 (Semaphore)、互斥锁 (Mutex) 和自旋锁 (Spinlock) 在底层实现上的区别。了解<strong>原子操作</strong>是如何保证代码在多核环境下不乱序的。</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li><strong>锁使用原则：</strong> 锁要和资源关联起来，一个锁可以锁多个资源，但一个资源不可以用多个锁（类比球赛门票管理）[证据1]</li>
+<li><strong>低级原语注意事项：</strong> 避免过早优化，安全第一；同步原语如synchronized/Lock/Semaphore需谨慎使用[证据2]</li>
+<li><strong>管程模型关联：</strong> Lock&amp;Condition是管程实现，理解管程模型有助于更好使用[证据3]</li>
+<li><strong>硬件替代方案：</strong> 可用CAS等硬件同步原语替代锁（如Confluo消息队列设计）[证据4]</li>
+<li><strong>JVM实现细节：</strong> synchronized通过轻量级锁/重量级锁实现，涉及线程与对象关联机制[证据5]</li>
+</ul>
+<div class="next"><a href="n-ce2eb09b946583.html">← 上一篇<b>时间局部性和空间局部</b></a><a href="n-0287ce9e332fdc.html">下一篇 →<b>Linux 如何使用 CopyOnWrite</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

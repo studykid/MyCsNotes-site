@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>提升集群读性能 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>提升集群读性能</h1><button id="save" data-id="n-538e29606617e1.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 070 节 ｜ 时长：00:05:03</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了如何通过数据建模、避免嵌套类型、使用filter context和预计算字段等方式优化Elasticsearch查询性能。</p>
+<ul>
+<li>讲解如何优化Elasticsearch查询性能，包括数据建模、避免嵌套类型和负质关系数据、使用filter context、避免通配符查询、使用ingest pipeline预计算字段、优化聚合查询、合理设置分片大小、处理时间序列索引老化等。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch查询性能优化</strong>（00:00:00 - 00:04:56）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch查询性能优化</h3>
+<p>讲解如何优化Elasticsearch查询性能，包括数据建模、避免嵌套类型和负质关系数据、使用filter context、避免通配符查询、使用ingest pipeline预计算字段、优化聚合查询、合理设置分片大小、处理时间序列索引老化等。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch查询性能优化</h3>
+<ul>
+<li>避免将Elasticsearch当作关系型数据库使用</li>
+<li>数据建模时应进行denormalization</li>
+<li>避免使用嵌套类型和负质关系数据建模</li>
+<li>避免使用STAR开头的通配符查询</li>
+<li>使用filter context和缓存机制</li>
+<li>使用ingest pipeline预计算字段以提升查询速度</li>
+<li>使用filter替代must以利用缓存机制</li>
+<li>聚合查询中加入Query控制数据量以减少内存开销</li>
+<li>避免oversharding，控制分片尺寸</li>
+<li>对时间序列索引进行老化处理，如设置止读和first merge</li>
+</ul>
+<h2 id="s95">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s101">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<h2 id="s111">本节知识点总结</h2>
+<ul>
+<li>避免将Elasticsearch当作关系型数据库使用</li>
+<li>数据建模时应进行denormalization</li>
+<li>避免使用嵌套类型和负质关系数据建模</li>
+<li>避免使用STAR开头的通配符查询</li>
+<li>使用filter context和缓存机制</li>
+<li>使用ingest pipeline预计算字段以提升查询速度</li>
+</ul>
+<h2 id="s146">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 070 节（lesson_070）</li>
+<li>视频时间：00:00:00 - 00:05:03</li>
+</ul>
+<div class="next"><a href="n-91f8b9a6159fe8.html">← 上一篇<b>解决集群Yellow与Red的问题</b></a><a href="n-7799724c6a7b7b.html">下一篇 →<b>集群压力测试</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch查询性能优化</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch查询性能优化</a><a href="#s95">代码及关键配置</a><a href="#s101">技术细节和注意事项</a><a href="#s111">本节知识点总结</a><a href="#s146">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

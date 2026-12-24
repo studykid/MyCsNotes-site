@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelayQueue · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　阻塞队列　·　约 2 分钟</p><h1>DelayQueue</h1><button id="save" data-id="n-ee083f90e93379.html">☆ 收藏</button><h2 id="s0">三、特殊阻塞并发队列实现与用法</h2>
+<h3 id="s3">1. DelayQueue</h3>
+<ul>
+<li><strong>延迟阻塞无界队列</strong>，底层基于优先级队列 PriorityQueue（小顶堆）实现，支持动态扩容；</li>
+<li>存储元素必须实现<strong>Delayed 接口</strong>，通过<code>getDelay()</code>提供延迟时间，按延迟时间排序，堆顶元素最先出队；</li>
+<li>核心阻塞方法<code>take()</code>采用<strong>leader-follower 模式</strong>：首个调用线程为 leader 线程，按延迟时间调用<code>awaitNanos()</code>阻塞，其余为 follower 线程直接 await；leader 线程唤醒后校验元素是否到期，未到期则重新阻塞，到期则出队并唤醒下一个 follower 线程成为新 leader；</li>
+<li>存在<strong>插队行为</strong>：若有线程执行 take () 时发现队首元素已到期，可直接读取，因此 leader 线程唤醒后需重新检查元素状态；</li>
+<li>典型应用：实现任务延迟执行框架。</li>
+</ul>
+<p>【证据1】《Kafka核心源码解读 / 20-DelayedOperation：Broker是怎么延时处理请求的？.pdf》 p.7</p>
+<p>delayQueue.poll()
+}
+} finally {
+// 释放写锁
+writeLock.unlock()
+}
+true
+} else {
+false
+}
+}
+ 复制代码
+advanceClock 方法要做的事情，就是遍历 delayQueue 中的所有 Bucket，并将时间轮的时
+钟依次推进到它们的过期时间点，令它们过期。然后，再将这些 Bucket 下的所有定时任务全
+部重新插入回时间轮。
+我用一张图来说明这个重新插入过程。
+从这张图中，我们可以看到，在 T0 时刻，任务①存放在 Level 0 的时间轮上，而任务②和③
+存放在 Level 1 的时间轮上。…</p>
+<div class="next"><a href="n-dfc75eb7512a83.html">← 上一篇<b>ArrayBlockingQueue</b></a><a href="n-0d29d0d055d543.html">下一篇 →<b>Java 阻塞并发队列知识点总结</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

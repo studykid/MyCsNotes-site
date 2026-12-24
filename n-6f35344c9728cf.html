@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序加载机制 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>小程序加载机制</h1><button id="save" data-id="n-6f35344c9728cf.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 026 节 ｜ 时长：00:02:13</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>小程序加载机制涉及启动流程、CDN概念及网络请求，旨在优化加载速度与用户体验。</p>
+<ul>
+<li>小程序启动流程中，微信客户端会在启动时请求最新的代码包，首次启动需等待代码包下载并注入到WebView容器内执行后才能看到页面。网络不好的情况下启动时间会较长。后续启动时会先检查是否有最新版本代码包，若有则运行缓存的代码包并下载最新版本。</li>
+<li>CDN是内容分发网络，主要作用是把请求的内容分发到距离用户最近的网络节点服务器，提高访问的响应速度和成功率，解决带宽和服务器性能带来的延迟问题。</li>
+<li>小程序可以访问第三方服务器，发起请求并获取JSON格式的数据。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>小程序启动流程</strong>（00:00:00 - 00:02:06）</li>
+<li><strong>CDN概念</strong>（00:01:08 - 00:01:30）</li>
+<li><strong>小程序网络请求</strong>（00:01:35 - 00:01:41）</li>
+</ul>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">小程序启动流程</h3>
+<p>小程序启动流程中，微信客户端会在启动时请求最新的代码包，首次启动需等待代码包下载并注入到WebView容器内执行后才能看到页面。网络不好的情况下启动时间会较长。后续启动时会先检查是否有最新版本代码包，若有则运行缓存的代码包并下载最新版本。</p>
+<h3 id="s57">CDN概念</h3>
+<p>CDN是内容分发网络，主要作用是把请求的内容分发到距离用户最近的网络节点服务器，提高访问的响应速度和成功率，解决带宽和服务器性能带来的延迟问题。</p>
+<h3 id="s63">小程序网络请求</h3>
+<p>小程序可以访问第三方服务器，发起请求并获取JSON格式的数据。</p>
+<h2 id="s69">技术实现过程</h2>
+<h3 id="s72">小程序启动流程</h3>
+<ul>
+<li>微信客户端在启动时请求最新的代码包</li>
+<li>首次启动需等待代码包下载并注入执行</li>
+<li>网络不好的情况下启动时间较长</li>
+<li>后续启动会检查是否有最新版本代码包</li>
+<li>运行缓存的代码包并下载最新版本</li>
+</ul>
+<h3 id="s102">CDN概念</h3>
+<ul>
+<li>CDN是内容分发网络</li>
+<li>分发内容到最近的网络节点服务器</li>
+<li>提高访问响应速度和成功率</li>
+<li>解决带宽和服务器性能带来的延迟问题</li>
+</ul>
+<h3 id="s127">小程序网络请求</h3>
+<ul>
+<li>小程序可以访问第三方服务器</li>
+<li>发起请求并获取JSON格式的数据</li>
+</ul>
+<h2 id="s142">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s148">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<h2 id="s158">本节知识点总结</h2>
+<ul>
+<li>微信客户端在启动时请求最新的代码包</li>
+<li>首次启动需等待代码包下载并注入执行</li>
+<li>网络不好的情况下启动时间较长</li>
+<li>后续启动会检查是否有最新版本代码包</li>
+<li>运行缓存的代码包并下载最新版本</li>
+<li>CDN是内容分发网络，分发内容到最近的网络节点服务器</li>
+<li>提高访问响应速度和成功率，解决带宽和服务器性能带来的延迟问题</li>
+<li>小程序可以访问第三方服务器，发起请求并获取JSON格式的数据</li>
+</ul>
+<h2 id="s203">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 026 节（lesson_026）</li>
+<li>视频时间：00:00:00 - 00:02:13</li>
+</ul>
+<div class="next"><a href="n-d46fada4b41649.html">← 上一篇<b>小程序运行机制</b></a><a href="n-ca2e3d95cca0e6.html">下一篇 →<b>生命周期</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">小程序启动流程</a><a href="#s57">CDN概念</a><a href="#s63">小程序网络请求</a><a href="#s69">技术实现过程</a><a href="#s72">小程序启动流程</a><a href="#s102">CDN概念</a><a href="#s127">小程序网络请求</a><a href="#s142">代码及关键配置</a><a href="#s148">技术细节和注意事项</a><a href="#s158">本节知识点总结</a><a href="#s203">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

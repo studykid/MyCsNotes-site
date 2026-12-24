@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数据抽象的逻辑结构 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　数据结构与算法　·　约 2 分钟</p><h1>数据抽象的逻辑结构</h1><button id="save" data-id="n-f0c0616b37e64a.html">☆ 收藏</button><p>这是如何将业务问题转化为数学问题的能力。</p>
+<ul>
+<li>
+<p><strong>线性（Linear）：</strong> 处理队列、栈、流数据。</p>
+</li>
+<li>
+<p><strong>层次（Hierarchical）：</strong> 处理目录、权限、DOM 树。</p>
+</li>
+<li>
+<p><strong>关联（Associative）：</strong> <strong>哈希表（Hash Table）</strong> 是程序员最重要的武器，它试图实现 </p>
+<p> 的查找，本质是空间换时间的极致应用。调用者在使用函数的时候，并不需要去研究函数内部的实现逻辑，只需要通过函数的命名、注释或者文档，了解其提供了什么功能，就可以直接使用了。比如，我们在使用 C 语言的 malloc() 函数的时候，并不需要了解它的底层代码是怎么实现的。这本身就是一种抽象 [证据4]。</p>
+</li>
+<li>
+<p><strong>网络（Graph）：</strong> 处理社交关系、路径规划、依赖管理。</p>
+</li>
+</ul>
+<h4 id="s28">补充说明</h4>
+<p>关联结构的核心在于通过哈希函数将键值映射到存储位置，其本质是算法 + 数据结构 = 程序 [证据5] 的经典理论体现。这种抽象方式在分布式系统中也有广泛应用，如 Redis 的有序集合实现、数据分片等场景 [证据3]。</p>
+<div class="next"><a href="n-fa9e6553821438.html">← 上一篇<b>复杂度分析（The Scale of Efficiency）</b></a><a href="n-7c99052b2e43d6.html">下一篇 →<b>算法设计范式（Mental Models）</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

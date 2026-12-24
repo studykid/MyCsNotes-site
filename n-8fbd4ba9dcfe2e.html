@@ -1,0 +1,149 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序实战项目小书架之书籍详情页面 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 7 分钟</p><h1>小程序实战项目小书架之书籍详情页面</h1><button id="save" data-id="n-8fbd4ba9dcfe2e.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 087 节 ｜ 时长：00:19:53</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节内容围绕小程序书籍详情页面的实现，包括页面结构、数据获取、交互逻辑、服务端处理及缓存机制。</p>
+<ul>
+<li>讲解了书籍详情页面的实现，包括vxml文件和js文件的结构与功能。</li>
+<li>当页面从其他页面返回时，调用backRefreshPage方法重新获取书籍详情页面的评论列表和用户是否已购状态。</li>
+<li>服务端APP.js文件中，Book Router处理书籍详情页面的请求，Other Router处理兑换书籍的请求。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>书籍详情页面实现</strong>（00:00:00 - 00:11:03）</li>
+<li><strong>页面返回刷新逻辑</strong>（00:10:31 - 00:10:53）</li>
+<li><strong>服务端路由处理</strong>（00:11:17 - 00:13:11）</li>
+<li><strong>书籍详情页面数据获取</strong>（00:13:11 - 00:14:15）</li>
+<li><strong>兑换书籍服务端实现</strong>（00:14:23 - 00:16:55）</li>
+<li><strong>前端页面交互</strong>（00:16:58 - 00:19:17）</li>
+<li><strong>书籍下载与缓存</strong>（00:19:17 - 00:19:40）</li>
+</ul>
+<h2 id="s68">原理解释</h2>
+<h3 id="s71">书籍详情页面实现</h3>
+<p>讲解了书籍详情页面的实现，包括vxml文件和js文件的结构与功能。</p>
+<h3 id="s77">页面返回刷新逻辑</h3>
+<p>当页面从其他页面返回时，调用backRefreshPage方法重新获取书籍详情页面的评论列表和用户是否已购状态。</p>
+<h3 id="s83">服务端路由处理</h3>
+<p>服务端APP.js文件中，Book Router处理书籍详情页面的请求，Other Router处理兑换书籍的请求。</p>
+<h3 id="s89">书籍详情页面数据获取</h3>
+<p>通过调用querybookbysk方法获取用户是否已购书籍状态和评论列表，返回给客户端。</p>
+<h3 id="s95">兑换书籍服务端实现</h3>
+<p>通过order router处理兑换书籍请求，校验参数并调用数据层方法处理下单和积分更新。</p>
+<h3 id="s101">前端页面交互</h3>
+<p>书籍详情页面展示书籍信息、评论区、兑换按钮，点击兑换后弹出模态框并处理购买成功逻辑。</p>
+<h3 id="s107">书籍下载与缓存</h3>
+<p>书籍下载后缓存到本地，再次打开时直接使用缓存文件路径。</p>
+<h2 id="s113">技术实现过程</h2>
+<h3 id="s116">书籍详情页面实现</h3>
+<ul>
+<li>vxml文件中展示了书籍封面、名称、作者、出版社等信息</li>
+<li>通过条件渲染控制下载进度条和按钮的显示</li>
+<li>评论区通过条件渲染控制加载状态和评论列表的显示</li>
+<li>底部按钮绑定回调函数，如go comment、read book、confirm by book</li>
+<li>js文件中定义了多个变量，如comment list、book info、book is by等</li>
+<li>go comment回调函数通过URL参数传递数据到评论页面</li>
+<li>read book回调函数处理书籍下载和打开逻辑</li>
+<li>confirm by book回调函数处理购买兑换逻辑，调用微信联收model</li>
+<li>get page data方法获取评论列表和用户购买状态</li>
+<li>unload生命周期函数处理页面数据传递</li>
+<li>unshow生命周期函数处理页面返回时的刷新逻辑</li>
+</ul>
+<h3 id="s176">页面返回刷新逻辑</h3>
+<ul>
+<li>isFromBack key表示是否从其他页面返回</li>
+<li>backRefreshPage方法调用getPageData重新获取数据</li>
+<li>重新获取评论列表和用户是否已购状态</li>
+</ul>
+<h3 id="s196">服务端路由处理</h3>
+<ul>
+<li>Book Router处理查询书籍评论列表和用户是否已购状态</li>
+<li>Other Router处理用户兑换书籍操作</li>
+<li>请求参数完整性校验</li>
+</ul>
+<h3 id="s216">书籍详情页面数据获取</h3>
+<ul>
+<li>querybookbysk方法查询用户是否已购书籍</li>
+<li>返回backcount字段表示是否已购</li>
+<li>获取评论列表并格式化时间</li>
+</ul>
+<h3 id="s236">兑换书籍服务端实现</h3>
+<ul>
+<li>校验sk和book id参数</li>
+<li>调用getuserbalance获取用户积分余额</li>
+<li>对比积分余额和书籍单价积分</li>
+<li>调用AdBookOrder方法下单</li>
+<li>更新用户积分余额</li>
+</ul>
+<h3 id="s266">前端页面交互</h3>
+<ul>
+<li>书籍详情页面展示书籍信息、评论区、兑换按钮</li>
+<li>点击兑换按钮弹出模态框</li>
+<li>购买成功后更新页面按钮状态</li>
+<li>订单表新增记录</li>
+<li>用户积分余额更新</li>
+</ul>
+<h3 id="s296">书籍下载与缓存</h3>
+<ul>
+<li>书籍下载后缓存到本地存储</li>
+<li>再次打开时直接使用缓存文件路径</li>
+<li>下载进度条显示下载进度</li>
+</ul>
+<h2 id="s316">代码及关键配置</h2>
+<h3 id="s319">书籍详情页面实现</h3>
+<pre><code>download percent
+</code></pre>
+<h3 id="s323">书籍详情页面实现</h3>
+<pre><code>book is by
+</code></pre>
+<h3 id="s327">书籍详情页面实现</h3>
+<pre><code>comment loading
+</code></pre>
+<h3 id="s331">书籍详情页面实现</h3>
+<pre><code>go comment
+</code></pre>
+<h3 id="s335">书籍详情页面实现</h3>
+<pre><code>read book
+</code></pre>
+<h3 id="s339">书籍详情页面实现</h3>
+<pre><code>confirm by book
+</code></pre>
+<h3 id="s343">书籍详情页面实现</h3>
+<pre><code>get page data
+</code></pre>
+<h3 id="s347">书籍详情页面实现</h3>
+<pre><code>show info
+</code></pre>
+<h3 id="s351">书籍详情页面实现（配置）</h3>
+<pre><code>bybookURL
+</code></pre>
+<h2 id="s355">技术细节和注意事项</h2>
+<ul>
+<li>下载的临时文件路径不能直接打开</li>
+<li>需要保存到本地路径后才能打开</li>
+<li>微信downloadfile API返回的download task对象可监听下载进度</li>
+<li>请求失败时需要提示用户</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s392">本节知识点总结</h2>
+<ul>
+<li>vxml文件中展示了书籍封面、名称、作者、出版社等信息，通过条件渲染控制下载进度条和按钮的显示</li>
+<li>评论区通过条件渲染控制加载状态和评论列表的显示，底部按钮绑定回调函数，如go comment、read book、confirm by book</li>
+<li>js文件中定义了多个变量，如comment list、book info、book is by等，go comment回调函数通过URL参数传递数据到评论页面</li>
+<li>isFromBack key表示是否从其他页面返回，backRefreshPage方法调用getPageData重新获取数据，重新获取评论列表和用户是否已购状态</li>
+<li>Book Router处理查询书籍评论列表和用户是否已购状态，Other Router处理用户兑换书籍操作，请求参数完整性校验</li>
+<li>querybookbysk方法查询用户是否已购书籍，返回backcount字段表示是否已购，获取评论列表并格式化时间</li>
+<li>校验sk和book id参数，调用getuserbalance获取用户积分余额，对比积分余额和书籍单价积分，调用AdBookOrder方法下单，更新用户积分余额</li>
+<li>书籍详情页面展示书籍信息、评论区、兑换按钮，点击兑换按钮弹出模态框，购买成功后更新页面按钮状态，订单表新增记录，用户积分余额更新</li>
+</ul>
+<h2 id="s437">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 087 节（lesson_087）</li>
+<li>视频时间：00:00:00 - 00:19:53</li>
+</ul>
+<div class="next"><a href="n-2d1b779f2607d6.html">← 上一篇<b>小程序实战项目小书架之个人中心模块</b></a><a href="n-f126ffe42edb05.html">下一篇 →<b>小程序实战项目小书架之评论及消息模块</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s68">原理解释</a><a href="#s71">书籍详情页面实现</a><a href="#s77">页面返回刷新逻辑</a><a href="#s83">服务端路由处理</a><a href="#s89">书籍详情页面数据获取</a><a href="#s95">兑换书籍服务端实现</a><a href="#s101">前端页面交互</a><a href="#s107">书籍下载与缓存</a><a href="#s113">技术实现过程</a><a href="#s116">书籍详情页面实现</a><a href="#s176">页面返回刷新逻辑</a><a href="#s196">服务端路由处理</a><a href="#s216">书籍详情页面数据获取</a><a href="#s236">兑换书籍服务端实现</a><a href="#s266">前端页面交互</a><a href="#s296">书籍下载与缓存</a><a href="#s316">代码及关键配置</a><a href="#s319">书籍详情页面实现</a><a href="#s323">书籍详情页面实现</a><a href="#s327">书籍详情页面实现</a><a href="#s331">书籍详情页面实现</a><a href="#s335">书籍详情页面实现</a><a href="#s339">书籍详情页面实现</a><a href="#s343">书籍详情页面实现</a><a href="#s347">书籍详情页面实现</a><a href="#s351">书籍详情页面实现（配置）</a><a href="#s355">技术细节和注意事项</a><a href="#s392">本节知识点总结</a><a href="#s437">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序API之其他设备操作 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 5 分钟</p><h1>微信小程序API之其他设备操作</h1><button id="save" data-id="n-03f1391425ceb8.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 073 节 ｜ 时长：00:09:19</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了微信小程序中多种设备操作相关的API，包括罗盘数据监听、拨打电话、扫码支付、剪贴板操作以及设备类功能。</p>
+<ul>
+<li>讲解了小程序中使用罗盘数据的API，包括监听和控制罗盘数据的API</li>
+<li>讲解了小程序中拨打电话的API，包括参数和回调函数</li>
+<li>讲解了小程序中扫码支付的API，包括参数和回调函数</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>罗盘数据监听</strong>（00:00:00 - 00:09:12）</li>
+<li><strong>拨打电话功能</strong>（00:01:20 - 00:01:40）</li>
+<li><strong>扫码支付功能</strong>（00:02:05 - 00:02:45）</li>
+<li><strong>剪贴板操作</strong>（00:03:50 - 00:04:30）</li>
+<li><strong>设备类API</strong>（00:04:44 - 00:09:01）</li>
+</ul>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">罗盘数据监听</h3>
+<p>讲解了小程序中使用罗盘数据的API，包括监听和控制罗盘数据的API</p>
+<h3 id="s67">拨打电话功能</h3>
+<p>讲解了小程序中拨打电话的API，包括参数和回调函数</p>
+<h3 id="s73">扫码支付功能</h3>
+<p>讲解了小程序中扫码支付的API，包括参数和回调函数</p>
+<h3 id="s79">剪贴板操作</h3>
+<p>讲解了小程序中复制和读取剪贴板内容的API</p>
+<h3 id="s85">设备类API</h3>
+<p>讲解了小程序中设备类API的使用，包括屏幕亮度、截屏事件、振动、联系人等</p>
+<h2 id="s91">技术实现过程</h2>
+<h3 id="s94">罗盘数据监听</h3>
+<ul>
+<li>罗盘类API有三个：onCompassChange、startCompass、stopCompass</li>
+<li>onCompassChange回调函数中可获取direction参数，表示设备面对的方向度数</li>
+<li>startCompass和stopCompass用于开始和停止监听罗盘数据</li>
+<li>API调用时接受object类型参数，包含success、fail、complete回调函数</li>
+<li>微信开发者工具无法支持罗盘数据监听API，建议在真机上体验</li>
+</ul>
+<h3 id="s124">拨打电话功能</h3>
+<ul>
+<li>拨打电话功能通过makePhoneCall API实现</li>
+<li>参数包括phone number、success、fail、complete回调函数</li>
+<li>调用成功后可拨打指定电话号码</li>
+</ul>
+<h3 id="s144">扫码支付功能</h3>
+<ul>
+<li>扫码支付功能通过scanCode API实现</li>
+<li>参数包括onlyFromCamera、scanType等字段</li>
+<li>支持二维码、一维码、datametrics、pdf417等扫码类型</li>
+<li>回调函数返回result、scanType、Xset、Path等字段</li>
+</ul>
+<h3 id="s169">剪贴板操作</h3>
+<ul>
+<li>复制剪贴板内容通过setClipboardData API实现</li>
+<li>读取剪贴板内容通过getClipboardData API实现</li>
+<li>参数包括data字段，回调函数包含success、fail、complete</li>
+</ul>
+<h3 id="s189">设备类API</h3>
+<ul>
+<li>屏幕亮度操作通过setScreenBrightness、getScreenBrightness、setKeepScreenOn API实现</li>
+<li>截屏事件通过onUserCaptureScreen API监听</li>
+<li>振动操作通过vibrateLong和vibrateShort API实现</li>
+<li>联系人操作通过addPhoneContact API实现</li>
+</ul>
+<h2 id="s214">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s220">技术细节和注意事项</h2>
+<ul>
+<li>微信开发者工具无法支持罗盘数据监听API的表现</li>
+<li>微信开发者工具无法支持扫码支付API的表现</li>
+<li>部分API如蓝牙、NFC、WiFi等由于使用频率较低未详细讲解</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s257">本节知识点总结</h2>
+<ul>
+<li>罗盘类API有三个：onCompassChange、startCompass、stopCompass</li>
+<li>onCompassChange回调函数中可获取direction参数，表示设备面对的方向度数</li>
+<li>拨打电话功能通过makePhoneCall API实现，参数包括phone number、success、fail、complete回调函数</li>
+<li>扫码支付功能通过scanCode API实现，支持二维码、一维码、datametrics、pdf417等扫码类型</li>
+<li>复制剪贴板内容通过setClipboardData API实现，读取剪贴板内容通过getClipboardData API实现</li>
+<li>设备类API包括屏幕亮度、截屏事件、振动、联系人等操作</li>
+</ul>
+<h2 id="s292">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 073 节（lesson_073）</li>
+<li>视频时间：00:00:00 - 00:09:19</li>
+</ul>
+<div class="next"><a href="n-569feaed620cbd.html">← 上一篇<b>微信小程序API之加速度计应用</b></a><a href="n-a57a2fc8fe18ac.html">下一篇 →<b>微信小程序API之界面相关设置</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">罗盘数据监听</a><a href="#s67">拨打电话功能</a><a href="#s73">扫码支付功能</a><a href="#s79">剪贴板操作</a><a href="#s85">设备类API</a><a href="#s91">技术实现过程</a><a href="#s94">罗盘数据监听</a><a href="#s124">拨打电话功能</a><a href="#s144">扫码支付功能</a><a href="#s169">剪贴板操作</a><a href="#s189">设备类API</a><a href="#s214">代码及关键配置</a><a href="#s220">技术细节和注意事项</a><a href="#s257">本节知识点总结</a><a href="#s292">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

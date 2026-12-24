@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Query&amp;Filtering与多字符串多字段查询 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>Query&amp;Filtering与多字符串多字段查询</h1><button id="save" data-id="n-2528a024c43acd.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 027 节 ｜ 时长：00:10:45</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了Elasticsearch中布尔查询、多字段查询与过滤、Boosting查询的使用方法及其对搜索结果的影响。</p>
+<ul>
+<li>介绍了布尔查询（bool query）在Elasticsearch中的使用，包括must、should、must_not和filter四种条件组合方式，以及它们对相关性算分的影响。</li>
+<li>讲解了如何通过布尔查询实现对多个字段的多条件查询，包括精确匹配和过滤条件的使用。</li>
+<li>介绍了boosting查询的使用，通过设置字段的boost值来影响查询结果的排序，提升搜索的精确度和召回率。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>布尔查询与查询上下文</strong>（00:00:00 - 00:10:38）</li>
+<li><strong>多字段查询与过滤</strong>（00:03:36 - 00:05:52）</li>
+<li><strong>Boosting查询</strong>（00:05:52 - 00:09:30）</li>
+</ul>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">布尔查询与查询上下文</h3>
+<p>介绍了布尔查询（bool query）在Elasticsearch中的使用，包括must、should、must_not和filter四种条件组合方式，以及它们对相关性算分的影响。</p>
+<h3 id="s57">多字段查询与过滤</h3>
+<p>讲解了如何通过布尔查询实现对多个字段的多条件查询，包括精确匹配和过滤条件的使用。</p>
+<h3 id="s63">Boosting查询</h3>
+<p>介绍了boosting查询的使用，通过设置字段的boost值来影响查询结果的排序，提升搜索的精确度和召回率。</p>
+<h2 id="s69">技术实现过程</h2>
+<h3 id="s72">布尔查询与查询上下文</h3>
+<ul>
+<li>布尔查询支持多种条件组合：must、should、must_not、filter</li>
+<li>must和should会影响相关性算分，而must_not和filter不会</li>
+<li>filter上下文的查询性能较好，不会影响算分</li>
+<li>布尔查询的结构会影响最终的算分结果</li>
+</ul>
+<h3 id="s97">多字段查询与过滤</h3>
+<ul>
+<li>使用must和filter条件组合实现多字段查询</li>
+<li>通过count字段实现多值字段的精确匹配</li>
+<li>filter条件不会影响相关性算分</li>
+</ul>
+<h3 id="s117">Boosting查询</h3>
+<ul>
+<li>boosting查询允许对不同字段设置不同的权重</li>
+<li>通过boost值调整字段在搜索中的重要性</li>
+<li>boosting查询可以提升搜索的精确度和召回率</li>
+</ul>
+<h2 id="s137">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s143">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Bowell查询</li>
+<li>Botr查询</li>
+</ul>
+</blockquote>
+<h2 id="s170">本节知识点总结</h2>
+<ul>
+<li>布尔查询支持多种条件组合：must、should、must_not、filter</li>
+<li>must和should会影响相关性算分，而must_not和filter不会</li>
+<li>filter上下文的查询性能较好，不会影响算分</li>
+<li>使用must和filter条件组合实现多字段查询</li>
+<li>通过count字段实现多值字段的精确匹配</li>
+<li>boosting查询允许对不同字段设置不同的权重，提升搜索的精确度和召回率</li>
+</ul>
+<h2 id="s205">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 027 节（lesson_027）</li>
+<li>视频时间：00:00:00 - 00:10:45</li>
+</ul>
+<div class="next"><a href="n-9e02321d814f67.html">← 上一篇<b>搜索的相关性算分</b></a><a href="n-8955ff49d5d96c.html">下一篇 →<b>单字符串多字段查询：DisMaxQuery</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">布尔查询与查询上下文</a><a href="#s57">多字段查询与过滤</a><a href="#s63">Boosting查询</a><a href="#s69">技术实现过程</a><a href="#s72">布尔查询与查询上下文</a><a href="#s97">多字段查询与过滤</a><a href="#s117">Boosting查询</a><a href="#s137">代码及关键配置</a><a href="#s143">技术细节和注意事项</a><a href="#s170">本节知识点总结</a><a href="#s205">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

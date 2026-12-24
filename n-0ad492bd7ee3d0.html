@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基本可视化组件介绍 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>基本可视化组件介绍</h1><button id="save" data-id="n-0ad492bd7ee3d0.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 082 节 ｜ 时长：00:16:05</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍了Kibana和Pibana中Virtualization组件的创建与使用，包括数据可视化分析方法和相关配置。</p>
+<ul>
+<li>讲解了如何在Kibana中创建Virtualization组件，并通过不同的聚合方式对数据进行可视化分析。</li>
+<li>在本片段中，讲解了如何为Pibana创建Virtualization的组件，并通过这些组件以图形化方式了解数据。</li>
+</ul>
+<h2 id="s23">核心技术概念</h2>
+<ul>
+<li><strong>Kibana Virtualization组件</strong>（00:00:00 - 00:15:52）</li>
+<li><strong>Pibana Virtualization Component 创建</strong>（00:15:09 - 00:15:58）</li>
+</ul>
+<h2 id="s38">原理解释</h2>
+<h3 id="s41">Kibana Virtualization组件</h3>
+<p>讲解了如何在Kibana中创建Virtualization组件，并通过不同的聚合方式对数据进行可视化分析。</p>
+<h3 id="s47">Pibana Virtualization Component 创建</h3>
+<p>在本片段中，讲解了如何为Pibana创建Virtualization的组件，并通过这些组件以图形化方式了解数据。</p>
+<h2 id="s53">技术实现过程</h2>
+<h3 id="s56">Kibana Virtualization组件</h3>
+<ul>
+<li>进入Kibana界面，点击Discover按钮查看数据</li>
+<li>选择bank索引模式，了解数据包含的字段信息</li>
+<li>创建Virtualization组件，使用metrics aggregation和bucket aggregation进行数据分组</li>
+<li>通过Histogram分桶分析账户余额分布</li>
+<li>增加subbucket分析性别比例分布</li>
+<li>调整聚合顺序影响图表展示</li>
+<li>使用inspect功能查看查询请求</li>
+<li>保存Virtualization组件</li>
+</ul>
+<h3 id="s101">Pibana Virtualization Component 创建</h3>
+<ul>
+<li>在panels and settings中可以调整可视化参数</li>
+<li>可以通过点击Save保存图表</li>
+<li>回到Virtualization界面，通过LogsVirtualization找到定义的组件</li>
+<li>学习了如何为Pibana创建Virtualization的component</li>
+</ul>
+<h2 id="s126">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s132">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Virtualization</li>
+<li>Pibana</li>
+</ul>
+</blockquote>
+<h2 id="s164">本节知识点总结</h2>
+<ul>
+<li>在Kibana中创建Virtualization组件，使用metrics aggregation和bucket aggregation进行数据分组分析。</li>
+<li>通过Histogram分桶分析账户余额分布，并增加subbucket分析性别比例分布。</li>
+<li>调整聚合顺序会影响图表的展示效果。</li>
+<li>在Pibana中可以通过panels and settings调整可视化参数，并保存图表。</li>
+<li>Virtualization组件在Kibana中可通过LogsVirtualization找到定义的组件。</li>
+<li>进入Kibana界面，点击Discover按钮查看数据，并选择bank索引模式了解数据字段信息。</li>
+</ul>
+<h2 id="s199">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 082 节（lesson_082）</li>
+<li>视频时间：00:00:00 - 00:16:05</li>
+</ul>
+<div class="next"><a href="n-4aacc14a3d63d2.html">← 上一篇<b>使用KibanaDiscover探索数据</b></a><a href="n-6730c6fdf4cce1.html">下一篇 →<b>构建Dashboard</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s23">核心技术概念</a><a href="#s38">原理解释</a><a href="#s41">Kibana Virtualization组件</a><a href="#s47">Pibana Virtualization Component 创建</a><a href="#s53">技术实现过程</a><a href="#s56">Kibana Virtualization组件</a><a href="#s101">Pibana Virtualization Component 创建</a><a href="#s126">代码及关键配置</a><a href="#s132">技术细节和注意事项</a><a href="#s164">本节知识点总结</a><a href="#s199">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

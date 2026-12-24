@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>坑满地的List列表操作 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java需要注意踩坑的地方　·　约 6 分钟</p><h1>坑满地的List列表操作</h1><button id="save" data-id="n-793c2fc43da323.html">☆ 收藏</button><h2 id="s0">一、Arrays.asList 转换数组的三大坑</h2>
+<ol>
+<li>
+<p><strong>无法直接转换基本类型数组</strong>：该方法接收泛型可变参数，基本类型数组会被整体当作一个对象存入 List，导致 List 元素个数为 1、类型为数组，而非数组内的元素。可通过<code>Arrays.stream(基本类型数组).boxed().collect(Collectors.toList())</code>（Java8+）或直接使用包装类型数组解决。</p>
+</li>
+<li>
+<p><strong>返回的 List 不支持增删操作</strong>：其返回的是 Arrays 内部的 ArrayList 类，并非 java.util.ArrayList，该内部类未覆写父类的 add/remove 方法，调用会抛出 UnsupportedOperationException。</p>
+</li>
+<li>
+<p><strong>原始数组修改会同步影响转换后的 List</strong>：内部类 ArrayList 直接引用原始数组，双方共享存储，相互修改会产生 Bug。</p>
+<ul>
+<li><strong>通用避坑方法</strong>：通过<code>new ArrayList(Arrays.asList(数组))</code>重新创建 ArrayList，实现与原始数组的解耦。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s27">二、List.subList 切片操作的核心问题：易导致 OOM 和并发异常</h2>
+<ol>
+<li>
+<p><strong>强引用原始 List 引发 OOM</strong>：subList 返回的是 ArrayList 的内部类 SubList，并非独立 List，其强引用原始 List，若大量保存 SubList，原始 List 无法被 GC 回收，最终造成堆内存溢出。</p>
+</li>
+<li>
+<p><strong>原始 List 与 SubList 相互影响</strong>：双方对元素的修改会彼此同步，对原始 List 进行结构性修改（如 add/remove 改变 List 大小）后，遍历 SubList 会抛出 ConcurrentModificationException。</p>
+</li>
+<li>
+<p><strong>SubList 依赖原始 List 的 modCount</strong>：ArrayList 通过 modCount 记录结构性修改次数，SubList 初始化时会复制该值，后续遍历会校验一致性，不一致则抛出异常。</p>
+<ul>
+<li><strong>避坑方法</strong>：①通过<code>new ArrayList(list.subList(from, to))</code>创建独立 List；②Java8 + 使用<code>list.stream().skip(n).limit(m).collect(Collectors.toList())</code>实现切片。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s54">三、数据结构选择的两大误区</h2>
+<h3 id="s57">误区 1：忽略时间与空间的平衡，大 List 搜索性能低下</h3>
+<ul>
+<li>ArrayList 的搜索时间复杂度为 O (n)，大 List 频繁搜索会出现性能问题，可通过 HashMap 优化（Key 为搜索值、Value 为原始对象），利用其 O (1) 的查询效率提升性能。</li>
+<li>注意：HashMap 的内存占用远高于 ArrayList（约 3 倍），且内存 “含金量” 低（仅 22% 为实际数据，ArrayList 达 77%），需在内存吃紧时权衡<strong>空间换时间</strong>的合理性；同理，大 List 去重建议用 HashSet 而非 contains 方法。</li>
+</ul>
+<h3 id="s72">误区 2：迷信教科书的大 O 时间复杂度，误用 LinkedList</h3>
+<ul>
+<li>理论上 LinkedList 插入为 O (1)、随机访问为 O (n)，ArrayList 则相反，但实际场景中 LinkedList 的插入操作需先通过循环找到目标节点（时间复杂度 O (n)），导致其随机插入性能反而低于 ArrayList。</li>
+<li>实测结果：10 万元素循环 10 万次，LinkedList 随机访问耗时 6.6 秒（ArrayList 仅 11 毫秒），随机插入耗时 9.3 秒（ArrayList 仅 1.5 秒），<strong>常用场景下 LinkedList 几乎无性能优势</strong>。</li>
+<li>作者提示：LinkedList 仅在头尾增删元素时有微弱优势，其作者也坦言实际几乎不使用该类，选择前需做实际性能测试。</li>
+</ul>
+<h2 id="s92">四、核心要点回顾</h2>
+<ol>
+<li>Arrays.asList 和 List.subList 返回的均为内部类，非普通 ArrayList，持有原始数据引用，易导致修改同步、GC 失败和 OOM，使用时需创建独立 List 解耦。</li>
+<li>Arrays.asList 处理基本类型数组时会出现 “数组整体作为元素” 的问题，需通过流处理或包装类型数组解决。</li>
+<li>大 List 频繁搜索需结合内存情况，选择 HashMap 优化性能，兼顾时间与空间的平衡。</li>
+<li>勿迷信数据结构的理论时间复杂度，LinkedList 在实际业务中几乎无性能优势，使用前需做实测。</li>
+</ol>
+<h2 id="s117">五、延伸思考题与解答</h2>
+<h3 id="s120">问题 1：Integer 类型的 ArrayList，remove 传入 Integer 包装类和 int 基本类型结果是否一致？</h3>
+<ul>
+<li>不一致：int 为索引，删除对应位置的元素；Integer 为对象，删除集合中该值的元素；若为 String 类型 ArrayList，传入 Integer 会因元素不存在返回 false。</li>
+</ul>
+<h3 id="s130">问题 2：循环遍历 List 调用 remove 易抛 ConcurrentModificationException 的原因及解决办法？</h3>
+<ul>
+<li><strong>原因</strong>：for-each 遍历底层基于迭代器，List 的 remove 方法会修改 modCount，而迭代器会校验 modCount 与初始化时的 expectedModCount 是否一致，不一致则抛出异常。</li>
+<li><strong>解决办法</strong>：①使用迭代器的 remove 方法（会同步更新 expectedModCount）；②Java8 + 使用<code>list.removeIf(条件)</code>；③多线程场景使用 CopyOnWrite 系列并发容器。</li>
+</ul>
+<div class="next"><a href="n-e45dd794706a01.html">← 上一篇<b>云时代的问题</b></a><a href="n-740b160f63972a.html">下一篇 →<b>问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、Arrays.asList 转换数组的三大坑</a><a href="#s27">二、List.subList 切片操作的核心问题：易导致 OOM 和并发异常</a><a href="#s54">三、数据结构选择的两大误区</a><a href="#s57">误区 1：忽略时间与空间的平衡，大 List 搜索性能低下</a><a href="#s72">误区 2：迷信教科书的大 O 时间复杂度，误用 LinkedList</a><a href="#s92">四、核心要点回顾</a><a href="#s117">五、延伸思考题与解答</a><a href="#s120">问题 1：Integer 类型的 ArrayList，remove 传入 Integer 包装类和 int 基本类型结果是否一致？</a><a href="#s130">问题 2：循环遍历 List 调用 remove 易抛 ConcurrentModificationException 的原因及解决办法？</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

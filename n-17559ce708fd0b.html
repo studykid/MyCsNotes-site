@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>负载均衡 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　SpringCloud　·　约 2 分钟</p><h1>负载均衡</h1><button id="save" data-id="n-17559ce708fd0b.html">☆ 收藏</button><h2 id="s0">负载均衡详解</h2>
+<h3 id="s3">基本概念</h3>
+<ol>
+<li><strong>什么是负载均衡？</strong> 你上班的时候有经理，经理自己不干活，一有活就分给下面的人 [证据1]</li>
+<li><strong>什么是负载？</strong> 就是每个干活的职员 [证据1]</li>
+<li><strong>什么是均衡？</strong> 他们不能让：有的人太忙有的太闲 [证据1]</li>
+</ol>
+<h3 id="s23">算法分类</h3>
+<ul>
+<li>静态算法：不需要看你干什么 [证据1]</li>
+<li>动态算法：不停的看每个人都在干什么 [证据1]</li>
+</ul>
+<h3 id="s38">实际应用</h3>
+<ul>
+<li><strong>DNS负载均衡</strong>：例如，一个应用要访问数据库，应配置域名而非IP地址。这样即使数据库迁移，只需更新DNS记录即可，避免修改所有应用配置 [证据3]</li>
+<li><strong>最小连接数算法</strong>：有的活5个5分钟干完，有的活1个需要1天才能干完。别看人家，那活干了一天，人家拿活就是需要干一天 [证据1]</li>
+<li><strong>加权轮询</strong>：年轻干活快工资高，年长干活少工资低，男女按不同权重分配 [证据1]</li>
+</ul>
+<h3 id="s58">设备特性</h3>
+<ul>
+<li>负载均衡是一个什么样的设备？经理就是单点故障。经理生病了/休假了咋办？要是静态算法谁都能分活，要是动态就需要再招一个副经理 [证据1]</li>
+</ul>
+<div class="next"><a href="n-597f2993d17135.html">← 上一篇<b>网关</b></a><a href="n-25449f57ab57c3.html">下一篇 →<b>配置中心</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">负载均衡详解</a><a href="#s3">基本概念</a><a href="#s23">算法分类</a><a href="#s38">实际应用</a><a href="#s58">设备特性</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

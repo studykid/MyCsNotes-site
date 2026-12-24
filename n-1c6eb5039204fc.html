@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分页与遍历：From,Size,SearchAfter&amp;ScrollAPI · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>分页与遍历：From,Size,SearchAfter&amp;ScrollAPI</h1><button id="save" data-id="n-1c6eb5039204fc.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 043 节 ｜ 时长：00:09:13</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了 Elasticsearch 中的分页方式，包括 from/size、Search After 和 Scroll API，以及它们在深度分页问题中的应用。</p>
+<ul>
+<li>Elasticsearch 默认按相关度算分返回前10条记录，分页通过 from 和 size 控制。但分布式系统中，深度分页会导致性能问题，因为每个分片会获取大量文档，协调节点再聚合结果。</li>
+<li>Search After 是一种避免深度分页的分页方式，通过传递上一次查询的排序值实现翻页，不支持指定页数，需要在第一次查询时指定排序字段，并保证排序值唯一。</li>
+<li>School API 是 Elasticsearch 提供的用于结果遍历的 API，通过创建快照实现分页，但快照创建后新增的数据无法被查询到。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch 分页与深度分页问题</strong>（00:00:00 - 00:09:06）</li>
+<li><strong>Search After 分页方式</strong>（00:02:02 - 00:04:44）</li>
+<li><strong>School API</strong>（00:05:18 - 00:07:36）</li>
+</ul>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">Elasticsearch 分页与深度分页问题</h3>
+<p>Elasticsearch 默认按相关度算分返回前10条记录，分页通过 from 和 size 控制。但分布式系统中，深度分页会导致性能问题，因为每个分片会获取大量文档，协调节点再聚合结果。</p>
+<h3 id="s57">Search After 分页方式</h3>
+<p>Search After 是一种避免深度分页的分页方式，通过传递上一次查询的排序值实现翻页，不支持指定页数，需要在第一次查询时指定排序字段，并保证排序值唯一。</p>
+<h3 id="s63">School API</h3>
+<p>School API 是 Elasticsearch 提供的用于结果遍历的 API，通过创建快照实现分页，但快照创建后新增的数据无法被查询到。</p>
+<h2 id="s69">技术实现过程</h2>
+<h3 id="s72">Elasticsearch 分页与深度分页问题</h3>
+<ul>
+<li>默认分页方式是 from 和 size</li>
+<li>深度分页会导致性能问题</li>
+<li>每个分片会获取 size+from 的文档</li>
+<li>协调节点聚合结果并排序</li>
+<li>超过一万条文档会报错</li>
+</ul>
+<h3 id="s102">Search After 分页方式</h3>
+<ul>
+<li>Search After 不支持指定页数</li>
+<li>需要在第一次查询时指定排序字段</li>
+<li>排序值需要唯一，可通过 ID 保证</li>
+<li>每次查询传递上一次的排序值</li>
+<li>避免深度分页带来的性能问题</li>
+</ul>
+<h3 id="s132">School API</h3>
+<ul>
+<li>School API 用于结果遍历</li>
+<li>创建快照后新增数据无法被查询</li>
+<li>每次查询需要传入上一次的 School ID</li>
+<li>快照创建后数据不会动态更新</li>
+</ul>
+<h2 id="s157">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s163">技术细节和注意事项</h2>
+<ul>
+<li>from 和 size 的最大值为10000</li>
+<li>超过该值会报错 Result window is too large</li>
+<li>只能往后翻页</li>
+<li>需要保证排序值唯一</li>
+<li>快照创建后新增数据无法被查到</li>
+<li>需要手动传入上一次的 School ID</li>
+</ul>
+<h2 id="s198">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch 默认使用 from 和 size 进行分页，但深度分页会导致性能问题，因为每个分片会获取 size+from 的文档，协调节点再聚合结果。</li>
+<li>Search After 是一种避免深度分页的分页方式，通过传递上一次查询的排序值实现翻页，不支持指定页数，需要在第一次查询时指定排序字段，并保证排序值唯一。</li>
+<li>School API 是用于结果遍历的 API，通过创建快照实现分页，但快照创建后新增的数据无法被查询到。</li>
+<li>Scroll API 用于结果遍历，通过创建快照实现分页，但快照创建后新增的数据无法被查询到。</li>
+</ul>
+<h2 id="s223">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 043 节（lesson_043）</li>
+<li>视频时间：00:00:00 - 00:09:13</li>
+</ul>
+<div class="next"><a href="n-b35ed9ea5c4f24.html">← 上一篇<b>排序及DocValues&amp;Fielddata</b></a><a href="n-e7cb7e7b81c36c.html">下一篇 →<b>处理并发读写操作</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">Elasticsearch 分页与深度分页问题</a><a href="#s57">Search After 分页方式</a><a href="#s63">School API</a><a href="#s69">技术实现过程</a><a href="#s72">Elasticsearch 分页与深度分页问题</a><a href="#s102">Search After 分页方式</a><a href="#s132">School API</a><a href="#s157">代码及关键配置</a><a href="#s163">技术细节和注意事项</a><a href="#s198">本节知识点总结</a><a href="#s223">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

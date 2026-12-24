@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logstash入门及架构介绍 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 9 分钟</p><h1>Logstash入门及架构介绍</h1><button id="save" data-id="n-841bbdbacdb0cc.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 077 节 ｜ 时长：00:18:12</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Logstash是一款开源ETL工具，用于采集、转换和发送数据，支持多种数据源和存储系统，具备丰富的插件体系和事件处理机制。</p>
+<ul>
+<li>Logstash是一款开源的ETL工具，用于采集、转换和发送数据。它支持从多种数据源获取数据，如日志、Twitter、数据库、Kafka等，经过转换后发送到MongoDB、Elasticsearch等存储系统，最终通过Kibana进行可视化分析。</li>
+<li>Logstash的Pipeline包含Input、Filter、Output三个阶段。Input负责数据采集，Filter负责数据转换，Output负责数据发送。Logstash支持200多个插件，包括输入、输出和编解码插件。</li>
+<li>Logstash中的数据以Event形式流转，Event是一个Java对象，包含数据的属性。在Filter阶段可以对Event的属性进行增删改查操作。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Logstash简介与架构</strong>（00:00:00 - 00:12:41）</li>
+<li><strong>Logstash的Pipeline结构</strong>（00:00:00 - 00:12:41）</li>
+<li><strong>Logstash的Event处理</strong>（00:00:00 - 00:12:41）</li>
+<li><strong>Logstash的Queue机制</strong>（00:00:00 - 00:12:41）</li>
+<li><strong>Logstash的Codec插件</strong>（00:00:00 - 00:12:41）</li>
+<li><strong>Logstash的Filter插件</strong>（00:00:00 - 00:12:41）</li>
+<li><strong>MultiLine Codec处理异常信息</strong>（00:11:58 - 00:13:09）</li>
+<li><strong>File Input Plugin</strong>（00:13:09 - 00:13:58）</li>
+<li><strong>Filter Plugin</strong>（00:13:58 - 00:15:03）</li>
+<li><strong>Mutate Plugin</strong>（00:15:03 - 00:16:58）</li>
+<li><strong>Logstash Pipeline Demo</strong>（00:16:58 - 00:18:05）</li>
+</ul>
+<h2 id="s88">原理解释</h2>
+<h3 id="s91">Logstash简介与架构</h3>
+<p>Logstash是一款开源的ETL工具，用于采集、转换和发送数据。它支持从多种数据源获取数据，如日志、Twitter、数据库、Kafka等，经过转换后发送到MongoDB、Elasticsearch等存储系统，最终通过Kibana进行可视化分析。</p>
+<h3 id="s97">Logstash的Pipeline结构</h3>
+<p>Logstash的Pipeline包含Input、Filter、Output三个阶段。Input负责数据采集，Filter负责数据转换，Output负责数据发送。Logstash支持200多个插件，包括输入、输出和编解码插件。</p>
+<h3 id="s103">Logstash的Event处理</h3>
+<p>Logstash中的数据以Event形式流转，Event是一个Java对象，包含数据的属性。在Filter阶段可以对Event的属性进行增删改查操作。</p>
+<h3 id="s109">Logstash的Queue机制</h3>
+<p>Logstash引入了Queue机制，分为In-memory Queue和Persistent Queue。Persistent Queue会将数据写入磁盘，确保数据不会丢失。</p>
+<h3 id="s115">Logstash的Codec插件</h3>
+<p>Logstash支持多种Codec插件，用于数据的编解码。例如，Line Codec用于单行数据，JSON Codec用于JSON格式数据，MultiLine Codec用于多行数据。</p>
+<h3 id="s121">Logstash的Filter插件</h3>
+<p>Filter插件用于对Event数据进行处理，可以增加、修改、删除字段，甚至使用Ruby插件进行复杂操作。</p>
+<h3 id="s127">MultiLine Codec处理异常信息</h3>
+<p>当异常信息不是以字母开头时，MultiLine Codec会将其视为一条数据。通过正则和Walt配合，Logstash能识别完整信息。</p>
+<h3 id="s133">File Input Plugin</h3>
+<p>File Input Plugin支持从文件读取数据，确保文件只被读取一次，并在重启后从上次位置继续读取。使用SynthDB保存位置信息，支持日志轮转。</p>
+<h3 id="s139">Filter Plugin</h3>
+<p>Filter Plugin用于对Logstash的event进行各种处理，如解析、删除字段、类型转换等。支持多种内置插件，如日期解析、分割服务、Mutate等。</p>
+<h3 id="s145">Mutate Plugin</h3>
+<p>Mutate Plugin用于字段内容的重命名、替换、删除，以及类型转换。在movie lens的CSV处理中，用于分割电影类型、处理字段内容。</p>
+<h3 id="s151">Logstash Pipeline Demo</h3>
+<p>演示了Logstash的pipeline配置，包括input、filter、output plugin的使用。通过CSV文件处理，将数据发送到Elasticsearch，并支持调试输出。</p>
+<h2 id="s157">技术实现过程</h2>
+<h3 id="s160">Logstash简介与架构</h3>
+<ul>
+<li>Logstash是开源ETL工具</li>
+<li>支持多种数据源采集</li>
+<li>数据转换和发送到不同存储系统</li>
+<li>支持Kibana进行可视化分析</li>
+</ul>
+<h3 id="s185">Logstash的Pipeline结构</h3>
+<ul>
+<li>Pipeline包含Input、Filter、Output三个阶段</li>
+<li>Input负责数据采集</li>
+<li>Filter负责数据转换</li>
+<li>Output负责数据发送</li>
+<li>支持200多个插件</li>
+</ul>
+<h3 id="s215">Logstash的Event处理</h3>
+<ul>
+<li>Event是数据流转的基本单位</li>
+<li>Event是一个Java对象</li>
+<li>Filter阶段可以对Event属性进行操作</li>
+</ul>
+<h3 id="s235">Logstash的Queue机制</h3>
+<ul>
+<li>Queue分为In-memory和Persistent两种</li>
+<li>Persistent Queue确保数据不会丢失</li>
+</ul>
+<h3 id="s250">Logstash的Codec插件</h3>
+<ul>
+<li>支持多种Codec插件</li>
+<li>Line Codec用于单行数据</li>
+<li>JSON Codec用于JSON格式数据</li>
+<li>MultiLine Codec用于多行数据</li>
+</ul>
+<h3 id="s275">Logstash的Filter插件</h3>
+<ul>
+<li>Filter插件用于数据处理</li>
+<li>可以对字段进行增删改</li>
+<li>支持Ruby插件进行复杂操作</li>
+</ul>
+<h3 id="s295">MultiLine Codec处理异常信息</h3>
+<ul>
+<li>MultiLine Codec处理非字母开头的异常信息</li>
+<li>正则和Walt配合识别完整信息</li>
+<li>输入Hello World后Logstash能正确解析多行异常信息</li>
+</ul>
+<h3 id="s315">File Input Plugin</h3>
+<ul>
+<li>确保文件只被读取一次</li>
+<li>重启后从上次位置继续读取</li>
+<li>使用SynthDB保存位置信息</li>
+<li>支持日志轮转</li>
+</ul>
+<h3 id="s340">Filter Plugin</h3>
+<ul>
+<li>处理event的解析、删除字段、类型转换</li>
+<li>支持日期解析、分割服务、Mutate插件</li>
+<li>支持Ruby代码动态修改event数据</li>
+</ul>
+<h3 id="s360">Mutate Plugin</h3>
+<ul>
+<li>字段内容重命名、替换、删除</li>
+<li>类型转换</li>
+<li>分割电影类型</li>
+<li>处理字段内容为title和年份</li>
+</ul>
+<h3 id="s385">Logstash Pipeline Demo</h3>
+<ul>
+<li>input plugin指定文件位置</li>
+<li>filter plugin处理CSV数据</li>
+<li>output plugin发送数据到Elasticsearch</li>
+<li>支持调试输出</li>
+</ul>
+<h2 id="s410">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s416">技术细节和注意事项</h2>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+<li>HTDB</li>
+</ul>
+</blockquote>
+<h2 id="s436">本节知识点总结</h2>
+<ul>
+<li>Logstash是开源ETL工具，支持多种数据源采集和存储系统输出</li>
+<li>Pipeline包含Input、Filter、Output三个阶段，分别负责数据采集、转换和发送</li>
+<li>Event是数据流转的基本单位，Filter阶段可以对Event属性进行增删改查</li>
+<li>Queue分为In-memory和Persistent两种，Persistent Queue确保数据不会丢失</li>
+<li>支持多种Codec插件，如Line、JSON、MultiLine Codec用于不同格式数据的编解码</li>
+<li>Filter插件用于数据处理，可以对字段进行增删改，支持Ruby插件进行复杂操作</li>
+</ul>
+<h2 id="s471">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 077 节（lesson_077）</li>
+<li>视频时间：00:00:00 - 00:18:12</li>
+</ul>
+<div class="next"><a href="n-c1bfac088f6413.html">← 上一篇<b>索引全生命周期管理及工具介绍</b></a><a href="n-670607495ddb70.html">下一篇 →<b>利用JDBC插件导入数据到Elasticsearch</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s88">原理解释</a><a href="#s91">Logstash简介与架构</a><a href="#s97">Logstash的Pipeline结构</a><a href="#s103">Logstash的Event处理</a><a href="#s109">Logstash的Queue机制</a><a href="#s115">Logstash的Codec插件</a><a href="#s121">Logstash的Filter插件</a><a href="#s127">MultiLine Codec处理异常信息</a><a href="#s133">File Input Plugin</a><a href="#s139">Filter Plugin</a><a href="#s145">Mutate Plugin</a><a href="#s151">Logstash Pipeline Demo</a><a href="#s157">技术实现过程</a><a href="#s160">Logstash简介与架构</a><a href="#s185">Logstash的Pipeline结构</a><a href="#s215">Logstash的Event处理</a><a href="#s235">Logstash的Queue机制</a><a href="#s250">Logstash的Codec插件</a><a href="#s275">Logstash的Filter插件</a><a href="#s295">MultiLine Codec处理异常信息</a><a href="#s315">File Input Plugin</a><a href="#s340">Filter Plugin</a><a href="#s360">Mutate Plugin</a><a href="#s385">Logstash Pipeline Demo</a><a href="#s410">代码及关键配置</a><a href="#s416">技术细节和注意事项</a><a href="#s436">本节知识点总结</a><a href="#s471">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

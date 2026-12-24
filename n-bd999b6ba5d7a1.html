@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>需求分析及架构设计 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>需求分析及架构设计</h1><button id="save" data-id="n-bd999b6ba5d7a1.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 093 节 ｜ 时长：00:03:22</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了如何使用Elasticsearch进行数据统计分析，以Stack Overflow的用户调查数据为例，涵盖数据处理、索引和可视化。</p>
+<ul>
+<li>使用Elasticsearch进行数据统计分析，以Stack Overflow的用户调查数据为例。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch数据统计分析实战</strong>（00:00:00 - 00:03:49）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch数据统计分析实战</h3>
+<p>使用Elasticsearch进行数据统计分析，以Stack Overflow的用户调查数据为例。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch数据统计分析实战</h3>
+<ul>
+<li>Stack Overflow每年进行用户调查，2019年有9万名开发人员参与。</li>
+<li>调查结果可通过insights.stackoverflow.com.survey访问。</li>
+<li>数据文件包含四个文件，surveyresultpublic包含用户数据。</li>
+<li>通过LogStash读取CSV文件并写入Elasticsearch集群。</li>
+<li>使用ingest pipeline对数据进行处理，再通过re-indexed API重新索引。</li>
+<li>结合Kibana进行数据发现和虚拟化，最终通过dashboard展示结果。</li>
+<li>课程介绍了项目背景、数据来源及架构设计。</li>
+</ul>
+<h2 id="s80">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s86">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s92">本节知识点总结</h2>
+<ul>
+<li>Stack Overflow每年进行用户调查，2019年有9万名开发人员参与。</li>
+<li>调查结果可通过insights.stackoverflow.com/survey访问。</li>
+<li>数据文件包含四个文件，surveyresultpublic包含用户数据。</li>
+<li>通过LogStash读取CSV文件并写入Elasticsearch集群。</li>
+<li>使用ingest pipeline对数据进行处理，再通过re-indexed API重新索引。</li>
+<li>结合Kibana进行数据发现和虚拟化，最终通过dashboard展示结果。</li>
+</ul>
+<h2 id="s127">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 093 节（lesson_093）</li>
+<li>视频时间：00:00:00 - 00:03:22</li>
+</ul>
+<div class="next"><a href="n-6b6533841407af.html">← 上一篇<b>搭建你的电影搜索服务</b></a><a href="n-67d3b46cba9347.html">下一篇 →<b>数据Extract&amp;Enrichment</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch数据统计分析实战</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch数据统计分析实战</a><a href="#s80">代码及关键配置</a><a href="#s86">技术细节和注意事项</a><a href="#s92">本节知识点总结</a><a href="#s127">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

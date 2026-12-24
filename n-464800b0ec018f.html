@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>广度优先 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　基础　·　约 2 分钟</p><h1>广度优先</h1><button id="save" data-id="n-464800b0ec018f.html">☆ 收藏</button><h2 id="s0">广度优先搜索的核心原理</h2>
+<h3 id="s3">标记已访问节点</h3>
+<p>在遍历过程中会对已被访问过的点做标记，后续只访问未标记点。当发现某结点所有直接相连的点均被访问过，则转向该结点的兄弟结点进行检查[证据2]。</p>
+<h3 id="s9">多子图遍历策略</h3>
+<p>若图包含多个互不连通的子图，需更换未被访问过的起始点继续遍历。广度优先搜索可使用相同方式处理多连通子图[证据5]。</p>
+<h2 id="s15">社交网络中的应用</h2>
+<h3 id="s18">六度理论验证</h3>
+<p>通过广度优先搜索可验证人际关系的六度理论，即任意两人间最多隔五层关系[证据3]。</p>
+<h3 id="s24">双向搜索优化</h3>
+<p>当a和b好友分布极不均匀时（如a平均100个好友，b平均2个），从b开始的单向搜索效率更高。双向广度优先搜索通过同时从两端扩展搜索范围，可有效减少搜索量[证据1]。</p>
+<h3 id="s30">生活场景类比</h3>
+<p>费孝通先生用'差序格局'形容中国社会，与广度优先搜索'谁和我最亲近'的逻辑相似；亚当斯密则指出人类同情心的有限性，这与广度优先搜索的层级扩展特性相呼应[证据3]。</p>
+<h2 id="s36">与其他算法对比</h2>
+<h3 id="s39">深度优先 vs 广度优先</h3>
+<p>深度优先如同'修身齐家治国平天下'的递进式探索，而广度优先则像'差序格局'的横向拓展。两者在遍历图结构时采用不同策略：深度优先使用栈，广度优先使用队列[证据4]。</p>
+<div class="next"><a href="n-1a2741aebf9c0b.html">← 上一篇<b>图灵机</b></a><a href="n-5203d105a47b01.html">下一篇 →<b>排列</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">广度优先搜索的核心原理</a><a href="#s3">标记已访问节点</a><a href="#s9">多子图遍历策略</a><a href="#s15">社交网络中的应用</a><a href="#s18">六度理论验证</a><a href="#s24">双向搜索优化</a><a href="#s30">生活场景类比</a><a href="#s36">与其他算法对比</a><a href="#s39">深度优先 vs 广度优先</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

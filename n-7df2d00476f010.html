@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HashMap · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　集合　·　约 4 分钟</p><h1>HashMap</h1><button id="save" data-id="n-7df2d00476f010.html">☆ 收藏</button><p>Hash+Map
+HashMap 实现 Map 接口，支持键值对的增删改查，键不可重复（重复则覆盖值）、值可重复，key 可为 null 且仅能有一个 null 键。</p>
+<p>基于哈希表实现，采用<strong>链表法（拉链法）</strong> 解决哈希冲突</p>
+<p>哈希函数</p>
+<ul>
+<li>
+<p>哈希值计算：<code>hash(key) = (key == null) ? 0 : (key.hashCode()) ^ (key.hashCode() &gt;&gt;&gt; 16)</code>，将 hashCode 高 16 位与低 16 位异或，充分利用所有位信息，让结果更随机。</p>
+</li>
+<li>
+<p>数组下标计算：利用位运算<code>hash(key) &amp; (n-1)</code>替代取模运算，<strong>前提是数组大小 n 为 2 的幂次方</strong>，该方式更高效。</p>
+</li>
+<li>
+<p>介绍了 Integer、String 类重写的 hashCode 方法，以及 null 键的哈希值固定为 0 的规则。</p>
+</li>
+<li>
+<p><strong>键的不可变性</strong></p>
+<ul>
+<li>Node 节点存储 key 的哈希值，查询时先对比哈希值（高效），哈希值相等再调用 equals 方法判等，过滤无效节点提升查询速度。</li>
+<li>推荐使用 Integer、String 等不可变类作为键，若使用自定义类，需重写 hashCode 和 equals 方法，且参与这两个方法实现的属性需设为不可变，避免键修改后无法查询。</li>
+</ul>
+</li>
+<li>
+<p><strong>装载因子</strong></p>
+<ul>
+<li>装载因子（默认 0.75）用于判断扩容时机，当元素个数超过<code>数组大小n * 装载因子</code>（阈值 threshold）时触发扩容。</li>
+<li>数组默认初始大小为 16，首次扩容阈值为 12；可通过构造函数自定义初始容量和装载因子，tableSizeFor 函数会将非 2 的幂次方的初始容量转为大于其的最小 2 的幂次方数。</li>
+<li>0.75 是时间与空间效率的权衡值，减小装载因子提升时间效率但增加空间消耗，增大则反之。</li>
+</ul>
+</li>
+<li>
+<p><strong>动态扩容</strong></p>
+<ul>
+<li>扩容时新建数组大小为原数组的 2 倍，将原节点搬移至新数组，JDK8 对下标计算做优化：通过<code>node.hash &amp; oldCap</code>判断，结果为 0 则下标不变，非 0 则下标为原下标 + oldCap。</li>
+<li>搬移时将原链表拆分为 lo（下标不变）和 hi（下标改变）两个链表，分别存入新数组对应位置。</li>
+</ul>
+</li>
+<li>
+<h2 id="s82">、默认装载因子 0.75 的设计缘由</h2>
+</li>
+</ul>
+<ol>
+<li>
+<p><strong>核心原则</strong>：0.75 是权衡 HashMap<strong>时间效率</strong>和<strong>空间效率</strong>的结果，该解释来自 JDK8 HashMap 源码注释，高装载因子会降低空间开销但提升查询等操作成本，低装载因子则相反。</p>
+</li>
+<li>
+<p><strong>合理取值范围</strong>：装载因子的合理区间为 0.5~1，≤0.5 会造成严重空间浪费（如 0.5 时数组仅一半空间可用），≥1 会让哈希冲突概率大幅提升，即便链表法对冲突容忍度高，也会导致操作执行时间翻倍，性能显著下降。</p>
+</li>
+<li>
+<p><strong>关键选择依据</strong></p>
+<ul>
+<li>网传通过二项分布推导的说法不成立，其假设条件不合理；</li>
+<li>大概率是开发者在合理范围内的选择，且该值能保证<strong>扩容阈值 threshold（n*loadFactor）</strong> 始终为整数（HashMap 数组大小为 2 的幂次方）。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s116">二、链表树化阈值 8 的设计缘由</h2>
+<ol>
+<li>
+<p><strong>设计目的</strong>：限定链表长度最大值，保证 HashMap 在<strong>最差情况下的性能</strong>，与装载因子（保证整体性能）形成互补。</p>
+</li>
+<li>
+<p><strong>核心理论支撑</strong>：链表长度的概率分布符合<strong>泊松分布</strong>，通过泊松分布公式可计算不同链表长度的出现概率。</p>
+</li>
+<li>
+<p><strong>具体计算与结论</strong></p>
+<ul>
+<li>以 HashMap 大部分情况下的链表平均长度 0.5 作为泊松分布的 λ 值（平均发生次数）；</li>
+<li>计算得出链表长度为 8 的发生概率仅为<strong>千万分之六</strong>，在哈希函数和装载因子设计合理的情况下，该情况极少发生，选择 8 能尽可能避免链表树化。</li>
+</ul>
+</li>
+<li>
+<p><strong>未选择更大数值的原因</strong>：在低概率前提下，需尽量控制链表最大长度，避免因链表过长导致性能下降，故选择更小的 8 而非 9 及以上数值。</p>
+</li>
+</ol>
+<div class="next"><a href="n-b4bf1a75e75ed6.html">← 上一篇<b>String</b></a><a href="n-11487601648c88.html">下一篇 →<b>HashMap在不同JDK版本的进化历程</b></a></div></article><aside><strong>本篇目录</strong><a href="#s82">、默认装载因子 0.75 的设计缘由</a><a href="#s116">二、链表树化阈值 8 的设计缘由</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

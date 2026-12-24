@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多字段特性及Mapping中配置自定义Analyzer · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 7 分钟</p><h1>多字段特性及Mapping中配置自定义Analyzer</h1><button id="save" data-id="n-30fc71000e7b8d.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 020 节 ｜ 时长：00:13:36</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了Elasticsearch的多字段特性、精确值与全文本的区别、内置和自定义Analyzer的配置及使用方法。</p>
+<ul>
+<li>在创建索引时，可以为字段添加子字段，例如默认情况下Text字段会自动添加Keyword字段。通过多字段特性可以实现不同的分词方式，如拼音搜索。</li>
+<li>精确值不需要分词处理，如数字、日期、特定字符串；全文本需要分词处理，如非结构化的文本数据。</li>
+<li>Elasticsearch内置了一些Analyzer，如HTML strip、Standard tokenizer等，用于处理文本数据。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch多字段特性</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>精确值与全文本的区别</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>Elasticsearch内置的Analyzer</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>自定义Analyzer</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>Correct Filter</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>Tokenizer</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>Token Filter</strong>（00:00:00 - 00:13:06）</li>
+<li><strong>Elasticsearch 自定义分词器测试</strong>（00:12:35 - 00:13:27）</li>
+</ul>
+<h2 id="s73">原理解释</h2>
+<h3 id="s76">Elasticsearch多字段特性</h3>
+<p>在创建索引时，可以为字段添加子字段，例如默认情况下Text字段会自动添加Keyword字段。通过多字段特性可以实现不同的分词方式，如拼音搜索。</p>
+<h3 id="s82">精确值与全文本的区别</h3>
+<p>精确值不需要分词处理，如数字、日期、特定字符串；全文本需要分词处理，如非结构化的文本数据。</p>
+<h3 id="s88">Elasticsearch内置的Analyzer</h3>
+<p>Elasticsearch内置了一些Analyzer，如HTML strip、Standard tokenizer等，用于处理文本数据。</p>
+<h3 id="s94">自定义Analyzer</h3>
+<p>当内置的Analyzer无法满足需求时，可以通过自定义方式组合不同的Correct Filter、Tokenizer和Token Filter来满足特定需求。</p>
+<h3 id="s100">Correct Filter</h3>
+<p>Correct Filter用于在Tokenizer之前对文本进行处理，如去除HTML标签、替换字符等。</p>
+<h3 id="s106">Tokenizer</h3>
+<p>Tokenizer将文本切分成不同的term和token，如按空格、email、URL等方式分词。</p>
+<h3 id="s112">Token Filter</h3>
+<p>Token Filter在Tokenizer之后处理输出的单词，如转换为小写、去除停用词等。</p>
+<h3 id="s118">Elasticsearch 自定义分词器测试</h3>
+<p>讲解了如何使用自定义的analyzer进行测试，并通过analyze API展示分词效果。</p>
+<h2 id="s124">技术实现过程</h2>
+<h3 id="s127">Elasticsearch多字段特性</h3>
+<ul>
+<li>为字段添加子字段</li>
+<li>默认情况下Text字段会自动添加Keyword字段</li>
+<li>多字段特性用于实现不同的分词方式</li>
+</ul>
+<h3 id="s147">精确值与全文本的区别</h3>
+<ul>
+<li>精确值不需要分词处理</li>
+<li>全文本需要分词处理</li>
+<li>精确值如数字、日期、特定字符串</li>
+<li>全文本如非结构化的文本数据</li>
+</ul>
+<h3 id="s172">Elasticsearch内置的Analyzer</h3>
+<ul>
+<li>内置的Analyzer如HTML strip</li>
+<li>Standard tokenizer用于分词</li>
+<li>Keyword tokenizer不做任何处理</li>
+</ul>
+<h3 id="s192">自定义Analyzer</h3>
+<ul>
+<li>自定义Analyzer用于满足特定需求</li>
+<li>组合不同的Correct Filter、Tokenizer和Token Filter</li>
+<li>自定义Analyzer的配置在索引创建时指定</li>
+</ul>
+<h3 id="s212">Correct Filter</h3>
+<ul>
+<li>Correct Filter在Tokenizer之前处理文本</li>
+<li>用于去除HTML标签</li>
+<li>用于替换字符</li>
+</ul>
+<h3 id="s232">Tokenizer</h3>
+<ul>
+<li>Tokenizer将文本切分成term和token</li>
+<li>内置的Tokenizer如Standard tokenizer</li>
+<li>可以自定义Tokenizer</li>
+</ul>
+<h3 id="s252">Token Filter</h3>
+<ul>
+<li>Token Filter在Tokenizer之后处理单词</li>
+<li>转换为小写</li>
+<li>去除停用词</li>
+</ul>
+<h3 id="s272">Elasticsearch 自定义分词器测试</h3>
+<ul>
+<li>自定义了analyzer</li>
+<li>使用analyze API进行测试</li>
+<li>测试中指定索引为myindex</li>
+<li>指定analyzer为mycustomanalyzer</li>
+<li>测试结果显示笑脸被转换为happy</li>
+<li>学习了ES的多次端特性</li>
+<li>学习了ES自带的Correct filters, Tokenizer,以及Token filters</li>
+<li>学习了如何自定义分磁器</li>
+</ul>
+<h2 id="s317">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s323">技术细节和注意事项</h2>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s338">本节知识点总结</h2>
+<ul>
+<li>为字段添加子字段，如Text字段默认会自动添加Keyword字段</li>
+<li>精确值不需要分词处理，如数字、日期、特定字符串；全文本需要分词处理，如非结构化的文本数据</li>
+<li>Elasticsearch内置了多种Analyzer，如HTML strip、Standard tokenizer等，用于处理文本数据</li>
+<li>自定义Analyzer可以通过组合不同的Correct Filter、Tokenizer和Token Filter来满足特定需求</li>
+<li>Correct Filter在Tokenizer之前处理文本，如去除HTML标签、替换字符</li>
+<li>Tokenizer将文本切分成term和token，如按空格、email、URL等方式分词</li>
+<li>Token Filter在Tokenizer之后处理单词，如转换为小写、去除停用词</li>
+<li>可以通过analyze API测试自定义的analyzer，并展示分词效果</li>
+</ul>
+<h2 id="s383">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 020 节（lesson_020）</li>
+<li>视频时间：00:00:00 - 00:13:36</li>
+</ul>
+<div class="next"><a href="n-a7e6b1c8ec5b95.html">← 上一篇<b>显式Mapping设置与常见参数介绍</b></a><a href="n-fd3bdee6b0a093.html">下一篇 →<b>IndexTemplate和DynamicTemplate</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">Elasticsearch多字段特性</a><a href="#s82">精确值与全文本的区别</a><a href="#s88">Elasticsearch内置的Analyzer</a><a href="#s94">自定义Analyzer</a><a href="#s100">Correct Filter</a><a href="#s106">Tokenizer</a><a href="#s112">Token Filter</a><a href="#s118">Elasticsearch 自定义分词器测试</a><a href="#s124">技术实现过程</a><a href="#s127">Elasticsearch多字段特性</a><a href="#s147">精确值与全文本的区别</a><a href="#s172">Elasticsearch内置的Analyzer</a><a href="#s192">自定义Analyzer</a><a href="#s212">Correct Filter</a><a href="#s232">Tokenizer</a><a href="#s252">Token Filter</a><a href="#s272">Elasticsearch 自定义分词器测试</a><a href="#s317">代码及关键配置</a><a href="#s323">技术细节和注意事项</a><a href="#s338">本节知识点总结</a><a href="#s383">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

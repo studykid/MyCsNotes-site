@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>异常 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 5 分钟</p><h1>异常</h1><button id="save" data-id="n-c14d5a4c6651c4.html">☆ 收藏</button><ol>
+<li><strong>核心关键字</strong>：throw（抛出异常）、throws（方法声明可能抛出的异常）、try（标记监控异常代码）、catch（捕获并处理异常）、finally（兜底执行，用于资源清理，如关闭文件）。</li>
+<li><strong>catch使用要点</strong>：需按<strong>先子类异常、后父类异常</strong>的顺序捕获，否则子类异常捕获代码会失效。</li>
+<li><strong>JDK7新特性</strong>：①catch可一次性捕获多个异常，用<code>|</code>分隔；②支持try-with-resources语句，实现实现<code>AutoClosable</code>接口的资源自动关闭，替代finally显式释放资源，避免资源泄露。</li>
+<li><strong>基础示例</strong>：通过文件读取场景展示了异常捕获、自定义异常抛出、finally资源清理的完整用法。</li>
+</ol>
+<h2 id="s22">二、Java异常体系</h2>
+<p>Throwable是所有异常的根类，分为两大子类，衍生出3类核心异常，特性与处理要求差异显著：</p>
+<ol>
+<li><strong>Error</strong>：程序无法处理的严重错误，会导致线程/JVM终止，如<code>OutOfMemoryError</code>、<code>StackOverflowError</code>，无需程序员主动处理。</li>
+<li><strong>受检异常（Checked Exception）</strong>：继承自Exception，又称编译时异常，如<code>IOException</code>、<code>InterruptedException</code>，<strong>必须显式捕获或在方法中声明</strong>，否则编译报错。</li>
+<li><strong>非受检异常（Unchecked Exception）</strong>：继承自RuntimeException，又称运行时异常，如<code>NullPointerException</code>、<code>ArrayIndexOutOfBoundsException</code>，编译器不强制处理，无需显式声明或捕获。</li>
+</ol>
+<h2 id="s45">三、自定义异常</h2>
+<ol>
+<li><strong>实现方式</strong>：自定义异常类要么继承Exception（成为受检异常），要么继承RuntimeException（成为非受检异常），需实现含无参、消息、原因、消息+原因的构造方法。</li>
+<li><strong>类型选择原则</strong>
+<ul>
+<li>选<strong>非受检异常</strong>：代码bug（如数组越界）、不可恢复异常（如数据库连接失败），捕获后无法挽救的场景。</li>
+<li>选<strong>受检异常</strong>：可恢复异常、业务异常、预期可能发生的异常（如提现金额大于余额）。</li>
+</ul>
+</li>
+<li><strong>开发争议与规范</strong>
+<ul>
+<li>受检异常弊端：方法声明冗长、处理繁琐、违反开闭原则（新增异常需修改上游所有调用代码）。</li>
+<li>非受检异常弊端：使用灵活导致异常易被遗漏，且需查看方法实现才知抛出的异常类型。</li>
+<li>项目规范：无绝对优劣，需<strong>统一团队开发习惯</strong>，制定统一的异常处理规则。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s94">四、异常的三种处理方法及选择原则</h2>
+<h3 id="s97">核心处理方法</h3>
+<ol>
+<li><strong>捕获后记录日志</strong>：在函数内部消化异常，仅打印日志，不向外抛出。</li>
+<li><strong>原封不动再抛出</strong>：直接将异常向上层抛出，由上层处理。</li>
+<li><strong>包装成新异常抛出</strong>：捕获底层异常后，封装为与当前业务相关的新异常抛出，并传递原异常原因。</li>
+</ol>
+<h3 id="s117">选择原则</h3>
+<p><strong>函数只抛出跟自身业务相关的异常</strong>：</p>
+<ul>
+<li>上层不关心的异常：捕获并记录日志（如文件关闭失败的IOException）。</li>
+<li>与业务相关、上层能处理的异常：直接抛出（如文件读取函数的FileNotFoundException）。</li>
+<li>底层异常、上层无法理解的异常：包装为业务相关新异常抛出（如将InterruptedException封装为DataReadException）。</li>
+</ul>
+<h2 id="s140">五、异常调用链</h2>
+<ol>
+<li><strong>核心作用</strong>：记录异常发生的完整过程，从最终捕获的异常追溯到最初的根异常，为debug提供完整信息。</li>
+<li><strong>关键要求</strong>：包装新异常抛出时，<strong>必须通过cause参数传递原异常</strong>，否则会断开调用链，无法追溯根因。</li>
+<li><strong>避坑点</strong>：异常处理<strong>不可同时记录日志和抛出</strong>，否则会导致异常调用链重复打印，仅在异常生命周期的最终捕获阶段打印即可。</li>
+<li><strong>调用栈信息解读</strong>：如<code>...2 more</code>/<code>...3 more</code>，代表该部分调用栈信息已在上级异常中打印，无需重复输出（如<code>...2 more</code>表示省略main、fe函数的调用信息）。</li>
+</ol>
+<h2 id="s165">六、课后思考题解答</h2>
+<p>异常调用栈中的<code>...2 more</code>/<code>...3 more</code>，指<strong>已经在上级异常中打印过的重复调用栈信息</strong>，为简化输出做的省略；如MidLevelException的调用栈中<code>...2 more</code>，省略了HighLevelException已打印的main和fe函数，LowLevelException的<code>...3 more</code>则省略了main、fe、fd函数。</p>
+<div class="next"><a href="n-2cf89ffb59cf65.html">← 上一篇<b>反射</b></a><a href="n-46193858d755d9.html">下一篇 →<b>异常的优雅处理方式</b></a></div></article><aside><strong>本篇目录</strong><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

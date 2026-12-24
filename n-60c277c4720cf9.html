@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>进程线程 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 5 分钟</p><h1>进程线程</h1><button id="save" data-id="n-60c277c4720cf9.html">☆ 收藏</button><h2 id="s0">一、线程模型核心定义</h2>
+<p>线程模型即线程的实现方式，核心区别在于<strong>线程调度的负责主体</strong>（操作系统内核 / 虚拟机）；常见的 1:1、M:1、M:N 模型，以及 Green Thread、Native Thread、协程等说法，均是对内核线程、用户线程、混合线程三种核心实现方式的不同称谓。</p>
+<h2 id="s6">二、三大核心线程模型</h2>
+<h3 id="s9">1. 内核线程（1:1 模型）</h3>
+<ol>
+<li>调度主体：由<strong>操作系统内核</strong>负责多线程调度，调度程序运行在内核空间，CPU 处于内核态，也叫内核空间 / 内核态线程。</li>
+<li>操作方式：应用程序运行在用户空间，需通过操作系统<strong>系统调用</strong>操作内核线程，多数编程语言会对系统调用封装为易用接口（如 Linux pthread、Java 线程类库）。</li>
+<li>模型对应：1 个用户空间线程（如 Java Thread 对象）对应 1 个内核空间线程，是真正的系统级线程。</li>
+</ol>
+<h3 id="s29">2. 用户线程（M:1 模型，协程）</h3>
+<ol>
+<li>
+<p>调度主体：由<strong>虚拟机</strong>负责调度，虚拟机运行在用户空间，也叫用户空间 / 用户态线程，协程本质就是用户线程。</p>
+</li>
+<li>
+<p>实现原理：虚拟机内嵌调度程序，将自身获取的 CPU 时间片拆分 / 轮询分配给多个用户线程，本质是虚拟机轮询执行不同线程的代码。</p>
+</li>
+<li>
+<p>核心优势：操作用户线程全程在用户空间完成，<strong>避免用户态与内核态的上下文切换</strong>，无系统调用的性能损耗。</p>
+</li>
+<li>
+<p>关键弊端</p>
+<ul>
+<li>无法利用多核优势：多个用户线程共享 1 个内核线程的时间片，只能单 CPU 排队执行；</li>
+<li>阻塞调用影响全局：一个用户线程调用阻塞式系统调用（如 read ()、write ()），会导致对应内核线程阻塞，所有用户线程无法工作；</li>
+<li>非阻塞调用使用繁琐：需用非阻塞系统调用，且需轮询判断执行结果，部分语言会封装为模拟阻塞接口来优化。</li>
+</ul>
+</li>
+<li>
+<p>基础维护：虚拟机需为每个用户线程维护独立栈和上下文信息，便于时间片切换后恢复执行。</p>
+</li>
+</ol>
+<h3 id="s76">3. 混合线程（M:N 模型）</h3>
+<ol>
+<li>
+<p>设计初衷：解决内核线程的上下文切换损耗、用户线程的多核利用和阻塞问题。</p>
+</li>
+<li>
+<p>模型对应：1 个进程中的<strong>M 个用户线程对应 N 个内核线程</strong>（M 通常大于 N），M=N 则退化为 1:1 模型，M&lt;N 会造成内核线程浪费。</p>
+</li>
+<li>
+<p>核心特点</p>
+<ul>
+<li>虚拟机通过系统调用创建 N 个内核线程，为 M 个用户线程提供服务，用户线程不绑定内核线程；</li>
+<li>支持多核并行：用户线程分散在不同内核线程，可在多个 CPU 上执行；</li>
+<li>避免全局阻塞：单个用户线程阻塞，不会影响其他用户线程；</li>
+<li>实现复杂度高：相比 1:1 和 M:1 模型，调度逻辑更复杂。</li>
+</ul>
+</li>
+<li>
+<p>协程关联：不严格意义上，M:N 模型实现的线程也可称为协程，Go 语言的 Go 协程就是基于该模型实现。</p>
+</li>
+</ol>
+<h2 id="s123">三、Java 线程的实现原理</h2>
+<ol>
+<li>
+<p>两种实现方式：早期的<strong>Green Thread</strong>和目前的<strong>Native Thread</strong>，是 Java 对上述线程模型的具体应用。</p>
+</li>
+<li>
+<p>Green Thread（已废弃）</p>
+<ul>
+<li>对应模型：用户线程（M:1 模型），由 Green Team 团队开发得名；</li>
+<li>存在版本：仅在 JDK1.1、JDK1.2 中存在，JDK1.3 起被废弃。</li>
+</ul>
+</li>
+<li>
+<p>Native Thread（当前实现）</p>
+<ul>
+<li>
+<p>对应模型：内核线程（1:1 模型），Java 线程库是对操作系统内核线程系统调用的<strong>二次封装</strong>，线程调度由操作系统完成，底层实现简单；</p>
+</li>
+<li>
+<p>跨平台适配：为实现跨平台，Java 定义了独立的线程状态和优先级，并建立与各操作系统的映射关系：</p>
+<ul>
+<li>线程状态：Java 定义 6 种（NEW、RUNNABLE、WAITING、TIMED_WAITING、BLOCKED、TERMINATED），操作系统基本为 5 种（无 BLOCKED）；</li>
+<li>线程优先级：Java 定义 10 级（1-10），与操作系统优先级非一一对应（如 Linux140 级、Windows7 级）。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h2 id="s179">四、课后思考题及解答</h2>
+<h3 id="s182">问题</h3>
+<p>是否可以设计一种 1:N 线程模型？为什么？</p>
+<h3 id="s188">核心解答</h3>
+<ol>
+<li>技术层面<strong>可以实现</strong>：将 M:N 模型中的 M 设为 1，即可得到 1:N 模型；</li>
+<li>实际层面<strong>没必要</strong>：多余的内核线程会造成资源浪费，仅在特定场景（如应用频繁调用硬件设备、硬件访问为性能瓶颈）可能提升硬件利用率；</li>
+<li>核心技术限制：单个逻辑执行流无法同时由多个物理执行流承载，程序计数器、调用栈、执行状态无法在多个操作系统线程间协调。</li>
+</ol>
+<div class="next"><a href="n-6e9368d205a7d7.html">← 上一篇<b>读写锁</b></a><a href="n-21e16cb0266b6f.html">下一篇 →<b>JVM问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、线程模型核心定义</a><a href="#s6">二、三大核心线程模型</a><a href="#s9">1. 内核线程（1:1 模型）</a><a href="#s29">2. 用户线程（M:1 模型，协程）</a><a href="#s76">3. 混合线程（M:N 模型）</a><a href="#s123">三、Java 线程的实现原理</a><a href="#s179">四、课后思考题及解答</a><a href="#s182">问题</a><a href="#s188">核心解答</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序API之地图控制 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 6 分钟</p><h1>微信小程序API之地图控制</h1><button id="save" data-id="n-187203ed8303ee.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 070 节 ｜ 时长：00:13:11</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了微信小程序中地图相关的API及其使用方法，包括位置展示、地图操作、标注移动与信息获取等。</p>
+<ul>
+<li>通过微信OpenLocation API查看地理位置在地图上的页面表现</li>
+<li>用于操作Map组件的表现，创建并返回Map组件的上下文对象</li>
+<li>通过实例展示如何使用createMapContext API操作Map组件</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>微信OpenLocation API</strong>（00:00:00 - 00:11:35）</li>
+<li><strong>微信createMapContext API</strong>（00:00:00 - 00:11:35）</li>
+<li><strong>Map组件操作实例</strong>（00:00:00 - 00:11:35）</li>
+<li><strong>地图标注移动与信息获取</strong>（00:11:03 - 00:13:04）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">微信OpenLocation API</h3>
+<p>通过微信OpenLocation API查看地理位置在地图上的页面表现</p>
+<h3 id="s62">微信createMapContext API</h3>
+<p>用于操作Map组件的表现，创建并返回Map组件的上下文对象</p>
+<h3 id="s68">Map组件操作实例</h3>
+<p>通过实例展示如何使用createMapContext API操作Map组件</p>
+<h3 id="s74">地图标注移动与信息获取</h3>
+<p>通过点击移动标注按钮，可以将定义好的marker id为1的标记点移动到目标点，并在移动过程中显示动画效果。点击'或许当前视野范围'按钮后，控制台会打印出包含Error Message、North East和Southwest三个字段的信息，分别表示API调用结果、当前视野范围的东北角和西南角的地理坐标信息。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">微信OpenLocation API</h3>
+<ul>
+<li>需要用户授权</li>
+<li>接受一个object类型的参数</li>
+<li>参数包含latitude（纬度）、longitude（精度）、scale（缩放级别）、name（位置名）、address（详细地址）</li>
+<li>包含success、fail、complete回调函数</li>
+</ul>
+<h3 id="s108">微信createMapContext API</h3>
+<ul>
+<li>提供GateCenterLocation、MoveToLocation、TranslateMarker、IncludePoints、GateRegion、GateScale等方法</li>
+<li>GateCenterLocation返回GCJ02坐标系（火星坐标系）</li>
+<li>TranslateMarker方法需要定义七个字段：MarkerID、Destination、AutoRotate、Rotate、Deloration、AnimationEnd、Fail</li>
+<li>IncludePoints方法参数包含points（坐标点列表）和Padding（边距）</li>
+<li>GateRegion方法支持三个回调函数</li>
+<li>GetScale方法获取当前缩放级别</li>
+</ul>
+<h3 id="s143">Map组件操作实例</h3>
+<ul>
+<li>Map组件绑定了ID为MyMap的属性</li>
+<li>设置ShowLocation属性和Markus标记点</li>
+<li>定义五个按钮分别对应不同的API调用</li>
+<li>在Unready生命周期内创建Map组件的上下文对象</li>
+<li>通过回调函数调用不同的API方法</li>
+<li>运行实例查看页面表现和log输出</li>
+</ul>
+<h3 id="s178">地图标注移动与信息获取</h3>
+<ul>
+<li>点击移动标注按钮可移动marker id为1的标记点</li>
+<li>移动过程中有动画效果</li>
+<li>点击'或许当前视野范围'按钮后控制台打印信息</li>
+<li>信息包含Error Message、North East、Southwest三个字段</li>
+<li>North East表示当前视野范围的东北角地理坐标</li>
+<li>Southwest表示当前视野范围的西南角地理坐标</li>
+</ul>
+<h2 id="s213">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s219">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s225">本节知识点总结</h2>
+<ul>
+<li>微信OpenLocation API需要用户授权，接受包含纬度、经度、缩放级别、位置名和详细地址的object参数，并包含success、fail、complete回调函数。</li>
+<li>微信createMapContext API提供GateCenterLocation、MoveToLocation、TranslateMarker、IncludePoints、GateRegion、GateScale等方法，其中GateCenterLocation返回GCJ02坐标系。</li>
+<li>Map组件绑定了ID为MyMap的属性，设置ShowLocation属性和Markus标记点，并通过定义五个按钮分别对应不同的API调用。</li>
+<li>TranslateMarker方法需要定义七个字段：MarkerID、Destination、AutoRotate、Rotate、Deloration、AnimationEnd、Fail。</li>
+<li>IncludePoints方法参数包含points（坐标点列表）和Padding（边距）。</li>
+<li>GateRegion方法支持三个回调函数，GetScale方法获取当前缩放级别。</li>
+<li>点击移动标注按钮可移动marker id为1的标记点，并在移动过程中显示动画效果。</li>
+<li>点击'或许当前视野范围'按钮后，控制台会打印出包含Error Message、North East和Southwest三个字段的信息，分别表示API调用结果、当前视野范围的东北角和西南角的地理坐标信息。</li>
+</ul>
+<h2 id="s270">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 070 节（lesson_070）</li>
+<li>视频时间：00:00:00 - 00:13:11</li>
+</ul>
+<div class="next"><a href="n-80d9a275bfc346.html">← 上一篇<b>微信小程度API之数据缓存</b></a><a href="n-1ffacbe4be0935.html">下一篇 →<b>微信小程序API之网络设备信息</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">微信OpenLocation API</a><a href="#s62">微信createMapContext API</a><a href="#s68">Map组件操作实例</a><a href="#s74">地图标注移动与信息获取</a><a href="#s80">技术实现过程</a><a href="#s83">微信OpenLocation API</a><a href="#s108">微信createMapContext API</a><a href="#s143">Map组件操作实例</a><a href="#s178">地图标注移动与信息获取</a><a href="#s213">代码及关键配置</a><a href="#s219">技术细节和注意事项</a><a href="#s225">本节知识点总结</a><a href="#s270">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

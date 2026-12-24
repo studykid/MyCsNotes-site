@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>未命名 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JavaScript　·　约 5 分钟</p><h1>未命名</h1><button id="save" data-id="n-8844425e4a952b.html">☆ 收藏</button><p>--- 资料1（课程 PDF：左耳听风 / 87-程序员练级攻略：前端基础和底层原理.pdf，相似度 0.5654）---
+r”
+You Don’t Know JS: “Async &amp; Performance”
+You Don’t Know JS: “ES6 &amp; Beyond”
+接下来是一些和编程范式相关的文章。
+G
+r”
+You Don’t Know JS: “Async &amp; Performance”
+You Don't Know JS: “ES6 &amp; Beyond”
+接下来是一些和编程范式相关的文章。
+Glossary of Modern JavaScript Concepts: Part 1 ，首先推荐这篇文章，其中收集
+了一些编程范式方面的内容，比如纯函数、状态、可变性和不可变性、指令型语言和声
+明式语言、函数式编程、响应式编程、函数式响应编程。
+Glossary of Modern JavaScript Concepts: Part 2 ，在第二部分中主要讨论了作用
+域和闭包，数据流，变更检测，组件化……
+下面三篇文章是德米特里·索什尼科夫（Dmitry Soshnikov）个人网站上三篇讲 JavaScript
+内在的文章。
+JavaScript. The Core: 2nd Edition
+JavaScript. The Core (older ES3 version)
+JS scope: static, dynamic, and runtime-augmented</p>
+<p>--- 资料2（课程 PDF：Java业务开发常见错误100例 / 29-数据和代码：数据就是数据，代码就是代码.pdf，相似度 0.563）---
+;
+}
+@Override
+public void serialize(String value, JsonGenerator jsonGenerator, SerializerPr
+if (
+;
+}
+@Override
+public void serialize(String value, JsonGenerator jsonGenerator, SerializerPr
+if (value != null) {
+// 对字符串进⾏ HTML 转义
+jsonGenerator.writeString(HtmlUtils.htmlEscape(value));
+ 复制代码
+可以看到，这次读到的 JSON 也转义了：
+其次，我们还需要处理 HTML 模板。对于 Thymeleaf 模板引擎，需要注意的是，使用
+th:utext 来显示数据是不会进行转义的，需要使用 th:text：
+经过修改后，即使数据库中已经保存了 JavaScript 代码，呈现的时候也只能作为 HTML 显示
+了。现在，对于进和出两个方向，我们都实现了补漏。
+但，所谓百密总有一疏。为了避免疏漏，进一步控制 XSS 可能带来的危害，我们还要考虑一
+种情况：如果需要在 Cookie 中写入敏感信息的话，我们可以开启 HttpOnly 属性。这样
+21
+22
+23
+}
+}
+}
+1 &lt;lab</p>
+<p>--- 资料3（课程 PDF：设计模式之美 / 15-理论一：对于单一职责原则，如何判定某个类的职责是否够“单一”？.pdf，相似度 0.5557）---
+alizer() {
+this.gson = new Gson();
+}</p>
+<p>public String serialize(Map&lt;String, String&gt; object) {
+Str
+alizer() {
+this.gson = new Gson();
+}</p>
+<p>public String serialize(Map&lt;String, String&gt; object) {
+StringBuilder textBuilder = new StringBuilder();
+textBuilder.append(IDENTIFIER_STRING);
+textBuilder.append(gson.toJson(object));
+return textBuilder.toString();
+}
+}
+ 复制代码
+虽然经过拆分之后，Serializer 类和 Deserializer 类的职责更加单一了，但也随之带来了新的
+问题。如果我们修改了协议的格式，数据标识从“UEUEUE”改为“DFDFDF”，或者序列化
+方式从 JSON 改为了 XML，那 Serializer 类和 Deserializer 类都需要做相应的修改，代码的
+内聚性显然没有原来 Serialization 高了。而且，如果我们仅仅对 Serializer 类做了协议修
+改，而忘记了修改</p>
+<div class="next"><a href="n-61f136741b1b51.html">← 上一篇<b>ES6</b></a><a href="n-f7e65057071527.html">下一篇 →<b>抽象与自动配置 (Abstraction &amp; Auto-configuration)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

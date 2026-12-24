@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IndexTemplate和DynamicTemplate · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>IndexTemplate和DynamicTemplate</h1><button id="save" data-id="n-fd3bdee6b0a093.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 021 节 ｜ 时长：00:10:19</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>IndexTemplate和DynamicTemplate用于自动配置索引的mapping和setting，以及根据字段规则进行类型推断。</p>
+<ul>
+<li>Index Template用于根据规则自动为索引创建mapping和setting，避免手动配置错误。</li>
+<li>Dynamic Template用于根据字段数据类型和名称规则，对索引中的字段类型进行推断和配置。</li>
+</ul>
+<h2 id="s23">核心技术概念</h2>
+<ul>
+<li><strong>Index Template</strong>（00:00:00 - 00:10:11）</li>
+<li><strong>Dynamic Template</strong>（00:00:00 - 00:10:11）</li>
+</ul>
+<h2 id="s38">原理解释</h2>
+<h3 id="s41">Index Template</h3>
+<p>Index Template用于根据规则自动为索引创建mapping和setting，避免手动配置错误。</p>
+<h3 id="s47">Dynamic Template</h3>
+<p>Dynamic Template用于根据字段数据类型和名称规则，对索引中的字段类型进行推断和配置。</p>
+<h2 id="s53">技术实现过程</h2>
+<h3 id="s56">Index Template</h3>
+<ul>
+<li>随着集群中索引数量增加，Index Template能自动设置replica数量等参数</li>
+<li>模板可以按规则合并设定，通过order控制合并顺序</li>
+<li>创建索引时若指定setting/mapping，会覆盖模板中的设定</li>
+<li>示例中展示了text开头索引的replica设置和日期/数字类型的处理规则</li>
+</ul>
+<h3 id="s81">Dynamic Template</h3>
+<ul>
+<li>Dynamic Template应用于具体索引的mapping，可自定义字段类型推断规则</li>
+<li>可设置字段类型为keyword，关闭text的自动keyword字段</li>
+<li>可按字段名称规则设置字段类型，如以ease开头的字段设为布尔类型</li>
+<li>示例中展示了如何将first name映射为keyword，isvip设为布尔类型</li>
+</ul>
+<h2 id="s106">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s112">技术细节和注意事项</h2>
+<ul>
+<li>未解释如何具体创建Index Template</li>
+<li>未说明如何通过API查看模板</li>
+<li>未解释如何具体创建Dynamic Template</li>
+<li>未说明如何通过API查看动态模板</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTIC SEARCH</li>
+</ul>
+</blockquote>
+<h2 id="s149">本节知识点总结</h2>
+<ul>
+<li>Index Template用于根据规则自动为索引创建mapping和setting，避免手动配置错误。</li>
+<li>Index Template能根据索引数量自动设置replica数量等参数，并通过order控制模板合并顺序。</li>
+<li>创建索引时若指定setting/mapping，会覆盖模板中的设定。</li>
+<li>Dynamic Template用于根据字段数据类型和名称规则，对索引中的字段类型进行推断和配置。</li>
+<li>Dynamic Template可自定义字段类型推断规则，如设置字段类型为keyword或布尔类型。</li>
+<li>Dynamic Template可按字段名称规则设置字段类型，如以ease开头的字段设为布尔类型，first name映射为keyword，isvip设为布尔类型。</li>
+</ul>
+<h2 id="s184">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 021 节（lesson_021）</li>
+<li>视频时间：00:00:00 - 00:10:19</li>
+</ul>
+<div class="next"><a href="n-30fc71000e7b8d.html">← 上一篇<b>多字段特性及Mapping中配置自定义Analyzer</b></a><a href="n-681c208f976808.html">下一篇 →<b>Elasticsearch聚合分析简介</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s23">核心技术概念</a><a href="#s38">原理解释</a><a href="#s41">Index Template</a><a href="#s47">Dynamic Template</a><a href="#s53">技术实现过程</a><a href="#s56">Index Template</a><a href="#s81">Dynamic Template</a><a href="#s106">代码及关键配置</a><a href="#s112">技术细节和注意事项</a><a href="#s149">本节知识点总结</a><a href="#s184">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

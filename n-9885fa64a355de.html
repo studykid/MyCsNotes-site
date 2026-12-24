@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPU · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　CPU　·　约 5 分钟</p><h1>CPU</h1><button id="save" data-id="n-9885fa64a355de.html">☆ 收藏</button><h2 id="s0">CPU结构与功能</h2>
+<p>导学（一） | 拆解CPU的基本结构和运行原理
+海纳 · 编程高手必学的内存知识
+你好，我是海纳。
+在开始正式的课程之前，我专门为你设置了三节导学课，目的是帮你打好基础，扫清一些知识盲区，这样你学习这个课程会更加轻松、高效。
+导学部分共有三节课，都是以视频方式讲述的，内容比较多，但我保证干货十足，非常值得你花时间好好观看学习。
+今天这节导学课，我们会来拆解CPU的基本结构和运行原理。我们知道，CPU作为计算机的总司令官，它管理着计算机的所有资源。它有两个主要的作用，分别是计算和控制。其中，计算主要是指逻辑数值运算，控制则体现在对数据传输，输入输出的控制上。可以想象，CPU就像是一个指挥官，负责协调整个计算机系统的运作 [证据5]。</p>
+<h2 id="s6">内存寻址机制</h2>
+<p>导学（三） | 一个CPU是怎么寻址的？
+海纳 · 编程高手必学的内存知识
+你好，我是海纳。
+这是我们导学的第三节课，我们一起来探寻一个CPU是怎么寻址的。这节课是以视频形式讲述的，内容比较多，但都是纯干货，非常值得你花时间好好观看学习。
+我们知道，CPU的设计思路大致分为两个流派，一个是复杂指令集（Complex Instruction Set Computing，CISC）；另一个是精简指令集（Reduced Instruction Set Computing，RISC），前者的代表是X86，后者的代表是Arm和RISC-V。
+其中，RISC的特点是指令长度短，... [证据3]。</p>
+<h2 id="s12">CPU主频发展史</h2>
+<p>04 | 穿越功耗墙，我们该从哪些方面提升“性能”？
+徐文浩 · 深入浅出计算机组成原理
+上一讲，在讲CPU的性能时，我们提到了这样一个公式：
+程序的CPU执行时间 = 指令数×CPI×Clock Cycle Time
+这么来看，如果要提升计算机的性能，我们可以从指令数、CPI以及CPU主频这三个地方入手。要搞定指令数或者CPI，乍一看都不太容易。于是，研发CPU的硬件工程师们，从80年代开始，就挑上了CPU这个“软柿子”。在CPU上多放一点晶体管，不断提升CPU的时钟频率，这样就能让CPU变得更快，程序的执行时间就会缩短。
+于是，从1978年Intel发布的8086 CPU开始，计算机的主频从5MHz开始，不断提升。1980年代中期的80386能够跑到40MHz，1989年的486能够跑到100MHz，直到2000年的奔腾4处理器，主频已经到达了1.4GHz。而消费者也在这20年里养成了“看主频”买电脑的习惯。当时已经基本垄断了桌面CPU市场的Intel更是夸下了海口，表示奔腾4所使用的CPU结构可以做到10GHz，颇有一点“大力出奇迹”的意思。
+然而，计算机科学界从来不相信“大力出奇迹”。奔腾4的CPU主频从来没有达到过10GHz，最终它的主频上限定格在3.8GHz。这还不是最糟的，更糟糕的事情是，大家发现，奔腾4的主频虽然高，但是它的实际性能却配不上同样的主频。想要用在笔记本上的奔腾4 2.4GHz处理器，其性能只和基于奔腾3架构的奔腾M 1.6GHz处理器差不多。
+于是，这一次的“大力出悲剧”，不仅让Intel的对手AMD获得了喘息之机，更是代表着“主频时代”的终结。后面几代Intel CPU主频不但没有上升，反而下降了。到如今，2019年的最高配置Intel i9 CPU，主频也只不过是5GHz而已。相较于1978年到2000年的这20年里300倍的主频提升，从2000年到现在的这19年，CPU的主频大概提高了3倍 [证据2]。</p>
+<h2 id="s18">Linux CPU资源管理</h2>
+<p>cgroup.procs
+cpuacct.stat
+cpuacct.usage
+cpuacct.usage_percpu
+cpu.cfs_period_us
+cpu.cfs_quota_
+ontrol
+cgroup.procs
+cpuacct.stat
+cpuacct.usage
+cpuacct.usage_percpu
+cpu.cfs_period_us
+cpu.cfs_quota_us
+cpu.rt_period_us
+cpu.rt_runtime_us
+cpu.shares
+cpu.stat
+3dc0601189dd218898f31f9526a6cfae83913763a… [证据1]。</p>
+<div class="next"><a href="n-67534b8e91bd90.html">← 上一篇<b>贝叶斯</b></a><a href="n-022c062443264f.html">下一篇 →<b>二进制</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">CPU结构与功能</a><a href="#s6">内存寻址机制</a><a href="#s12">CPU主频发展史</a><a href="#s18">Linux CPU资源管理</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

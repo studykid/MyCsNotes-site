@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>注册中心 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　SpringCloud　·　约 2 分钟</p><h1>注册中心</h1><button id="save" data-id="n-d4034b1e41fe1a.html">☆ 收藏</button><p>【证据1】个获取注册中心实例的方法：这个方法的参数就是注册中心的 URI，也就是它的地址，返回值就是访问这个注册中心的实例。然后我们再给 NameService 接口增加两个方法：</p>
+<p>public interface RpcAccessPoint extends Closeable{
+/**</p>
+<ul>
+<li>获取注册中⼼的引⽤</li>
+<li>@param nameServiceUri 注册中⼼ URI</li>
+<li>@return 注册中⼼引⽤
+*/
+NameService getNameService(URI nameServiceUri);
+// ...
+}</li>
+</ul>
+<p>public interface NameService {
+/**</p>
+<ul>
+<li>所有⽀持的协议
+*/
+String[] supportedSchemes();</li>
+</ul>
+<p>/**</p>
+<ul>
+<li>建立与注册中心服务端的连接</li>
+<li>@param nameServiceUri 注册中⼼ URI</li>
+<li>@return 连接实例
+*/
+NameService connect(URI nameServiceUri);
+}</li>
+</ul>
+<div class="next"><a href="n-f01b4214ae7a2b.html">← 上一篇<b>feign</b></a><a href="n-597f2993d17135.html">下一篇 →<b>网关</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

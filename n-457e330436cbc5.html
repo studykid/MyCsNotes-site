@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>渲染引擎与关键渲染路径 (Critical Rendering Path) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　前端底层　·　约 1 分钟</p><h1>渲染引擎与关键渲染路径 (Critical Rendering Path)</h1><button id="save" data-id="n-457e330436cbc5.html">☆ 收藏</button><p>这是代码变成像素的物理过程，决定了<strong>性能</strong>的上限。</p>
+<ul>
+<li><strong>元知识点：DOM 树 + CSSOM 树 = Render Tree</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>重排 (Reflow) 与 重绘 (Repaint)</strong>：理解哪些操作会触发布局计算。</li>
+<li><strong>合成层 (Compositing)</strong>：利用 GPU 加速（如 <code>transform</code> 属性）来避开主线程阻塞。</li>
+<li><strong>浏览器事件循环 (Event Loop)</strong>：理解宏任务 (Macrotask) 与微任务 (Microtask) 的执行时机，这是解决页面掉帧和卡顿的根源。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-757c15eb9a1300.html">← 上一篇<b>沙箱环境与安全性 (Security &amp; Sandbox)</b></a><a href="n-054744969477db.html">下一篇 →<b>组件化与状态管理 (State Management)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

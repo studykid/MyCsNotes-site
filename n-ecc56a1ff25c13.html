@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用机器学习实现时序数据的异常检测（下） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 6 分钟</p><h1>用机器学习实现时序数据的异常检测（下）</h1><button id="save" data-id="n-ecc56a1ff25c13.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 087 节 ｜ 时长：00:08:23</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节详细讲解了如何使用Multimetric和Population方法进行时序数据的异常检测，包括任务创建、结果查看及异常分析，并介绍了Machine Learning Anomaly Detection的相关设置。</p>
+<ul>
+<li>讲解如何通过Multimetric创建多指标的异常检测任务，并展示如何通过选择不同字段进行指标监测</li>
+<li>讲解如何查看Multimetric任务的异常检测结果，包括异常时间线、异常贡献度、异常详情等</li>
+<li>讲解如何通过Population方式对用户行为进行异常检测，包括数据导入、任务创建和结果分析</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>创建Multimetric任务</strong>（00:00:00 - 00:02:43）</li>
+<li><strong>查看Multimetric任务结果</strong>（00:02:48 - 00:03:53）</li>
+<li><strong>Population异常检测</strong>（00:03:56 - 00:06:20）</li>
+<li><strong>Machine Learning Anomaly Detection设置</strong>（00:06:24 - 00:08:16）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">创建Multimetric任务</h3>
+<p>讲解如何通过Multimetric创建多指标的异常检测任务，并展示如何通过选择不同字段进行指标监测</p>
+<h3 id="s62">查看Multimetric任务结果</h3>
+<p>讲解如何查看Multimetric任务的异常检测结果，包括异常时间线、异常贡献度、异常详情等</p>
+<h3 id="s68">Population异常检测</h3>
+<p>讲解如何通过Population方式对用户行为进行异常检测，包括数据导入、任务创建和结果分析</p>
+<h3 id="s74">Machine Learning Anomaly Detection设置</h3>
+<p>讲解machine learning anomaly detection的一些相关设置，包括calendar management的使用</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">创建Multimetric任务</h3>
+<ul>
+<li>使用Multimetric可以指定多个Field进行指标监测</li>
+<li>勾选Accept、Denied、Response字段以监测数据</li>
+<li>通过service keyword对数据进行分组</li>
+<li>设置bucket span以平滑数据曲线</li>
+<li>使用Elasticsearch的estimatebucket span算法优化bucket span</li>
+<li>为job指定名称并创建任务</li>
+<li>机器学习任务运行在machine learning节点上</li>
+<li>通过elasticsearch.yaml配置machine learning节点</li>
+</ul>
+<h3 id="s128">查看Multimetric任务结果</h3>
+<ul>
+<li>异常时间线以overall方式列出所有相关异常</li>
+<li>红色代表严重性</li>
+<li>top influencer显示异常贡献度最大的来源</li>
+<li>点击具体异常可查看分组异常信息及来源APP</li>
+<li>查看actual值和typical值</li>
+<li>在界面上查看相关视图数据</li>
+<li>在SingleMetric视图上对数据做预测</li>
+</ul>
+<h3 id="s168">Population异常检测</h3>
+<ul>
+<li>导入测试数据并创建index pattern</li>
+<li>选择username keyword区分不同用户</li>
+<li>选择bytes-send字段代表用户发送的数据包</li>
+<li>设置15分钟的bucket span</li>
+<li>创建并运行Population任务</li>
+<li>通过TopInferences排名发现异常用户</li>
+<li>点击异常点查看具体数据和典型值</li>
+<li>使用population功能在一组用户中发现异常用户</li>
+</ul>
+<h3 id="s213">Machine Learning Anomaly Detection设置</h3>
+<ul>
+<li>calendar management用于指定不希望学习的特定时间段</li>
+<li>创建开令（calendar）以排除节假日数据</li>
+<li>为开令指定相关job，如Multimetric和Population分析</li>
+<li>设置开令的时间范围，如2019年国庆1号到6号</li>
+<li>避免在节假日触发异常检测</li>
+</ul>
+<h2 id="s243">代码及关键配置</h2>
+<h3 id="s246">创建Multimetric任务（配置）</h3>
+<pre><code>elasticsearch.yaml
+</code></pre>
+<h2 id="s250">技术细节和注意事项</h2>
+<ul>
+<li>bucket span的设定非常有讲究</li>
+<li>可以根据业务需要对bucket span进行设定</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>开令</li>
+</ul>
+</blockquote>
+<h2 id="s277">本节知识点总结</h2>
+<ul>
+<li>使用Multimetric可以指定多个Field进行指标监测，如Accept、Denied、Response字段，并通过service keyword对数据进行分组。</li>
+<li>设置bucket span以平滑数据曲线，可使用Elasticsearch的estimatebucket span算法优化bucket span。</li>
+<li>查看Multimetric任务结果时，异常时间线以overall方式列出所有相关异常，红色代表严重性，top influencer显示异常贡献度最大的来源。</li>
+<li>通过Population方式对用户行为进行异常检测，需导入测试数据并创建index pattern，选择username keyword区分不同用户，设置bucket span并创建任务。</li>
+<li>使用TopInferences排名发现异常用户，同时通过calendar management排除节假日数据，避免在节假日触发异常检测。</li>
+<li>为calendar指定相关job，如Multimetric和Population分析，并设置时间范围以排除不希望学习的特定时间段。</li>
+</ul>
+<h2 id="s312">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 087 节（lesson_087）</li>
+<li>视频时间：00:00:00 - 00:08:23</li>
+</ul>
+<div class="next"><a href="n-a5904455e47d5a.html">← 上一篇<b>用机器学习实现时序数据的异常检测（上）</b></a><a href="n-c27721af6a874b.html">下一篇 →<b>用ELK进行日志管理</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">创建Multimetric任务</a><a href="#s62">查看Multimetric任务结果</a><a href="#s68">Population异常检测</a><a href="#s74">Machine Learning Anomaly Detection设置</a><a href="#s80">技术实现过程</a><a href="#s83">创建Multimetric任务</a><a href="#s128">查看Multimetric任务结果</a><a href="#s168">Population异常检测</a><a href="#s213">Machine Learning Anomaly Detection设置</a><a href="#s243">代码及关键配置</a><a href="#s246">创建Multimetric任务（配置）</a><a href="#s250">技术细节和注意事项</a><a href="#s277">本节知识点总结</a><a href="#s312">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>处理并发读写操作 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 2 分钟</p><h1>处理并发读写操作</h1><button id="save" data-id="n-e7cb7e7b81c36c.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 044 节 ｜ 时长：00:05:16</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Elasticsearch通过乐观并发控制处理并发读写操作，确保数据一致性，冲突由应用程序处理。</p>
+<ul>
+<li>Elasticsearch采用乐观并发控制，假定冲突不会发生，不会阻塞操作，但若数据在读写过程中被修改，更新将失败，由应用程序处理冲突。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch的乐观并发控制</strong>（00:00:00 - 00:05:08）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch的乐观并发控制</h3>
+<p>Elasticsearch采用乐观并发控制，假定冲突不会发生，不会阻塞操作，但若数据在读写过程中被修改，更新将失败，由应用程序处理冲突。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch的乐观并发控制</h3>
+<ul>
+<li>Elasticsearch采用乐观并发控制</li>
+<li>冲突不会发生，不阻塞操作</li>
+<li>更新失败时由应用程序处理冲突</li>
+<li>文档不可变，更新时标记为删除并创建新文档</li>
+<li>版本控制通过sequence number和primary term实现</li>
+<li>旧版本使用version字段进行并发控制，新版本已弃用</li>
+</ul>
+<h2 id="s75">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s81">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<h2 id="s91">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch采用乐观并发控制，假定冲突不会发生，不会阻塞操作。</li>
+<li>更新失败时由应用程序处理冲突，文档不可变，更新时标记为删除并创建新文档。</li>
+<li>版本控制通过sequence number和primary term实现，旧版本使用version字段进行并发控制，新版本已弃用。</li>
+</ul>
+<h2 id="s111">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 044 节（lesson_044）</li>
+<li>视频时间：00:00:00 - 00:05:16</li>
+</ul>
+<div class="next"><a href="n-1c6eb5039204fc.html">← 上一篇<b>分页与遍历：From,Size,SearchAfter&amp;ScrollAPI</b></a><a href="n-0805f90a326c8d.html">下一篇 →<b>Bucket&amp;Metric聚合分析及嵌套聚合</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch的乐观并发控制</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch的乐观并发控制</a><a href="#s75">代码及关键配置</a><a href="#s81">技术细节和注意事项</a><a href="#s91">本节知识点总结</a><a href="#s111">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

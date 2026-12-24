@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CopyOnWriteArraySet · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　写时复制　·　约 2 分钟</p><h1>CopyOnWriteArraySet</h1><button id="save" data-id="n-765a9897ff730a.html">☆ 收藏</button><h2 id="s0">基本原理</h2>
+<p>CopyOnWriteArraySet在写入数据时会创建一个新的set，并将原始数据clone到新set中，写入完成后用新set替换老的set[证据1]。这种实现方式保证了读操作无锁，通过下图可以看到读写可以并行进行：遍历操作基于原array执行，而写操作基于新array进行[证据5]。</p>
+<h2 id="s6">实现特性</h2>
+<p>CopyOnWriteArrayList采用数组复制策略实现线程安全，其核心机制是：</p>
+<ol>
+<li>写操作时复制底层数组的新副本[证据4]</li>
+<li>读操作完全无锁，将读性能发挥到极致[证据3]</li>
+<li>使用Synchronized关键字修饰所有对外暴露的方法[证据3]</li>
+</ol>
+<h2 id="s29">应用场景</h2>
+<p>适用于读多写少的场景，如黑名单管理等业务。在某业务空闲时段更新名单时，可保证最终获取到最新数据[证据3]。</p>
+<h2 id="s35">性能注意事项</h2>
+<ol>
+<li>写操作性能较差：每次修改都会复制整个数组，频繁写入会导致性能下降[证据2]</li>
+<li>需避免在写多场景使用：当读写比例均衡或存在大量写操作时，性能会非常糟糕[证据1]</li>
+<li>存在内存占用问题：需要维护两个数组副本[证据5]</li>
+</ol>
+<h2 id="s55">代码示例</h2>
+<p>public class ObserverRegistry {
+private ConcurrentMap&lt;Class&lt;?&gt;, CopyOnWriteArraySet&lt;ObserverAction&gt;&gt; registry =
+...[证据2]</p>
+<div class="next"><a href="n-134a6712037d55.html">← 上一篇<b>CopyOnWriteArrayList</b></a><a href="n-d817078e0ce544.html">下一篇 →<b>写时复制介绍</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">基本原理</a><a href="#s6">实现特性</a><a href="#s29">应用场景</a><a href="#s35">性能注意事项</a><a href="#s55">代码示例</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

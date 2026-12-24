@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>排序及DocValues&amp;Fielddata · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>排序及DocValues&amp;Fielddata</h1><button id="save" data-id="n-b35ed9ea5c4f24.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 042 节 ｜ 时长：00:05:22</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Elasticsearch支持通过Sort参数自定义排序规则，涉及Field Data和Doc Values两种实现方式。</p>
+<ul>
+<li>Elasticsearch默认根据算分进行排序，可通过Sort参数自定义排序规则，支持单字段和多字段排序。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch排序</strong>（00:00:00 - 00:05:14）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch排序</h3>
+<p>Elasticsearch默认根据算分进行排序，可通过Sort参数自定义排序规则，支持单字段和多字段排序。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch排序</h3>
+<ul>
+<li>默认根据算分排序</li>
+<li>可通过Sort参数自定义排序规则</li>
+<li>支持单字段和多字段排序</li>
+<li>对text类型字段排序需开启field data</li>
+<li>排序过程使用正排索引</li>
+<li>Field Data和Doc Values是两种实现方式</li>
+<li>Doc Values默认开启，Field Data在搜索时动态创建</li>
+<li>Doc Values优点：不占用额外磁盘空间，不影响写入速度；缺点：降低索引速度，占用磁盘空间</li>
+<li>Field Data优点：不影响索引速度，不占用额外磁盘空间；缺点：动态创建开销大，占用JVM内存</li>
+<li>对text字段排序不建议开启field data，除非需要聚合分析</li>
+</ul>
+<h2 id="s95">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s101">技术细节和注意事项</h2>
+<ul>
+<li>对text字段排序需开启field data</li>
+<li>开启field data可能影响性能</li>
+<li>Doc Values默认开启，可通过Mapping关闭</li>
+<li>关闭Doc Values需重建索引</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Dock Values是一种劣势纯属</li>
+<li>Emmigration的课程</li>
+</ul>
+</blockquote>
+<h2 id="s143">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch默认根据算分进行排序</li>
+<li>可通过Sort参数自定义排序规则</li>
+<li>支持单字段和多字段排序</li>
+<li>对text类型字段排序需开启field data</li>
+<li>排序过程使用正排索引</li>
+<li>Field Data和Doc Values是两种实现方式</li>
+</ul>
+<h2 id="s178">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 042 节（lesson_042）</li>
+<li>视频时间：00:00:00 - 00:05:22</li>
+</ul>
+<div class="next"><a href="n-5f3fc8adfa61a4.html">← 上一篇<b>剖析分布式查询及相关性算分</b></a><a href="n-1c6eb5039204fc.html">下一篇 →<b>分页与遍历：From,Size,SearchAfter&amp;ScrollAPI</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch排序</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch排序</a><a href="#s95">代码及关键配置</a><a href="#s101">技术细节和注意事项</a><a href="#s143">本节知识点总结</a><a href="#s178">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

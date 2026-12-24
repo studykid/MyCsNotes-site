@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线程池 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 9 分钟</p><h1>线程池</h1><button id="save" data-id="n-2f23c70b74b17a.html">☆ 收藏</button><p>本文围绕Java业务开发中线程池的使用展开，通过多个生产事故案例，剖析了线程池使用的常见错误，同时给出了核心配置、管理及复用的最佳实践，核心强调线程池需根据业务场景手动定制、确保复用、按需隔离，且做好监控排查。</p>
+<h2 id="s3">一、线程池声明：禁用快捷方法，手动定制是关键</h2>
+<ol>
+<li><strong>禁止使用Executors工具类</strong>：其提供的<code>newFixedThreadPool</code>和<code>newCachedThreadPool</code>易引发OOM，是生产事故的高频诱因。
+<ul>
+<li><code>newFixedThreadPool</code>：核心线程数固定，但使用<strong>无界的LinkedBlockingQueue</strong>，任务积压会撑爆内存；</li>
+<li><code>newCachedThreadPool</code>：最大线程数为<code>Integer.MAX_VALUE</code>，搭配无存储的SynchronousQueue，会无限制创建线程，耗尽系统资源。</li>
+</ul>
+</li>
+<li><strong>手动创建ThreadPoolExecutor</strong>：需根据场景评估核心参数（核心线程数、最大线程数、线程回收策略、工作队列、拒绝策略），<strong>设置有界工作队列和可控线程数</strong>。</li>
+<li><strong>基础优化</strong>：为线程池指定有意义的名称，方便排查线程问题；增加监控手段，提前发现队列积压、线程数膨胀等问题。</li>
+</ol>
+<h2 id="s35">二、线程池管理策略：理解默认行为，按需调整</h2>
+<ol>
+<li><strong>默认工作行为</strong>
+<ul>
+<li>懒加载核心线程，有任务才创建；</li>
+<li>核心线程满后先堆积任务到工作队列，队列满后再扩容至最大线程数；</li>
+<li>队列满且达到最大线程数时，触发拒绝策略；</li>
+<li>线程数超过核心线程数时，空闲<code>keepAliveTime</code>后收缩至核心线程数。</li>
+</ul>
+</li>
+<li><strong>自定义调整手段</strong>
+<ul>
+<li>调用<code>prestartAllCoreThreads</code>立即启动所有核心线程；</li>
+<li>调用<code>allowCoreThreadTimeOut(true)</code>让核心线程空闲时也可被回收。</li>
+</ul>
+</li>
+<li><strong>激进扩容思路</strong>：若需优先扩容线程而非堆积任务，可重写队列<code>offer</code>方法制造队列满的假象，再自定义拒绝策略将任务真正插入队列（Tomcat线程池有类似实现）。</li>
+</ol>
+<h2 id="s89">三、线程池复用：避免重复创建，确认实例化方式</h2>
+<ol>
+<li><strong>常见错误</strong>：业务代码调用类库获取线程池时，类库内部每次调用都新建线程池（如<code>newCachedThreadPool</code>），并发下会创建大量线程，导致线程数抖动。</li>
+<li><strong>修复方案</strong>：将线程池声明为<strong>静态字段</strong>，确保全局复用，同时遵循手动创建的最佳实践。</li>
+<li><strong>关键提醒</strong>：若使用第三方类库的线程池，务必查看源码，确认其实例化方式和配置符合业务预期。</li>
+</ol>
+<h2 id="s109">四、线程池使用：拒绝盲目混用，按任务性质隔离</h2>
+<ol>
+<li><strong>按任务类型定制线程池</strong>
+<ul>
+<li><strong>IO型任务</strong>（执行慢、数量少）：配置更多线程数，队列无需过大；</li>
+<li><strong>计算型任务</strong>（吞吐量高）：线程数设为CPU核数/核数*2（减少线程切换开销），可配置较长队列做缓冲。</li>
+</ul>
+</li>
+<li><strong>混用的问题</strong>：不同性质的任务共用线程池会相互干扰，如IO密集型的批处理任务占满线程池后，会导致轻量的内存计算任务执行极慢；若拒绝策略为<code>CallerRunsPolicy</code>，还会让异步任务变为同步执行，甚至占用Tomcat核心线程，导致应用崩溃。</li>
+<li><strong>额外坑点</strong>：Java8<code>parallel stream</code>共享默认<code>ForkJoinPool</code>（并行度为CPU核数-1），若集合操作涉及同步IO，需自定义<code>ForkJoinPool</code>或普通线程池。</li>
+<li><strong>解决方案</strong>：为不同性质的任务创建<strong>独立的隔离线程池</strong>，避免相互影响。</li>
+</ol>
+<h2 id="s146">五、核心总结与最佳实践</h2>
+<ol>
+<li>手动创建线程池，明确配置核心参数，为线程命名，做好监控；</li>
+<li>确保线程池全局复用，避免每次使用都新建，第三方类库的线程池需核查源码；</li>
+<li>按任务性质（IO/计算）隔离线程池，拒绝盲目混用，减少任务间干扰；</li>
+<li>线程池是应用核心组件，易缺乏监控，需提前搭建监控体系，避免程序崩溃后才发现问题。</li>
+</ol>
+<h2 id="s171">六、思考与讨论核心结论</h2>
+<ol>
+<li>实现激进扩容的弹性线程池，可参考Tomcat实现，重写队列和自定义拒绝策略，也可直接使用<code>put</code>方法入队（需考虑丢数据或阻塞问题）；</li>
+<li>若每次请求都新建自定义线程池，核心线程不会被回收，会持续创建大量线程，最终引发OOM（ThreadPoolExecutor的工作线程会阻止对象被垃圾回收）；</li>
+<li>线程池常见坑还包括：parallel stream共用默认线程池、CallerRunsPolicy导致Tomcat吞吐量下降、线程池过多引发活跃线程溢出等。</li>
+</ol>
+<ul>
+<li>
+<p><strong>线程池核心价值</strong></p>
+<p>属于池化技术，避免 Java 线程频繁创建与销毁的性能损耗，实现线程复用，广泛应用于 Tomcat、Dubbo RPC 等框架，合理配置参数直接影响硬件利用率和系统性能。</p>
+</li>
+<li>
+<p><strong>ThreadPoolExecutor 基础使用</strong></p>
+<p>可通过构造函数创建，完成任务执行后需通过<code>shutdown()</code>发起关闭请求，并配合<code>awaitTermination()</code>确认线程池真正关闭，示例代码实现了创建、配置、执行、关闭的完整流程。</p>
+</li>
+<li>
+<p><strong>线程池创建的 7 个核心参数</strong></p>
+<ul>
+<li><code>corePoolSize</code>：核心线程池大小，核心线程创建后不会销毁；</li>
+<li><code>maximumPoolSize</code>：线程池总大小，与核心线程数的差值为非核心线程池大小；</li>
+<li><code>keepAliveTime + unit</code>：非核心线程的空闲销毁时间及时间单位；</li>
+<li><code>workQueue</code>：阻塞任务队列，核心线程满时存放新任务，支持 ArrayBlockingQueue 等多种 JUC 阻塞队列；</li>
+<li><code>handler</code>：拒绝策略，仅对有界队列生效，无界队列永不触发；</li>
+<li><code>threadFactory</code>：线程工厂，自定义线程创建逻辑（如线程名称）。</li>
+</ul>
+</li>
+<li>
+<p><strong>内置拒绝策略</strong></p>
+<p>ThreadPoolExecutor 预定义 4 种实现<code>RejectedExecutionHandler</code>接口的拒绝策略，也可自定义：</p>
+<ul>
+<li><code>CallerRunsPolicy</code>：由任务提交者执行任务；</li>
+<li><code>AbortPolicy</code>：放弃任务并抛出<code>RejectedExecutionException</code>；</li>
+<li><code>DiscardPolicy</code>：直接放弃任务，不抛异常；</li>
+<li><code>DiscardOldestPolicy</code>：移除队列最旧任务，重新执行当前任务。</li>
+</ul>
+</li>
+<li>
+<p><strong>线程池任务执行流程</strong></p>
+<p>线程池懒创建线程，任务到来时按以下顺序处理，任一环节满足条件即执行对应操作：</p>
+<ol>
+<li>
+<p>核心线程池未满→创建核心线程执行任务；</p>
+</li>
+<li>
+<p>核心线程池满→等待队列未满→将任务入队；</p>
+</li>
+<li>
+<p>等待队列满→非核心线程池未满→创建非核心线程执行任务；</p>
+</li>
+<li>
+<p>三者均满→触发拒绝策略处理任务。</p>
+<p>补充：核心线程通过<code>take()</code>阻塞取任务，非核心线程通过带超时的<code>poll()</code>取任务，超时则销毁自身。</p>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>线程池的两种关闭方式</strong></p>
+<ul>
+<li>
+<p><code>shutdown()</code>：优雅关闭，拒绝新任务，执行完正在运行和队列中的任务；</p>
+</li>
+<li>
+<p><code>shutdownNow()</code>：强制关闭，拒绝新任务，清空等待队列，向所有线程发中断请求，返回未执行的任务列表；</p>
+<p>注意：两种方法返回时线程可能仍在执行，需配合<code>awaitTermination()</code>阻塞等待确认关闭。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>线程池大小的核心配置原则</strong></p>
+<p>需根据任务类型和系统瓶颈判断，存在理论计算公式，同时需考虑瓶颈操作 / 资源：</p>
+<ul>
+<li><strong>CPU 密集型</strong>：线程池大小与 CPU 核数相当或稍大（建议核数 + 1），避免上下文切换损耗；</li>
+<li><strong>I/O 密集型</strong>：适当增大线程池，利用线程阻塞等待 IO 的时间提升 CPU 利用率；</li>
+<li><strong>通用计算公式</strong>：单核<code>pool_size = (cpu_time + io_time) / cpu_time</code>，多核则结果乘 CPU 核数（基于 CPU 利用率 100%）；</li>
+<li><strong>瓶颈限制</strong>：若存在瓶颈操作（如 Redis 的 I/O）或瓶颈资源（如数据库连接池），需以充分利用瓶颈为目标配置，而非追求 CPU 满负载。</li>
+</ul>
+</li>
+<li>
+<p><strong>Redis 单线程执行命令的原因</strong></p>
+<p>尽管 Redis 操作属于 I/O 密集型，但 I/O 是瓶颈操作，单线程即可让 I/O 负荷达 100%；且多线程会带来并发安全问题，需通过 CAS / 锁实现同步，线程同步本身也会成为性能瓶颈。</p>
+</li>
+<li>
+<p><strong>补充知识点与思考题</strong></p>
+<ul>
+<li>为简化线程池创建，JUC 的<code>Executors</code>提供工厂方法（如<code>newFixedThreadPool()</code>），后续讲解；</li>
+<li>课后思考题：如何统计线程池执行任务的平均耗时（评论区给出了总耗时 / 任务数等思路）；</li>
+<li>评论区补充：CPU/IO 密集型任务的典型场景及 IO 密集型线程数的另一计算公式<code>CPU核心数 * (1 + 平均等待时间/平均工作时间)</code>。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-4c0b4fb55d9e6a.html">← 上一篇<b>线程执行框架核心价值</b></a><a href="n-c70fbcbcc0f9d3.html">下一篇 →<b>线程池的参数和作用</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">一、线程池声明：禁用快捷方法，手动定制是关键</a><a href="#s35">二、线程池管理策略：理解默认行为，按需调整</a><a href="#s89">三、线程池复用：避免重复创建，确认实例化方式</a><a href="#s109">四、线程池使用：拒绝盲目混用，按任务性质隔离</a><a href="#s146">五、核心总结与最佳实践</a><a href="#s171">六、思考与讨论核心结论</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

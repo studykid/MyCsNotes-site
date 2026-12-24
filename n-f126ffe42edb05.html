@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序实战项目小书架之评论及消息模块 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 7 分钟</p><h1>小程序实战项目小书架之评论及消息模块</h1><button id="save" data-id="n-f126ffe42edb05.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 088 节 ｜ 时长：00:13:49</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了小程序小书架项目中评论及消息模块的实现，包括评论页面结构、用户评论处理、消息推送接口调用及评论数据存储。</p>
+<ul>
+<li>讲解了书籍详情页面中评论模块的实现，包括VXML文件和JS文件的代码结构。</li>
+<li>在用户评论功能中，若评论表中存在该用户及其评论内容，则返回用户的UID、openID、用户名、评论创建时间。控制器层调用数据层的getuserid方法获取用户信息，若access token不存在或用户信息不合法则抛出错误。若合法，则调用微信发送母版消息接口，传递to user、template id、配置、Farm ID、Data字段等参数。</li>
+<li>微信消息推送接口支持POST请求，需要携带Access Token作为接口调用凭据。Data字段用于设置母版消息各个关键词的内容及颜色。开发者工具无法演示发送母版消息通知，需在真机上体验。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>评论模块实现</strong>（00:00:00 - 00:11:02）</li>
+<li><strong>用户评论与消息推送</strong>（00:10:27 - 00:10:50）</li>
+<li><strong>微信消息推送接口</strong>（00:10:50 - 00:12:25）</li>
+<li><strong>评论页面实现</strong>（00:12:25 - 00:13:42）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">评论模块实现</h3>
+<p>讲解了书籍详情页面中评论模块的实现，包括VXML文件和JS文件的代码结构。</p>
+<h3 id="s62">用户评论与消息推送</h3>
+<p>在用户评论功能中，若评论表中存在该用户及其评论内容，则返回用户的UID、openID、用户名、评论创建时间。控制器层调用数据层的getuserid方法获取用户信息，若access token不存在或用户信息不合法则抛出错误。若合法，则调用微信发送母版消息接口，传递to user、template id、配置、Farm ID、Data字段等参数。</p>
+<h3 id="s68">微信消息推送接口</h3>
+<p>微信消息推送接口支持POST请求，需要携带Access Token作为接口调用凭据。Data字段用于设置母版消息各个关键词的内容及颜色。开发者工具无法演示发送母版消息通知，需在真机上体验。</p>
+<h3 id="s74">评论页面实现</h3>
+<p>在评论页面，用户可输入评论内容并提交。提交后，评论记录会被插入到comment数据表中，包括用户UID、微信名、评论内容、书籍名称、书籍ID、用户头像和创建时间。提交成功后，1500毫秒后返回书籍详情页面，并拉取最新评论列表和用户是否已购书籍状态。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">评论模块实现</h3>
+<ul>
+<li>评论页面的VXML文件展示书籍名称和评论输入框</li>
+<li>表单提交时会返回form id字段用于推送模板消息</li>
+<li>VXML文件中绑定了input和submit事件回调</li>
+<li>JS文件中定义了comment变量和Book Info数据</li>
+<li>input comment方法获取用户输入内容</li>
+<li>check empty和check illegal方法用于输入校验</li>
+<li>submit comment方法处理表单提交逻辑</li>
+<li>调用微信request API向服务端发送请求</li>
+<li>服务端校验参数后调用add comment by SK方法</li>
+<li>将评论内容作为模板消息发送给用户</li>
+<li>获取Access Token并存储到数据库中</li>
+<li>定时刷新Access Token以保持接口调用凭证有效</li>
+</ul>
+<h3 id="s148">用户评论与消息推送</h3>
+<ul>
+<li>返回用户UID、openID、用户名、评论创建时间</li>
+<li>调用数据层getuserid方法获取用户信息</li>
+<li>若access token或用户信息不合法则抛出错误</li>
+<li>调用微信发送母版消息接口</li>
+<li>传递to user、template id、配置、Farm ID、Data字段等参数</li>
+</ul>
+<h3 id="s178">微信消息推送接口</h3>
+<ul>
+<li>微信消息推送接口支持POST请求</li>
+<li>需要携带Access Token作为接口调用凭据</li>
+<li>Data字段设置母版消息关键词内容及颜色</li>
+<li>开发者工具无法演示发送母版消息通知</li>
+</ul>
+<h3 id="s203">评论页面实现</h3>
+<ul>
+<li>用户可输入评论内容并提交</li>
+<li>评论记录插入到comment数据表</li>
+<li>包含用户UID、微信名、评论内容、书籍信息等</li>
+<li>提交成功后返回书籍详情页面</li>
+<li>拉取最新评论列表和用户是否已购书籍状态</li>
+</ul>
+<h2 id="s233">代码及关键配置</h2>
+<h3 id="s236">评论模块实现</h3>
+<pre><code>submit Comment
+</code></pre>
+<h3 id="s240">评论模块实现</h3>
+<pre><code>check user import
+</code></pre>
+<h3 id="s244">评论模块实现</h3>
+<pre><code>request data
+</code></pre>
+<h3 id="s248">评论模块实现</h3>
+<pre><code>set storage sync
+</code></pre>
+<h3 id="s252">评论模块实现</h3>
+<pre><code>navigateBack
+</code></pre>
+<h3 id="s256">评论模块实现</h3>
+<pre><code>add comment by SK
+</code></pre>
+<h3 id="s260">评论模块实现</h3>
+<pre><code>Posher Message to User
+</code></pre>
+<h3 id="s264">评论模块实现</h3>
+<pre><code>GET POSTURE Token
+</code></pre>
+<h3 id="s268">评论模块实现</h3>
+<pre><code>axls
+</code></pre>
+<h3 id="s272">评论模块实现</h3>
+<pre><code>Access Token
+</code></pre>
+<h3 id="s276">评论模块实现</h3>
+<pre><code>Client Credential
+</code></pre>
+<h3 id="s280">评论模块实现</h3>
+<pre><code>APID
+</code></pre>
+<h3 id="s284">评论模块实现</h3>
+<pre><code>Secret
+</code></pre>
+<h3 id="s288">评论模块实现（配置）</h3>
+<pre><code>commenturl
+</code></pre>
+<h3 id="s292">评论模块实现（配置）</h3>
+<pre><code>form id
+</code></pre>
+<h3 id="s296">评论模块实现（配置）</h3>
+<pre><code>sk
+</code></pre>
+<h3 id="s300">评论模块实现（配置）</h3>
+<pre><code>content
+</code></pre>
+<h3 id="s304">评论模块实现（配置）</h3>
+<pre><code>book info
+</code></pre>
+<h3 id="s308">评论模块实现（配置）</h3>
+<pre><code>isFromBack
+</code></pre>
+<h2 id="s312">技术细节和注意事项</h2>
+<ul>
+<li>用户输入内容需满足合法性、非空、长度限制等条件</li>
+<li>服务端需校验客户端请求参数的完整性</li>
+<li>Access Token需定时刷新以保持有效性</li>
+<li>母版消息推送需配置母版ID和跳转页面路由</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Report Summit</li>
+<li>text rear</li>
+<li>import</li>
+<li>Submit Comment</li>
+<li>Posher</li>
+<li>GET POSTURE Token</li>
+<li>apptoken.js</li>
+<li>axls</li>
+</ul>
+</blockquote>
+<h2 id="s384">本节知识点总结</h2>
+<ul>
+<li>评论页面的VXML文件展示书籍名称和评论输入框，绑定input和submit事件回调</li>
+<li>表单提交时返回form id字段用于推送模板消息</li>
+<li>用户评论后，评论记录会被插入到comment数据表，包含用户UID、微信名、评论内容、书籍信息等</li>
+<li>调用数据层getuserid方法获取用户信息，若access token或用户信息不合法则抛出错误</li>
+<li>微信消息推送接口支持POST请求，需要携带Access Token作为接口调用凭据，Data字段设置母版消息关键词内容及颜色</li>
+<li>提交成功后，1500毫秒后返回书籍详情页面，并拉取最新评论列表和用户是否已购书籍状态</li>
+</ul>
+<h2 id="s419">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 088 节（lesson_088）</li>
+<li>视频时间：00:00:00 - 00:13:49</li>
+</ul>
+<div class="next"><a href="n-8fbd4ba9dcfe2e.html">← 上一篇<b>小程序实战项目小书架之书籍详情页面</b></a><a href="n-a70f9338563166.html">下一篇 →<b>小程序实战项目小书架之已购书籍模块</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">评论模块实现</a><a href="#s62">用户评论与消息推送</a><a href="#s68">微信消息推送接口</a><a href="#s74">评论页面实现</a><a href="#s80">技术实现过程</a><a href="#s83">评论模块实现</a><a href="#s148">用户评论与消息推送</a><a href="#s178">微信消息推送接口</a><a href="#s203">评论页面实现</a><a href="#s233">代码及关键配置</a><a href="#s236">评论模块实现</a><a href="#s240">评论模块实现</a><a href="#s244">评论模块实现</a><a href="#s248">评论模块实现</a><a href="#s252">评论模块实现</a><a href="#s256">评论模块实现</a><a href="#s260">评论模块实现</a><a href="#s264">评论模块实现</a><a href="#s268">评论模块实现</a><a href="#s272">评论模块实现</a><a href="#s276">评论模块实现</a><a href="#s280">评论模块实现</a><a href="#s284">评论模块实现</a><a href="#s288">评论模块实现（配置）</a><a href="#s292">评论模块实现（配置）</a><a href="#s296">评论模块实现（配置）</a><a href="#s300">评论模块实现（配置）</a><a href="#s304">评论模块实现（配置）</a><a href="#s308">评论模块实现（配置）</a><a href="#s312">技术细节和注意事项</a><a href="#s384">本节知识点总结</a><a href="#s419">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

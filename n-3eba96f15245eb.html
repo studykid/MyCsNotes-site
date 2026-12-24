@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聚合分析的原理及精准度问题 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>聚合分析的原理及精准度问题</h1><button id="save" data-id="n-3eba96f15245eb.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 048 节 ｜ 时长：00:12:28</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Elasticsearch在进行聚合分析时需在数据量、精准度和实时性之间做出权衡，最多只能满足其中两点。</p>
+<ul>
+<li>Elasticsearch在对海量数据进行聚合分析时会损失搜索的精准度以满足实时性需求。当数据量大、分析精准度高、实时性要求高时，最多只能满足其中两点。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch聚合分析的精准度</strong>（00:00:00 - 00:12:50）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch聚合分析的精准度</h3>
+<p>Elasticsearch在对海量数据进行聚合分析时会损失搜索的精准度以满足实时性需求。当数据量大、分析精准度高、实时性要求高时，最多只能满足其中两点。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch聚合分析的精准度</h3>
+<ul>
+<li>Elasticsearch在海量数据聚合分析时会损失精准度以满足实时性</li>
+<li>最多只能满足数据量、精准度、实时性中的两点</li>
+<li>当数据量大且精准度要求高时，应使用离线系统进行统计分析</li>
+<li>当数据量不大且实时性要求高时，Elasticsearch可以满足需求</li>
+</ul>
+<h2 id="s65">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s71">技术细节和注意事项</h2>
+<ul>
+<li>当数据量大且分散到不同分片时，Elasticsearch会采用近似计算牺牲精准度换取实时性</li>
+<li>terms aggregation返回结果可能不准确，需注意doc count error upper bound和some other doc count参数</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Dock Count Arrow Upbound</li>
+<li>Some Other Dock Count</li>
+<li>shut size</li>
+</ul>
+</blockquote>
+<h2 id="s108">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch在海量数据聚合分析时会损失精准度以满足实时性</li>
+<li>最多只能满足数据量、精准度、实时性中的两点</li>
+<li>当数据量大且精准度要求高时，应使用离线系统进行统计分析</li>
+<li>当数据量不大且实时性要求高时，Elasticsearch可以满足需求</li>
+</ul>
+<h2 id="s133">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 048 节（lesson_048）</li>
+<li>视频时间：00:00:00 - 00:12:28</li>
+</ul>
+<div class="next"><a href="n-63b6b5614e4ee0.html">← 上一篇<b>作用范围与排序</b></a><a href="n-91bc646b91c6ac.html">下一篇 →<b>对象及Nested对象</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch聚合分析的精准度</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch聚合分析的精准度</a><a href="#s65">代码及关键配置</a><a href="#s71">技术细节和注意事项</a><a href="#s108">本节知识点总结</a><a href="#s133">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

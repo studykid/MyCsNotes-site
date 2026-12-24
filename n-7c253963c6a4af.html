@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>shell小技巧 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　shell　·　约 8 分钟</p><h1>shell小技巧</h1><button id="save" data-id="n-7c253963c6a4af.html">☆ 收藏</button><p>覆盖日常操作、文件处理、网络管理、进程监控、终端调试等全场景，同时拆解了 bash 特性、命令底层原理，还包含趣味 Shell 玩法，最终也分享了对 Shell 工具定位的核心理解，旨在帮助 Linux 用户摆脱低效操作，掌握大牛级的 Shell 使用技巧。</p>
+<h3 id="s3">核心内容分场景梳理</h3>
+<h4 id="s6">1. 「快捷操作」bash 特性与快捷键，大幅提升命令行效率</h4>
+<p>重点讲解 bash<strong>事件引用符</strong>/<strong>大括号展开</strong>/<strong>readline 库</strong>等核心特性，搭配实用快捷键：</p>
+<ul>
+<li><code>sudo !!</code>：免重新输入，直接以 root 执行上一条命令（!! 引用上一条命令，!-n 可引用前 n 条）；</li>
+<li><code>^foo^bar^</code>/<code>!!:gs/foo/bar</code>：快速替换上一条命令中的指定字符（后者全局替换）；</li>
+<li><code>cd -</code>：快速切回上一个目录（等价于<code>cd $OLDPWD</code>）；</li>
+<li><code>cp filename{,.bak}</code>：利用大括号展开实现文件一键备份；</li>
+<li>快捷键：<code>Ctrl-x Ctrl-e</code>编辑复杂命令、<code>Ctrl+.</code>复制上条命令参数、<code>Ctrl+l</code>清空屏幕，<strong>空格开头</strong>执行命令可避免保存到 history（适合含密码的操作）。</li>
+</ul>
+<h4 id="s39">2. 「文件处理」find/xargs 组合拳，搞定批量操作</h4>
+<p>这是文章的重点实战部分，给出<code>find</code>命令<strong>多场景经典写法</strong>，搭配<code>xargs</code>实现批量查 / 删 / 移 / 备份：</p>
+<ul>
+<li>查指定文件：<code>find . -mtime -1 -name &quot;*.md&quot;</code>（查 1 天内修改的 md 文件）、<code>find . -size +3G</code>（查大于 3G 的文件）；</li>
+<li>批量操作：<code>find ... -exec rm/cp/mv {} \;</code> 或 <code>find ... | xargs -I{} 命令 {}</code>（保留目录结构备份、批量清理日志 / 大文件）；</li>
+<li>其他：<code>&gt; file.txt</code>快速清空 / 创建空文件、<code>du -sh * | sort -hr</code>按大小排序查看目录占用、<code>diff &lt;(ssh 远程cat文件) 本地文件</code>对比远程与本地文件。</li>
+</ul>
+<h4 id="s62">3. 「权限 / 编辑」解决高频痛点，普通用户也能操作 root 文件</h4>
+<ul>
+<li><code>vim</code>中免退出保存 root 文件：<code>:w !sudo tee %</code>（利用 vim 外部命令 + tee 工具，% 是 vim 保存当前文件路径的寄存器）；</li>
+<li>免密 SSH 登录：<code>ssh-copy-id remote-machine</code>（一键将本地公钥写入远程<code>~/.ssh/authorized_keys</code>，替代手动 scp + 追加操作）。</li>
+</ul>
+<h4 id="s77">4. 「网络管理」轻量方案，替代复杂工具</h4>
+<ul>
+<li>快速共享文件：Python 内置 HTTP 服务（python2：<code>python -m SimpleHTTPServer 8080</code>；python3：<code>python3 -m http.server 8080</code>）；</li>
+<li>端口转发 / 反向代理：<code>ssh -N -L2001:remotehost:80 user@somemachine</code>，实现本机端口请求通过跳板机转发到内网服务；</li>
+<li>查端口占用：<code>netstat -tulnp</code>（背下参数：t/TCP、u/UDP、l / 监听、n / 显 IP、p / 显进程 PID）；</li>
+<li>远程操作：<code>ssh -t hostA ssh hostB</code>嵌套登录内网机器、<code>net rpc shutdown</code>远程关闭 Windows 机器、<code>sshfs</code>将远程文件夹挂载为本地磁盘。</li>
+</ul>
+<h4 id="s102">5. 「进程 / 系统监控」自定义配置 + 实时监控，精准掌握系统状态</h4>
+<ul>
+<li><code>top</code>命令高阶用法：按<code>1</code>看核心 CPU、<code>2</code>看 node、<code>V</code>看进程父子森林视图、<code>f</code>添加列、<code>W</code>保存配置；</li>
+<li>进程 / 线程查看：<code>ps -Tfp pid</code>（-T 展开线程、-f 全信息、-p 指定 PID）；</li>
+<li>实时监控：<code>watch -d -n 1 'df; ls -FlAt /path'</code>（-d 高亮变化、-n1 每秒刷新，监控磁盘 + 文件改动）；</li>
+<li>应急处理：<code>reset</code>重置乱码终端（底层输出特殊控制字符，恢复终端显示）；</li>
+<li>资源统计：<code>ps aux | sort -nk +4 | tail</code>查内存占用最高的 10 个进程。</li>
+</ul>
+<h4 id="s132">6. 「临时服务 / 资源利用」巧用系统组件，快速搭建轻量服务</h4>
+<ul>
+<li>内存目录：<code>mount -t tmpfs -o size=1024m tmpfs /mnt/ram</code>，将 1G 内存挂载为目录，提升 Firefox/LinuxQQ 等程序 IO 效率；</li>
+<li>简易邮件服务：<code>python -m smtpd -n -c DebuggingServer localhost:1025</code>，Python 内置 SMTP 服务，用于测试邮件发送；</li>
+<li>定时任务：<code>echo cmd | at midnight</code>（at 实现<strong>一次性定时任务</strong>，区别于 cron 的周期性任务，参数支持 tomorrow/next week 等人性化写法）。</li>
+</ul>
+<h4 id="s152">7. 「文本处理」非贪婪匹配 + 格式化，搞定复杂文本操作</h4>
+<ul>
+<li>非贪婪匹配：vim 用<code>abc.{-}d</code>、grep 用<code>grep -P &quot;agHost.*?,&quot;</code>（-P 启用 Perl 正则），解决默认贪婪匹配的痛点；</li>
+<li>格式化输出：<code>mount | column -t</code>格式化文件系统挂载信息，封装为<code>nicemount</code>别名更易用；</li>
+<li>批量编辑：macOS 下<code>sed -i '' -e '/匹配规则/d' 文件</code>删除指定行，Linux 可直接用<code>sed -i</code>。</li>
+</ul>
+<h4 id="s172">8. 「实用小工具 + 趣味技巧」冷门但超实用，还有趣味玩法</h4>
+<ul>
+<li><code>man</code>手册高阶用法：<code>man 7 ascii</code>查 ASCII 码表，还介绍了 man 各区域码的宝藏资料（如<code>man 2 syscalls</code>内核系统调用、<code>man 7 regex</code>正则表达式、<code>man 5 proc</code>/proc 文件系统）；</li>
+<li>简易计时器：<code>time read</code>，按回车结束，精确到毫秒统计耗时；</li>
+<li>服务器监控：<code>ping -a IP</code>，服务器重启通了后<strong>发声提醒</strong>；</li>
+<li>统计常用命令：<code>history | awk '{a[$2]++}END{for(i in a){print a[i] &quot; &quot; i}}' | sort -rn | head</code>；</li>
+<li>趣味玩法：<code>ffmpeg</code>抓取 Linux 桌面视频、<code>arecord | ssh 远程 aplay</code>实现远程麦克风喊话、<code>telnet towel.blinkenlights.nl</code>看 ASCII 版《星球大战》（IPv6 可看彩色版）。</li>
+</ul>
+<h3 id="s202">文章的核心观点与初衷</h3>
+<ol>
+<li><strong>Shell 的定位</strong>：Shell 虽未被归为 “主流编程语言”（未登 TIOBE 榜单），也不擅长浮点 / 图形运算等细致操作，但它是 Unix/Linux 的 <strong>“超级粘合剂”</strong>—— 能高效粘合系统组件，数秒内完成粗重任务，比 C/Perl/Python 更适合 Linux 日常运维；</li>
+<li><strong>学习现状与初衷</strong>：经典 Shell 教材（如《Advanced Bash-Scripting》）多聚焦进阶脚本，却忽略这类 “雕虫小技”，而国外 Unix 用户常通过交流积累此类实用技巧。作者整理此文，希望改善国内用户的学习现状，让新手也能快速 “偷师” 大牛的高效操作。</li>
+</ol>
+<div class="next"><a href="n-5b3a5d002b1a27.html">← 上一篇<b>1</b></a><a href="n-bc54ceaf724db9.html">下一篇 →<b>传输层的“承诺” (TCP vs UDP)</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">核心内容分场景梳理</a><a href="#s202">文章的核心观点与初衷</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

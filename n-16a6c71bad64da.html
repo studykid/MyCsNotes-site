@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集群分布式模型及选主与脑裂问题 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>集群分布式模型及选主与脑裂问题</h1><button id="save" data-id="n-16a6c71bad64da.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 037 节 ｜ 时长：00:12:24</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了Elasticsearch集群的构建方式，包括分布式架构、集群名称配置、节点角色划分及分片分配机制，并涉及选主与脑裂问题。</p>
+<ul>
+<li>讲解Elasticsearch集群如何构建，包括分布式架构、集群名称配置、节点角色划分以及分片分配机制。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch集群构建</strong>（00:00:00 - 00:12:17）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch集群构建</h3>
+<p>讲解Elasticsearch集群如何构建，包括分布式架构、集群名称配置、节点角色划分以及分片分配机制。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch集群构建</h3>
+<ul>
+<li>ES天生是分布式的架构，支持水平扩容和高可用性。</li>
+<li>集群通过不同的名字区分，可通过配置文件或启动参数设置集群名称。</li>
+<li>每个节点是一个Elasticsearch实例，可运行多个进程，但生产环境建议单实例。</li>
+<li>节点可配置名称，请求可发送到任意节点，由coordinating node路由。</li>
+<li>master节点负责创建索引，其他节点默认为coordinating node。</li>
+<li>建议在生产环境将其他节点设为dedicated coordinating node。</li>
+<li>创建索引时，分片和副本数可配置，副本分片需分配到不同节点以保证数据安全。</li>
+<li>DataNode用于存储数据，默认启动即为DataNode。</li>
+<li>分片分配由master节点决定，副本分片需跨节点分配以防止数据丢失。</li>
+<li>增加数据节点可解决副本分片分配问题。</li>
+<li>master节点负责维护集群状态，需配置多个master eligible节点以避免单点故障。</li>
+<li>脑裂问题可通过设置quorum值避免，7.0版本后无需手动配置。</li>
+<li>生产环境建议配置专用节点以提升性能。</li>
+</ul>
+<h2 id="s110">代码及关键配置</h2>
+<h3 id="s113">Elasticsearch集群构建</h3>
+<pre><code>'Elascape Search'
+</code></pre>
+<h3 id="s117">Elasticsearch集群构建</h3>
+<pre><code>'Cedar group'
+</code></pre>
+<h3 id="s121">Elasticsearch集群构建</h3>
+<pre><code>'CW'
+</code></pre>
+<h3 id="s125">Elasticsearch集群构建</h3>
+<pre><code>'more'
+</code></pre>
+<h3 id="s129">Elasticsearch集群构建（配置）</h3>
+<pre><code>'cluster.name'
+</code></pre>
+<h3 id="s133">Elasticsearch集群构建（配置）</h3>
+<pre><code>'-e class name'
+</code></pre>
+<h3 id="s137">Elasticsearch集群构建（配置）</h3>
+<pre><code>'discovered.zen.minimizeMasterNode'
+</code></pre>
+<h2 id="s141">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elascape Search</li>
+<li>Cedar group</li>
+<li>CW</li>
+<li>more</li>
+</ul>
+</blockquote>
+<h2 id="s238">本节知识点总结</h2>
+<ul>
+<li>ES天生是分布式的架构，支持水平扩容和高可用性。</li>
+<li>集群通过不同的名字区分，可通过配置文件或启动参数设置集群名称。</li>
+<li>每个节点是一个Elasticsearch实例，可运行多个进程，但生产环境建议单实例。</li>
+<li>节点可配置名称，请求可发送到任意节点，由coordinating node路由。</li>
+<li>master节点负责创建索引，其他节点默认为coordinating node。</li>
+<li>建议在生产环境将其他节点设为dedicated coordinating node。</li>
+</ul>
+<h2 id="s273">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 037 节（lesson_037）</li>
+<li>视频时间：00:00:00 - 00:12:24</li>
+</ul>
+<div class="next"><a href="n-872f7297b4b1e2.html">← 上一篇<b>配置跨集群搜索</b></a><a href="n-87a26dfa79b06e.html">下一篇 →<b>分片与集群的故障转移</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch集群构建</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch集群构建</a><a href="#s110">代码及关键配置</a><a href="#s113">Elasticsearch集群构建</a><a href="#s117">Elasticsearch集群构建</a><a href="#s121">Elasticsearch集群构建</a><a href="#s125">Elasticsearch集群构建</a><a href="#s129">Elasticsearch集群构建（配置）</a><a href="#s133">Elasticsearch集群构建（配置）</a><a href="#s137">Elasticsearch集群构建（配置）</a><a href="#s141">技术细节和注意事项</a><a href="#s238">本节知识点总结</a><a href="#s273">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

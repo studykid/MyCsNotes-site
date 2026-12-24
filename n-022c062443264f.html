@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二进制 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　基础　·　约 4 分钟</p><h1>二进制</h1><button id="save" data-id="n-022c062443264f.html">☆ 收藏</button><h2 id="s0">一、二进制计数法的定义</h2>
+<ol>
+<li><strong>计数法发展</strong>：人类计数从原始石子、罗马数字，发展到阿拉伯数字的进位制，十进制因贴合日常成为通用计数法，以 10 为基数，数位为 10ⁿ形式。</li>
+<li><strong>二进制核心</strong>：类比十进制，以 2 为基数，数位为 2ⁿ形式，可通过位权展开将二进制转换为十进制，也可推导八进制、十六进制等计数法。</li>
+<li><strong>Java 代码实现进制转换</strong>：借助<code>BigInteger</code>类实现十进制与二进制的互相转换，验证了二进制 110101 对应十进制 53 的换算结果。</li>
+</ol>
+<h2 id="s20">二、计算机使用二进制的原因</h2>
+<ol>
+<li><strong>硬件适配性</strong>：计算机逻辑电路仅有接通、断开两种状态，可直接对应二进制的 1 和 0，十进制需设计 10 种状态的电路，实现复杂且易出错。</li>
+<li><strong>抗干扰能力强</strong>：每位数据只有 0 和 1 两种状态，系统受干扰时仍能可靠分辨，数据表达的可靠性更高。</li>
+<li><strong>适配逻辑运算</strong>：二进制的 0 和 1 与逻辑运算的 “假” 和 “真” 一一对应，可通过 0 和 1 的运算实现逻辑 “或”“与”“非” 操作。</li>
+</ol>
+<h2 id="s40">三、二进制的位操作（位运算）</h2>
+<p>位操作是直接对内存中二进制位的操作，包含移位操作和逻辑操作，均结合 Java 代码实现并验证结果，不同语言的实现规则略有差异。</p>
+<h3 id="s46">（一）移位操作</h3>
+<ol>
+<li>
+<p><strong>左移位</strong>：符号为<code>&lt;&lt;</code>，末尾补 0，无逻辑 / 算术之分，<strong>左移 n 位等价于数字乘以 2ⁿ</strong>（无溢出时），如 53 左移 1 位为 106、左移 3 位为 424。</p>
+</li>
+<li>
+<p><strong>右移位</strong>：分两种类型，核心差异在符号位处理，Java 中逻辑右移为<code>&gt;&gt;&gt;</code>、算术右移为<code>&gt;&gt;</code>，<strong>右移 n 位等价于数字除以 2ⁿ取整数商</strong>（无溢出时），如 53 右移 1 位为 26、右移 3 位为 6。</p>
+<ul>
+<li>逻辑右移：无论正负，左边统一补 0；</li>
+<li>算术右移：保持符号位不变，符号位外的位右移并补符号位数字；</li>
+<li>其他语言：C/C++ 中<code>&gt;&gt;</code>兼具两种功能，根据运算数类型判断（<code>unsigned</code>为逻辑右移，<code>signed</code>为算术右移）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="s78">（二）逻辑操作</h3>
+<p>以十进制 53（110101）和 35（100011）为例，按位操作规则及结果如下，Java 中分别用<code>|</code>（或）、<code>&amp;</code>（与）、<code>^</code>（异或）表示：</p>
+<ol>
+<li><strong>按位或</strong>：只要有一位为 1，结果为 1，53|35=55（110111）；</li>
+<li><strong>按位与</strong>：所有位均为 1，结果才为 1，53&amp;35=33（100001）；</li>
+<li><strong>按位异或</strong>：位值不同为 1，相同为 0，<strong>一个数与自身异或结果为 0</strong>，这是判断两个变量是否相等的充要条件，如 53^53=0。</li>
+</ol>
+<h2 id="s101">四、学习二进制的意义</h2>
+<ol>
+<li>高级语言虽已实现人类逻辑到机器语言（0 和 1）的转换，无需开发者直接操作二进制，但二进制是现代计算机体系的基石，其基础概念和操作是程序员的必备知识。</li>
+<li>二进制贯穿计算机核心概念和思想，如逻辑判断的真假值、二分法、二叉树等，理解二进制能更轻松掌握数据结构和算法。</li>
+</ol>
+<h2 id="s116">五、思考题与留言区要点</h2>
+<ol>
+<li><strong>思考题</strong>：不使用 Java<code>BigInteger</code>类实现十进制转二进制，提示可通过移位和按位逻辑操作实现。</li>
+<li><strong>留言区精华</strong>：
+<ul>
+<li>提供了多种手写实现十进制转二进制的方法，如余数短除法、降二次幂减法、位运算法；</li>
+<li>补充负整数转二进制的方法：取对应正整数的二进制，按位取反后加 1（补码规则）；</li>
+<li>解答了位运算的使用场景，如 Elasticsearch 的 filter 查询中 bitset 运用位运算，效率高于倒排索引；</li>
+<li>明确 Python 无原生逻辑右移运算符，需手动实现。</li>
+</ul>
+</li>
+</ol>
+<div class="next"><a href="n-9885fa64a355de.html">← 上一篇<b>CPU</b></a><a href="n-4b8bcc9a50b20b.html">下一篇 →<b>迭代</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、二进制计数法的定义</a><a href="#s20">二、计算机使用二进制的原因</a><a href="#s40">三、二进制的位操作（位运算）</a><a href="#s46">（一）移位操作</a><a href="#s78">（二）逻辑操作</a><a href="#s101">四、学习二进制的意义</a><a href="#s116">五、思考题与留言区要点</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

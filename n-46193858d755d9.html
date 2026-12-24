@@ -1,0 +1,390 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>异常的优雅处理方式 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 20 分钟</p><h1>异常的优雅处理方式</h1><button id="save" data-id="n-46193858d755d9.html">☆ 收藏</button><p>异常处理是 Java 业务开发的 “排障基石”，核心目标是<strong>让异常可追溯、问题可定位、系统更稳健</strong>。本文结合课程中的真实案例与底层原理，详细拆解异常处理的常见坑、修复方案及最佳实践，覆盖分层处理、finally 用法、静态异常、线程池异常四大核心场景。</p>
+<h2 id="s3">一、异常处理的 4 大典型错误（含原理 + 案例 + 修复）</h2>
+<h3 id="s6">1. 框架层 “一刀切” 统一异常处理</h3>
+<h4 id="s9">错误本质</h4>
+<p>忽视 Controller/Service/Repository 三层架构的职责差异，用 AOP 全局捕获所有异常并简单处理（如仅返回 “系统繁忙”），违背 “分层处理” 原则。</p>
+<h4 id="s15">典型场景与危害</h4>
+<ul>
+<li><strong>Repository 层</strong>：数据库连接失败、查询超时等异常被捕获后，业务层无法感知，导致数据一致性问题（如库存扣减后查询失败未回滚）；</li>
+<li><strong>Service 层</strong>：业务异常（如商品缺货）被全局拦截，无法触发分支流程（如切换备用商品），且事务无法自动回滚；</li>
+<li><strong>Controller 层</strong>：无法针对不同 API 返回定制化异常信息（如参数校验失败 vs 系统崩溃）。</li>
+</ul>
+<h4 id="s35">正确实现：框架只做 “兜底处理”</h4>
+<p>用<code>@RestControllerAdvice + @ExceptionHandler</code>区分异常类型，保留上下文信息，示例代码如下：</p>
+<p>java</p>
+<pre><code>@RestControllerAdvice
+@Slf4j
+public class RestControllerExceptionHandler {
+    private static final int SYS_ERROR_CODE = 2000;
+    private static final String SYS_ERROR_MSG = &quot;服务器忙，请稍后再试&quot;;
+
+    @ExceptionHandler
+    public APIResponse handle(HttpServletRequest req, HandlerMethod method, Exception ex) {
+        if (ex instanceof BusinessException) {
+            // 业务异常：Warn级别日志，保留错误码和自定义消息
+            BusinessException bizEx = (BusinessException) ex;
+            log.warn(&quot;访问{}-&gt;{}出现业务异常！参数：{}&quot;, 
+                     req.getRequestURI(), method.toString(), 
+                     JSON.toJSONString(req.getParameterMap()), ex);
+            return new APIResponse(false, null, bizEx.getCode(), bizEx.getMessage());
+        } else {
+            // 系统异常：Error级别日志，脱敏后记录上下文（用户ID、请求体）
+            log.error(&quot;访问{}-&gt;{}出现系统异常！用户ID：{}，请求体：{}&quot;, 
+                      req.getRequestURI(), method.toString(), 
+                      getCurrentUserId(), desensitize(req.getInputStream()), ex);
+            return new APIResponse(false, null, SYS_ERROR_CODE, SYS_ERROR_MSG);
+        }
+    }
+}
+</code></pre>
+<h4 id="s45">核心原则</h4>
+<ul>
+<li>下层异常由下层优先处理（如 Repository 层可降级返回默认值），处理不了再向上抛出；</li>
+<li>兜底处理需记录<strong>关键上下文</strong>（URL、参数、用户 ID、栈信息），便于排查。</li>
+</ul>
+<h3 id="s60">2. 直接 “生吞” 异常</h3>
+<h4 id="s63">错误表现</h4>
+<p>捕获异常后不记录日志、不抛出，仅用空 catch 块处理：</p>
+<p>java</p>
+<pre><code>// 错误示例
+try {
+    fileUtils.readFile(&quot;config.json&quot;); // 可能抛IOException
+} catch (IOException e) {
+    // 无任何操作，异常被生吞
+}
+</code></pre>
+<h4 id="s73">危害</h4>
+<p>异常导致的问题（如配置文件缺失）无任何痕迹，排查时完全无法定位根因，比不捕获异常更危险。</p>
+<h4 id="s79">修复方案</h4>
+<p>无论异常大小，至少记录日志，或根据场景选择 “转换异常”“重试”“恢复默认值”：</p>
+<p>java</p>
+<pre><code>// 正确示例：记录日志+转换异常
+try {
+    fileUtils.readFile(&quot;config.json&quot;);
+} catch (IOException e) {
+    log.error(&quot;读取配置文件失败，路径：config.json&quot;, e); // 完整栈信息
+    throw new BusinessException(&quot;配置加载失败&quot;, 3001, e); // 携带原始异常
+}
+</code></pre>
+<h3 id="s89">3. 丢弃异常原始信息</h3>
+<h4 id="s92">两种常见错误形式</h4>
+<ul>
+<li>
+<p>错误 1：抛新异常时不携带原始 cause</p>
+<p>java</p>
+<pre><code>try {
+    readFile();
+} catch (IOException e) {
+    throw new RuntimeException(&quot;系统繁忙&quot;); // 丢失IOException栈信息
+}
+</code></pre>
+</li>
+<li>
+<p>错误 2：仅打印<code>e.getMessage()</code>，不打印完整栈</p>
+<p>java</p>
+<pre><code>catch (IOException e) {
+    log.error(&quot;文件读取错误：{}&quot;, e.getMessage()); // 仅显示“config.json不存在”，无调用链
+}
+</code></pre>
+</li>
+</ul>
+<h4 id="s115">危害</h4>
+<p>仅知道 “有异常”，但不知道 “异常在哪发生、如何传播”，排查时无法追溯调用路径。</p>
+<h4 id="s121">正确做法</h4>
+<ul>
+<li>
+<p>日志必须打印完整异常对象（<code>log.error(&quot;消息&quot;, e)</code>），而非仅打印消息；</p>
+</li>
+<li>
+<p>转换异常时，通过构造函数携带原始异常作为 cause：</p>
+<p>java</p>
+<pre><code>catch (IOException e) {
+    log.error(&quot;读取配置文件失败&quot;, e); // 完整栈信息
+    throw new RuntimeException(&quot;系统繁忙&quot;, e); // 保留原始异常
+}
+</code></pre>
+</li>
+</ul>
+<h3 id="s140">4. 抛出无消息异常</h3>
+<h4 id="s143">错误示例</h4>
+<p>java</p>
+<pre><code>if (user == null) {
+    throw new RuntimeException(); // 无任何message
+}
+</code></pre>
+<h4 id="s150">危害</h4>
+<p>异常被兜底处理器捕获后，日志显示<code>java.lang.RuntimeException: null</code>，易被误判为空指针异常，增加排查干扰。</p>
+<h4 id="s156">修复方案</h4>
+<p>异常消息需明确描述 “异常场景 + 关键信息”：</p>
+<p>java</p>
+<pre><code>throw new RuntimeException(&quot;查询用户失败，用户ID：&quot; + userId);
+</code></pre>
+<h2 id="s166">二、finally 代码块的隐藏陷阱与解决方案</h2>
+<h3 id="s169">核心风险：异常覆盖</h3>
+<p>当 try 块抛出异常后，finally 块若再抛异常，会覆盖主异常，导致关键信息丢失。</p>
+<h4 id="s175">错误示例</h4>
+<p>java</p>
+<pre><code>@GetMapping(&quot;wrong&quot;)
+public void wrong() {
+    try {
+        log.info(&quot;执行核心逻辑&quot;);
+        throw new RuntimeException(&quot;try异常：数据库连接超时&quot;); // 主异常
+    } finally {
+        log.info(&quot;释放资源&quot;);
+        throw new RuntimeException(&quot;finally异常：连接池关闭失败&quot;); // 覆盖主异常
+    }
+}
+</code></pre>
+<h4 id="s182">日志结果</h4>
+<p>仅能看到<code>finally异常：连接池关闭失败</code>，主异常的 “数据库连接超时” 信息完全丢失。</p>
+<h3 id="s188">三种修复方案</h3>
+<h4 id="s191">方案 1：finally 内部自行捕获异常</h4>
+<p>最简洁的方式，适用于资源释放等非关键异常：</p>
+<p>java</p>
+<pre><code>finally {
+    log.info(&quot;释放资源&quot;);
+    try {
+        closeConnection();
+    } catch (Exception ex) {
+        log.error(&quot;连接池关闭失败&quot;, ex); // 单独记录，不影响主异常
+    }
+}
+</code></pre>
+<h4 id="s201">方案 2：用<code>addSuppressed</code>附加异常</h4>
+<p>保留主异常的同时，记录 finally 异常，适用于两个异常都需关注的场景：</p>
+<p>java</p>
+<pre><code>@GetMapping(&quot;right&quot;)
+public void right() throws Exception {
+    Exception mainEx = null;
+    try {
+        throw new RuntimeException(&quot;try异常：数据库连接超时&quot;);
+    } catch (Exception ex) {
+        mainEx = ex;
+    } finally {
+        try {
+            throw new RuntimeException(&quot;finally异常：连接池关闭失败&quot;);
+        } catch (Exception ex) {
+            if (mainEx != null) {
+                mainEx.addSuppressed(ex); // 附加finally异常
+            } else {
+                mainEx = ex;
+            }
+        }
+    }
+    throw mainEx;
+}
+</code></pre>
+<h4 id="s211">日志结果</h4>
+<p>主异常和附加异常都会显示：</p>
+<p>plaintext</p>
+<pre><code>java.lang.RuntimeException: try异常：数据库连接超时
+    at ...
+Suppressed: java.lang.RuntimeException: finally异常：连接池关闭失败
+    at ...
+</code></pre>
+<h4 id="s221">方案 3：优先使用<code>try-with-resources</code></h4>
+<p>对于实现<code>AutoCloseable</code>接口的资源（如<code>InputStream</code>、<code>Connection</code>），自动处理资源释放，且保留双异常信息：</p>
+<p>java</p>
+<pre><code>// 正确示例：try-with-resources自动保留异常
+try (TestResource resource = new TestResource()) {
+    resource.read(); // 抛read异常
+} catch (Exception e) {
+    log.error(&quot;操作资源失败&quot;, e); // 同时包含read和close异常
+}
+</code></pre>
+<h4 id="s231">原理</h4>
+<p><code>try-with-resources</code>会自动调用<code>addSuppressed</code>，将 close 异常附加到主异常中，无需手动处理。</p>
+<h2 id="s237">三、静态异常的 “栈错乱” 陷阱</h2>
+<h3 id="s240">错误场景：异常定义为静态变量</h3>
+<p>为了 “统一管理异常”，将业务异常定义为静态常量：</p>
+<p>java</p>
+<pre><code>// 错误：静态异常实例
+public class Exceptions {
+    public static final BusinessException ORDER_EXISTS = new BusinessException(&quot;订单已存在&quot;, 3001);
+}
+
+// 业务方法中抛出
+private void createOrder() {
+    if (orderDao.exists(orderId)) {
+        throw Exceptions.ORDER_EXISTS; // 复用静态异常
+    }
+}
+
+private void cancelOrder() {
+    if (orderDao.exists(orderId)) {
+        throw Exceptions.ORDER_EXISTS; // 同一静态实例
+    }
+}
+</code></pre>
+<h4 id="s250">问题本质</h4>
+<p>异常的<strong>栈轨迹（stack trace）在创建时（new）就已固化</strong>，而非抛出时动态生成。当多个方法抛出同一静态异常时，栈信息会显示 “第一个抛出该异常的方法”，导致错乱。</p>
+<h4 id="s256">日志异常</h4>
+<p>调用<code>cancelOrder()</code>抛出异常时，日志栈显示的是<code>createOrder()</code>的调用路径，完全误导排查。</p>
+<h3 id="s262">正确做法：静态方法创建新实例</h3>
+<p>每次抛出异常时都<code>new</code>一个新对象，保证栈轨迹实时生成：</p>
+<p>java</p>
+<pre><code>// 正确：静态方法返回新异常
+public class Exceptions {
+    public static BusinessException orderExists() {
+        return new BusinessException(&quot;订单已存在&quot;, 3001); // 每次new新实例
+    }
+}
+
+// 业务方法中调用
+throw Exceptions.orderExists();
+</code></pre>
+<h2 id="s272">四、线程池任务异常的特殊处理</h2>
+<p>线程池中的异步任务异常处理与普通同步代码不同，核心差异在于 “异常是否会被线程池捕获”。</p>
+<h3 id="s278">1. <code>execute</code>方法提交任务</h3>
+<h4 id="s281">异常表现</h4>
+<p>任务抛出的未捕获异常会导致<strong>线程池中的工作线程退出</strong>，线程池需重新创建线程，造成性能损耗；异常仅打印到控制台（<code>System.err</code>），未纳入应用日志体系。</p>
+<h4 id="s287">示例代码</h4>
+<p>java</p>
+<pre><code>ExecutorService threadPool = Executors.newFixedThreadPool(1);
+// 提交任务，第5个任务抛异常
+IntStream.rangeClosed(1, 10).forEach(i -&gt; threadPool.execute(() -&gt; {
+    if (i == 5) throw new RuntimeException(&quot;任务5执行失败&quot;);
+    log.info(&quot;任务{}完成&quot;, i);
+}));
+</code></pre>
+<h4 id="s294">日志结果</h4>
+<ul>
+<li>任务 1-4 执行完成（线程名：pool-1-thread-1）；</li>
+<li>任务 5 抛异常，线程退出；</li>
+<li>任务 6-10 在新线程（pool-1-thread-2）中执行；</li>
+<li>异常仅打印到控制台，未记录到应用日志。</li>
+</ul>
+<h4 id="s319">修复方案</h4>
+<ul>
+<li>第一步：任务内部捕获异常（优先）；</li>
+<li>第二步：自定义<code>UncaughtExceptionHandler</code>兜底。</li>
+</ul>
+<p>java</p>
+<pre><code>// 自定义线程工厂，设置未捕获异常处理器
+ThreadFactory threadFactory = new ThreadFactoryBuilder()
+        .setNameFormat(&quot;biz-thread-%d&quot;)
+        .setUncaughtExceptionHandler((thread, throwable) -&gt; 
+            log.error(&quot;线程{}执行任务异常&quot;, thread.getName(), throwable))
+        .build();
+
+// 创建线程池
+ExecutorService threadPool = new ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS,
+        new LinkedBlockingQueue
+
+// 任务内部捕获异常
+threadPool.execute(() -&gt; {
+    try {
+        if (i == 5) throw new RuntimeException(&quot;任务5执行失败&quot;);
+        log.info(&quot;任务{}完成&quot;, i);
+    } catch (Exception e) {
+        log.error(&quot;任务{}执行异常&quot;, i, e);
+    }
+});
+</code></pre>
+<h3 id="s338">2. <code>submit</code>方法提交任务</h3>
+<h4 id="s341">异常表现</h4>
+<p>任务抛出的异常会被<strong>生吞</strong>到<code>Future</code>对象中，不调用<code>Future.get()</code>则完全无法感知异常。</p>
+<h4 id="s347">示例代码</h4>
+<p>java</p>
+<pre><code>List&lt;Future futures = new ArrayList
+IntStream.rangeClosed(1, 10).forEach(i -&gt; {
+    Future = threadPool.submit(() -&gt; {
+        if (i == 5) throw new RuntimeException(&quot;任务5执行失败&quot;);
+        log.info(&quot;任务{}完成&quot;, i);
+        return null;
+    });
+    futures.add(future);
+});
+
+// 未调用future.get()，异常被生吞
+threadPool.shutdown();
+</code></pre>
+<h4 id="s354">原理</h4>
+<p><code>submit</code>提交的任务会被封装为<code>FutureTask</code>，异常会被存储到<code>outcome</code>字段中，仅当调用<code>get()</code>时才会以<code>ExecutionException</code>抛出。</p>
+<h4 id="s360">修复方案</h4>
+<p>必须遍历<code>Future</code>列表，调用<code>get()</code>捕获异常：</p>
+<p>java</p>
+<pre><code>for (Futureoid&gt; future : futures) {
+    try {
+        future.get(); // 触发ExecutionException
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt(); // 恢复中断状态
+    } catch (ExecutionException e) {
+        log.error(&quot;任务执行异常&quot;, e.getCause()); // 获取原始异常
+    }
+}
+</code></pre>
+<h2 id="s370">五、异常处理最佳实践（全场景覆盖）</h2>
+<h3 id="s373">1. 分层处理原则</h3>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>职责</th>
+<th>异常处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository 层</td>
+<td>数据访问（DB、缓存、文件）</td>
+<td>可降级（返回默认值）、转换为数据层异常，不吞异常</td>
+</tr>
+<tr>
+<td>Service 层</td>
+<td>核心业务逻辑、事务管理</td>
+<td>业务异常直接抛出（触发分支流程）、系统异常不捕获（保证事务回滚）</td>
+</tr>
+<tr>
+<td>Controller 层</td>
+<td>参数校验、请求适配、响应封装</td>
+<td>统一接收下层异常，转换为 API 友好响应（错误码 + 消息）</td>
+</tr>
+<tr>
+<td>框架层</td>
+<td>全局兜底</td>
+<td>捕获未处理异常，脱敏记录上下文，返回通用提示</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s440">2. 异常定义规范</h3>
+<ul>
+<li>自定义异常需包含<strong>错误码 + 消息</strong>，便于前端适配；</li>
+<li>优先复用 JDK 标准异常（如<code>IllegalArgumentException</code>参数错误、<code>IllegalStateException</code>状态错误），减少自定义异常数量；</li>
+<li>异常消息需包含 “场景 + 关键信息”（如 “查询用户失败，用户 ID：123”）。</li>
+</ul>
+<h3 id="s460">3. 日志记录规范</h3>
+<ul>
+<li>必须打印<strong>完整异常栈</strong>（<code>log.error(&quot;消息&quot;, e)</code>），而非仅打印<code>e.getMessage()</code>；</li>
+<li>系统异常需记录<strong>上下文信息</strong>（URL、参数、用户 ID、请求体），脱敏敏感数据（手机号、密码）；</li>
+<li>业务异常用<code>Warn</code>级别，系统异常用<code>Error</code>级别。</li>
+</ul>
+<h3 id="s480">4. 特殊场景处理</h3>
+<ul>
+<li><strong>资源操作</strong>：优先用<code>try-with-resources</code>，避免手动关闭资源导致的异常覆盖；</li>
+<li><strong>异步任务</strong>：线程池任务必须 “内部捕获 + 外部兜底”，<code>submit</code>提交需调用<code>Future.get()</code>；</li>
+<li><strong>重试场景</strong>：仅对 “transient 异常”（如网络超时）重试，避免死循环。</li>
+</ul>
+<p>这份总结补充了原文中的代码案例、底层原理和场景化处理方案，更适合实际开发参考。如果需要进一步优化，可以告诉我你的使用场景（如面试备考、团队培训、项目规范制定），我可以针对性调整侧重点（比如增加面试高频考点标注、团队规范 checklist 等）。</p>
+<h2 id="s503">错误处理最佳实践（核心 18 条）</h2>
+<ol>
+<li><strong>统一错误字典</strong>：集中定义、分类错误（如 HTTP 4XX/5XX）。</li>
+<li><strong>错误定义可扩展</strong>：用继承 / 接口实现错误复用。</li>
+<li><strong>定义错误严重等级</strong>：Fatal/Error/Warning/Info/Debug。</li>
+<li><strong>日志用错误码</strong>：替代纯文本，便于自动化监控。</li>
+<li><strong>忽略错误必打日志</strong>，避免维护盲区。</li>
+<li><strong>重复错误合并打印</strong>：防止日志泛滥。</li>
+<li><strong>错误逻辑不处理业务</strong>：业务用<code>if-else</code>，异常处理非预期问题。</li>
+<li><strong>同类错误处理模式统一</strong>，不混用方案。</li>
+<li><strong>就近处理错误</strong>，简化调用方逻辑。</li>
+<li><strong>向上返回原始错误</strong>，不随意封装新错误。</li>
+<li><strong>错误处理必清理资源</strong>：用 RAII/<code>finally</code>/<code>defer</code>。</li>
+<li><strong>不推荐循环内<code>try-catch</code></strong>，放循环外统一处理。</li>
+<li><strong><code>try</code>块只做单一任务</strong>，不堆砌大量代码。</li>
+<li><strong>错误配文档与示例</strong>：REST 接口可用 Swagger。</li>
+<li><strong>异步优先用 Promise</strong>，告别回调地狱。</li>
+<li><strong>分布式系统用 APM 工具</strong>：如 Zipkin 做链路追踪定位错误。</li>
+</ol>
+<div class="next"><a href="n-c14d5a4c6651c4.html">← 上一篇<b>异常</b></a><a href="n-7f4cee4508c627.html">下一篇 →<b>泛型</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">一、异常处理的 4 大典型错误（含原理 + 案例 + 修复）</a><a href="#s6">1. 框架层 “一刀切” 统一异常处理</a><a href="#s60">2. 直接 “生吞” 异常</a><a href="#s89">3. 丢弃异常原始信息</a><a href="#s140">4. 抛出无消息异常</a><a href="#s166">二、finally 代码块的隐藏陷阱与解决方案</a><a href="#s169">核心风险：异常覆盖</a><a href="#s188">三种修复方案</a><a href="#s237">三、静态异常的 “栈错乱” 陷阱</a><a href="#s240">错误场景：异常定义为静态变量</a><a href="#s262">正确做法：静态方法创建新实例</a><a href="#s272">四、线程池任务异常的特殊处理</a><a href="#s278">1. `execute`方法提交任务</a><a href="#s338">2. `submit`方法提交任务</a><a href="#s370">五、异常处理最佳实践（全场景覆盖）</a><a href="#s373">1. 分层处理原则</a><a href="#s440">2. 异常定义规范</a><a href="#s460">3. 日志记录规范</a><a href="#s480">4. 特殊场景处理</a><a href="#s503">错误处理最佳实践（核心 18 条）</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

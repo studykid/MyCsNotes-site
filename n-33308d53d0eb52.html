@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>常见的集群部署方式 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>常见的集群部署方式</h1><button id="save" data-id="n-33308d53d0eb52.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 059 节 ｜ 时长：00:05:43</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍Elasticsearch的常见部署方式，包括节点角色配置和不同环境下的部署建议。</p>
+<ul>
+<li>介绍Elasticsearch的常见部署方式，包括节点角色配置和不同环境下的部署建议。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch部署方式</strong>（00:00:00 - 00:06:06）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch部署方式</h3>
+<p>介绍Elasticsearch的常见部署方式，包括节点角色配置和不同环境下的部署建议。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch部署方式</h3>
+<ul>
+<li>ES节点可以承担不同角色，开发环境可让节点担任多种角色，生产环境建议单一角色部署。</li>
+<li>根据数据量、写入和查询吞吐量选择合适的部署方式。</li>
+<li>节点角色配置通过三个参数实现Dedicated的Master、Data、Ingest和CordinatedNode。</li>
+<li>CordinatedNode通过将三个参数设置为Force实现。</li>
+<li>配置单一角色节点的好处包括使用不同配置的机器，如Master节点使用低配置机器，Data节点使用高配置CPU和SSD。</li>
+<li>生产环境中常配置Dedicated的Coordinated Node，降低Master和Data节点负担。</li>
+<li>Master节点负责集群状态管理，建议生产环境配置三台Master节点以保证高可用性。</li>
+<li>Master节点和Coordinated Node或Data节点混合部署可能导致OOM影响整个集群。</li>
+<li>集群水平扩展可通过增加数据节点实现，复杂聚合查询可通过增加Coordinated Node提升QPS。</li>
+<li>部署Load Balancer在前端，使应用只需与Load Balancer交互。</li>
+<li>Ingest Node用于数据预处理，可通过增加节点提升写入能力。</li>
+<li>Kibana建议部署在Coordinated Node上，并通过Load Balancer实现高可用。</li>
+<li>高可靠性应用可将ES部署在不同数据中心，使用数据多写或Crossed Data Center Replication保证数据一致性。</li>
+<li>建议生产环境配置Dedicated节点以提高可用性和可靠性。</li>
+</ul>
+<h2 id="s115">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s121">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<h2 id="s131">本节知识点总结</h2>
+<ul>
+<li>ES节点可以承担不同角色，开发环境可让节点担任多种角色，生产环境建议单一角色部署。</li>
+<li>根据数据量、写入和查询吞吐量选择合适的部署方式。</li>
+<li>节点角色配置通过三个参数实现Dedicated的Master、Data、Ingest和CoordinatedNode。</li>
+<li>CordinatedNode通过将三个参数设置为Force实现。</li>
+<li>配置单一角色节点的好处包括使用不同配置的机器，如Master节点使用低配置机器，Data节点使用高配置CPU和SSD。</li>
+<li>生产环境中常配置Dedicated的Coordinated Node，降低Master和Data节点负担。</li>
+</ul>
+<h2 id="s166">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 059 节（lesson_059）</li>
+<li>视频时间：00:00:00 - 00:05:43</li>
+</ul>
+<div class="next"><a href="n-2a1b16c9810d51.html">← 上一篇<b>集群与外部间的安全通信</b></a><a href="n-b0ffd04c68e725.html">下一篇 →<b>Hot&amp;Warm架构与ShardFiltering</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch部署方式</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch部署方式</a><a href="#s115">代码及关键配置</a><a href="#s121">技术细节和注意事项</a><a href="#s131">本节知识点总结</a><a href="#s166">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

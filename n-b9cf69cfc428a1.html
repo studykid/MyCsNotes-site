@@ -1,0 +1,301 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>上下文 作用域 闭包 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　JavaScript　·　约 8 分钟</p><h1>上下文 作用域 闭包</h1><button id="save" data-id="n-b9cf69cfc428a1.html">☆ 收藏</button><p>JS 引擎运行代码时有两个核心结构：</p>
+<p>调用栈 (Call Stack)<br>
++<br>
+词法环境 (Lexical Environment)</p>
+<p>结构图：</p>
+<p>Call Stack<br>
+│<br>
+├─ Global Execution Context<br>
+│<br>
+├─ Function Execution Context<br>
+│<br>
+└─ Function Execution Context</p>
+<p>每个 <strong>Execution Context（执行上下文）</strong> 里都有：</p>
+<p>Execution Context<br>
+│<br>
+├─ Variable Environment<br>
+├─ Lexical Environment<br>
+└─ this</p>
+<p>最关键的是：</p>
+<p>Lexical Environment</p>
+<p>因为 <strong>作用域 + 闭包 都在这里产生。</strong></p>
+<hr>
+<h1 id="s28">二、什么是执行上下文（Execution Context）</h1>
+<p>JS 每运行一段代码都会创建一个 <strong>执行上下文</strong>。</p>
+<p>三种：</p>
+<p>1️⃣ <strong>Global Execution Context</strong></p>
+<p>程序启动就创建。</p>
+<p>let a = 10;</p>
+<hr>
+<p>2️⃣ <strong>Function Execution Context</strong></p>
+<p>函数调用时创建。</p>
+<p>function f(){<br>
+}<br>
+f();</p>
+<hr>
+<p>3️⃣ <strong>Eval Execution Context</strong>（基本不用）</p>
+<hr>
+<p>执行流程：</p>
+<p>Global Context<br>
+↓<br>
+Function Context<br>
+↓<br>
+Function Context</p>
+<p>放在：</p>
+<p>Call Stack</p>
+<p>例如：</p>
+<p>function a() {<br>
+b();<br>
+}</p>
+<p>function b() {<br>
+c();<br>
+}</p>
+<p>function c() {<br>
+console.log(&quot;hello&quot;);<br>
+}</p>
+<p>a();</p>
+<p>调用栈：</p>
+<p>Global<br>
+↓<br>
+a()<br>
+↓<br>
+b()<br>
+↓<br>
+c()</p>
+<p>执行完：</p>
+<p>c() pop<br>
+b() pop<br>
+a() pop</p>
+<hr>
+<h1 id="s101">三、执行上下文内部结构</h1>
+<p>每个 Execution Context 有：</p>
+<p>Execution Context<br>
+│<br>
+├─ Lexical Environment<br>
+├─ Variable Environment<br>
+└─ this</p>
+<p>重点看：</p>
+<p>Lexical Environment</p>
+<p>它结构是：</p>
+<p>Lexical Environment<br>
+│<br>
+├─ Environment Record<br>
+└─ Outer Environment Reference</p>
+<p>翻译成人话：</p>
+<p>当前作用域变量表<br>
++<br>
+指向外部作用域的指针</p>
+<hr>
+<h1 id="s129">四、作用域链的真实结构</h1>
+<p>看代码：</p>
+<p>let a = 1;</p>
+<p>function f() {<br>
+let b = 2;</p>
+<pre><code>function g() {  
+    let c = 3;  
+    console.log(a, b, c);  
+}  
+
+g();  
+</code></pre>
+<p>}</p>
+<p>f();</p>
+<p>运行结构：</p>
+<p>Global Lexical Environment<br>
+a = 1<br>
+↑<br>
+│<br>
+f Lexical Environment<br>
+b = 2<br>
+↑<br>
+│<br>
+g Lexical Environment<br>
+c = 3</p>
+<p>查找变量：</p>
+<p>g 找 a<br>
+↓<br>
+g 没有<br>
+↓<br>
+去 f<br>
+↓<br>
+没有<br>
+↓<br>
+去 global<br>
+↓<br>
+找到</p>
+<p>这就是：</p>
+<p>Scope Chain</p>
+<p>关键：</p>
+<p>Outer Environment Reference</p>
+<p>这个指针连接起所有作用域。</p>
+<hr>
+<h1 id="s176">五、词法作用域（JS 的核心）</h1>
+<p>JS 是 <strong>Lexical Scope</strong>。</p>
+<p>意思是：</p>
+<p>作用域在函数定义时确定<br>
+不是调用时</p>
+<p>例子：</p>
+<p>let a = 1;</p>
+<p>function f() {<br>
+console.log(a);<br>
+}</p>
+<p>function g() {<br>
+let a = 2;<br>
+f();<br>
+}</p>
+<p>g();</p>
+<p>很多人以为输出：</p>
+<p>2</p>
+<p>其实：</p>
+<p>1</p>
+<p>因为：</p>
+<p>f 的 outer 指向 global</p>
+<p>结构：</p>
+<p>Global<br>
+a=1<br>
+↑<br>
+│<br>
+f</p>
+<p>调用 <code>g()</code> 不会改变 <code>f</code> 的作用域。</p>
+<hr>
+<h1 id="s231">六、闭包到底是什么（真正定义）</h1>
+<p>官方定义：</p>
+<blockquote>
+<p><strong>闭包 = 函数 + 其创建时的词法环境</strong></p>
+</blockquote>
+<p>代码：</p>
+<p>function f() {<br>
+let a = 10;</p>
+<pre><code>return function () {  
+    console.log(a);  
+};  
+</code></pre>
+<p>}</p>
+<p>let g = f();<br>
+g();</p>
+<p>运行结构：</p>
+<p>调用 <code>f()</code>：</p>
+<p>f Context<br>
+a = 10</p>
+<p>返回函数：</p>
+<p>function() {<br>
+console.log(a)<br>
+}</p>
+<p>关键问题：</p>
+<p>f 已经执行完<br>
+为什么 a 还存在？</p>
+<p>因为：</p>
+<p>返回的函数<br>
+持有 f 的 Lexical Environment</p>
+<p>结构：</p>
+<p>Global<br>
+↑<br>
+│<br>
+f Lexical Environment<br>
+a=10<br>
+↑<br>
+│<br>
+returned function</p>
+<p>所以：</p>
+<p>a 不会被垃圾回收</p>
+<p>这就是：</p>
+<p>Closure</p>
+<hr>
+<h1 id="s301">七、JS 引擎真实运行流程</h1>
+<p>完整流程：</p>
+<h3 id="s307">1 代码加载</h3>
+<p>创建：</p>
+<p>Global Execution Context</p>
+<hr>
+<h3 id="s317">2 创建阶段（Creation Phase）</h3>
+<p>JS 会做：</p>
+<p>变量声明<br>
+函数声明<br>
+作用域创建</p>
+<p>例如：</p>
+<p>console.log(a);<br>
+var a = 10;</p>
+<p>JS 实际做的是：</p>
+<p>var a<br>
+a = undefined</p>
+<p>这就是：</p>
+<p>Hoisting（变量提升）</p>
+<hr>
+<h3 id="s345">3 执行阶段（Execution Phase）</h3>
+<p>代码开始运行：</p>
+<p>a = 10</p>
+<hr>
+<h1 id="s355">八、一个完整例子（全部知识点）</h1>
+<p>代码：</p>
+<p>let a = 1;</p>
+<p>function f() {<br>
+let b = 2;</p>
+<pre><code>return function g() {  
+    console.log(a, b);  
+};  
+</code></pre>
+<p>}</p>
+<p>let h = f();<br>
+h();</p>
+<p>运行结构：</p>
+<p>Global<br>
+a = 1<br>
+h → function g<br>
+↑<br>
+│<br>
+f Lexical Environment<br>
+b = 2</p>
+<p>输出：</p>
+<p>1 2</p>
+<p>原因：</p>
+<p>g 持有 f 的作用域</p>
+<hr>
+<h1 id="s393">九、一个 90% 程序员解释错的题</h1>
+<p>for (var i = 0; i &lt; 3; i++) {<br>
+setTimeout(function () {<br>
+console.log(i);<br>
+}, 100);<br>
+}</p>
+<p>输出：</p>
+<p>3<br>
+3<br>
+3</p>
+<p>结构：</p>
+<p>Global<br>
+i = 3</p>
+<p>因为：</p>
+<p>var 没有 block scope</p>
+<p>如果用：</p>
+<p>for (let i = 0; i &lt; 3; i++)</p>
+<p>每次循环都会创建：</p>
+<p>新的 Lexical Environment</p>
+<p>所以：</p>
+<p>0<br>
+1<br>
+2</p>
+<hr>
+<h1 id="s436">十、终极总结（JS 运行模型）</h1>
+<p>JS 的完整运行模型：</p>
+<p>Call Stack<br>
+↓<br>
+Execution Context<br>
+↓<br>
+Lexical Environment<br>
+↓<br>
+Scope Chain<br>
+↓<br>
+Closure</p>
+<p>一句话理解：</p>
+<p>Execution Context<br>
+管运行</p>
+<p>Lexical Environment<br>
+管作用域</p>
+<p>Closure<br>
+保存作用域</p>
+<hr>
+<p>如果你愿意，我可以再给你讲一个 <strong>JavaScript 最变态但最重要的底层机制</strong>：</p>
+<blockquote>
+<p><strong>JS 引擎是怎么实现闭包的（V8 内部结构）</strong></p>
+</blockquote>
+<p>看完你会理解为什么 <strong>闭包有时会导致内存泄漏</strong>，以及 <strong>Chrome DevTools 里 Scope 面板到底在看什么</strong>。这个是很多高级前端都没真正理解的。</p>
+<div class="next"><a href="n-94cbda67362595.html">← 上一篇<b>JavaScript作用域</b></a><a href="n-7d31f92f16c8aa.html">下一篇 →<b>CSS问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s28">二、什么是执行上下文（Execution Context）</a><a href="#s101">三、执行上下文内部结构</a><a href="#s129">四、作用域链的真实结构</a><a href="#s176">五、词法作用域（JS 的核心）</a><a href="#s231">六、闭包到底是什么（真正定义）</a><a href="#s301">七、JS 引擎真实运行流程</a><a href="#s307">1 代码加载</a><a href="#s317">2 创建阶段（Creation Phase）</a><a href="#s345">3 执行阶段（Execution Phase）</a><a href="#s355">八、一个完整例子（全部知识点）</a><a href="#s393">九、一个 90% 程序员解释错的题</a><a href="#s436">十、终极总结（JS 运行模型）</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

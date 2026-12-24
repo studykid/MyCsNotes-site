@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BigDecimal · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java核心库　·　约 6 分钟</p><h1>BigDecimal</h1><button id="save" data-id="n-b51162f5793bb6.html">☆ 收藏</button><h2 id="s0">一、精度丢失问题：Double/Float 的先天缺陷</h2>
+<ol>
+<li><strong>问题根源</strong>：计算机以二进制存储浮点数，Java 遵循 IEEE 754 标准，部分十进制浮点数（如 0.1）无法被二进制精确表示，会产生无限循环小数，累加后导致精度丢失，直接影响金融计算等场景的结果准确性。</li>
+<li><strong>错误示例</strong>：<code>0.1+0.2</code>输出<code>0.30000000000000004</code>，<code>2.15-1.10 == 1.05</code>判等不成立。</li>
+<li><strong>核心解决方案</strong>：使用<strong>BigDecimal</strong>处理浮点数，但需遵循<strong>避坑第一原则</strong>——<strong>务必使用字符串构造方法初始化</strong>，而非 Double 入参的构造方法，否则仍会存在精度丢失。</li>
+<li><strong>特殊转换</strong>：若仅有 Double 类型值，可通过<code>Double.toString()</code>转换为字符串后初始化 BigDecimal，需注意其会影响 BigDecimal 的<code>scale</code>（小数点后位数）和<code>precision</code>（有效数字）。</li>
+</ol>
+<h2 id="s25">二、舍入和格式化问题：避免精度叠加异常</h2>
+<ol>
+<li><strong>问题表现</strong>：Double/Float 的精度问题叠加格式化舍入方式，会出现反直觉结果，如<code>3.35</code>的 double 和 float 类型经<code>String.format(&quot;%.1f&quot;)</code>格式化后，分别输出<code>3.4</code>和<code>3.3</code>。</li>
+<li><strong>原因</strong>：<code>String.format</code>默认使用<strong>HALF_UP</strong>（四舍五入）舍入模式，而 double 的 3.35 实际为<code>3.3500000000000000888</code>，float 的 3.35 实际为<code>3.349999904632568</code>，舍入后结果不同。</li>
+<li><strong>避坑第二原则</strong>：<strong>浮点数的字符串格式化必须通过 BigDecimal 进行</strong>，使用其<code>setScale</code>方法显式指定舍入位数和方式，替代<code>String.format</code>和<code>DecimalFormat</code>（后者参数为 double，仍会丢失精度）。</li>
+<li><strong>示例</strong>：<code>new BigDecimal(&quot;3.35&quot;).setScale(1, BigDecimal.ROUND_DOWN)</code>可精准实现向下舍入为 3.3，<code>ROUND_HALF_UP</code>可精准四舍五入为 3.4。</li>
+</ol>
+<h2 id="s50">三、BigDecimal 判等问题：equals≠值相等</h2>
+<ol>
+<li>
+<p><strong>核心坑点</strong>：BigDecimal 的<code>equals</code>方法会同时比较<strong>值（value）<strong>和</strong>小数点后位数（scale）</strong>，如<code>new BigDecimal(&quot;1.0&quot;).equals(new BigDecimal(&quot;1&quot;))</code>返回<code>false</code>（scale 分别为 1 和 0）。</p>
+</li>
+<li>
+<p><strong>正确判等</strong>：使用<code>compareTo</code>方法，仅比较数值大小，返回<code>0</code>即表示值相等，如<code>new BigDecimal(&quot;1.0&quot;).compareTo(new BigDecimal(&quot;1&quot;)) == 0</code>返回<code>true</code>。</p>
+</li>
+<li>
+<p><strong>集合使用避坑</strong>：将 BigDecimal 存入 HashSet/HashMap 时，因底层依赖<code>equals</code>和<code>hashCode</code>，会出现 “值相等但判定为不同元素” 的问题，解决方案有二：</p>
+<ul>
+<li>用 TreeSet 替代，其底层使用<code>compareTo</code>方法比较；</li>
+<li>存入前调用<code>stripTrailingZeros</code>方法去掉尾部零，统一 scale。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s82">四、数值溢出问题：无异常的隐性错误</h2>
+<ol>
+<li>
+<p><strong>问题表现</strong>：Java 基本数值类型（int/long）有取值范围，超出后会<strong>静默溢出</strong>（无异常抛出），结果完全错误，如<code>Long.MAX_VALUE + 1</code>会变为<code>Long.MIN_VALUE</code>（负数）。</p>
+</li>
+<li>
+<p><strong>两种解决方案</strong>：</p>
+<ul>
+<li>使用<strong>Math 类的 xxExact 方法</strong>（如<code>addExact</code>、<code>subtractExact</code>），运算溢出时主动抛出<code>ArithmeticException</code>，便于排查；</li>
+<li>使用<strong>BigInteger 大数类</strong>，专门处理超大数值运算，无溢出限制，若需转换为基本类型，可使用<code>longValueExact</code>等方法，溢出时同样抛出异常。</li>
+</ul>
+</li>
+</ol>
+<h2 id="s109">五、核心原则与重点回顾</h2>
+<ol>
+<li>精确表示和计算浮点数，全程使用 BigDecimal，且仅用<strong>字符串构造方法</strong>或<code>BigDecimal.valueOf</code>初始化；</li>
+<li>浮点数格式化优先使用 BigDecimal 的<code>setScale</code>，明确舍入位数和方式；</li>
+<li>BigDecimal 判等用<code>compareTo</code>，集合存储需统一 scale 或使用 TreeSet；</li>
+<li>基本类型运算防溢出用<code>Math.xxExact</code>，大数运算用 BigInteger；</li>
+<li>金融、科学计算等高精度场景，彻底摒弃 Double/Float，全程使用 BigDecimal/BigInteger。</li>
+</ol>
+<h2 id="s139">六、拓展知识点</h2>
+<ol>
+<li><strong>BigDecimal 的 8 种舍入模式</strong>：包含 ROUND_UP（远离零舍入）、ROUND_DOWN（接近零舍入）、ROUND_HALF_UP（四舍五入）、ROUND_HALF_EVEN（银行家舍入法，四舍六入五分偶）等，其中 ROUND_UNNECESSARY 会对非精确结果抛出异常；</li>
+<li><strong>数据库数值类型设计</strong>：MySQL 中浮点数（float/double）存在精度问题，高精度场景应使用<strong>DECIMAL（定点数）</strong>，以字符串形式存储，建议定义为<code>DECIMAL(13,2)</code>/<code>DECIMAL(13,4)</code>；</li>
+<li><strong>金额存储替代方案</strong>：可用 Long 存储 “分” 单位的金额规避精度问题，但易因忘记单位转换出错，不如直接使用 DECIMAL 稳妥。</li>
+</ol>
+<div class="next"><a href="n-2a5f8df718897b.html">← 上一篇<b>方法区的不同 JVM 实现与 JDK 版本变化</b></a><a href="n-8b8b32f39525b3.html">下一篇 →<b>Java-IO</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、精度丢失问题：Double/Float 的先天缺陷</a><a href="#s25">二、舍入和格式化问题：避免精度叠加异常</a><a href="#s50">三、BigDecimal 判等问题：equals≠值相等</a><a href="#s82">四、数值溢出问题：无异常的隐性错误</a><a href="#s109">五、核心原则与重点回顾</a><a href="#s139">六、拓展知识点</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DMA · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　主板　·　约 2 分钟</p><h1>DMA</h1><button id="save" data-id="n-c1e70e4290dd58.html">☆ 收藏</button><p><strong>DMA 技术：CPU 减负神器</strong></p>
+<ul>
+<li><strong>设计初衷</strong>：普通 I/O 读写中 CPU 参与两次数据拷贝，属于大材小用，且 I/O 设备速度慢会占用 CPU 资源，DMA（直接内存访问）技术通过 DMAC（DMA 控制器，现多为 I/O 设备自带）协助 CPU 完成数据拷贝。</li>
+<li><strong>工作机制</strong>：read () 时，CPU 发请求给 DMAC 后即可做其他事，由 DMAC 将数据从 I/O 设备拷贝到内核缓冲区，完成后通过中断通知 CPU，CPU 再将数据拷贝到应用程序缓冲区；write () 时，CPU 先将数据拷贝到内核缓冲区，再由 DMAC 完成后续向 I/O 设备的拷贝，全程 CPU 仅参与<strong>1 次数据拷贝</strong>。</li>
+<li><strong>性能价值</strong>：不仅提高 CPU 利用率，且 DMAC 是专项用于数据拷贝的硬件，可做针对性优化，拷贝效率比通用 CPU 更高，目前普通 I/O 读写底层已默认使用该技术。</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li><strong>实际应用案例</strong>：如 Kafka 等系统通过 Java NIO 的 FileChannel.transferTo 方法实现零拷贝，数据可直接从内存缓冲区写入网卡缓冲区，省去 CPU 中间复制步骤 [资料2]。</li>
+<li><strong>硬件配置演进</strong>：早期主板集成 DMAC 协处理器芯片，现代则多将 DMAC 集成到各外设内部（如网卡、硬盘），实现更高效的异步数据传输 [资料2]。</li>
+<li><strong>传输效率优势</strong>：当处理大文件复制等场景时，DMA 能显著减少 CPU 等待时间，避免因数据量过大导致的性能瓶颈 [资料3]。</li>
+</ul>
+<div class="next"><a href="n-14cb6149cca003.html">← 上一篇<b>冯·诺依曼体系结构</b></a><a href="n-78ea0b228ecaee.html">下一篇 →<b>电源厂家</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

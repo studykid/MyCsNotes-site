@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单字符串多字段查询：MultiMatch · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>单字符串多字段查询：MultiMatch</h1><button id="save" data-id="n-f028978c92b754.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 029 节 ｜ 时长：00:09:52</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Multimatch查询支持在多个字段中进行搜索，提供最佳字段、跨字段搜索和多个字段评分叠加等多种方式。</p>
+<ul>
+<li>介绍Multimatch查询的语法和使用场景，包括最佳字段、most fields和跨字段搜索三种情况。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Multimatch查询</strong>（00:00:00 - 00:10:22）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Multimatch查询</h3>
+<p>介绍Multimatch查询的语法和使用场景，包括最佳字段、most fields和跨字段搜索三种情况。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Multimatch查询</h3>
+<ul>
+<li>MultimatchQuery需要提供查询语句和指定匹配字段</li>
+<li>best field会在多个字段中选择评分最高的作为结果</li>
+<li>most fields将多个字段的评分进行累积叠加</li>
+<li>cross fields允许在多个字段中搜索，并指定operator</li>
+<li>可以通过boosting控制搜索结果的评分</li>
+</ul>
+<h2 id="s70">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s76">技术细节和注意事项</h2>
+<ul>
+<li>most fields无法通过operator确保所有词都出现在字段中</li>
+<li>cross fields相比copy2方法更节省存储空间</li>
+<li>使用英文分词器时可能会影响搜索结果的准确性</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s113">本节知识点总结</h2>
+<ul>
+<li>MultimatchQuery需要提供查询语句和指定匹配字段</li>
+<li>best field会在多个字段中选择评分最高的作为结果</li>
+<li>most fields将多个字段的评分进行累积叠加</li>
+<li>cross fields允许在多个字段中搜索，并指定operator</li>
+<li>可以通过boosting控制搜索结果的评分</li>
+</ul>
+<h2 id="s143">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 029 节（lesson_029）</li>
+<li>视频时间：00:00:00 - 00:09:52</li>
+</ul>
+<div class="next"><a href="n-8955ff49d5d96c.html">← 上一篇<b>单字符串多字段查询：DisMaxQuery</b></a><a href="n-5fce6ddd2c92f0.html">下一篇 →<b>多语言及中文分词与检索</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Multimatch查询</a><a href="#s37">技术实现过程</a><a href="#s40">Multimatch查询</a><a href="#s70">代码及关键配置</a><a href="#s76">技术细节和注意事项</a><a href="#s113">本节知识点总结</a><a href="#s143">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

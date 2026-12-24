@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UpdateByQuery&amp;ReindexAPI · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>UpdateByQuery&amp;ReindexAPI</h1><button id="save" data-id="n-16e8a8abeb5cfd.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 051 节 ｜ 时长：00:09:05</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍Elasticsearch中用于索引重建的Update by Query和Reindex API，以及它们在Mapping变更、分片调整和数据迁移中的应用场景。</p>
+<ul>
+<li>介绍ES中用于索引重建的两个API：Update by Query和Reindex。当索引的Mapping发生变更或需要调整分片数量时，需要使用这些API进行重建。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Update by Query和Reindex API</strong>（00:00:00 - 00:09:30）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Update by Query和Reindex API</h3>
+<p>介绍ES中用于索引重建的两个API：Update by Query和Reindex。当索引的Mapping发生变更或需要调整分片数量时，需要使用这些API进行重建。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Update by Query和Reindex API</h3>
+<ul>
+<li>当索引的Mapping发生变更时需要重建索引</li>
+<li>分片数量不能随意更改，需重建索引</li>
+<li>数据迁移属于索引重建的一种场景</li>
+<li>Update by Query用于在现有索引上重建数据</li>
+<li>Reindex用于将数据重建到新的索引</li>
+<li>Reindex API支持跨集群数据迁移</li>
+<li>Reindex API要求索引的source字段必须启用</li>
+<li>Reindex API需要先创建新索引并设置Mapping</li>
+<li>Reindex API支持异步操作，返回task ID</li>
+</ul>
+<h2 id="s90">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s96">技术细节和注意事项</h2>
+<ul>
+<li>ES不允许直接修改已有数据的字段类型</li>
+<li>reindex API在目标索引存在相同文档时会触发版本冲突</li>
+<li>跨集群reindex需要配置Elasticsearch的Yaml文件白名单</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s128">本节知识点总结</h2>
+<ul>
+<li>当索引的Mapping发生变更时需要重建索引</li>
+<li>分片数量不能随意更改，需重建索引</li>
+<li>数据迁移属于索引重建的一种场景</li>
+<li>Update by Query用于在现有索引上重建数据</li>
+<li>Reindex用于将数据重建到新的索引</li>
+<li>Reindex API支持跨集群数据迁移</li>
+</ul>
+<h2 id="s163">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 051 节（lesson_051）</li>
+<li>视频时间：00:00:00 - 00:09:05</li>
+</ul>
+<div class="next"><a href="n-91bc646b91c6ac.html">← 上一篇<b>对象及Nested对象</b></a><a href="n-3430574a404b49.html">下一篇 →<b>IngestPipeline&amp;PainlessScript</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Update by Query和Reindex API</a><a href="#s37">技术实现过程</a><a href="#s40">Update by Query和Reindex API</a><a href="#s90">代码及关键配置</a><a href="#s96">技术细节和注意事项</a><a href="#s128">本节知识点总结</a><a href="#s163">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

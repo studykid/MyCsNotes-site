@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java-高速IO · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　IO　·　约 2 分钟</p><h1>Java-高速IO</h1><button id="save" data-id="n-7612cbb291aacf.html">☆ 收藏</button><h2 id="s0">I/O模型与性能瓶颈</h2>
+<p>我们都知道，I/O的速度要比内存速度慢，尤其是在现在这个大数据时代背景下，I/O的性能问题更是尤为突出，I/O读写已经成为很多应用场景下的系统性能瓶颈[证据2]。</p>
+<p>传统I/O中InputStream的read()是一个while循环操作，会一直等待数据读取，直到数据就绪才会返回。这意味着如果没有数据就绪，这个读取操作将会一直被挂起，用户线程将会处于阻塞状态[证据2]。</p>
+<h2 id="s9">高并发场景下的优化思路</h2>
+<p>在大量连接请求时，需要创建大量监听线程，线程没有数据就绪就会被挂起，进入阻塞状态。一旦发生线程阻塞，这些线程会不断抢夺CPU资源，导致大量的CPU上下文切换，增加系统性能开销[证据2]。</p>
+<h2 id="s15">线程池与IO操作</h2>
+<p>设置合理的线程池大小可以有效管理并发任务，减少线程创建和销毁的开销。例如IOTypeTest类中通过线程池控制IO操作的执行[证据5]。</p>
+<h2 id="s21">并发处理模式</h2>
+<p>使用Thread-Per-Message模式，每个请求都创建一个线程处理，这种简单实用的分工方法适用于网络编程场景[证据3]。</p>
+<div class="next"><a href="n-668de08a0a4557.html">← 上一篇<b>Java-NIO</b></a><a href="n-b4bf1a75e75ed6.html">下一篇 →<b>String</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">I/O模型与性能瓶颈</a><a href="#s9">高并发场景下的优化思路</a><a href="#s15">线程池与IO操作</a><a href="#s21">并发处理模式</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

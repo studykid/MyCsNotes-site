@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LinkedHashMap · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　集合　·　约 5 分钟</p><h1>LinkedHashMap</h1><button id="save" data-id="n-9442532a45768d.html">☆ 收藏</button><h2 id="s0">一、LinkedHashMap底层结构</h2>
+<ol>
+<li><strong>继承与基础</strong>：继承自HashMap，是其增强版，底层为<strong>哈希表+双向有序链表</strong>的组合结构，既保留HashMap快速增删改查的特性，又实现元素有序遍历。</li>
+<li><strong>节点设计</strong>：将键值对封装为<code>Entry</code>节点（继承自HashMap的<code>Node</code>节点），新增<code>before</code>和<code>after</code>指针构建双向链表，同时保留<code>next</code>指针用于哈希表的链表串联；类中通过<code>head</code>和<code>tail</code>指针标记双向链表的头尾。</li>
+<li><strong>排序规则</strong>：由<code>accessOrder</code>布尔值控制，默认<code>false</code>为<strong>插入顺序</strong>排序，通过有参构造函数设为<code>true</code>时，为<strong>访问顺序</strong>排序（访问/修改节点后，该节点会移至双向链表尾部）。</li>
+</ol>
+<h2 id="s20">二、LinkedHashMap的有序遍历实现</h2>
+<ol>
+<li><strong>遍历方法支持</strong>：与HashMap一致，支持<code>entrySet()</code>、<code>keySet()</code>、<code>values()</code>三种获取数据的方法，以及for-each循环、迭代器、forEach()函数三种遍历方式。</li>
+<li><strong>有序遍历核心</strong>：重写了HashMap的遍历相关内部类，定义<code>LinkedEntrySet</code>、<code>LinkedKeySet</code>、<code>LinkedValues</code>，其遍历逻辑不再针对哈希表的table数组，而是直接遍历双向有序链表，因此输出结果遵循设定的排序规则。</li>
+<li><strong>HashMap与LinkedHashMap遍历差异</strong>：HashMap遍历按table数组下标+链表顺序，结果无序；LinkedHashMap遍历基于双向链表，结果按插入/访问顺序排列。</li>
+</ol>
+<h2 id="s40">三、LinkedHashMap基本操作的实现思路</h2>
+<p>插入、删除、修改、查找操作需同时处理哈希表和双向链表，<strong>哈希表相关逻辑（扩容、树化等）直接复用HashMap</strong>，仅需实现双向链表的维护逻辑，具体规则：</p>
+<ol>
+<li><strong>插入</strong>：新节点同时加入哈希表table数组和双向链表<strong>尾部</strong>，扩容不影响双向链表结构，直接复用HashMap扩容逻辑。</li>
+<li><strong>删除</strong>：节点从哈希表和双向链表中同时脱离，不破坏双向链表有序性。</li>
+<li><strong>修改</strong>：插入顺序排序时，无需调整双向链表；访问顺序排序时，修改视为一次访问，节点移至双向链表尾部。</li>
+<li><strong>查找</strong>：插入顺序排序时，不调整双向链表；访问顺序排序时，查找到的节点移至双向链表尾部。</li>
+</ol>
+<h2 id="s68">四、基于LinkedHashMap实现LRU缓存</h2>
+<h3 id="s71">1. LRU缓存核心需求</h3>
+<p>预设缓存大小，满额时<strong>淘汰访问时间最早</strong>的数据；需同时支持哈希表的快速查找，和双向链表的快速淘汰最值，LinkedHashMap的结构天然契合该需求。</p>
+<h3 id="s77">2. 实现核心原理</h3>
+<p>LinkedHashMap的<code>put()</code>方法执行后，会调用<code>afterNodeInsertion()</code>函数，该函数会根据<code>removeEldestEntry()</code>的返回值，决定是否删除双向链表的头节点（访问顺序下，头节点为访问最早的节点）；<strong><code>removeEldestEntry()</code>默认返回false</strong>，重写该方法即可实现缓存大小限制和淘汰逻辑。</p>
+<h3 id="s83">3. 两种实现方式</h3>
+<ol>
+<li><strong>继承重写方式</strong>：直接继承LinkedHashMap，通过构造函数指定<code>accessOrder=true</code>（访问顺序），重写<code>removeEldestEntry()</code>，当元素个数超过缓存最大值时返回true。</li>
+<li><strong>匿名内部类方式</strong>：在自定义LRUCache类中封装LinkedHashMap，以匿名内部类形式重写<code>removeEldestEntry()</code>，对外提供get/put/remove等操作方法。</li>
+</ol>
+<h3 id="s98">4. 性能优化细节</h3>
+<p>创建LinkedHashMap时，初始化容量设为<code>size/0.75f + 1</code>（size为缓存最大值），避免因元素数量达到阈值触发动态扩容（扩容需扫描所有键值对，影响性能）。</p>
+<h2 id="s104">五、相关拓展与思考</h2>
+<ol>
+<li><strong>课后思考题</strong>：可借助HashMap+LinkedList实现LRUCache；LRU缓存还有环形队列+哈希表、双栈、Redis、Guava Cache等实现方式。</li>
+<li><strong>不同LRU实现方式特点</strong>：LinkedHashMap实现最简单但不支持多线程；HashMap+双向链表时间复杂度O(1)适合单机；Redis支持分布式高并发；Guava Cache多线程友好但需引入外部库。</li>
+<li><strong>常见疑问</strong>：HashMap扩容会移动元素位置，但LinkedHashMap的双向链表通过节点自身的before/after指针关联，与哈希表table数组的位置无关，因此扩容无需重新维护双向链表。</li>
+</ol>
+<div class="next"><a href="n-11487601648c88.html">← 上一篇<b>HashMap在不同JDK版本的进化历程</b></a><a href="n-d4ea0195531767.html">下一篇 →<b>集合框架的物理结构 (Collections)</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、LinkedHashMap底层结构</a><a href="#s20">二、LinkedHashMap的有序遍历实现</a><a href="#s40">三、LinkedHashMap基本操作的实现思路</a><a href="#s68">四、基于LinkedHashMap实现LRU缓存</a><a href="#s71">1. LRU缓存核心需求</a><a href="#s77">2. 实现核心原理</a><a href="#s83">3. 两种实现方式</a><a href="#s98">4. 性能优化细节</a><a href="#s104">五、相关拓展与思考</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

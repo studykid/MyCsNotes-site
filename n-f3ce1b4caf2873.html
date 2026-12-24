@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序事件流 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>小程序事件流</h1><button id="save" data-id="n-f3ce1b4caf2873.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 029 节 ｜ 时长：00:11:19</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>小程序事件流涉及事件机制，包括事件的通讯方式、用户行为反馈、事件对象传递信息及事件处理阶段。</p>
+<ul>
+<li>事件是试图层到逻辑层的通讯方式，用户行为反馈给逻辑层，通过事件对象传递额外信息。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>事件机制</strong>（00:00:00 - 00:11:46）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">事件机制</h3>
+<p>事件是试图层到逻辑层的通讯方式，用户行为反馈给逻辑层，通过事件对象传递额外信息。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">事件机制</h3>
+<ul>
+<li>事件是试图层到逻辑层的通讯方式</li>
+<li>用户行为反馈给逻辑层</li>
+<li>事件对象传递额外信息</li>
+<li>事件处理分为捕获阶段、处理阶段、冒泡阶段</li>
+<li>Target属性表示触发事件的根源组件</li>
+<li>CurrentTarget属性表示事件绑定的当前组件</li>
+<li>事件对象包含type、time-step、target、currentTarget、touches、detail等属性</li>
+<li>可捕获事件类型包括touch start、touch move、touch cancel、touch end、tap、long press等</li>
+<li>可冒泡事件类型包括动画事件如TransitionIn、Animation Start、Animation End等</li>
+<li>事件绑定通过Band属性实现，通过点击事件触发回调函数</li>
+</ul>
+<h2 id="s95">代码及关键配置</h2>
+<h3 id="s98">事件机制</h3>
+<pre><code>view标签绑定点击事件
+</code></pre>
+<h3 id="s102">事件机制</h3>
+<pre><code>clickme回调函数
+</code></pre>
+<h3 id="s106">事件机制</h3>
+<pre><code>打印事件对象参数
+</code></pre>
+<h2 id="s110">技术细节和注意事项</h2>
+<ul>
+<li>Target和CurrentTarget的区别在事件流中会进一步解释</li>
+<li>事件冒泡阶段不会被Band属性阻止</li>
+<li>通过Capture绑定捕获阶段，通过Catch阻止冒泡或捕获阶段的事件调用</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>VXSS动画</li>
+<li>3D touch</li>
+<li>TransitionIn</li>
+<li>Animation Atturation</li>
+</ul>
+</blockquote>
+<h2 id="s157">本节知识点总结</h2>
+<ul>
+<li>事件是试图层到逻辑层的通讯方式</li>
+<li>用户行为反馈给逻辑层</li>
+<li>事件对象传递额外信息</li>
+<li>事件处理分为捕获阶段、处理阶段、冒泡阶段</li>
+<li>Target属性表示触发事件的根源组件</li>
+<li>CurrentTarget属性表示事件绑定的当前组件</li>
+</ul>
+<h2 id="s192">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 029 节（lesson_029）</li>
+<li>视频时间：00:00:00 - 00:11:19</li>
+</ul>
+<div class="next"><a href="n-6fec93dc9a5fd7.html">← 上一篇<b>页面路由</b></a><a href="n-27af300057c440.html">下一篇 →<b>view容器</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">事件机制</a><a href="#s37">技术实现过程</a><a href="#s40">事件机制</a><a href="#s95">代码及关键配置</a><a href="#s98">事件机制</a><a href="#s102">事件机制</a><a href="#s106">事件机制</a><a href="#s110">技术细节和注意事项</a><a href="#s157">本节知识点总结</a><a href="#s192">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>协议栈的代价 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　计算机网络　·　约 1 分钟</p><h1>协议栈的代价</h1><button id="save" data-id="n-3e3fcdca9d339f.html">☆ 收藏</button><p>网络是通过层层封装实现的，每一层都会带来额外的开销。</p>
+<ul>
+<li><strong>核心痛点：</strong> 数据包从你的代码到网线，经历了多次内核拷贝。</li>
+<li><strong>程序员关注点：</strong> <strong>用户态与内核态的数据拷贝</strong>。理解为什么 <strong>零拷贝 (Zero-copy)</strong> 技术（如 <code>sendfile</code>）在高并发场景下如此重要。</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li><strong>隐藏代价：</strong> 用户态与内核态切换的开销 [证据1]</li>
+<li><strong>协程优化：</strong> 协程（Coroutine）通过避免上下文切换降低调度损耗，适合高并发场景 [证据5]</li>
+<li><strong>栈切换影响：</strong> 栈帧切换涉及内存管理，过度切换会增加性能损耗 [证据3]</li>
+</ul>
+<div class="next"><a href="n-bc54ceaf724db9.html">← 上一篇<b>传输层的“承诺” (TCP vs UDP)</b></a><a href="n-74ae6af08b5d8c.html">下一篇 →<b>寻址与路由 (Addressing &amp; Routing)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

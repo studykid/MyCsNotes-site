@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPU时钟 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　CPU　·　约 2 分钟</p><h1>CPU时钟</h1><button id="save" data-id="n-d1cac817da1671.html">☆ 收藏</button><h3 id="s0">1. 三个概念一句话</h3>
+<ul>
+<li><strong>时钟周期</strong>：CPU 最小时间单位，一次 “滴答”，是衡量速度的<strong>基本尺子</strong>。</li>
+<li><strong>CPU 时间</strong>：程序<strong>真正在 CPU 上执行</strong>的时间，不含等待、IO、切换。</li>
+<li><strong>Wall Clock Time（real time）</strong>：从程序启动到结束，<strong>现实世界流逝的总时间</strong>。</li>
+</ul>
+<hr>
+<h3 id="s21">2. 三者核心关系（必背）</h3>
+<ol>
+<li><strong>Wall Clock Time ≥ CPU 时间</strong></li>
+<li><strong>CPU 时间 = 总时钟周期数 ÷ CPU 频率</strong></li>
+<li><strong>总时钟周期数 = 指令数 × CPI</strong></li>
+</ol>
+<p>合起来：</p>
+<p><strong>CPU 时间 = 指令数 × CPI ÷ 频率</strong></p>
+<hr>
+<h3 id="s48">3. Linux time 命令三值（必背）</h3>
+<ul>
+<li>real：Wall Clock Time（墙上时间）</li>
+<li>user：用户态 CPU 时间</li>
+<li>sys：内核态 CPU 时间</li>
+</ul>
+<p><strong>真正 CPU 执行时间 = user + sys</strong></p>
+<hr>
+<h3 id="s72">4. 面试一句话总结（最稳）</h3>
+<blockquote>
+<p>墙上时间是掐秒表的总耗时，包含 IO、等待、调度；</p>
+<p>CPU 时间是程序真正占用 CPU 的时间；</p>
+<p>时钟周期是 CPU 最小计时单位。</p>
+<p><strong>性能优化看 CPU 时间，不看墙上时间。</strong></p>
+</blockquote>
+<div class="next"><a href="n-8898e12c3dee39.html">← 上一篇<b>马尔科夫模型</b></a><a href="n-14cb6149cca003.html">下一篇 →<b>冯·诺依曼体系结构</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1. 三个概念一句话</a><a href="#s21">2. 三者核心关系（必背）</a><a href="#s48">3. Linux time 命令三值（必背）</a><a href="#s72">4. 面试一句话总结（最稳）</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

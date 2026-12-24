@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>贝叶斯 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">数学与硬件　/　概率统计　·　约 3 分钟</p><h1>贝叶斯</h1><button id="save" data-id="n-67534b8e91bd90.html">☆ 收藏</button><ul>
+<li>
+<p><strong>引入背景</strong></p>
+<p>以教孩子区分苹果、甜橙、西瓜的生活案例切入，指出区分事物需结合<strong>概率概念</strong>和<strong>多个判断条件</strong>，引出朴素贝叶斯是计算机实现自动分类的可行方案。</p>
+</li>
+<li>
+<p><strong>数据预处理：将现实信息转化为计算机可识别数据</strong></p>
+<p>计算机无法直接感知事物特征，需<strong>提取对象属性</strong>（如水果的形状、颜色、口感等）并<strong>转化为数字</strong>；且朴素贝叶斯仅处理离散值，需将连续值（如重量）转换为离散值，同时需准备足够的训练样本保证模型训练质量。</p>
+</li>
+<li>
+<p><strong>朴素贝叶斯的核心思想与实现</strong></p>
+<ul>
+<li>核心基础：基于贝叶斯法则，用<strong>先验概率</strong>和<strong>条件概率</strong>估计<strong>后验概率</strong>，改写公式适配分类问题，即通过属性值推导样本所属类别的概率。</li>
+<li>核心假设：“朴素” 体现在假定数据对象的<strong>不同属性对归类的影响相互独立</strong>，据此可推导多属性下样本属于某类别的联合概率。</li>
+<li>平滑技巧：训练数据中若出现属性值的条件概率为 0，会导致乘积结果为 0，需用极小值替代零概率，解决该计算问题。</li>
+<li>数值优化：多属性下概率乘积极小，计算机难以处理，实际中会通过<strong>取 log</strong>将小数转换为绝对值大于 1 的负数，不改变判断逻辑。</li>
+<li>公式形式：贝叶斯公式改写为 P(c|f) = [P(f|c)*P(c)] / P(f)，其中 c 表示分类，f 表示属性字段[资料2]。</li>
+<li>多属性处理：若数据对象 o 同时出现属性 fi 与 fj，则属于类别 c 的概率为 P(c) * ΠP(fi|c) [资料3]。</li>
+<li>实例说明：苹果分类中共包含 3 个数据实例，形状统计概率为 0.67（不规则圆）、0.33（圆形）、0.00（椭圆形）[资料3]。</li>
+</ul>
+</li>
+<li>
+<p><strong>朴素贝叶斯分类的三大步骤</strong></p>
+<ul>
+<li>准备数据：搜集实例，提取属性并转化为数字，形成训练样本；</li>
+<li>建立模型：统计各类别、属性的先验概率，以及某类别下某属性的条件概率，完成模型训练；</li>
+<li>分类新数据：代入新样本的属性数据，计算其属于各类别的后验概率，根据概率大小实现分类预测。</li>
+</ul>
+</li>
+<li>
+<p><strong>与其他常用分类算法的对比</strong></p>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>对比算法</th>
+<th>朴素贝叶斯的优势</th>
+<th>朴素贝叶斯的不足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KNN 最近邻</td>
+<td>分类预测时效果更好、用时更短</td>
+<td>模型训练阶段耗时更长</td>
+</tr>
+<tr>
+<td>决策树</td>
+<td>支持模糊分类（一个对象可属多类）</td>
+<td>无法提供人类易理解的分类规则</td>
+</tr>
+<tr>
+<td>SVM 支持向量机</td>
+<td>-</td>
+<td>无法直接支持连续值输入，需先做离散化处理</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>朴素贝叶斯的适用场景</strong></p>
+<p>待分类对象的属性值<strong>多为离散值（或易转化为离散值）</strong>、需要<strong>模糊分类</strong>、要求<strong>快速可靠的实时分类</strong>的场景，非常适合使用朴素贝叶斯方法。</p>
+</li>
+<li>
+<p><strong>课程补充与互动</strong></p>
+<ul>
+<li>答疑：针对读者提出的公式推导、概率归一化、特征独立性等问题进行解答，如计算出的各类别概率需归一化，特征独立是核心假设，不成立时可结合多阶马尔科夫模型修改；</li>
+<li>思考题：引导读者思考朴素贝叶斯除文本分类外的其他分类应用场景，留言区也有读者提出垃圾邮件分类等典型应用；</li>
+<li>后续预告：下一节将重点讲解朴素贝叶斯的实际应用场景。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-e16aa6ea94635c.html">← 上一篇<b>动态规划</b></a><a href="n-9885fa64a355de.html">下一篇 →<b>CPU</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

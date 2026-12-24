@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>异常、中断与系统调用 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　异常中断与系统调用　·　约 1 分钟</p><h1>异常、中断与系统调用</h1><button id="save" data-id="n-0485a0857146b0.html">☆ 收藏</button><p>这是代码与硬件<strong>交互</strong>的唯一窗口。</p>
+<ul>
+<li><strong>核心痛点：</strong> 软件如何“越权”操作硬件。</li>
+<li><strong>程序员关注点：</strong> 每一个 <code>print</code> 或 <code>read</code> 背后都触发了 <strong>System Call</strong>。理解中断处理程序如何响应网络包或磁盘数据，能帮你优化高性能网络服务的吞吐量。</li>
+</ul>
+<p>【补充内容】
+异常处理流程包含三个核心步骤：</p>
+<ol>
+<li>保存现场（将CPU所有寄存器信息压栈）[证据1]</li>
+<li>异常代码查询（确定异常类型）[证据3]</li>
+<li>调用异常处理程序（执行中断处理）[证据3]</li>
+</ol>
+<p>异常类型区分：</p>
+<ul>
+<li>中断（异步）：I/O设备触发 [证据1]</li>
+<li>陷阱（同步）：程序主动触发（如除零错误）[证据1]</li>
+<li>故障（同步）：可恢复的错误（需重执行指令）[证据3]</li>
+<li>中止（特殊故障）：不可恢复的严重错误 [证据3]</li>
+</ul>
+<p>上下文切换本质是CPU层面的独立进程切换，涉及保存所有寄存器状态到栈中 [证据1]。</p>
+<div class="next"><a href="n-927832b17d6669.html">← 上一篇<b>虚拟内存管理</b></a><a href="n-5b3a5d002b1a27.html">下一篇 →<b>1</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

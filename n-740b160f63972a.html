@@ -1,0 +1,168 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问题 · MyCsNotes</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="math/katex.min.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java需要注意踩坑的地方　·　约 10 分钟</p><h1>问题</h1><button id="save" data-id="n-740b160f63972a.html">☆ 收藏</button><h3 id="s0">1. Java 6/7 时代的“幽灵”：PermGen 空间溢出</h3>
+<p>在 Java 8 之前，方法区是存放在 <strong>PermGen（永久代）</strong> 中的。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 当时我们有个系统大量使用了 Spring 的动态代理和一些 CGLib 增强。随着代码量的增加和频繁的热部署，生产环境频繁报出 <code>java.lang.OutOfMemoryError: PermGen space</code>。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 当时的 PermGen 大小是固定的，很难预估。到了 Java 8，官方终于把 PermGen 删了，换成了 <strong>Metaspace（元空间）</strong>，直接使用本地内存。但这依然有坑：如果不对 Metaspace 设置上限，它可能会吃光机器的所有内存导致 OOM Killer 杀掉进程。</p>
+</li>
+</ul>
+<h3 id="s18">2. Java 8 Stream API：并行流的“排队”惨案</h3>
+<p>Java 8 引入 Stream 简直是开发者的福音，但 <code>parallelStream()</code> 藏着一个巨大的隐患。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 某次为了加速处理一个报表导出的逻辑，我随手加了一个 <code>.parallelStream()</code>。结果上线后，整个系统的核心下单接口响应变得极慢。</p>
+</li>
+<li>
+<p><strong>复盘：</strong> <code>parallelStream</code> 默认使用全局的 <code>ForkJoinPool.commonPool()</code>。这意味着你的一个耗时报表任务，会把整个 JVM 内所有并行流的线程全部占满。核心业务线程在那儿“排队”，导致全站变慢。</p>
+</li>
+<li>
+<p><strong>金律：</strong> 除非你非常确定任务是 CPU 密集型且不会阻塞，否则<strong>永远优先使用顺序流</strong>，或者自定义独立的线程池。</p>
+</li>
+</ul>
+<h3 id="s41">3. 被玩坏的 <code>Optional</code></h3>
+<p><code>Optional</code> 的初衷是减少 <code>NullPointerException</code>，但很多人把它当成了“不判空”的万灵药。</p>
+<ul>
+<li>
+<p><strong>坑位：</strong> 有同事在代码里写了 <code>optional.get()</code> 而没有先调 <code>isPresent()</code>。这本质上和 <code>null.something</code> 没区别，依然会抛出 <code>NoSuchElementException</code>。</p>
+</li>
+<li>
+<p><strong>最佳实践：</strong> 把它当成流来用（如 <code>map</code>, <code>filter</code>, <code>ifPresent</code>），而不是单纯的包装盒。</p>
+</li>
+</ul>
+<h3 id="s59">4. 消失的日期：<code>java.util.Date</code> 与 <code>SimpleDateFormat</code></h3>
+<p>这是老版本 Java 最经典的坑。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 生产环境偶尔出现订单日期错乱，比如明明是今天的订单，显示成了去年或者未来的某个时间。</p>
+</li>
+<li>
+<p><strong>原因：</strong> <code>SimpleDateFormat</code> 是<strong>线程不安全</strong>的。如果把它定义为静态变量共享，在高并发下，多个线程同时解析日期会互相覆盖内部状态。</p>
+</li>
+<li>
+<p><strong>拯救：</strong> Java 8 引入的 <code>java.time</code> 包（<code>LocalDateTime</code>, <code>DateTimeFormatter</code>）全是不可变且线程安全的。<strong>看到 <code>Date</code> 类，请直接绕路走。</strong></p>
+</li>
+</ul>
+<hr>
+<h3 id="s83">5. 跨版本升级的隐形杀手：G1 GC 的碎片化</h3>
+<p>从 Java 8 升级到 Java 11/17 时，默认垃圾回收器从 Parallel GC 变成了 <strong>G1 GC</strong>。</p>
+<ul>
+<li>
+<p><strong>踩坑：</strong> 升级后发现，在处理超大对象（Humongous Objects，超过 Region 一半的对象）时，G1 会频繁触发 Full GC。</p>
+</li>
+<li>
+<p><strong>反思：</strong> G1 并不像老一代 GC 那么“省心”。如果你的业务中有大量大字符串或大字节数组，必须手动调优 <code>-XX:G1HeapRegionSize</code>。</p>
+</li>
+</ul>
+<h3 id="s101">6. Java 11+ 的 <code>String.intern()</code></h3>
+<p>在早年，大家都觉得 <code>String.intern()</code> 是节省内存的神器。但在 Java 7 之后，字符串常量池移到了堆中。</p>
+<ul>
+<li><strong>坑：</strong> 如果你 intern 了太多的动态字符串（比如用户生成的 ID），常量池的 HashTable 会变得非常长，导致字符串查找性能从 <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord">1</span><span class="mclose">)</span></span></span></span></eq> 退化到接近 <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></eq>，甚至导致 GC 扫描时间大幅增加。</li>
+</ul>
+<h3 id="s114">总结：我的“填坑”工具箱</h3>
+<p>为了避免这些问题，我总结了几个硬性准则：</p>
+<ol>
+<li>
+<p><strong>凡是线程池，必定义名称</strong>：出问题看堆栈时，你不会想看到一堆 <code>pool-1-thread-1</code>。</p>
+</li>
+<li>
+<p><strong>谨慎对待默认值</strong>：无论是 JVM 参数、数据库连接池超时，还是 <code>parallelStream</code>，默认值往往不适用于高并发。</p>
+</li>
+<li>
+<p><strong>日志是最后的防线</strong>：但别在热点代码里疯狂打印 <code>debug</code> 日志，字符串拼接和 IO 也是性能杀手。</p>
+</li>
+</ol>
+<h3 id="s137">1. <code>ThreadLocal</code> 导致的内存泄漏</h3>
+<p>在处理用户 Session 或 TraceID 时，<code>ThreadLocal</code> 是常客，但它也是线上 OOM 的隐形杀手。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 在一个高频使用的接口中，我们用 <code>ThreadLocal</code> 缓存用户信息。随着运行时间增长，老年代内存持续攀升，重启才见效。</p>
+</li>
+<li>
+<p><strong>原因：</strong> <code>ThreadLocalMap</code> 的 <code>Entry</code> 虽然用了弱引用（WeakReference）指向 <code>ThreadLocal</code> 对象，但其 <code>Value</code> 是强引用。如果线程不结束（比如在<strong>线程池</strong>里被复用），而你又忘记手动调用 <code>.remove()</code>，这个 <code>Value</code> 就会一直赖在内存里不走。</p>
+</li>
+<li>
+<p><strong>教训：</strong> <strong>必须</strong>在 <code>finally</code> 块中调用 <code>remove()</code>。</p>
+</li>
+</ul>
+<h3 id="s160">2. <code>BigDecimal</code> 的“精准”陷阱</h3>
+<p>在处理金融、支付业务（比如权益系统或财务报表）时，<code>BigDecimal</code> 是唯一选择，但它有两个坑：</p>
+<ul>
+<li>
+<p><strong>构造函数：</strong> <code>new BigDecimal(0.1)</code> 得到的不是 0.1，而是 <code>0.10000000000000000555...</code>。</p>
+<ul>
+<li><strong>解决：</strong> 永远使用 <code>BigDecimal.valueOf(0.1)</code> 或 <code>new BigDecimal(&quot;0.1&quot;)</code>。</li>
+</ul>
+</li>
+<li>
+<p><strong><code>equals</code> vs <code>compareTo</code>：</strong> <code>new BigDecimal(&quot;1.0&quot;).equals(new BigDecimal(&quot;1.00&quot;))</code> 结果是 <code>false</code>！因为它不仅比较值，还比较<strong>精度（Scale）</strong>。</p>
+<ul>
+<li><strong>解决：</strong> 只比较数值大小时，务必使用 <code>compareTo()</code>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="s192">3. Spring <code>@Transactional</code> 的自调用失效</h3>
+<p>这是 Java 后端最容易在 Code Review 中漏掉的问题。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 在同一个 Service 类中，方法 A 调用了带 <code>@Transactional</code> 的方法 B。结果方法 B 抛出异常后，数据库事务并没有回滚。</p>
+</li>
+<li>
+<p><strong>原因：</strong> Spring 的事务是基于 <strong>AOP 动态代理</strong>实现的。当你直接在类内部调用 <code>this.B()</code> 时，绕过了代理对象，Spring 根本没机会开启事务。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 事务方法必须由外部对象调用，或者通过 <code>AopContext.currentProxy()</code> 强行获取代理对象（虽然不推荐这么做）。</p>
+</li>
+</ul>
+<h3 id="s215">4. <code>Arrays.asList()</code> 的“假” List</h3>
+<p>这个基础 API 坑过无数新人。</p>
+<ul>
+<li>
+<p><strong>坑点：</strong> <code>Arrays.asList(array)</code> 返回的是 <code>java.util.Arrays$ArrayList</code>，这是一个内部类，<strong>没有实现 <code>add()</code> 和 <code>remove()</code> 方法</strong>。如果你试图操作它，直接抛出 <code>UnsupportedOperationException</code>。</p>
+</li>
+<li>
+<p><strong>隐患：</strong> 它和原数组是“联动”的。修改原数组，List 里的值也会变。</p>
+</li>
+<li>
+<p><strong>建议：</strong> 如果需要操作这个 List，请用 <code>new ArrayList&lt;&gt;(Arrays.asList(array))</code> 包装一层。</p>
+</li>
+</ul>
+<hr>
+<h3 id="s239">5. 序列化库的“核弹级”兼容性（Fastjson/Jackson）</h3>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 某次发布后，下游系统解析我们的 JSON 数据报错，原因是我们增加了一个字段，而下游使用的某个旧版本 Fastjson 在解析时由于字段不匹配直接崩了。</p>
+</li>
+<li>
+<p><strong>教训：</strong> 1. <strong>不要在 DTO 中随便改字段名</strong>，哪怕是纠正拼写错误。 2. <strong>警惕 Fastjson 的 <code>AutoType</code> 漏洞</strong>，这几乎是过去几年 Java 安全界的噩梦。现在大厂主流已转向 Jackson 或更加严谨的枚举/强类型定义。</p>
+</li>
+</ul>
+<h3 id="s254">6. 日志阻塞（Logback/Log4j2）</h3>
+<p>在高并发环境下，日志居然能成为系统的瓶颈。</p>
+<ul>
+<li>
+<p><strong>事故现场：</strong> 系统 CPU 负载不高，但响应极慢。通过 <code>jstack</code> 发现，大量线程阻塞在 <code>Logback</code> 的 <code>Appender</code> 上，状态全是 <code>BLOCKED</code>。</p>
+</li>
+<li>
+<p><strong>原因：</strong> 默认的日志输出（尤其是控制台或同步文件写入）是加锁同步的。在高并发下，线程全在排队写日志。</p>
+</li>
+<li>
+<p><strong>解决：</strong> 开启<strong>异步日志（AsyncAppender）</strong>，并合理配置队列长度和丢弃策略（比如核心业务日志不丢弃，调试日志可丢弃）。</p>
+</li>
+</ul>
+<hr>
+<h3 id="s278">7. 各种“池”的超时管理</h3>
+<p>数据库连接池、HttpClient 连接池、线程池。</p>
+<ul>
+<li>
+<p><strong>坑：</strong> 很多时候我们只关注连接数够不够，却忽略了<strong>超时参数</strong>。</p>
+</li>
+<li>
+<p><strong>真实案例：</strong> 某外部三方接口响应变慢（从 100ms 变到 10s），由于我们 HttpClient 没设 <code>ReadTimeout</code>，导致连接池迅速被占满，进而导致整个系统所有依赖该连接池的任务全部挂起。</p>
+</li>
+<li>
+<p><strong>铁律：</strong> <strong>凡是网络 IO，必设超时。</strong></p>
+</li>
+</ul>
+<div class="next"><a href="n-793c2fc43da323.html">← 上一篇<b>坑满地的List列表操作</b></a><a href="n-8065ba94438c2c.html">下一篇 →<b>问题2</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1. Java 6/7 时代的“幽灵”：PermGen 空间溢出</a><a href="#s18">2. Java 8 Stream API：并行流的“排队”惨案</a><a href="#s41">3. 被玩坏的 `Optional`</a><a href="#s59">4. 消失的日期：`java.util.Date` 与 `SimpleDateFormat`</a><a href="#s83">5. 跨版本升级的隐形杀手：G1 GC 的碎片化</a><a href="#s101">6. Java 11+ 的 `String.intern()`</a><a href="#s114">总结：我的“填坑”工具箱</a><a href="#s137">1. `ThreadLocal` 导致的内存泄漏</a><a href="#s160">2. `BigDecimal` 的“精准”陷阱</a><a href="#s192">3. Spring `@Transactional` 的自调用失效</a><a href="#s215">4. `Arrays.asList()` 的“假” List</a><a href="#s239">5. 序列化库的“核弹级”兼容性（Fastjson/Jackson）</a><a href="#s254">6. 日志阻塞（Logback/Log4j2）</a><a href="#s278">7. 各种“池”的超时管理</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

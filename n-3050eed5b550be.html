@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>观测性与反馈 (Observability) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">进阶专题　/　后端项目　·　约 1 分钟</p><h1>观测性与反馈 (Observability)</h1><button id="save" data-id="n-3050eed5b550be.html">☆ 收藏</button><p>这是程序在生产环境的“生命体征检测”。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>指标 (Metrics)、日志 (Logs)、追踪 (Tracing)</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>全链路追踪</strong>：在分布式系统中，如何通过一个 <code>trace_id</code> 串联起跨越几十个微服务的请求路径。</li>
+<li><strong>监控告警</strong>：理解“黄金指标”（延迟、流量、错误、饱和度）。</li>
+</ul>
+</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li><strong>观察者模式应用</strong>：在观测性系统中，事件驱动架构常使用观察者模式实现异步通知，例如EventBus框架通过中心化事件派发机制实现解耦[资料1]。</li>
+<li><strong>代码实现参考</strong>：Java标准库中的<code>Observer</code>与<code>Observable</code>接口提供了基础实现模板，包含状态变更通知机制（如changed成员变量和notifyObservers()方法）[资料4][资料5]。</li>
+</ul>
+<div class="next"><a href="n-28a44917401cfa.html">← 上一篇<b>环境一致性与隔离 (Environment &amp; Isolation)</b></a><a href="n-4efe402906abc3.html">下一篇 →<b>持续集成与交付 CICD Pipeline</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

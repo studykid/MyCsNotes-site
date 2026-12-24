@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>异步通信与消息驱动 (Event-Driven Architecture) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　异步通信与消息驱动　·　约 2 分钟</p><h1>异步通信与消息驱动 (Event-Driven Architecture)</h1><button id="save" data-id="n-77f3f853f677ea.html">☆ 收藏</button><p>如何解耦服务，提高吞吐量。</p>
+<ul>
+<li><strong>元知识点：消息队列 (MQ) 的可靠传递</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>幂等性处理</strong>：网络波动会导致重发，你的接口必须能处理同一条消息来两次的情况。</li>
+<li><strong>消息顺序性</strong>：如何保证分布式环境下的操作顺序（如先下单再支付）。</li>
+</ul>
+</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li>
+<p><strong>异步通讯设计核心优势</strong>：
+必须是高可用的，因为它成了整个系统的关键；[证据1]
+必须是高性能而且是可以水平扩展的；[证据1]
+必须是可以持久化不丢数据的；[证据1]
+服务间的依赖没有了，服务间是平等的，每个服务都是高度可重用并可被替换的；[证据1]
+服务的开发、测试、运维，以及故障处理都是高度隔离的。[证据1]</p>
+</li>
+<li>
+<p><strong>事件驱动模式案例</strong>：
+下订单时支付完成后，需通知订单处理及物流服务，后续处理结果无需反馈给支付服务；[证据2]
+异步通讯让服务间通过事件关联，不会相互block，吞吐量显著提升。[证据2]</p>
+</li>
+<li>
+<p><strong>EventBus框架实现</strong>：
+AsyncEventBus继承自EventBus，提供异步非阻塞观察者模式；[证据3]
+通过装饰器类注入线程池实现异步发送，支持同步/异步切换；[证据4]</p>
+</li>
+<li>
+<p><strong>高性能网络传输</strong>：
+异步模型避免线程阻塞，IO密集型系统可优化资源利用率；[证据5]
+使用多路复用技术提升并发处理能力。[证据5]</p>
+</li>
+</ul>
+<div class="next"><a href="n-241ef13c7ff8b6.html">← 上一篇<b>分布式系统的一致性理论 (Consistency Foundations)</b></a><a href="n-a88ac321411b12.html">下一篇 →<b>服务治理与容错 (Resilience &amp; Governance)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

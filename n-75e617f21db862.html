@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elasticsearch数据建模最佳实践 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>Elasticsearch数据建模最佳实践</h1><button id="save" data-id="n-75e617f21db862.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 054 节 ｜ 时长：00:12:27</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>Elasticsearch数据建模最佳实践包括处理关联关系、避免过多字段、避免通配符查询、处理空值和管理mapping文件。</p>
+<ul>
+<li>讲解Elasticsearch建模中的最佳实践，包括处理关联关系、避免过多字段、避免通配符查询、处理空值和管理mapping文件。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch建模最佳实践</strong>（00:00:00 - 00:12:56）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch建模最佳实践</h3>
+<p>讲解Elasticsearch建模中的最佳实践，包括处理关联关系、避免过多字段、避免通配符查询、处理空值和管理mapping文件。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch建模最佳实践</h3>
+<ul>
+<li>处理关联关系时，优先使用普通对象，对于多值对象使用嵌套对象，频繁更新的关联文档使用父子关系。</li>
+<li>避免过多字段，因为会影响维护和集群性能，ES默认最大字段数为1000。</li>
+<li>动态参数可能导致mapping文件膨胀，可通过设置strict参数或使用嵌套对象控制字段类型。</li>
+<li>避免使用通配符查询，拆分字段以提升查询性能。</li>
+<li>处理空值时，设置默认值以确保聚合结果准确。</li>
+<li>建议为索引的mapping文件添加meta信息并进行版本管理。</li>
+</ul>
+<h2 id="s75">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s81">技术细节和注意事项</h2>
+<ul>
+<li>Kibana对嵌套对象和父子关系的可视化支持不佳，建模时需做出取舍。</li>
+<li>通配符查询性能差，尤其在通配符位于开头时。</li>
+<li>嵌套对象查询复杂度增加，可能影响查询性能。</li>
+<li>空值可能导致聚合结果不准确，需设置默认值。</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s118">本节知识点总结</h2>
+<ul>
+<li>处理关联关系时，优先使用普通对象，对于多值对象使用嵌套对象，频繁更新的关联文档使用父子关系。</li>
+<li>避免过多字段，因为会影响维护和集群性能，ES默认最大字段数为1000。</li>
+<li>动态参数可能导致mapping文件膨胀，可通过设置strict参数或使用嵌套对象控制字段类型。</li>
+<li>避免使用通配符查询，拆分字段以提升查询性能。</li>
+<li>处理空值时，设置默认值以确保聚合结果准确。</li>
+<li>建议为索引的mapping文件添加meta信息并进行版本管理。</li>
+</ul>
+<h2 id="s153">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 054 节（lesson_054）</li>
+<li>视频时间：00:00:00 - 00:12:27</li>
+</ul>
+<div class="next"><a href="n-3430574a404b49.html">← 上一篇<b>IngestPipeline&amp;PainlessScript</b></a><a href="n-cfb6d428ac0f73.html">下一篇 →<b>第二部分总结回顾</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch建模最佳实践</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch建模最佳实践</a><a href="#s75">代码及关键配置</a><a href="#s81">技术细节和注意事项</a><a href="#s118">本节知识点总结</a><a href="#s153">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>事务与一致性（ACID） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　mysql　·　约 1 分钟</p><h1>事务与一致性（ACID）</h1><button id="save" data-id="n-7d225c01e0af7c.html">☆ 收藏</button><p>这是处理复杂业务（如支付、下单）的基石。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>隔离级别（Isolation Levels）</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>原子性（A）</strong>：底层靠 <strong>Undo Log</strong> 实现回滚。</li>
+<li><strong>持久性（D）</strong>：底层靠 <strong>Redo Log</strong> 实现（先写日志再写磁盘，即 <strong>WAL - Write Ahead Logging</strong>）。</li>
+<li><strong>并发冲突</strong>：理解<strong>脏读、不可重复读、幻读</strong>。你必须根据业务场景（如秒杀 vs 报表）在性能和数据准确性之间做取舍。</li>
+</ul>
+</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li><strong>一致性（C）</strong>：事务执行前后数据必须保持一致，例如银行转账中确保总金额不变 [证据1]。</li>
+<li><strong>隔离性（I）</strong>：事务间互不干扰，如同网游副本机制，避免并发操作冲突 [证据4]。</li>
+<li><strong>分布式系统挑战</strong>：严格ACID在分布式环境下难以实现，需采用BASE理论（基本可用、容忍延迟、最终一致）[证据1]。</li>
+<li><strong>事务消息应用</strong>：通过事务消息实现分布式事务，确保跨服务数据一致性 [证据4]。</li>
+</ul>
+<div class="next"><a href="n-6524641b488d48.html">← 上一篇<b>应用层协议的设计模式 (Application Layer)</b></a><a href="n-9f65ff2d14b8ec.html">下一篇 →<b>存储引擎与存储层（Persistence）</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

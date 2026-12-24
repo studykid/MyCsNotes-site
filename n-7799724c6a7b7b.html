@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集群压力测试 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>集群压力测试</h1><button id="save" data-id="n-7799724c6a7b7b.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 071 节 ｜ 时长：00:09:50</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了Elasticsearch集群压力测试的步骤、目标、数据集选择、测试工具及流程，强调了Rally作为官方推荐工具的优势。</p>
+<ul>
+<li>讲解了Elasticsearch机群的压力测试，包括压力测试的步骤、测试目标、测试数据集选择、测试工具介绍以及测试流程。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch压力测试</strong>（00:00:00 - 00:09:42）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch压力测试</h3>
+<p>讲解了Elasticsearch机群的压力测试，包括压力测试的步骤、测试目标、测试数据集选择、测试工具介绍以及测试流程。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch压力测试</h3>
+<ul>
+<li>压力测试分为四个主要步骤：制定测试计划、开发自动化脚本、搭建环境和运行测试、分析测试结果。</li>
+<li>测试目标包括测试集群读写性能、容量规划、参数优化配置、数据建模优化效果评估。</li>
+<li>测试数据集对结果影响大，需选择合适的测试数据集。</li>
+<li>Elasticsearch提供REST API接口，可使用传统性能测试工具如JMeter进行测试。</li>
+<li>介绍Rally作为Elasticsearch官方推荐的压力测试工具，其特点包括自动创建ES集群、提供测试数据集、支持结果分析、支持多种测试场景。</li>
+<li>Rally的安装方式为pip3 install ESReady，测试时可通过-test mode减少数据量。</li>
+<li>Rally引入了Tournament、Race、Track、Car、Award等概念，用于描述测试流程和结果。</li>
+<li>Rally支持分布式测试模式，可部署到不同机器上对ES集群进行压力测试。</li>
+<li>通过实际例子展示了如何使用Rally对不同ES版本进行性能对比，以及如何通过修改Mapping文件评估性能影响。</li>
+<li>Rally支持Benchmark only模式，可对现有ES集群进行压力测试。</li>
+</ul>
+<h2 id="s95">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s101">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+<li>lora runner</li>
+<li>Gately</li>
+</ul>
+</blockquote>
+<h2 id="s138">本节知识点总结</h2>
+<ul>
+<li>压力测试分为四个主要步骤：制定测试计划、开发自动化脚本、搭建环境和运行测试、分析测试结果。</li>
+<li>测试目标包括测试集群读写性能、容量规划、参数优化配置、数据建模优化效果评估。</li>
+<li>测试数据集对结果影响大，需选择合适的测试数据集。</li>
+<li>Elasticsearch提供REST API接口，可使用传统性能测试工具如JMeter进行测试。</li>
+<li>Rally作为Elasticsearch官方推荐的压力测试工具，其特点包括自动创建ES集群、提供测试数据集、支持结果分析、支持多种测试场景。</li>
+<li>Rally的安装方式为pip3 install ESReady，测试时可通过-test mode减少数据量。</li>
+</ul>
+<h2 id="s173">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 071 节（lesson_071）</li>
+<li>视频时间：00:00:00 - 00:09:50</li>
+</ul>
+<div class="next"><a href="n-538e29606617e1.html">← 上一篇<b>提升集群读性能</b></a><a href="n-50cf45c791b45e.html">下一篇 →<b>缓存及使用Breaker限制内存使用</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch压力测试</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch压力测试</a><a href="#s95">代码及关键配置</a><a href="#s101">技术细节和注意事项</a><a href="#s138">本节知识点总结</a><a href="#s173">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

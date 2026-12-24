@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件系统与 IO 栈 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">系统原理　/　文件系统与 IO 栈　·　约 2 分钟</p><h1>文件系统与 IO 栈</h1><button id="save" data-id="n-d836e9cc6ec29e.html">☆ 收藏</button><p>这是代码与外界<strong>数据交换</strong>的通道。</p>
+<ul>
+<li><strong>核心痛点：</strong> <strong>阻塞 (Blocking)</strong> 带来的性能损耗。</li>
+<li><strong>程序员关注点：</strong> 文件描述符 (FD) 的限制。<strong>同步/异步、阻塞/非阻塞</strong> I/O 的区别（如 <code>select/epoll</code> 模型的原理）。了解 OS 的 <strong>Page Cache</strong>（页缓存），你会明白为什么重复写小文件比写一个大文件慢得多。</li>
+</ul>
+<p>【补充内容】</p>
+<h3 id="s18">Linux存储系统I/O栈架构</h3>
+<p>根据课程证据，Linux存储系统的I/O栈由上到下分为三个层次：</p>
+<ol>
+<li><strong>文件系统层</strong>：负责管理文件和目录结构，提供用户空间的文件操作接口 [证据2]</li>
+<li><strong>通用块层</strong>：作为核心中间层，向上为文件系统和应用程序提供标准块设备访问接口，向下将异构磁盘设备抽象为统一块设备 [证据5]</li>
+<li><strong>设备层</strong>：直接与物理存储设备交互，处理实际数据读写操作</li>
+</ol>
+<h3 id="s41">I/O性能优化要点</h3>
+<ul>
+<li><strong>IOPS与吞吐量指标</strong>：衡量存储系统性能的核心参数，需根据具体应用场景设定合理阈值 [证据3]</li>
+<li><strong>I/O调度优先级调整</strong>：使用ionice工具可设置进程的I/O调度优先级，支持Idle、Best-effort（0-7级）、Realtime三种优先级类，特别适用于核心应用的资源保障 [证据3]</li>
+<li><strong>基准测试工具示例</strong>：<pre><code class="language-bash"># 随机读测试
+fio -name=read -rw=read -ioengine=libaio -bs=4k -size=1G -n
+
+# 顺序写测试
+fio -name=write -direct=1 -iodepth=64 -rw=write -ioengine=libaio -bs=4k -size=1G
+</code></pre>
+其中direct参数表示是否跳过系统缓存（1为直接访问设备），iodepth控制异步I/O深度 [证据4]</li>
+</ul>
+<div class="next"><a href="n-0287ce9e332fdc.html">← 上一篇<b>Linux 如何使用 CopyOnWrite</b></a><a href="n-927832b17d6669.html">下一篇 →<b>虚拟内存管理</b></a></div></article><aside><strong>本篇目录</strong><a href="#s18">Linux存储系统I/O栈架构</a><a href="#s41">I/O性能优化要点</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

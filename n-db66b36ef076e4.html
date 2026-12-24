@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>css · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　css　·　约 4 分钟</p><h1>css</h1><button id="save" data-id="n-db66b36ef076e4.html">☆ 收藏</button><p>CSS 全称 <strong>Cascading Style Sheets（层叠样式表）</strong>，是 ** 专门用来给网页「化妆、排版、美化」** 的语言。</p>
+<p>简单说：</p>
+<ul>
+<li><strong>HTML</strong> = 网页的<strong>骨架</strong>（文字、图片、按钮、标题）</li>
+<li><strong>CSS</strong> = 网页的<strong>外观</strong>（颜色、大小、位置、字体、动画、布局）</li>
+</ul>
+<p>没有 CSS 的网页就是纯文字堆在一起；有了 CSS，网页才会好看、整齐、适配手机 / 电脑。</p>
+<hr>
+<h2 id="s22">1. CSS 能做什么？</h2>
+<p>几乎所有你看到的网页样式，全靠 CSS 实现：</p>
+<ul>
+<li>改文字颜色、大小、字体、加粗、居中</li>
+<li>给按钮加背景色、圆角、阴影、 hover 效果</li>
+<li>布局：让元素左对齐、右对齐、并排、居中</li>
+<li>响应式：电脑、手机、平板自动适配</li>
+<li>动画：淡入淡出、滑动、旋转、过渡效果</li>
+<li>隐藏 / 显示元素、改变透明度、边框、间距</li>
+</ul>
+<hr>
+<h2 id="s61">2. CSS 最核心的语法（一看就懂）</h2>
+<p>CSS 就是 <strong>「选择器 + 样式声明」</strong>：</p>
+<p>css</p>
+<pre><code>选择器 {
+  属性: 值;    /* 给元素设置样式 */
+  属性: 值;
+}
+</code></pre>
+<p><strong>举个最简单的例子</strong>：</p>
+<p>css</p>
+<pre><code>/* 让所有 &lt;h1&gt; 标题变成红色、居中 */
+h1 {
+  color: red;
+  text-align: center;
+}
+</code></pre>
+<ul>
+<li><strong>选择器</strong>：你要改哪个元素（h1 /div/ 按钮 / 类名）</li>
+<li><strong>属性</strong>：你要改什么（颜色、大小、位置）</li>
+<li><strong>值</strong>：改成什么样（red、20px、center）</li>
+</ul>
+<hr>
+<h2 id="s96">3. CSS 三种引入方式</h2>
+<h3 id="s99">① 行内样式（写在标签里）</h3>
+<p>html</p>
+<p>预览</p>
+<pre><code>&lt;h1 style=&quot;color:blue;&quot;&gt;我是蓝色标题&lt;/h1&gt;
+</code></pre>
+<h3 id="s109">② 内部样式（写在 <code>&lt;head&gt;</code> 里）</h3>
+<p>html</p>
+<p>预览</p>
+<pre><code>&lt;style&gt;
+  h1 { color: green; }
+&lt;/style&gt;
+</code></pre>
+<h3 id="s119">③ 外部样式（单独 .css 文件，最常用）</h3>
+<p>html</p>
+<p>预览</p>
+<pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+</code></pre>
+<hr>
+<h2 id="s130">4. CSS 三大核心特性</h2>
+<h3 id="s133">1）层叠（Cascade）</h3>
+<p>后面写的样式会<strong>覆盖</strong>前面重复的样式。</p>
+<h3 id="s139">2）继承（Inheritance）</h3>
+<p>父元素的样式，子元素会自动继承（比如文字颜色、字体）。</p>
+<h3 id="s145">3）优先级（Specificity）</h3>
+<p>样式冲突时，按权重决定谁生效：</p>
+<p><code>行内样式 &gt; ID选择器 &gt; 类选择器 &gt; 标签选择器</code></p>
+<hr>
+<h2 id="s155">5. 最常用的 CSS 属性（新手必记）</h2>
+<p>css</p>
+<pre><code>/* 文字 */
+color: 颜色;
+font-size: 大小;
+text-align: 对齐方式;
+
+/* 盒子 */
+width: 宽度;
+height: 高度;
+background: 背景;
+margin: 外边距;
+padding: 内边距;
+border: 边框;
+
+/* 布局 */
+display: flex;  /* 弹性布局（最常用） */
+position: 定位;
+</code></pre>
+<hr>
+<h2 id="s163">6. 现代 CSS 必学内容</h2>
+<ul>
+<li><strong>Flex 布局</strong>：轻松实现居中、并排、自适应布局</li>
+<li><strong>Grid 布局</strong>：二维网格布局（适合复杂页面）</li>
+<li><strong>响应式 @media</strong>：适配手机、平板</li>
+<li><strong>CSS3 新特性</strong>：圆角、阴影、渐变、动画、过渡</li>
+</ul>
+<hr>
+<h1 id="s189">总结</h1>
+<ul>
+<li><strong>CSS = 网页样式语言</strong>，负责美化和排版</li>
+<li>语法：<code>选择器 { 属性:值; }</code></li>
+<li>作用：颜色、布局、动画、响应式</li>
+<li>配合 HTML 使用，是前端三剑客之一（HTML + CSS + JavaScript）</li>
+</ul>
+<div class="next"><a href="n-7d31f92f16c8aa.html">← 上一篇<b>CSS问题</b></a><a href="n-046a9444724628.html">下一篇 →<b>html</b></a></div></article><aside><strong>本篇目录</strong><a href="#s22">1. CSS 能做什么？</a><a href="#s61">2. CSS 最核心的语法（一看就懂）</a><a href="#s96">3. CSS 三种引入方式</a><a href="#s99">① 行内样式（写在标签里）</a><a href="#s109">② 内部样式（写在 `&lt;head&gt;` 里）</a><a href="#s119">③ 外部样式（单独 .css 文件，最常用）</a><a href="#s130">4. CSS 三大核心特性</a><a href="#s133">1）层叠（Cascade）</a><a href="#s139">2）继承（Inheritance）</a><a href="#s145">3）优先级（Specificity）</a><a href="#s155">5. 最常用的 CSS 属性（新手必记）</a><a href="#s163">6. 现代 CSS 必学内容</a><a href="#s189">总结</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

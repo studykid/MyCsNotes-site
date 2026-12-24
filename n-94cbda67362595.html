@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript作用域 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　JavaScript　·　约 4 分钟</p><h1>JavaScript作用域</h1><button id="save" data-id="n-94cbda67362595.html">☆ 收藏</button><h3 id="s0">1️⃣ 全局作用域（Global Scope）</h3>
+<p>在所有函数外声明的变量。</p>
+<p>let a = 10;</p>
+<p>function test() {<br>
+console.log(a);<br>
+}</p>
+<p>test(); // 10</p>
+<p>特点：</p>
+<ul>
+<li>
+<p>整个程序都能访问</p>
+</li>
+<li>
+<p>生命周期 = 页面整个运行时间</p>
+</li>
+</ul>
+<p>⚠️ 过多全局变量会污染环境。</p>
+<hr>
+<h3 id="s34">2️⃣ 函数作用域（Function Scope）</h3>
+<p>变量只在函数内部可访问。</p>
+<p>function test() {<br>
+let a = 10;<br>
+console.log(a);<br>
+}</p>
+<p>test();<br>
+console.log(a); // 报错</p>
+<p>原因：</p>
+<p>a 只存在于 test() 内</p>
+<hr>
+<h3 id="s53">3️⃣ 块级作用域（Block Scope）</h3>
+<p>由 <code>{}</code> 形成的作用域。</p>
+<p>{<br>
+let a = 10;<br>
+}</p>
+<p>console.log(a); // 报错</p>
+<p>只有 <strong><code>let</code> / <code>const</code></strong> 才有块级作用域。</p>
+<p>{<br>
+var a = 10;<br>
+}</p>
+<p>console.log(a); // 10</p>
+<p>因为 <code>var</code> <strong>没有块级作用域</strong>。</p>
+<hr>
+<h1 id="s78">二、JavaScript 作用域链（Scope Chain）</h1>
+<p>当访问一个变量时，JS 会 <strong>一层一层向外找</strong>。</p>
+<p>例如：</p>
+<p>let a = 1;</p>
+<p>function f() {<br>
+let b = 2;</p>
+<pre><code>function g() {  
+    let c = 3;  
+    console.log(a, b, c);  
+}  
+
+g();  
+</code></pre>
+<p>}</p>
+<p>f();</p>
+<p>查找顺序：</p>
+<p>g作用域<br>
+↓<br>
+f作用域<br>
+↓<br>
+全局作用域</p>
+<p>所以输出：</p>
+<p>1 2 3</p>
+<p>这个过程叫：</p>
+<blockquote>
+<p><strong>作用域链（Scope Chain）</strong></p>
+</blockquote>
+<hr>
+<h1 id="s121">三、JavaScript 的词法作用域（Lexical Scope）</h1>
+<p>JS 是 <strong>词法作用域</strong>。</p>
+<p>意思是：</p>
+<blockquote>
+<p><strong>作用域在代码写出来的时候就确定了，而不是运行时决定。</strong></p>
+</blockquote>
+<p>例子：</p>
+<p>let a = 1;</p>
+<p>function f() {<br>
+console.log(a);<br>
+}</p>
+<p>function g() {<br>
+let a = 2;<br>
+f();<br>
+}</p>
+<p>g();</p>
+<p>输出：</p>
+<p>1</p>
+<p>原因：</p>
+<p>f 的作用域在定义时就确定了<br>
+不是在调用时</p>
+<hr>
+<h1 id="s163">四、最容易踩坑的地方（面试高频）</h1>
+<h3 id="s166">var 循环问题</h3>
+<p>for (var i = 0; i &lt; 3; i++) {<br>
+setTimeout(() =&gt; console.log(i), 100);<br>
+}</p>
+<p>输出：</p>
+<p>3<br>
+3<br>
+3</p>
+<p>原因：</p>
+<p>var 没有块级作用域<br>
+循环结束 i = 3</p>
+<p>正确写法：</p>
+<p>for (let i = 0; i &lt; 3; i++) {<br>
+setTimeout(() =&gt; console.log(i), 100);<br>
+}</p>
+<p>输出：</p>
+<p>0<br>
+1<br>
+2</p>
+<hr>
+<h1 id="s197">五、JS 作用域结构图</h1>
+<p>Global Scope<br>
+│<br>
+├── Function Scope<br>
+│     │<br>
+│     └── Block Scope<br>
+│<br>
+└── Function Scope<br>
+│<br>
+└── Block Scope</p>
+<p>查找变量：</p>
+<p>当前作用域<br>
+↓<br>
+父作用域<br>
+↓<br>
+全局作用域</p>
+<hr>
+<h1 id="s210">六、JavaScript 作用域 + 闭包（真正核心）</h1>
+<p>JS 作用域真正厉害的地方是 <strong>闭包（Closure）</strong>。</p>
+<p>function f() {<br>
+let a = 10;</p>
+<pre><code>return function () {  
+    console.log(a);  
+};  
+</code></pre>
+<p>}</p>
+<p>let g = f();<br>
+g(); // 10</p>
+<p>这里：</p>
+<p>a 本来应该销毁<br>
+但因为内部函数引用<br>
+所以被保存下来</p>
+<p>这就是：</p>
+<blockquote>
+<p><strong>闭包</strong></p>
+</blockquote>
+<hr>
+<h1 id="s241">七、一句话总结</h1>
+<p>JavaScript 作用域核心就三句话：</p>
+<p>1️⃣ <strong>变量只能在它的作用域内访问</strong><br>
+2️⃣ <strong>查找变量会沿着作用域链向外找</strong><br>
+3️⃣ <strong>JS 是词法作用域（定义时决定作用域）</strong></p>
+<hr>
+<p>如果你愿意，我可以再给你讲一个 <strong>99% JavaScript 程序员其实没真正理解的东西：</strong></p>
+<p><strong><code>JavaScript 执行上下文 + 作用域 + 闭包</code> 的完整运行模型。</strong></p>
+<p>很多人学 JS 十年都没真正搞懂这个，一旦理解，你对 JS 的理解会直接提升一个层级。🚀</p>
+<div class="next"><a href="n-ef7355fb3d4422.html">← 上一篇<b>JavaScript</b></a><a href="n-b9cf69cfc428a1.html">下一篇 →<b>上下文 作用域 闭包</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">1️⃣ 全局作用域（Global Scope）</a><a href="#s34">2️⃣ 函数作用域（Function Scope）</a><a href="#s53">3️⃣ 块级作用域（Block Scope）</a><a href="#s78">二、JavaScript 作用域链（Scope Chain）</a><a href="#s121">三、JavaScript 的词法作用域（Lexical Scope）</a><a href="#s163">四、最容易踩坑的地方（面试高频）</a><a href="#s166">var 循环问题</a><a href="#s197">五、JS 作用域结构图</a><a href="#s210">六、JavaScript 作用域 + 闭包（真正核心）</a><a href="#s241">七、一句话总结</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>信号量 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 4 分钟</p><h1>信号量</h1><button id="save" data-id="n-4941f6cb49e702.html">☆ 收藏</button><p>属于 Java 多线程板块的核心知识点，围绕信号量实现接口并发限制展开，讲解了其实现思路、JUC 中 Semaphore 类的使用、应用场景、底层实现原理，并给出课后练习，核心要点如下：</p>
+<ol>
+<li>
+<p><strong>信号量的核心作用</strong></p>
+<p>信号量是基于 AQS 实现的共享锁，用于限制临界区和共享资源的并发访问数，可指定同一时刻 N 个线程访问，而互斥锁仅允许 1 个线程访问，是互斥锁的扩展。</p>
+</li>
+<li>
+<p><strong>接口并发限制的多种实现思路对比</strong></p>
+<p>为实现接口同一时刻仅 N 个线程并发执行的需求，先介绍了三种基础实现方式，各有优劣：</p>
+<ul>
+<li><strong>AtomicInteger 原子类</strong>：通过原子操作控制许可数，无许可时直接拒绝请求，会导致大量请求被拒；</li>
+<li><strong>synchronized 锁</strong>：结合双重检测控制许可数，同样无许可时直接拒绝，存在大量请求被拒问题；</li>
+<li><strong>Lock+Condition 条件变量</strong>：实现等待通知机制，无许可时阻塞线程，直到其他线程释放许可后唤醒，解决了请求被拒问题，但代码实现复杂。</li>
+</ul>
+</li>
+<li>
+<p><strong>JUC 中 Semaphore 类的使用</strong></p>
+<p>Semaphore 是 JUC 提供的信号量实现类，能更简洁地实现并发访问限制，其核心方法按<strong>获取 / 释放许可的数量</strong>分为两组（默认 1 个 / 指定个数），每组又提供 4 种获取许可的方式：可中断、不可中断、非阻塞、可超时，与 Lock 加锁方法逻辑相似。</p>
+<ul>
+<li><strong>接口并发限制实现</strong>：通过<code>acquireUninterruptibly()</code>阻塞获取许可，<code>release()</code>释放许可，代码相比 Lock+Condition 大幅简化；</li>
+<li><strong>核心特性</strong>：释放许可的线程无需先获取许可，<code>acquire()</code>仅减少许可数，<code>release()</code>仅增加许可数，可灵活用于共享资源访问限制。</li>
+</ul>
+</li>
+<li>
+<p><strong>信号量的两大应用场景</strong></p>
+<ul>
+<li><strong>临界区并发访问限制</strong>：控制进入临界区的线程数，当许可数为 1 时，信号量退化为互斥锁；</li>
+<li><strong>共享资源并发访问限制</strong>：以<strong>支持阻塞写的有限队列</strong>为例，信号量初始值设为队列大小，代表空闲位置，队列满时线程阻塞写操作，出队时释放许可唤醒阻塞线程。</li>
+</ul>
+</li>
+<li>
+<p><strong>Semaphore 的底层实现原理</strong></p>
+<p>Semaphore 基于 AQS 实现，整体结构与 ReentrantLock 相似，核心细节如下：</p>
+<ul>
+<li>
+<p><strong>两种工作模式</strong>：支持公平 / 非公平模式，默认非公平，分别由<code>FairSync</code>和<code>NonfairSync</code>实现，均继承自公共父类<code>Sync</code>；</p>
+</li>
+<li>
+<p><strong>AQS 的 state 变量</strong>：用于存储信号量的许可个数，所有获取 / 释放许可的操作均围绕 state 展开；</p>
+</li>
+<li>
+<p><strong>核心方法实现</strong>：</p>
+<ul>
+<li><code>acquireUninterruptibly()</code>：调用 AQS 的<code>acquireShared()</code>，通过自旋 + CAS 竞争获取许可，公平模式会检测等待队列，有等待线程则排队，非公平模式允许插队；</li>
+<li><code>release()</code>：调用 AQS 的<code>releaseShared()</code>，通过自旋 + CAS 更新 state 释放许可，再调用<code>doReleaseShared()</code>唤醒等待队列的首个线程；</li>
+<li><code>tryReleaseShared()</code>：因公平 / 非公平模式下逻辑一致，直接实现于父类<code>Sync</code>中。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>课后思考题</strong></p>
+<p>要求使用信号量实现一个<strong>支持阻塞读和阻塞写的有限队列</strong>，作为知识点的实操练习。</p>
+</li>
+</ol>
+<div class="next"><a href="n-2b3dffac4bfeab.html">← 上一篇<b>临界区</b></a><a href="n-6c5d72cf162bbc.html">下一篇 →<b>死锁</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

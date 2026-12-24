@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>scroll-view滚动容器 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 4 分钟</p><h1>scroll-view滚动容器</h1><button id="save" data-id="n-4e9bcf315b3534.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 031 节 ｜ 时长：00:12:06</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>scroll-view滚动容器介绍了ScrewView组件及其相关属性和功能。</p>
+<ul>
+<li>ScrewView是一个可滚动的视图区域组件，支持横向和纵向滚动，可以通过属性控制滚动行为。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>ScrewView组件</strong>（00:00:00 - 00:11:59）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">ScrewView组件</h3>
+<p>ScrewView是一个可滚动的视图区域组件，支持横向和纵向滚动，可以通过属性控制滚动行为。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">ScrewView组件</h3>
+<ul>
+<li>ScrewView组件支持横向和纵向滚动</li>
+<li>通过screw-x属性设置横向滚动，screw-y属性设置纵向滚动</li>
+<li>UpperThreshold和LowerThreshold属性控制滚动触发距离</li>
+<li>screwTop和screwLeft属性设置滚动条位置</li>
+<li>screwIntoView属性滚动到指定子元素</li>
+<li>ScrewWithAnimation属性控制滚动动画</li>
+<li>EnableBackToTop属性支持返回顶部操作</li>
+<li>ScrewToUpper和ScrewToLower事件触发滚动到边界时的回调</li>
+<li>Screw事件提供滚动过程中的详细信息</li>
+</ul>
+<h2 id="s90">代码及关键配置</h2>
+<h3 id="s93">ScrewView组件</h3>
+<pre><code>screw-x
+</code></pre>
+<h3 id="s97">ScrewView组件</h3>
+<pre><code>screw-y
+</code></pre>
+<h3 id="s101">ScrewView组件</h3>
+<pre><code>screwTop
+</code></pre>
+<h3 id="s105">ScrewView组件</h3>
+<pre><code>screwLeft
+</code></pre>
+<h3 id="s109">ScrewView组件</h3>
+<pre><code>screwIntoView
+</code></pre>
+<h3 id="s113">ScrewView组件</h3>
+<pre><code>ScrewWithAnimation
+</code></pre>
+<h3 id="s117">ScrewView组件</h3>
+<pre><code>EnableBackToTop
+</code></pre>
+<h3 id="s121">ScrewView组件</h3>
+<pre><code>BindScrewToUpper
+</code></pre>
+<h3 id="s125">ScrewView组件</h3>
+<pre><code>BindScrewToLower
+</code></pre>
+<h3 id="s129">ScrewView组件</h3>
+<pre><code>BindScrew
+</code></pre>
+<h3 id="s133">ScrewView组件（配置）</h3>
+<pre><code>Style内联样式设置高度
+</code></pre>
+<h3 id="s137">ScrewView组件（配置）</h3>
+<pre><code>事件回调函数绑定
+</code></pre>
+<h2 id="s141">技术细节和注意事项</h2>
+<ul>
+<li>ScrewView组件需要填充内容才能显示</li>
+<li>横向滚动需要设置宽度，纵向滚动需要设置高度</li>
+<li>ScrewToUpper和ScrewToLower事件分别对应滚动到顶部和底部</li>
+<li>Screw事件对象包含滚动位置和方向信息</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>SchoolView</li>
+<li>ScrewView</li>
+<li>ScrewWithAnimation</li>
+<li>ScrewToUpper</li>
+<li>ScrewToLower</li>
+<li>ScrewIntoView</li>
+</ul>
+</blockquote>
+<h2 id="s203">本节知识点总结</h2>
+<ul>
+<li>ScrewView组件支持横向和纵向滚动</li>
+<li>通过screw-x属性设置横向滚动，screw-y属性设置纵向滚动</li>
+<li>UpperThreshold和LowerThreshold属性控制滚动触发距离</li>
+<li>screwTop和screwLeft属性设置滚动条位置</li>
+<li>screwIntoView属性滚动到指定子元素</li>
+<li>ScrewWithAnimation属性控制滚动动画</li>
+</ul>
+<h2 id="s238">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 031 节（lesson_031）</li>
+<li>视频时间：00:00:00 - 00:12:06</li>
+</ul>
+<div class="next"><a href="n-27af300057c440.html">← 上一篇<b>view容器</b></a><a href="n-f90126b17c74e2.html">下一篇 →<b>swiper滑块容器</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">ScrewView组件</a><a href="#s37">技术实现过程</a><a href="#s40">ScrewView组件</a><a href="#s90">代码及关键配置</a><a href="#s93">ScrewView组件</a><a href="#s97">ScrewView组件</a><a href="#s101">ScrewView组件</a><a href="#s105">ScrewView组件</a><a href="#s109">ScrewView组件</a><a href="#s113">ScrewView组件</a><a href="#s117">ScrewView组件</a><a href="#s121">ScrewView组件</a><a href="#s125">ScrewView组件</a><a href="#s129">ScrewView组件</a><a href="#s133">ScrewView组件（配置）</a><a href="#s137">ScrewView组件（配置）</a><a href="#s141">技术细节和注意事项</a><a href="#s203">本节知识点总结</a><a href="#s238">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

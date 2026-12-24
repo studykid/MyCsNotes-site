@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序开放功能之转发分享 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 4 分钟</p><h1>微信小程序开放功能之转发分享</h1><button id="save" data-id="n-617c274165bd7a.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 081 节 ｜ 时长：00:06:49</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了微信小程序中页面转发与分享的设置方法，包括如何通过onShellAppMessage函数配置转发内容及控制转发按钮的显示。</p>
+<ul>
+<li>讲解了小程序中如何设置用户转发和分享信息，包括通过定义onShellAppMessage函数设置转发内容，以及控制转发按钮的显示。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>小程序页面转发与分享设置</strong>（00:00:00 - 00:06:42）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">小程序页面转发与分享设置</h3>
+<p>讲解了小程序中如何设置用户转发和分享信息，包括通过定义onShellAppMessage函数设置转发内容，以及控制转发按钮的显示。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">小程序页面转发与分享设置</h3>
+<ul>
+<li>通过定义onShellAppMessage函数设置页面转发信息</li>
+<li>onShellAppMessage函数有三种调用方式：点击右上角转发按钮、页面内按钮触发、无定义时无效</li>
+<li>onShellAppMessage函数返回的object包含标题、路径、图片路径、回调函数等字段</li>
+<li>onShellAppMessage函数返回的options参数包含from和target字段</li>
+<li>showShellMenu API用于控制是否显示转发按钮</li>
+<li>shellTicket用于标识转发对象，可在onShareAppMessage成功回调中获取</li>
+<li>getShareInfo API用于获取转发的详细信息，包括加密数据和解密后的openGID</li>
+</ul>
+<h2 id="s80">代码及关键配置</h2>
+<h3 id="s83">小程序页面转发与分享设置</h3>
+<pre><code>onShellAppMessage
+</code></pre>
+<h3 id="s87">小程序页面转发与分享设置</h3>
+<pre><code>showShellMenu
+</code></pre>
+<h3 id="s91">小程序页面转发与分享设置</h3>
+<pre><code>getShareInfo
+</code></pre>
+<h3 id="s95">小程序页面转发与分享设置（配置）</h3>
+<pre><code>withShellTicket
+</code></pre>
+<h2 id="s99">技术细节和注意事项</h2>
+<ul>
+<li>当前页面未定义onShellAppMessage事件时，点击按钮无效</li>
+<li>shellTicket是字符串数组，每个元素代表一个转发对象</li>
+<li>openGID是转发出去的群对小程序的唯一ID</li>
+<li>使用openData组件可获取群相关信息</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s141">本节知识点总结</h2>
+<ul>
+<li>通过定义onShellAppMessage函数设置页面转发信息</li>
+<li>onShellAppMessage函数有三种调用方式：点击右上角转发按钮、页面内按钮触发、无定义时无效</li>
+<li>onShellAppMessage函数返回的object包含标题、路径、图片路径、回调函数等字段</li>
+<li>onShellAppMessage函数返回的options参数包含from和target字段</li>
+<li>showShellMenu API用于控制是否显示转发按钮</li>
+<li>shellTicket用于标识转发对象，可在onShareAppMessage成功回调中获取</li>
+</ul>
+<h2 id="s176">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 081 节（lesson_081）</li>
+<li>视频时间：00:00:00 - 00:06:49</li>
+</ul>
+<div class="next"><a href="n-696ba75b292e54.html">← 上一篇<b>微信小程序开放功能之模板消息</b></a><a href="n-b0ebe397f2962e.html">下一篇 →<b>微信小程序开放功能之打开App</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">小程序页面转发与分享设置</a><a href="#s37">技术实现过程</a><a href="#s40">小程序页面转发与分享设置</a><a href="#s80">代码及关键配置</a><a href="#s83">小程序页面转发与分享设置</a><a href="#s87">小程序页面转发与分享设置</a><a href="#s91">小程序页面转发与分享设置</a><a href="#s95">小程序页面转发与分享设置（配置）</a><a href="#s99">技术细节和注意事项</a><a href="#s141">本节知识点总结</a><a href="#s176">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

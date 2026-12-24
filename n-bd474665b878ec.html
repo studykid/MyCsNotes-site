@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第一部分总结 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 8 分钟</p><h1>第一部分总结</h1><button id="save" data-id="n-bd474665b878ec.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 023 节 ｜ 时长：00:12:15</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节总结了Elasticsearch的基本概念、功能、操作及测试题，涵盖其架构、搜索、聚合、文档操作和Mapping配置。</p>
+<ul>
+<li>Elasticsearch是一个开源的分布式搜索和分析引擎，提供了近实时的搜索和聚合功能。Elastic Stack包括Elasticsearch、Kibana、Logstash、Beats等产品，其中Elasticsearch是核心引擎，提供海量数据的存储、搜索和聚合功能。</li>
+<li>Elasticsearch的集群可以运行在单个节点或多个服务器上，通过分片机制实现数据和服务的水平扩展。索引是一些具有相似结构的文档的集合，分片是具体的实例，存储了索引中的所有数据。文档可以是任何格式的JSON文件，写入ES集群的过程叫索引。</li>
+<li>Elasticsearch的搜索支持URL Search和RequestBody两种方式，推荐使用RequestBody查询方式。聚合包括Bucket、Metric、Pipeline和Matrix四种方式。搜索条件包括精确值和全文本，精确值不需要分词处理，全文本需要分词处理。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch概述</strong>（00:00:00 - 00:12:07）</li>
+<li><strong>Elasticsearch基本概念</strong>（00:00:00 - 00:12:07）</li>
+<li><strong>Elasticsearch搜索和聚合</strong>（00:00:00 - 00:12:07）</li>
+<li><strong>Elasticsearch文档操作和Mapping</strong>（00:00:00 - 00:12:07）</li>
+<li><strong>Elasticsearch测试题</strong>（00:00:00 - 00:12:07）</li>
+</ul>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">Elasticsearch概述</h3>
+<p>Elasticsearch是一个开源的分布式搜索和分析引擎，提供了近实时的搜索和聚合功能。Elastic Stack包括Elasticsearch、Kibana、Logstash、Beats等产品，其中Elasticsearch是核心引擎，提供海量数据的存储、搜索和聚合功能。</p>
+<h3 id="s67">Elasticsearch基本概念</h3>
+<p>Elasticsearch的集群可以运行在单个节点或多个服务器上，通过分片机制实现数据和服务的水平扩展。索引是一些具有相似结构的文档的集合，分片是具体的实例，存储了索引中的所有数据。文档可以是任何格式的JSON文件，写入ES集群的过程叫索引。</p>
+<h3 id="s73">Elasticsearch搜索和聚合</h3>
+<p>Elasticsearch的搜索支持URL Search和RequestBody两种方式，推荐使用RequestBody查询方式。聚合包括Bucket、Metric、Pipeline和Matrix四种方式。搜索条件包括精确值和全文本，精确值不需要分词处理，全文本需要分词处理。</p>
+<h3 id="s79">Elasticsearch文档操作和Mapping</h3>
+<p>Elasticsearch提供了CRUD操作和批量操作，如Bucket、Mget、Msearch等。每个索引都有一个Mapping定义，包含字段和字段类型，以及analyzer相关配置。Mapping可以被动态创建，也可以显式定义。Index Template用于为满足特定规则的索引默认创建Mapping和Setting配置。</p>
+<h3 id="s85">Elasticsearch测试题</h3>
+<p>测试题包括判断题和描述题，涉及ES的写入方式、文档更新、索引创建、类型命名、精确值与全文本的区别、Analyzer组成、match和matchphrase区别、dynamic设置影响、字段类型修改、analyzer配置等。</p>
+<h2 id="s91">技术实现过程</h2>
+<h3 id="s94">Elasticsearch概述</h3>
+<ul>
+<li>Elasticsearch是开源的分布式搜索和分析引擎</li>
+<li>提供近实时的搜索和聚合功能</li>
+<li>Elastic Stack包括Elasticsearch、Kibana、Logstash、Beats等产品</li>
+<li>Elasticsearch是核心引擎，提供海量数据的存储、搜索和聚合功能</li>
+</ul>
+<h3 id="s119">Elasticsearch基本概念</h3>
+<ul>
+<li>集群可以运行在单个节点或多个服务器上</li>
+<li>分片机制实现数据和服务的水平扩展</li>
+<li>索引是具有相似结构的文档的集合</li>
+<li>分片是具体的实例，存储了索引中的所有数据</li>
+<li>文档可以是任何格式的JSON文件</li>
+<li>写入ES集群的过程叫索引</li>
+</ul>
+<h3 id="s154">Elasticsearch搜索和聚合</h3>
+<ul>
+<li>搜索支持URL Search和RequestBody两种方式</li>
+<li>推荐使用RequestBody查询方式</li>
+<li>聚合包括Bucket、Metric、Pipeline和Matrix四种方式</li>
+<li>搜索条件包括精确值和全文本</li>
+<li>精确值不需要分词处理，全文本需要分词处理</li>
+</ul>
+<h3 id="s184">Elasticsearch文档操作和Mapping</h3>
+<ul>
+<li>提供了CRUD操作和批量操作</li>
+<li>每个索引都有一个Mapping定义</li>
+<li>Mapping包含字段和字段类型，以及analyzer相关配置</li>
+<li>Mapping可以被动态创建，也可以显式定义</li>
+<li>Index Template用于为满足特定规则的索引默认创建Mapping和Setting配置</li>
+</ul>
+<h3 id="s214">Elasticsearch测试题</h3>
+<ul>
+<li>ES支持使用POST方式写入新文档并自动生成ID</li>
+<li>update文档需要使用POST方法</li>
+<li>已存在的文档会被删除，新文档被写入，版本号加1</li>
+<li>索引不存在的索引时，ES会自动创建索引并进行dynamic mapping</li>
+<li>ES7中合法的type只能有一个，命名是_doc</li>
+<li>精确值不会被analyzer分词，全文本会</li>
+<li>Analyzer由Corrector Filter、Tokenizer和Token Filter组成</li>
+<li>match和matchphrase的区别在于term之间的关系和位置影响</li>
+<li>matchphrase匹配更多结果可通过增加slop参数</li>
+<li>dynamic设置为strict时，索引新文档包含新字段会报错</li>
+<li>dynamic设置为force时，新字段可以被索引但无法被搜索</li>
+<li>字段类型修改需要reindex操作</li>
+<li>可以为index和search指定不同的analyzer</li>
+<li>text类型的字段不一定可以被全文搜索</li>
+</ul>
+<h2 id="s289">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s295">技术细节和注意事项</h2>
+<ul>
+<li>Elastic社区被广泛使用在搜索日志管理、安全分析、指标分析、业务分析、应用性能监控等多个领域</li>
+<li>XPAC部分功能需要收费，但Security功能在7.1开始部分免费</li>
+</ul>
+<h2 id="s310">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch是开源的分布式搜索和分析引擎，提供近实时的搜索和聚合功能。</li>
+<li>Elastic Stack包括Elasticsearch、Kibana、Logstash、Beats等产品，其中Elasticsearch是核心引擎。</li>
+<li>集群可以运行在单个节点或多个服务器上，通过分片机制实现数据和服务的水平扩展。</li>
+<li>索引是具有相似结构的文档的集合，分片是具体的实例，存储了索引中的所有数据。</li>
+<li>文档可以是任何格式的JSON文件，写入ES集群的过程叫索引。</li>
+<li>搜索支持URL Search和RequestBody两种方式，推荐使用RequestBody查询方式。</li>
+<li>聚合包括Bucket、Metric、Pipeline和Matrix四种方式。</li>
+<li>搜索条件包括精确值和全文本，精确值不需要分词处理，全文本需要分词处理。</li>
+</ul>
+<h2 id="s355">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 023 节（lesson_023）</li>
+<li>视频时间：00:00:00 - 00:12:15</li>
+</ul>
+<div class="next"><a href="n-681c208f976808.html">← 上一篇<b>Elasticsearch聚合分析简介</b></a><a href="n-67c954cc1a014b.html">下一篇 →<b>基于词项和基于全文的搜索</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Elasticsearch概述</a><a href="#s67">Elasticsearch基本概念</a><a href="#s73">Elasticsearch搜索和聚合</a><a href="#s79">Elasticsearch文档操作和Mapping</a><a href="#s85">Elasticsearch测试题</a><a href="#s91">技术实现过程</a><a href="#s94">Elasticsearch概述</a><a href="#s119">Elasticsearch基本概念</a><a href="#s154">Elasticsearch搜索和聚合</a><a href="#s184">Elasticsearch文档操作和Mapping</a><a href="#s214">Elasticsearch测试题</a><a href="#s289">代码及关键配置</a><a href="#s295">技术细节和注意事项</a><a href="#s310">本节知识点总结</a><a href="#s355">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

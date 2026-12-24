@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyclicBarrier · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JUC　·　约 2 分钟</p><h1>CyclicBarrier</h1><button id="save" data-id="n-14a9d9a6b53c84.html">☆ 收藏</button><h2 id="s0">CyclicBarrier（栅栏）</h2>
+<h3 id="s3">1. 核心用法</h3>
+<p>是一个同步辅助类，用于<strong>多个线程互相等待，所有线程均就位后再同时执行</strong>，核心是 “线程间互相等待，统一触发执行”。</p>
+<p>常用方法：</p>
+<ul>
+<li>构造函数：<code>public CyclicBarrier(int parties);</code>（传入参与等待的线程数）</li>
+<li>阻塞等待：<code>await()</code>/<code>await(long timeout, TimeUnit unit)</code>（调用线程将 parties 减 1，非 0 则阻塞，为 0 则唤醒所有等待线程，支持超时）</li>
+</ul>
+<h3 id="s24">2. 实现原理</h3>
+<p>与 CountDownLatch 不同，<strong>未使用 AQS</strong>，而是通过 <strong>ReentrantLock（重入锁）+ Condition（条件变量）</strong> 实现：</p>
+<ol>
+<li>定义 ReentrantLock 对象和对应的 Condition 对象，维护 parties（参与等待的线程数）；</li>
+<li>调用<code>await()</code>时先获取锁，将 parties 减 1；</li>
+<li>若 parties 不为 0，调用 Condition 的<code>await()</code>让当前线程阻塞；若为 0，调用 Condition 的<code>signalAll()</code>唤醒所有阻塞线程，最后释放锁。</li>
+</ol>
+<h3 id="s47">3. 替代实现</h3>
+<p>可使用 CountDownLatch 实现 CyclicBarrier 的功能（初始化 count 为 1，所有线程调用<code>await()</code>等待，主线程调用<code>countDown()</code>让所有线程同时执行）。</p>
+<div class="next"><a href="n-64d1a9a6e1dc21.html">← 上一篇<b>CountDownLatch</b></a><a href="n-2a59313cb295c5.html">下一篇 →<b>LOCK</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">CyclicBarrier（栅栏）</a><a href="#s3">1. 核心用法</a><a href="#s24">2. 实现原理</a><a href="#s47">3. 替代实现</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

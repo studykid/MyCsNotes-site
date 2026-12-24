@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集合框架的物理结构 (Collections) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　集合　·　约 1 分钟</p><h1>集合框架的物理结构 (Collections)</h1><button id="save" data-id="n-d4ea0195531767.html">☆ 收藏</button><p>这是算法在 Java 里的具体实现。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>顺序访问 vs 随机访问</strong>。</li>
+<li>*<em>程序员关注点：</em>
+<ul>
+<li>
+<p><strong>HashMap 的进化</strong>：理解它是如何从“数组+链表”进化为“数组+链表+红黑树”的，以及为什么扩容是 </p>
+<p>。</p>
+</li>
+<li>
+<p><strong>CopyOnWrite 思想</strong>：在读多写少的并发场景下，如何通过牺牲写性能来换取无锁读的极致速度。</p>
+</li>
+<li>
+<p><strong>Collections.sort() 的设计模式</strong>：该函数通过模板模式实现排序扩展性，将&quot;比较大小&quot;逻辑委派给用户实现（如示例代码中的自定义Comparator）[证据1][证据3]。这种设计也符合策略模式特征，因比较逻辑可视为一种算法策略[证据3]。</p>
+</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-9442532a45768d.html">← 上一篇<b>LinkedHashMap</b></a><a href="n-04ab7bf081a357.html">下一篇 →<b>Java-final关键字</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

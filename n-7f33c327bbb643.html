@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RequestBody与QueryDSL简介 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>RequestBody与QueryDSL简介</h1><button id="save" data-id="n-7f33c327bbb643.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 016 节 ｜ 时长：00:05:29</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍RequestBody搜索、脚本字段、Match Query和Match Phrase Query等Elasticsearch高级查询方法及其应用场景。</p>
+<ul>
+<li>介绍request body search作为高阶查询方法，相较于URI search更灵活，支持更多查询参数。</li>
+<li>使用Elasticsearch的脚本计算新字段，可以用于拼接字段或进行计算。</li>
+<li>match query支持多种操作符，如operator和slope参数。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Request Body Search</strong>（00:00:00 - 00:05:22）</li>
+<li><strong>脚本字段</strong>（00:01:44 - 00:02:39）</li>
+<li><strong>Match Query</strong>（00:03:07 - 00:04:14）</li>
+<li><strong>Match Phrase Query</strong>（00:04:26 - 00:05:06）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">Request Body Search</h3>
+<p>介绍request body search作为高阶查询方法，相较于URI search更灵活，支持更多查询参数。</p>
+<h3 id="s62">脚本字段</h3>
+<p>使用Elasticsearch的脚本计算新字段，可以用于拼接字段或进行计算。</p>
+<h3 id="s68">Match Query</h3>
+<p>match query支持多种操作符，如operator和slope参数。</p>
+<h3 id="s74">Match Phrase Query</h3>
+<p>match phrase query要求查询词按顺序出现，可通过slope参数允许插入字符。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">Request Body Search</h3>
+<ul>
+<li>request body search支持更复杂的查询DSL</li>
+<li>可以添加from/size参数实现分页</li>
+<li>可以添加sort参数实现排序</li>
+<li>可以添加sauce参数过滤返回字段</li>
+<li>脚本字段可用于计算新字段</li>
+</ul>
+<h3 id="s113">脚本字段</h3>
+<ul>
+<li>脚本字段使用pinlist脚本计算新字段</li>
+<li>可以拼接订单日期和字符串</li>
+<li>适用于需要计算不同值的场景</li>
+</ul>
+<h3 id="s133">Match Query</h3>
+<ul>
+<li>match query默认是OR关系</li>
+<li>operator end可设置为AND关系</li>
+<li>slope参数允许中间插入字符</li>
+<li>match query可返回多个结果</li>
+</ul>
+<h3 id="s158">Match Phrase Query</h3>
+<ul>
+<li>match phrase query要求词按顺序出现</li>
+<li>slope参数允许插入指定数量的词</li>
+<li>在数据中未找到one love的匹配结果</li>
+</ul>
+<h2 id="s178">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s184">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s190">本节知识点总结</h2>
+<ul>
+<li>Request body search支持更复杂的查询DSL，可以添加from/size参数实现分页，可以添加sort参数实现排序，可以添加sauce参数过滤返回字段，脚本字段可用于计算新字段。</li>
+<li>脚本字段使用pinlist脚本计算新字段，可以拼接订单日期和字符串，适用于需要计算不同值的场景。</li>
+<li>Match query默认是OR关系，operator end可设置为AND关系，slope参数允许中间插入字符，match query可返回多个结果。</li>
+<li>Match phrase query要求查询词按顺序出现，slope参数允许插入指定数量的词，在数据中未找到one love的匹配结果。</li>
+</ul>
+<h2 id="s215">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 016 节（lesson_016）</li>
+<li>视频时间：00:00:00 - 00:05:29</li>
+</ul>
+<div class="next"><a href="n-b40712d350b247.html">← 上一篇<b>URISearch详解</b></a><a href="n-84fb6e73d1d2d7.html">下一篇 →<b>QueryString&amp;SimpleQueryString查询</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">Request Body Search</a><a href="#s62">脚本字段</a><a href="#s68">Match Query</a><a href="#s74">Match Phrase Query</a><a href="#s80">技术实现过程</a><a href="#s83">Request Body Search</a><a href="#s113">脚本字段</a><a href="#s133">Match Query</a><a href="#s158">Match Phrase Query</a><a href="#s178">代码及关键配置</a><a href="#s184">技术细节和注意事项</a><a href="#s190">本节知识点总结</a><a href="#s215">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

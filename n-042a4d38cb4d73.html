@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>如何对集群进行容量规划 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>如何对集群进行容量规划</h1><button id="save" data-id="n-042a4d38cb4d73.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 062 节 ｜ 时长：00:12:22</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了Elasticsearch集群的容量规划方法，包括机器数量、索引数量、分片设置及硬件配置建议。</p>
+<ul>
+<li>介绍Elasticsearch的容量规划，包括集群需要准备的机器数量、索引数量及分片设置。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch容量规划</strong>（00:00:00 - 00:12:14）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch容量规划</h3>
+<p>介绍Elasticsearch的容量规划，包括集群需要准备的机器数量、索引数量及分片设置。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch容量规划</h3>
+<ul>
+<li>容量规划需要考虑集群余量，确保负载波动或节点丢失时仍能正常工作</li>
+<li>需评估现有机器的软硬件配置、文档尺寸、文档总数、索引保留时间、副本分片数、写入方式、文档复杂度和查询复杂度</li>
+<li>需评估业务性能需求，包括数据读写吞吐量、QPS、查询最大返回时间、Mapping文件、查询请求和聚合复杂度</li>
+<li>将ES应用分为搜索类和日志类，搜索类数据量固定且增长缓慢，日志类数据持续写入且增长快</li>
+<li>硬件建议使用SSD，搜索类场景建议内存与硬盘比例1:10，日志类场景建议1:50</li>
+<li>单个数据节点存储控制在2T以内，最大不超过5T，JVM内存建议占机器内存的一半，不超过32G</li>
+<li>部署方式需结合应用场景，如使用Ingest Node处理Pipeline，配置Coordinated Node提升查询QPS，超过3台数据节点建议配置Dedicate的MAS节点</li>
+<li>数据量估算、分片大小确定、副本分片增加以提升搜索吞吐量，按字段拆分索引提升查询性能</li>
+<li>时间序列数据建议创建基于时间的索引，按天/周/月划分，便于处理老化数据，使用DataMath简化时间计算</li>
+<li>使用IndexAlias管理时间序列索引，定期移动Alias到新索引，监控集群使用状况，及时扩容或调整节点</li>
+</ul>
+<h2 id="s95">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s101">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<h2 id="s111">本节知识点总结</h2>
+<ul>
+<li>容量规划需要考虑集群余量，确保负载波动或节点丢失时仍能正常工作</li>
+<li>需评估现有机器的软硬件配置、文档尺寸、文档总数、索引保留时间、副本分片数、写入方式、文档复杂度和查询复杂度</li>
+<li>需评估业务性能需求，包括数据读写吞吐量、QPS、查询最大返回时间、Mapping文件、查询请求和聚合复杂度</li>
+<li>将ES应用分为搜索类和日志类，搜索类数据量固定且增长缓慢，日志类数据持续写入且增长快</li>
+<li>硬件建议使用SSD，搜索类场景建议内存与硬盘比例1:10，日志类场景建议1:50</li>
+<li>单个数据节点存储控制在2T以内，最大不超过5T，JVM内存建议占机器内存的一半，不超过32G</li>
+</ul>
+<h2 id="s146">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 062 节（lesson_062）</li>
+<li>视频时间：00:00:00 - 00:12:22</li>
+</ul>
+<div class="next"><a href="n-af1bdd55117e02.html">← 上一篇<b>分片设计及管理</b></a><a href="n-b1eabf7745597a.html">下一篇 →<b>在私有云上管理Elasticsearch集群的一些方法</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch容量规划</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch容量规划</a><a href="#s95">代码及关键配置</a><a href="#s101">技术细节和注意事项</a><a href="#s111">本节知识点总结</a><a href="#s146">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

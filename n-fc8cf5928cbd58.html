@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>监控Elasticsearch集群 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 3 分钟</p><h1>监控Elasticsearch集群</h1><button id="save" data-id="n-fc8cf5928cbd58.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 066 节 ｜ 时长：00:05:12</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>介绍了Elasticsearch提供的监控相关API及其功能，包括集群、节点和索引级别的指标数据获取方式。</p>
+<ul>
+<li>介绍了Elasticsearch提供的监控相关API，包括集群级别、节点级别、索引级别的指标数据，以及Task Thread Pool相关的监控API。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch监控API</strong>（00:00:00 - 00:05:36）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch监控API</h3>
+<p>介绍了Elasticsearch提供的监控相关API，包括集群级别、节点级别、索引级别的指标数据，以及Task Thread Pool相关的监控API。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch监控API</h3>
+<ul>
+<li>Elasticsearch提供了大量监控相关API</li>
+<li>可通过API查看集群、节点、索引级别的指标数据</li>
+<li>支持针对索引设置预值，超过预值时将查询信息写入日志</li>
+<li>可通过cluster states API获取集群统计信息，如索引数量、分片数量、文档总数、存储空间等</li>
+<li>nodes.states API可获取节点级别的统计信息，如文档总数、索引数量、查询数量等</li>
+<li>可通过索引名称获取索引级别的统计信息，如indexing、get、search数量等</li>
+<li>Task相关API可查看任务信息，如Start Time、Running Time、是否可取消</li>
+<li>Nodes级别可查看ThreadPool相关信息，如CCR的Streads数量、fetch.shard.started数量等</li>
+<li>支持通过设置预值记录超过阈值的查询语句到Slowlog中</li>
+</ul>
+<h2 id="s90">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s96">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s102">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch提供了大量监控相关API，支持集群、节点、索引级别的指标数据获取。</li>
+<li>可通过cluster states API获取集群统计信息，如索引数量、分片数量、文档总数、存储空间等。</li>
+<li>nodes.states API可获取节点级别的统计信息，如文档总数、索引数量、查询数量等。</li>
+<li>可通过索引名称获取索引级别的统计信息，如indexing、get、search数量等。</li>
+<li>支持针对索引设置预值，超过预值时将查询信息写入日志。</li>
+</ul>
+<h2 id="s132">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 066 节（lesson_066）</li>
+<li>视频时间：00:00:00 - 00:05:12</li>
+</ul>
+<div class="next"><a href="n-8ee487e6c8c303.html">← 上一篇<b>在公有云上管理与部署Elasticsearch集群</b></a><a href="n-e683b75f344340.html">下一篇 →<b>诊断集群的潜在问题</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch监控API</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch监控API</a><a href="#s90">代码及关键配置</a><a href="#s96">技术细节和注意事项</a><a href="#s102">本节知识点总结</a><a href="#s132">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

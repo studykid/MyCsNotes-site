@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>缓冲与解耦 (Buffering &amp; Decoupling) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　recketMq　·　约 1 分钟</p><h1>缓冲与解耦 (Buffering &amp; Decoupling)</h1><button id="save" data-id="n-69ef8109177262.html">☆ 收藏</button><p>这是中间件在系统架构中的“元价值”。</p>
+<ul>
+<li><strong>削峰填谷</strong>：消息队列（Kafka/RocketMQ）作为系统的<strong>蓄水池</strong>，保护后端数据库不被瞬时流量冲垮。</li>
+<li><strong>缓存策略</strong>：Redis 作为<strong>加速层</strong>。元知识是<strong>缓存穿透、击穿、雪崩</strong>的防御，以及数据淘汰算法（如 LRU/LFU）。</li>
+</ul>
+<p>【补充内容】</p>
+<ul>
+<li><strong>文件IO缓冲机制</strong>：使用BufferedInputStream/BufferedOutputStream时，默认8KB缓冲区，但建议配合更大缓冲区提升性能[证据1]。</li>
+<li><strong>系统级缓存原理</strong>：Linux中Buffer缓存磁盘数据，Cache缓存文件数据，二者均用于读写加速[证据2]。</li>
+<li><strong>消息可靠性设计</strong>：MQ需实现幂等性处理（应对重复消息）和顺序性保障（如下单-支付场景）[证据3]。</li>
+</ul>
+<div class="next"><a href="n-f2845522d22337.html">← 上一篇<b>存储引擎模型 (Storage Engine Models)</b></a><a href="n-50a6c43229583d.html">下一篇 →<b>高可用与分片 (Sharding &amp; High Availability)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

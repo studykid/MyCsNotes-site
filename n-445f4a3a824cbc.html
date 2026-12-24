@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java 内存模型 (JMM) 与并发 (Concurrency) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 2 分钟</p><h1>Java 内存模型 (JMM) 与并发 (Concurrency)</h1><button id="save" data-id="n-445f4a3a824cbc.html">☆ 收藏</button><p>这是在多核 CPU 时代编写高性能、线程安全代码的基石。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>原子性、可见性、有序性</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>关键词背后的逻辑</strong>：<code>volatile</code> 如何保证内存可见性，<code>synchronized</code> 的锁升级过程（偏向锁 -&gt; 轻量级锁 -&gt; 重量级锁）。</li>
+<li><strong>线程池原理</strong>：理解核心线程数与阻塞队列的匹配，防止 OOM（内存溢出）。</li>
+</ul>
+</li>
+</ul>
+<h2 id="s27">补充内容：</h2>
+<h3 id="s30">JMM设计背景</h3>
+<p>多线程的三大问题由硬件层面的 CPU 缓存、指令重排、并发执行导致，需在软件层面按需解决，平衡执行效率和多线程正确性 [资料1]。</p>
+<h3 id="s36">类型非原子性说明</h3>
+<p>32 位计算机中，对 64 位的 long、double 类型赋值 / 读取为非原子操作，需两次内存操作，多线程下可能读取到中间无效值；因 CPU 缓存一致性协议，写入缓存可等价理解为写入内存 [资料1]。</p>
+<h3 id="s42">volatile实际应用</h3>
+<p>通过双重检查锁定实例化单例时，未用volatile可能导致instance和其成员变量的赋值乱序执行。需用volatile保证可见性和有序性 [资料4]。</p>
+<h3 id="s48">内存屏障机制</h3>
+<p>Java内存模型通过内存屏障禁止重排序，限制即时编译器和处理器的优化范围。内存屏障会导致缓存刷新操作，解决数据竞争问题 [资料5]。</p>
+<h3 id="s54">happens-before规则</h3>
+<p>锁操作具备happens-before关系（解锁-&gt;加锁），volatile字段读写也形成happens-before顺序。正确使用该规则可避免可见性问题 [资料3]。</p>
+<div class="next"><a href="n-b08e228958b57a.html">← 上一篇<b>SynchronousQueue</b></a><a href="n-4b9bebc410cc9a.html">下一篇 →<b>copyonwritearraylist</b></a></div></article><aside><strong>本篇目录</strong><a href="#s27">补充内容：</a><a href="#s30">JMM设计背景</a><a href="#s36">类型非原子性说明</a><a href="#s42">volatile实际应用</a><a href="#s48">内存屏障机制</a><a href="#s54">happens-before规则</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

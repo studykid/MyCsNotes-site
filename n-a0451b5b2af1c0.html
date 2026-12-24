@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>竞态 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 1 分钟</p><h1>竞态</h1><button id="save" data-id="n-a0451b5b2af1c0.html">☆ 收藏</button><ol start="2">
+<li><strong>竞态</strong>：两个线程竞争执行临界区的状态，此状态下代码存在执行出错的可能性。</li>
+</ol>
+<p>【追加内容】
+在并发场景中，程序的执行依赖于某个状态变量，例如下面这种情况：当某个线程发现状态变量满足执行条件后开始操作，但其他线程可能同时修改了该变量导致条件失效[证据2]。典型案例如下：假设count=0时，两个线程同时执行get()+1操作，会因竞态条件导致最终结果为1而非预期的2[证据5]。</p>
+<p>竞态条件与数据竞争的区别在于：前者是程序执行顺序影响结果（如转账业务中的余额判断），后者是未同步的读写操作（如add10K()方法中set(get()+1)的复合操作）[证据3]。解决这类问题的核心是通过锁等互斥机制保证临界区操作的原子性[证据2]。</p>
+<div class="next"><a href="n-6c5d72cf162bbc.html">← 上一篇<b>死锁</b></a><a href="n-071e3c63a22733.html">下一篇 →<b>线程中断</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

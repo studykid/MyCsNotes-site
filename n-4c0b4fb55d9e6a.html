@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线程执行框架核心价值 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　线程执行框架　·　约 4 分钟</p><h1>线程执行框架核心价值</h1><button id="save" data-id="n-4c0b4fb55d9e6a.html">☆ 收藏</button><p>封装线程创建、关闭、执行、管理等逻辑，实现<strong>业务逻辑与非业务逻辑解耦</strong>，同时提升代码复用性，开发者无需重复编写线程基础操作代码。ThreadPoolExecutor、Executors 均属于该框架。</p>
+<h2 id="s3">二、核心类：Executor、ExecutorService、Executors</h2>
+<ol>
+<li>
+<p><strong>Executor</strong>：基础执行器接口，仅提供<code>execute()</code>方法，用于执行任务。</p>
+</li>
+<li>
+<p><strong>ExecutorService</strong>：对 Executor 的扩展接口，新增<code>submit()</code>、<code>shutdown()</code>、<code>shutdownNow()</code>、<code>awaitTermination()</code>等方法，支持更丰富的线程池操作，可自定义实现，ThreadPoolExecutor 是其最常用的现成实现类。</p>
+</li>
+<li>
+<p><strong>Executors</strong>：线程池工具类，类似容器工具类 Collections，提供多个工厂方法快速创建不同类型线程池，核心方法及特性如下：</p>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>方法名</th>
+<th>线程池特性</th>
+<th>核心参数 / 队列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>newFixedThreadPool()</td>
+<td>固定大小线程池，全为核心线程，创建后不销毁，永不触发拒绝策略</td>
+<td>corePoolSize=maximumPoolSize，无界 LinkedBlockingQueue（默认 Integer.MAX_VALUE）</td>
+</tr>
+<tr>
+<td>newSingleThreadExecutor()</td>
+<td>单线程执行器，仅 1 个核心线程</td>
+<td>核心参数为 1，无界 LinkedBlockingQueue</td>
+</tr>
+<tr>
+<td>newCachedThreadPool()</td>
+<td>仅含非核心线程，空闲 60 秒销毁，极少触发拒绝策略</td>
+<td>corePoolSize=0、maximumPoolSize=Integer.MAX_VALUE，同步队列 SynchronousQueue（长度 0）</td>
+</tr>
+<tr>
+<td>newScheduledThreadPool()</td>
+<td>支持定时 / 周期性执行任务</td>
+<td>corePoolSize 自定义、maximumPoolSize=Integer.MAX_VALUE，延迟队列 DelayedWorkQueue，含 schedule、scheduleAtFixedRate、scheduleWithFixedDelay 三种任务执行方法</td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+<h2 id="s87">三、获取线程运行结果的两种方式</h2>
+<h3 id="s90">方式 1：共享变量</h3>
+<p>将任务封装为 Runnable 对象，通过<strong>全局共享变量</strong>传递执行结果，需配合<code>join()</code>方法等待子线程执行完成，缺点是需要手动处理线程同步。</p>
+<h3 id="s96">方式 2：Callable+Future+ExecutorService</h3>
+<p>线程执行框架的推荐方式，解决 Runnable<code>run()</code>方法无返回值的问题：</p>
+<ol>
+<li>用<strong>Callable</strong>替代 Runnable 封装任务，其<code>call()</code>方法支持带返回值、抛出异常；</li>
+<li>用 ExecutorService 的<strong>submit()</strong> 替代<code>execute()</code>提交任务，返回<strong>Future</strong>对象；</li>
+<li>通过 Future 的<strong>get()</strong> 方法获取结果（阻塞方法，需等待<code>call()</code>执行完成才唤醒）。</li>
+</ol>
+<h2 id="s119">四、课后思考题与答疑</h2>
+<ol>
+<li><strong>思考题</strong>：实现一个支持串行执行任务的 SerialExecutor 执行器（实现 Executor 接口）。</li>
+<li><strong>答疑思路</strong>：创建核心线程数和最大线程数均为 1 的 ThreadPoolExecutor，搭配 LinkedBlockingQueue，所有任务进入队列等待唯一核心线程串行执行，可通过<code>invokeAll()</code>提交多个任务，遍历 Future 获取结果。</li>
+</ol>
+<div class="next"><a href="n-cc6cfdeaaadc12.html">← 上一篇<b>线程安全</b></a><a href="n-2f23c70b74b17a.html">下一篇 →<b>线程池</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">二、核心类：Executor、ExecutorService、Executors</a><a href="#s87">三、获取线程运行结果的两种方式</a><a href="#s90">方式 1：共享变量</a><a href="#s96">方式 2：Callable+Future+ExecutorService</a><a href="#s119">四、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

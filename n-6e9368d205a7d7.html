@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>读写锁 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java多线程　·　约 4 分钟</p><h1>读写锁</h1><button id="save" data-id="n-6e9368d205a7d7.html">☆ 收藏</button><h2 id="s0">一、读写锁基本特性与用法</h2>
+<ol>
+<li><strong>核心规则</strong>：读操作间可并发，读 - 写、写 - 写操作互斥；读锁为共享锁，写锁为排他锁，适配读多写少场景。</li>
+<li><strong>接口与实现</strong>：ReadWriteLock 接口仅提供<code>readLock()</code>和<code>writeLock()</code>方法，唯一可重入实现类为 ReentrantReadWriteLock。</li>
+<li><strong>使用方式</strong>：读操作加读锁、写操作加写锁，需在 finally 块中释放锁，避免死锁。</li>
+<li><strong>公平性</strong>：支持公平 / 非公平锁，默认非公平；创建时传入<code>true</code>为公平锁，<code>false</code>/ 无参为非公平锁。</li>
+</ol>
+<h2 id="s25">二、锁升级与锁降级</h2>
+<ol>
+<li><strong>不支持锁升级</strong>：线程获取读锁后，释放前无法获取写锁；因读锁为共享锁，可能存在其他读线程，升级会违背读写互斥规则。</li>
+<li><strong>支持锁降级</strong>：线程获取写锁后，释放前可获取读锁；写锁释放后自动降级为读锁，能保证写 - 读操作的原子性，同时提升并发度，避免单独加写锁导致的并行度低问题。</li>
+</ol>
+<h2 id="s40">三、读写锁底层实现原理（基于 AQS）</h2>
+<p>ReentrantReadWriteLock 的读锁、写锁共用同一个 AQS，通过对 AQS 的<code>state</code>变量拆分实现锁状态管理，核心代码结构包含 Sync 抽象类（继承 AQS）及 FairSync/NonfairSync 子类。</p>
+<h3 id="s46">1. state 变量拆分</h3>
+<ul>
+<li>低 16 位：表示写锁状态，0 为无锁，1 为加锁，大于 1 为写锁重入次数。</li>
+<li>高 16 位：表示读锁总获取次数（所有线程重入次数之和），读锁重入次数通过 ThreadLocal 单独记录。</li>
+</ul>
+<h3 id="s61">2. 写锁（WriteLock）实现</h3>
+<p>写锁为排他锁，复用 ReentrantLock 的 AQS 独占模式实现：</p>
+<ul>
+<li><strong>加锁</strong>：调用 AQS 的<code>acquire()</code>，通过<code>tryAcquire()</code>竞争锁，判断是否有读 / 写锁占用、是否为重入，公平锁需判断等待队列是否有前驱线程。</li>
+<li><strong>解锁</strong>：调用 AQS 的<code>release()</code>，通过<code>tryRelease()</code>释放锁，仅当写锁重入次数归 0 时，才真正释放并唤醒等待队列线程。</li>
+</ul>
+<h3 id="s79">3. 读锁（ReadLock）实现</h3>
+<p>读锁为共享锁，基于 AQS 共享模式实现，逻辑比写锁复杂：</p>
+<ul>
+<li><strong>加锁</strong>：调用 AQS 的<code>acquireShared()</code>，通过<code>tryAcquireShared()</code>自旋 CAS 竞争锁，需判断是否有写锁占用（写锁持有线程为自身时支持降级）、公平 / 非公平锁的排队规则，竞争成功后更新 ThreadLocal 中的重入次数。</li>
+<li><strong>排队</strong>：竞争失败调用<code>doAcquireShared()</code>，线程标记为 SHARED，获取读锁后会<strong>传播唤醒</strong>后续等待读锁的线程，直到遇到等待写锁的线程。</li>
+<li><strong>解锁</strong>：调用 AQS 的<code>releaseShared()</code>，通过<code>tryReleaseShared()</code>自旋 CAS 更新 state，仅当读锁总次数归 0 时，才唤醒等待队列线程，同时更新 ThreadLocal 重入次数。</li>
+</ul>
+<h2 id="s102">四、读写锁升级版：StampedLock</h2>
+<ol>
+<li>
+<p><strong>核心优化</strong>：在读写锁基础上增加<strong>乐观读锁</strong>，乐观读锁无实际加锁操作，大幅提升读多写少场景的性能。</p>
+</li>
+<li>
+<p><strong>乐观读锁用法</strong></p>
+<ul>
+<li>调用<code>tryOptimisticRead()</code>获取时间戳（stamp），执行读操作；</li>
+<li>调用<code>validate(stamp)</code>验证读操作期间是否有写操作干扰，无干扰则直接返回结果；</li>
+<li>有干扰则升级为普通读锁，重新执行读操作，保证数据正确性。</li>
+</ul>
+</li>
+<li>
+<p><strong>写锁用法</strong>：与读写锁一致，调用<code>writeLock()</code>加锁、<code>unlockWrite(stamp)</code>解锁，需传入加锁时的时间戳。</p>
+</li>
+</ol>
+<h2 id="s139">五、关键思考题</h2>
+<p>线程获取读锁后未释放，再次请求写锁会<strong>获取失败并进入等待队列</strong>，因读写锁不支持锁升级，最终会导致线程阻塞（可通过代码验证该阻塞行为）。</p>
+<div class="next"><a href="n-c70fbcbcc0f9d3.html">← 上一篇<b>线程池的参数和作用</b></a><a href="n-60c277c4720cf9.html">下一篇 →<b>进程线程</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">一、读写锁基本特性与用法</a><a href="#s25">二、锁升级与锁降级</a><a href="#s40">三、读写锁底层实现原理（基于 AQS）</a><a href="#s46">1. state 变量拆分</a><a href="#s61">2. 写锁（WriteLock）实现</a><a href="#s79">3. 读锁（ReadLock）实现</a><a href="#s102">四、读写锁升级版：StampedLock</a><a href="#s139">五、关键思考题</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

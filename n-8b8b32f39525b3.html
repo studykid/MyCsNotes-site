@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java-IO · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　IO　·　约 2 分钟</p><h1>Java-IO</h1><button id="save" data-id="n-8b8b32f39525b3.html">☆ 收藏</button><h2 id="s0">Java IO体系结构</h2>
+<p>根据《设计模式之美》课程证据[2]，Java IO基于四个父类扩展出多种子类：</p>
+<ul>
+<li>InputStream/OutputStream（字节流）</li>
+<li>Reader/Writer（字符流）</li>
+<li>FileInputStream/BufferedInputStream（文件流）</li>
+<li>DataInputStream/BufferedReader（带数据类型转换的流）</li>
+</ul>
+<p>典型使用示例：</p>
+<pre><code class="language-java">InputStream is = new FileInputStream(&quot;test.txt&quot;);
+BufferedInputStream bis = new BufferedInputStream(is);
+</code></pre>
+<p>[证据2]</p>
+<h2 id="s35">异步I/O实现原理</h2>
+<p>根据《深入拆解Tomcat&amp;Jetty》课程证据[3]，Java通过NIO.2封装操作系统异步I/O：</p>
+<ul>
+<li>Windows IOCP模型</li>
+<li>Linux AIO（内核2.6+）</li>
+<li>Tomcat Nio2Endpoint组件通过Selector实现非阻塞通信</li>
+</ul>
+<p>关键特性：</p>
+<ol>
+<li>应用程序无需等待I/O完成</li>
+<li>内核处理数据传输</li>
+<li>通过回调机制通知应用结果
+[证据3][证据4]</li>
+</ol>
+<h2 id="s78">IO性能调优实践</h2>
+<p>根据《Java性能调优实战》课程证据[5]，IO操作需注意：</p>
+<ol>
+<li>使用缓冲流减少系统调用次数</li>
+<li>合理设置线程池参数（核心线程数=CPU核心数*2）</li>
+<li>避免频繁创建/销毁流对象</li>
+<li>采用异步IO处理高并发场景</li>
+</ol>
+<p>性能测试示例：</p>
+<pre><code class="language-java">public class IOTypeTest(Vector&lt;Long&gt; runTimeList, Vector&lt;Long&gt; wholeTimeList) {
+    long initStartTime = System.currentTimeMillis();
+    // ... 
+}
+</code></pre>
+<p>[证据5]</p>
+<div class="next"><a href="n-b51162f5793bb6.html">← 上一篇<b>BigDecimal</b></a><a href="n-668de08a0a4557.html">下一篇 →<b>Java-NIO</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">Java IO体系结构</a><a href="#s35">异步I/O实现原理</a><a href="#s78">IO性能调优实践</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

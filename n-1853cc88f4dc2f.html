@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Query DSL · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　es　·　约 3 分钟</p><h1>Query DSL</h1><button id="save" data-id="n-1853cc88f4dc2f.html">☆ 收藏</button><p>假设要搜索已发布的文章，标题必须包含指定词，带有教程标签的文章优先。这里有三个不同的要求，分别对应准入条件、全文匹配和排序偏好。</p>
+<h2 id="s3">查询结构</h2>
+<p>下面是自编的搜索请求体，适用于 <code>POST articles/_search</code>。假定 <code>title</code> 是使用标准分析器的 <code>text</code> 字段，<code>status</code> 和 <code>tags</code> 是 <code>keyword</code> 字段。示例未在真实集群执行。</p>
+<pre><code class="language-json">{
+  &quot;query&quot;: {
+    &quot;bool&quot;: {
+      &quot;filter&quot;: [{&quot;term&quot;: {&quot;status&quot;: &quot;published&quot;}}],
+      &quot;must&quot;: [{&quot;match&quot;: {&quot;title&quot;: {&quot;query&quot;: &quot;search engine&quot;, &quot;operator&quot;: &quot;and&quot;}}}],
+      &quot;should&quot;: [{&quot;term&quot;: {&quot;tags&quot;: &quot;tutorial&quot;}}],
+      &quot;minimum_should_match&quot;: 0
+    }
+  }
+}
+</code></pre>
+<h2 id="s10">全文与精确匹配</h2>
+<p><code>match</code> 会分析查询文本。这里的 <code>and</code> 要求两个分析后的词都命中，词序可以不同。要检查词序和相邻关系，参见<a href="n-09d13c00112be6.html">倒排索引</a>中的位置示例。<a rel="noreferrer" href="https://www.elastic.co/guide/en/elasticsearch/reference/8.19/query-dsl-match-query.html">Elastic · match</a></p>
+<p><code>term</code> 直接匹配索引中的词项。把整段原文交给 <code>term</code> 查询一个已分词的标题，很可能查不到结果。排查时先看映射，再用字段分析器确认实际产生的词项。<a href="n-67c954cc1a014b.html">课程 024</a> · <a rel="noreferrer" href="https://www.elastic.co/guide/en/elasticsearch/reference/8.19/query-dsl-term-query.html">Elastic · term</a></p>
+<h2 id="s19">组合查询</h2>
+<p><code>filter</code> 要求条件成立，<code>must_not</code> 排除命中文档，两者都不贡献相关性分数。<code>must</code> 要求命中并参与评分。<code>should</code> 是否必需取决于 <code>minimum_should_match</code>。<a href="n-2528a024c43acd.html">课程 027</a> · <a rel="noreferrer" href="https://www.elastic.co/guide/en/elasticsearch/reference/8.19/query-dsl-bool-query.html#using-minimum-should-match">Elastic · bool</a></p>
+<table>
+<thead>
+<tr>
+<th>标题</th>
+<th>状态</th>
+<th>标签</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search Engine</td>
+<td>published</td>
+<td>tutorial</td>
+<td>命中，标签参与评分</td>
+</tr>
+<tr>
+<td>Engine Search</td>
+<td>published</td>
+<td>news</td>
+<td>命中，未获得标签加分</td>
+</tr>
+<tr>
+<td>Search Engine</td>
+<td>draft</td>
+<td>tutorial</td>
+<td>被状态过滤</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>published</td>
+<td>tutorial</td>
+<td>缺少 engine，无法命中</td>
+</tr>
+</tbody>
+</table>
+<p><strong>面试追问：为什么加上状态过滤后，没带指定标签的文章也出现了？</strong> 如果原查询只有若干 <code>should</code>，默认至少命中一项。加入 <code>filter</code> 或 <code>must</code> 后，默认最低命中数变成 0。若业务要求必须带标签，应显式设为 1，或把必选标签移入 <code>filter</code>。上例改为 1 后，表中只剩第一条。</p>
+<div class="next"><span></span><a href="n-09d13c00112be6.html">下一篇 →<b>倒排索引</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">查询结构</a><a href="#s10">全文与精确匹配</a><a href="#s19">组合查询</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

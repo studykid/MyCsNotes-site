@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一些运维的相关建议 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 4 分钟</p><h1>一些运维的相关建议</h1><button id="save" data-id="n-50c80b4d7b8583.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 074 节 ｜ 时长：00:09:59</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节内容围绕Elasticsearch的运维建议展开，涵盖集群管理、容量规划、监控、索引优化等多个方面。</p>
+<ul>
+<li>分享Elasticsearch运维相关的建议，包括集群生命周期管理、容量规划、监控、索引优化、备份、部署方式选择、硬件配置、anti-affinity需求、shadow filtering功能、slow logs设置、查询优化、版本升级、索引兼容性、升级方式、集群状态监控、分片移动、节点维护、Allocation和Recovery控制、FlashSync操作、缓存清除、搜索性能优化、circuit breaker设置等。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch运维建议</strong>（00:00:00 - 00:10:23）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">Elasticsearch运维建议</h3>
+<p>分享Elasticsearch运维相关的建议，包括集群生命周期管理、容量规划、监控、索引优化、备份、部署方式选择、硬件配置、anti-affinity需求、shadow filtering功能、slow logs设置、查询优化、版本升级、索引兼容性、升级方式、集群状态监控、分片移动、节点维护、Allocation和Recovery控制、FlashSync操作、缓存清除、搜索性能优化、circuit breaker设置等。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">Elasticsearch运维建议</h3>
+<ul>
+<li>引入集群生命周期管理</li>
+<li>评估用户需求和使用场景进行容量规划</li>
+<li>监控集群流量和潜在问题</li>
+<li>扩容和索引优化</li>
+<li>使用Index Lifecycle Management工具</li>
+<li>检测分片不均衡和节点过热</li>
+<li>定期数据备份和滚动升级</li>
+<li>根据使用场景选择部署方式和硬件配置</li>
+<li>考虑anti-affinity需求</li>
+<li>利用shadow filtering实现冷热架构</li>
+<li>监控用户使用行为</li>
+<li>禁止index auto creation和dynamic mapping</li>
+<li>设置slow logs发现性能问题</li>
+<li>正确使用text和分词器避免通配符查询</li>
+<li>定期备份集群</li>
+<li>使用cloud供应商提供的备份功能</li>
+<li>升级到最新版本修复bug和安全问题</li>
+<li>Elasticsearch版本格式x.y.z</li>
+<li>升级方式：rolling upgrade和full cluster restart</li>
+<li>full restart操作步骤</li>
+<li>运维常用命令：clusterWithRoute、exclude IP、控制Allocation和Recovery速率</li>
+<li>FlashSync提升分片恢复时间</li>
+<li>临时清除缓存避免OOM</li>
+<li>调整Q size改善搜索性能</li>
+<li>设置circuit breaker避免OOM</li>
+</ul>
+<h2 id="s170">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s176">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s198">本节知识点总结</h2>
+<ul>
+<li>引入集群生命周期管理以优化集群的长期运行和维护。</li>
+<li>评估用户需求和使用场景进行容量规划，确保资源合理分配。</li>
+<li>监控集群流量和潜在问题，及时发现并解决性能瓶颈。</li>
+<li>进行扩容和索引优化，提升集群的性能和稳定性。</li>
+<li>使用Index Lifecycle Management工具实现索引的自动化管理。</li>
+<li>检测分片不均衡和节点过热，避免资源浪费和性能下降。</li>
+</ul>
+<h2 id="s233">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 074 节（lesson_074）</li>
+<li>视频时间：00:00:00 - 00:09:59</li>
+</ul>
+<div class="next"><a href="n-50cf45c791b45e.html">← 上一篇<b>缓存及使用Breaker限制内存使用</b></a><a href="n-474131d896f889.html">下一篇 →<b>使用Shrink与RolloverAPI有效管理时间序列索引</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch运维建议</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch运维建议</a><a href="#s170">代码及关键配置</a><a href="#s176">技术细节和注意事项</a><a href="#s198">本节知识点总结</a><a href="#s233">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

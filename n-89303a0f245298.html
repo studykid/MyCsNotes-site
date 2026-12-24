@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JDK版本导致的用法的区别 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JDK版本演变　·　约 2 分钟</p><h1>JDK版本导致的用法的区别</h1><button id="save" data-id="n-89303a0f245298.html">☆ 收藏</button><p>这张图片是对<strong>静态内部类与普通内部类在静态成员支持上的区别</strong>的补充说明，核心是 JDK 版本带来的变化：</p>
+<ol>
+<li>
+<p><strong>传统规则（JDK 16 之前）</strong></p>
+<ul>
+<li><strong>静态内部类</strong>：可以包含静态变量和静态方法。这是因为它本质上是一个独立的类，不依赖外部类的实例，因此可以拥有自己的静态成员。</li>
+<li><strong>普通内部类（非静态内部类）</strong>：不允许包含静态变量和静态方法。这是因为普通内部类的实例必须依附于外部类的一个实例，而静态成员属于类本身，这在逻辑上存在矛盾。</li>
+</ul>
+</li>
+<li>
+<p><strong>JDK 16 的变化</strong></p>
+<ul>
+<li>在 JDK 16 及之后的版本中，这个限制被放宽了。普通内部类现在也可以包含静态变量和静态方法。</li>
+<li>这一改变是为了提升语言的灵活性，但在实际开发中，从设计和可读性的角度考虑，静态成员仍然更适合放在静态内部类或顶级类中。</li>
+<li></li>
+</ul>
+</li>
+</ol>
+<p><strong>JDK 版本差异</strong>：JDK8 底层基于<code>char[]</code>实现，包含<code>value</code>（存储字符）、<code>hash</code>（缓存哈希值）两个核心属性；JDK9 优化为<code>byte[]</code>存储，新增<code>coder</code>属性标识编码类型，JDK6 还包含<code>offset</code>、<code>count</code>属性。</p>
+<div class="next"><a href="n-7c99052b2e43d6.html">← 上一篇<b>算法设计范式（Mental Models）</b></a><a href="n-2a5f8df718897b.html">下一篇 →<b>方法区的不同 JVM 实现与 JDK 版本变化</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

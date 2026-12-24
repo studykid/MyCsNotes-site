@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序开放功能之模板消息 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 4 分钟</p><h1>微信小程序开放功能之模板消息</h1><button id="save" data-id="n-696ba75b292e54.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 080 节 ｜ 时长：00:12:54</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>微信小程序模板消息功能通过预设的模板实现消息通知，需满足特定触发条件并返回结果。</p>
+<ul>
+<li>小程序通过开放接口类的母版消息功能实现消息通知，消息只能在微信内的服务通知内收到，下发条件为用户支付或提交表单，跳转能力只能跳转到小程序内的页面。</li>
+<li>触发母版消息需要携带prepaid ID或submate事件传入的form ID。data字段是一个对象，用于定义母版消息中每个关键词的内容和颜色。emphasis keyword字段表示需要放大的关键词。</li>
+<li>发送母版消息会返回error code和error message，表示发送结果。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>小程序模板消息功能</strong>（00:00:00 - 00:11:54）</li>
+<li><strong>母版消息的触发与字段说明</strong>（00:11:23 - 00:11:42）</li>
+<li><strong>母版消息的返回结果</strong>（00:11:42 - 00:12:15）</li>
+<li><strong>母版消息的使用流程</strong>（00:12:19 - 00:12:38）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">小程序模板消息功能</h3>
+<p>小程序通过开放接口类的母版消息功能实现消息通知，消息只能在微信内的服务通知内收到，下发条件为用户支付或提交表单，跳转能力只能跳转到小程序内的页面。</p>
+<h3 id="s62">母版消息的触发与字段说明</h3>
+<p>触发母版消息需要携带prepaid ID或submate事件传入的form ID。data字段是一个对象，用于定义母版消息中每个关键词的内容和颜色。emphasis keyword字段表示需要放大的关键词。</p>
+<h3 id="s68">母版消息的返回结果</h3>
+<p>发送母版消息会返回error code和error message，表示发送结果。</p>
+<h3 id="s74">母版消息的使用流程</h3>
+<p>小程序给用户发送母版消息的流程以及各个接口的使用方法。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">小程序模板消息功能</h3>
+<ul>
+<li>模板消息功能用于实现消息通知</li>
+<li>消息只能在微信服务通知内收到</li>
+<li>下发条件为用户支付或提交表单</li>
+<li>跳转能力仅限于小程序内页面</li>
+</ul>
+<h3 id="s108">母版消息的触发与字段说明</h3>
+<ul>
+<li>触发母版消息需要携带prepaid ID</li>
+<li>表单提交场景下需要带上submate事件传入的form ID</li>
+<li>data字段是一个对象，用于定义关键词内容和颜色</li>
+<li>emphasis keyword字段表示需要放大的关键词</li>
+</ul>
+<h3 id="s133">母版消息的返回结果</h3>
+<ul>
+<li>发送母版消息会返回error code和error message</li>
+</ul>
+<h3 id="s143">母版消息的使用流程</h3>
+<ul>
+<li>小程序给用户发送母版消息的流程</li>
+<li>各个接口的使用方法</li>
+</ul>
+<h2 id="s158">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s164">技术细节和注意事项</h2>
+<ul>
+<li>需要获取母版ID</li>
+<li>需要Access Token作为接口调用凭证</li>
+<li>Access Token有效期为2小时，需定时刷新</li>
+<li>管理母版消息的所有接口、获取Access Token凭证接口以及发送母版消息的接口都需要在服务端进行</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Farm ID</li>
+<li>prepaidID</li>
+<li>submate事件</li>
+</ul>
+</blockquote>
+<h2 id="s211">本节知识点总结</h2>
+<ul>
+<li>模板消息功能用于实现消息通知，消息只能在微信服务通知内收到</li>
+<li>触发母版消息需要携带prepaid ID或表单提交场景下带上submate事件传入的form ID</li>
+<li>data字段是一个对象，用于定义母版消息中每个关键词的内容和颜色</li>
+<li>emphasis keyword字段表示需要放大的关键词</li>
+<li>发送母版消息会返回error code和error message表示发送结果</li>
+<li>小程序给用户发送母版消息的流程以及各个接口的使用方法</li>
+</ul>
+<h2 id="s246">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 080 节（lesson_080）</li>
+<li>视频时间：00:00:00 - 00:12:54</li>
+</ul>
+<div class="next"><a href="n-88dd0c00dc6b05.html">← 上一篇<b>微信小程序开放功能之微信支付</b></a><a href="n-617c274165bd7a.html">下一篇 →<b>微信小程序开放功能之转发分享</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序模板消息功能</a><a href="#s62">母版消息的触发与字段说明</a><a href="#s68">母版消息的返回结果</a><a href="#s74">母版消息的使用流程</a><a href="#s80">技术实现过程</a><a href="#s83">小程序模板消息功能</a><a href="#s108">母版消息的触发与字段说明</a><a href="#s133">母版消息的返回结果</a><a href="#s143">母版消息的使用流程</a><a href="#s158">代码及关键配置</a><a href="#s164">技术细节和注意事项</a><a href="#s211">本节知识点总结</a><a href="#s246">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

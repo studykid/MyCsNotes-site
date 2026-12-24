@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java对象 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 5 分钟</p><h1>Java对象</h1><button id="save" data-id="n-3f2afefa8d7ace.html">☆ 收藏</button><p>估算 Java 对象内存大小是合理设置 JVM 堆内存的关键，因为堆内存是 JVM 内存分析的核心，主要存储对象；而栈内存生命周期短、方法区存储代码且空间占比小，均非分析重点。</p>
+<h2 id="s3">二、Java 对象内存整体结构</h2>
+<p>Java 对象在内存中由<strong>对象头（Header）</strong>、<strong>实例数据（Instance Data）</strong>、<strong>对齐填充（Padding）</strong> 三部分组成，可通过<strong>JOL（Java Object Layout）</strong> 工具查看具体存储结构，支持 Maven/Gradle 引入，通过编程解析对象即可打印其内存布局（包含偏移地址、字段大小、类型、值等信息）。</p>
+<h2 id="s9">三、对象头详解</h2>
+<p>对象头是对象内存的核心部分，普通对象含<strong>标记字</strong>和<strong>类指针</strong>，数组对象额外包含<strong>数组长度</strong>，不同 JVM 位数下各部分字节占用不同：</p>
+<ol>
+<li><strong>标记字</strong>：32 位 JVM 占 4 字节，64 位 JVM 占 8 字节，存储对象运行时信息（GC 分代年龄、锁标志位、哈希值、线程 ID 等），用于多线程和 GC；</li>
+<li><strong>类指针</strong>：指向方法区的类信息（JVM 由 C++ 实现，故称为指针而非引用），64 位 JVM 默认压缩后占 4 字节，未压缩占 8 字节；</li>
+<li><strong>数组长度</strong>：数组对象特有，32/64 位 JVM 均占 4 字节，决定 Java 数组最大长度为 2^32-1。</li>
+</ol>
+<h2 id="s32">四、实例数据详解</h2>
+<p>存储对象的<strong>非静态成员变量</strong>（静态变量属于类，不存于对象），支持基本类型和引用类型，64 位 JVM 中各类型有固定字节大小（如 long/double 占 8 字节，引用类型默认压缩后 4 字节），其存储遵循严格规则，核心为<strong>字节对齐</strong>和<strong>优化排序</strong>，减少内存占用：</p>
+<ol>
+<li><strong>基础要求</strong>：每个属性的内存地址必须是自身字节长度的倍数，不足则字节填充；</li>
+<li><strong>存储规则</strong>：JVM 按固定规则排序属性，高版本 JDK 默认最优排序（受少量参数影响，如 CompactFields 默认为 true），核心规则为「父类属性先存，子类后存」「按类型从 8 字节到 1 字节排序（double/long→float/int→short/char→byte/boolean→引用）」「父子类属性间 4 字节对齐，间隙用子类属性填充」。</li>
+</ol>
+<h2 id="s50">五、对齐填充详解</h2>
+<p>为保证内存访问效率和原子性的必要操作，64 位 JVM 中对象整体需<strong>8 字节对齐</strong>，不足则在末尾填充，核心原因：</p>
+<ol>
+<li>64 位 CPU 以 8 字节为单位读取内存，若数据横跨两个内存块，CPU 需两次读取并拼接，效率极低；</li>
+<li>非 8 字节的基本类型按自身长度对齐，可保证一次性读取，同时避免数据访问的原子性问题。</li>
+</ol>
+<h2 id="s68">六、压缩类指针和引用</h2>
+<p>64 位 JVM<strong>默认开启</strong>（-XX:+UseCompressedClassPointers/-XX:+UseCompressedOops），将原本 8 字节的类指针和引用压缩为 4 字节，大幅节省存储空间，核心原理和扩展规则：</p>
+<ol>
+<li><strong>压缩原理</strong>：对象按 8 字节对齐，首地址二进制后三位为 0，无需存储，4 字节（32 位）可表示 35 位地址，寻址范围从 4GB 扩展至 32GB；</li>
+<li><strong>堆大小突破</strong>：若堆超过 32GB，可通过 - XX:ObjectAlignmentInBytes 调大对象对齐长度（取值 [8,256]，2 的幂次方），最大堆大小计算公式为<strong>4GB * ObjectAlignmentInBytes</strong>；</li>
+<li><strong>实际意义</strong>：例如 Integer 对象（头 12 字节 + int 属性 4 字节，共 16 字节）是 int 基本类型（4 字节）的 4 倍，说明基本类型比包装类更节省内存。</li>
+</ol>
+<h2 id="s91">七、课后思考与答疑讨论</h2>
+<ol>
+<li><strong>计算题</strong>：给出 A、C、D 三层继承类的属性定义，要求计算 D 类对象的内存大小，学员实际计算中发现 JVM 会灵活调整属性存储位置，用子类属性填充父子类间的内存间隙；</li>
+<li><strong>核心答疑</strong>：对象实例数据不存储属性名称，编译器编译时会确定每个字段的内存偏移量，嵌入字节码，获取属性值时直接根据偏移量读取；</li>
+<li><strong>补充知识点</strong>：JVM 将数组视为特殊对象，内存结构与普通对象基本一致，数组存储在堆中。</li>
+</ol>
+<div class="next"><a href="n-cb66f1cc033447.html">← 上一篇<b>Java-static关键字</b></a><a href="n-172da089ffbc0a.html">下一篇 →<b>Java序列化漏洞</b></a></div></article><aside><strong>本篇目录</strong><a href="#s3">二、Java 对象内存整体结构</a><a href="#s9">三、对象头详解</a><a href="#s32">四、实例数据详解</a><a href="#s50">五、对齐填充详解</a><a href="#s68">六、压缩类指针和引用</a><a href="#s91">七、课后思考与答疑讨论</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

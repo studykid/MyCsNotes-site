@@ -1,0 +1,312 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spring事务 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　Spring　·　约 8 分钟</p><h1>Spring事务</h1><button id="save" data-id="n-9f0a295b2a5529.html">☆ 收藏</button><p>声明式事务管理 (Declarative Transactions)
+这是 Spring 对数据库元知识的最高层封装。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>事务传播行为 (Propagation)</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>传播机制</strong>：比如 <code>REQUIRED</code>（加入当前事务）和 <code>REQUIRES_NEW</code>（开启新事务）。</li>
+<li><strong>事务失效场景</strong>：自调用、异常未被捕获、非 public 方法。理解为什么这些操作会导致 <code>@Transactional</code> 无效。
+我给你画一个 <strong>真正完整的 Spring 线程 + 事务传播图</strong>。很多人只知道 <code>@Transactional</code>，但不知道 <strong>事务是跟线程绑定的</strong>，一旦线程变了，事务就变了。理解这一点，Spring 事务基本就通了。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1 id="s28">一、Spring 事务的本质（最核心一句话）</h1>
+<p><strong>Spring 事务 = ThreadLocal 绑定到当前线程</strong></p>
+<p>也就是：</p>
+<p>TransactionSynchronizationManager<br>
+↓<br>
+ThreadLocal<br>
+↓<br>
+当前线程持有事务</p>
+<p>所以：</p>
+<p>线程不变 → 事务存在<br>
+线程改变 → 事务消失</p>
+<hr>
+<h1 id="s47">二、最基础场景（单线程事务）</h1>
+<p>代码：</p>
+<p>@Transactional<br>
+public void buyCoupon() {<br>
+updateBalance();<br>
+updateStock();<br>
+}</p>
+<p>线程和事务：</p>
+<p>HTTP线程 (Tomcat)</p>
+<p>Thread-1<br>
+│<br>
+│  开启事务<br>
+│  @Transactional<br>
+│<br>
+├── updateBalance()<br>
+│<br>
+├── updateStock()<br>
+│<br>
+│  commit<br>
+│<br>
+└── 事务结束</p>
+<p>数据库：</p>
+<p>BEGIN<br>
+update balance<br>
+update stock<br>
+COMMIT</p>
+<p>这是 <strong>最简单情况</strong>。</p>
+<hr>
+<h1 id="s75">三、事务调用链（常见业务）</h1>
+<p>代码：</p>
+<p>@Transactional<br>
+public void buyCoupon() {<br>
+accountService.transfer();<br>
+inventoryService.transfer();<br>
+}</p>
+<p>线程图：</p>
+<p>Thread-1<br>
+│<br>
+│  Transaction Begin<br>
+│<br>
+├── buyCoupon()<br>
+│      │<br>
+│      ├── accountService.transfer()<br>
+│      │<br>
+│      └── inventoryService.transfer()<br>
+│<br>
+│  Transaction Commit<br>
+│<br>
+└── End</p>
+<p>重点：</p>
+<p>同一个线程<br>
+同一个事务</p>
+<hr>
+<h1 id="s97">四、传播机制（Propagation）</h1>
+<p>Spring 默认：</p>
+<p>Propagation.REQUIRED</p>
+<p>意思：</p>
+<p>有事务 → 加入事务<br>
+没事务 → 新建事务</p>
+<p>图：</p>
+<p>Thread-1<br>
+│<br>
+│ Transaction Begin<br>
+│<br>
+├── A()<br>
+│    │<br>
+│    ├── B()  (REQUIRED)<br>
+│    │<br>
+│    └── C()  (REQUIRED)<br>
+│<br>
+│ Transaction Commit</p>
+<p>所有 SQL：</p>
+<p>同一个事务<br>
+同一个 commit</p>
+<hr>
+<h1 id="s125">五、REQUIRES_NEW（新事务）</h1>
+<p>代码：</p>
+<p>@Transactional<br>
+public void A(){</p>
+<pre><code>B();  
+</code></pre>
+<p>}</p>
+<p>@Transactional(propagation = REQUIRES_NEW)<br>
+public void B(){</p>
+<p>}</p>
+<p>线程图：</p>
+<p>Thread-1<br>
+│<br>
+│ Transaction A Begin<br>
+│<br>
+├── A()<br>
+│     │<br>
+│     ├── suspend A<br>
+│     │<br>
+│     ├── Transaction B Begin<br>
+│     │      B()<br>
+│     │      commit<br>
+│     │<br>
+│     └── resume A<br>
+│<br>
+│ commit A</p>
+<p>数据库：</p>
+<p>BEGIN A<br>
+BEGIN B<br>
+COMMIT B<br>
+COMMIT A</p>
+<hr>
+<h1 id="s157">六、真正的大坑：<code>@Async</code></h1>
+<p>代码：</p>
+<p>@Transactional<br>
+public void buyCoupon(){</p>
+<pre><code>updateBalance();  
+
+asyncService.saveRecord();  
+</code></pre>
+<p>}</p>
+<p>而：</p>
+<p>@Async<br>
+public void saveRecord(){<br>
+insert record<br>
+}</p>
+<p>线程图：</p>
+<p>HTTP线程<br>
+Thread-1<br>
+│<br>
+│ Transaction Begin<br>
+│<br>
+├── updateBalance()<br>
+│<br>
+├── 调用 Async<br>
+│      │<br>
+│      └──── ThreadPool<br>
+│             Thread-2<br>
+│<br>
+│ Transaction Commit<br>
+│<br>
+└── End</p>
+<p>异步线程：</p>
+<p>Thread-2<br>
+│<br>
+│ saveRecord()<br>
+│<br>
+└── insert record</p>
+<p>重点：</p>
+<p>Thread-2 没有事务</p>
+<p>因为：</p>
+<p>ThreadLocal 只在 Thread-1</p>
+<hr>
+<h1 id="s201">七、最危险情况（很多人没意识到）</h1>
+<p>如果事务回滚：</p>
+<p>Thread-1<br>
+│<br>
+│ BEGIN<br>
+│<br>
+├── updateBalance()<br>
+│<br>
+├── @Async saveRecord()<br>
+│<br>
+│ Exception<br>
+│<br>
+ROLLBACK</p>
+<p>但：</p>
+<p>Thread-2<br>
+insert record</p>
+<p>最终数据库：</p>
+<p>余额没变<br>
+库存没变<br>
+记录存在</p>
+<p><strong>数据错乱。</strong></p>
+<hr>
+<h1 id="s226">八、你现在的代码（正确设计）</h1>
+<p>你的代码：</p>
+<p>runAfterCommit(() -&gt; saveAsyncRecords(...));</p>
+<p>线程图：</p>
+<p>Thread-1<br>
+│<br>
+│ Transaction Begin<br>
+│<br>
+├── updateBalance()<br>
+├── updateStock()<br>
+│<br>
+├── register afterCommit<br>
+│<br>
+│ Transaction Commit<br>
+│<br>
+└── afterCommit()<br>
+│<br>
+└── saveAsyncRecords()<br>
+│<br>
+└── @Async<br>
+│<br>
+└── Thread-2<br>
+insert record</p>
+<p>完整流程：</p>
+<p>Thread-1<br>
+│<br>
+│ commit<br>
+↓<br>
+afterCommit<br>
+↓<br>
+ThreadPool<br>
+↓<br>
+insert record</p>
+<p>保证：</p>
+<p>事务成功 → 才写记录</p>
+<hr>
+<h1 id="s254">九、终极线程 + 事务全图</h1>
+<pre><code>             ┌────────────────────────┐  
+             │        HTTP请求        │  
+             └────────────┬───────────┘  
+                          │  
+                          ▼  
+                 Tomcat Thread-1  
+                          │  
+                          │  @Transactional  
+                          ▼  
+                  ┌───────────────┐  
+                  │ Transaction A │  
+                  └───────┬───────┘  
+                          │  
+                 ┌────────┴─────────┐  
+                 │                  │  
+                 ▼                  ▼  
+          updateBalance()     updateStock()  
+                 │  
+                 ▼  
+       register afterCommit  
+                 │  
+                 ▼  
+            COMMIT A  
+                 │  
+                 ▼  
+           afterCommit()  
+                 │  
+                 ▼  
+        saveAsyncRecords()  
+                 │  
+                 ▼  
+            ThreadPool  
+                 │  
+                 ▼  
+            Thread-2  
+                 │  
+                 ▼  
+          insert records
+</code></pre>
+<hr>
+<h1 id="s259">十、真正理解 Spring 事务的三句话</h1>
+<p>你记住这三句基本就通了：</p>
+<h3 id="s265">1️⃣ 事务绑定线程</h3>
+<p>Transaction = ThreadLocal</p>
+<hr>
+<h3 id="s272">2️⃣ 同线程才共享事务</h3>
+<p>同线程 → 同事务<br>
+换线程 → 新世界</p>
+<hr>
+<h3 id="s279">3️⃣ Async / MQ / 定时任务</h3>
+<p>默认没有事务</p>
+<hr>
+<h1 id="s286">十一、真正的企业架构（支付系统）</h1>
+<p>成熟系统通常是：</p>
+<p>订单服务<br>
+│<br>
+│ commit<br>
+▼<br>
+事务消息 / MQ<br>
+│<br>
+▼<br>
+流水服务<br>
+│<br>
+▼<br>
+审计服务</p>
+<p>而不是直接 async。</p>
+<p>但你现在的：</p>
+<p>afterCommit + Async</p>
+<p>已经是 <strong>中大型系统常见方案</strong>。</p>
+<hr>
+<p>如果你愿意，我可以再给你画一个 <strong>100%真实互联网公司的支付系统事务架构图</strong>：</p>
+<p>订单<br>
+支付<br>
+账户<br>
+库存<br>
+流水<br>
+MQ<br>
+对账</p>
+<p>你会看到为什么 <strong>资金系统代码都这么复杂</strong>。</p>
+<div class="next"><a href="n-092f3a1e835953.html">← 上一篇<b>Bean 的生命周期 (Bean Lifecycle)</b></a><a href="n-74bbb6a5e8e193.html">下一篇 →<b>Spring的容器</b></a></div></article><aside><strong>本篇目录</strong><a href="#s28">一、Spring 事务的本质（最核心一句话）</a><a href="#s47">二、最基础场景（单线程事务）</a><a href="#s75">三、事务调用链（常见业务）</a><a href="#s97">四、传播机制（Propagation）</a><a href="#s125">五、REQUIRES_NEW（新事务）</a><a href="#s157">六、真正的大坑：`@Async`</a><a href="#s201">七、最危险情况（很多人没意识到）</a><a href="#s226">八、你现在的代码（正确设计）</a><a href="#s254">九、终极线程 + 事务全图</a><a href="#s259">十、真正理解 Spring 事务的三句话</a><a href="#s265">1️⃣ 事务绑定线程</a><a href="#s272">2️⃣ 同线程才共享事务</a><a href="#s279">3️⃣ Async / MQ / 定时任务</a><a href="#s286">十一、真正的企业架构（支付系统）</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

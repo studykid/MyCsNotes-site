@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java-static关键字 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　Java语言级别的基础　·　约 1 分钟</p><h1>Java-static关键字</h1><button id="save" data-id="n-cb66f1cc033447.html">☆ 收藏</button><p><strong>static 关键字</strong></p>
+<p>仅能修饰类的成员变量、方法、代码块、嵌套类，修饰的内容<strong>隶属于类</strong>，存储在方法区，类的所有对象共享。</p>
+<ul>
+<li>静态变量：可通过类 / 对象访问，与 final 结合为<strong>静态常量</strong>（命名全大写，如 Integer 的 MIN_VALUE）。[资料1]
+<ul>
+<li>private final static 变量在准备阶段即分配内存并初始化用户定义值，而非final static变量该阶段值仍为0。[证据3]</li>
+</ul>
+</li>
+<li>静态方法：可直接通过类调用，仅能访问类的静态成员，工具类方法多为静态（如 Math 类）。[资料1]
+<ul>
+<li>静态方法调用示例：print(stu) [证据5]</li>
+</ul>
+</li>
+<li>静态代码块：用于复杂的静态变量初始化，类加载时执行，多个代码块按书写顺序执行。[资料1]</li>
+<li>静态嵌套类：即静态内部类，是 static 修饰的嵌套类，同时讲解了普通内部类、匿名内部类的特性，并区分三者差异。[资料1]</li>
+</ul>
+<div class="next"><a href="n-04ab7bf081a357.html">← 上一篇<b>Java-final关键字</b></a><a href="n-3f2afefa8d7ace.html">下一篇 →<b>Java对象</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

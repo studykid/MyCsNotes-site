@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序API之页面路由控制 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 4 分钟</p><h1>微信小程序API之页面路由控制</h1><button id="save" data-id="n-29de735b99261d.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 075 节 ｜ 时长：00:10:55</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了微信小程序中页面路由控制及置顶栏文字设置的相关API和操作实例。</p>
+<ul>
+<li>通过微信.setup.text API动态设置聊天界面上方置顶栏的文字内容</li>
+<li>通过Navigator组件和路由API控制小程序页面的跳转与返回</li>
+<li>通过实例演示页面栈操作及API调用后的页面栈变化</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>微信小程序置顶栏文字设置</strong>（00:00:00 - 00:01:28）</li>
+<li><strong>小程序页面路由控制</strong>（00:01:34 - 00:05:01）</li>
+<li><strong>页面栈操作实例</strong>（00:05:03 - 00:09:50）</li>
+</ul>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">微信小程序置顶栏文字设置</h3>
+<p>通过微信.setup.text API动态设置聊天界面上方置顶栏的文字内容</p>
+<h3 id="s57">小程序页面路由控制</h3>
+<p>通过Navigator组件和路由API控制小程序页面的跳转与返回</p>
+<h3 id="s63">页面栈操作实例</h3>
+<p>通过实例演示页面栈操作及API调用后的页面栈变化</p>
+<h2 id="s69">技术实现过程</h2>
+<h3 id="s72">微信小程序置顶栏文字设置</h3>
+<ul>
+<li>需要当前小程序被用户置顶时API才生效</li>
+<li>API调用成功后需间隔五秒才能再次调用</li>
+<li>调用频率过高会报错setup by text fill invoked too frequently</li>
+</ul>
+<h3 id="s92">小程序页面路由控制</h3>
+<ul>
+<li>微信.navigator2 API用于跳转到新页面</li>
+<li>NavigateBack API用于返回上一个页面</li>
+<li>getCurrentPages API用于获取当前页面栈信息</li>
+<li>Delta字段表示返回的页面层数</li>
+<li>跳转的页面不能是type bar页面</li>
+<li>redirect2 API用于直接跳转到另一个页面</li>
+<li>switch tab API用于跳转到type bar页面</li>
+</ul>
+<h3 id="s132">页面栈操作实例</h3>
+<ul>
+<li>Navigate2回调函数中调用navigate to API打开新页面</li>
+<li>设置定时器获取最新页面栈信息</li>
+<li>NavigateBack回调函数中调用navigate back API返回上一页</li>
+<li>Redirect2回调函数中调用redirect2 API跳转页面</li>
+<li>页面栈最多容纳10个页面</li>
+<li>页面栈层数在跳转时可能变化</li>
+</ul>
+<h2 id="s167">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s173">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s179">本节知识点总结</h2>
+<ul>
+<li>微信.setup.text API用于动态设置聊天界面上方置顶栏的文字内容，但仅在小程序被用户置顶时生效。</li>
+<li>调用setup.text API后需间隔五秒才能再次调用，否则会报错'setup by text fill invoked too frequently'。</li>
+<li>微信.navigator2 API用于跳转到新页面，而NavigateBack API用于返回上一个页面。</li>
+<li>getCurrentPages API用于获取当前页面栈信息，Delta字段表示返回的页面层数。</li>
+<li>跳转的页面不能是type bar页面，页面栈最多容纳10个页面，层数在跳转时可能变化。</li>
+<li>Redirect2 API用于直接跳转到另一个页面，页面栈操作可通过实例演示其变化。</li>
+</ul>
+<h2 id="s214">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 075 节（lesson_075）</li>
+<li>视频时间：00:00:00 - 00:10:55</li>
+</ul>
+<div class="next"><a href="n-a57a2fc8fe18ac.html">← 上一篇<b>微信小程序API之界面相关设置</b></a><a href="n-46d62dc9a0d2c8.html">下一篇 →<b>微信小程序API之操作动画</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">微信小程序置顶栏文字设置</a><a href="#s57">小程序页面路由控制</a><a href="#s63">页面栈操作实例</a><a href="#s69">技术实现过程</a><a href="#s72">微信小程序置顶栏文字设置</a><a href="#s92">小程序页面路由控制</a><a href="#s132">页面栈操作实例</a><a href="#s167">代码及关键配置</a><a href="#s173">技术细节和注意事项</a><a href="#s179">本节知识点总结</a><a href="#s214">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

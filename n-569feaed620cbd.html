@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序API之加速度计应用 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>微信小程序API之加速度计应用</h1><button id="save" data-id="n-569feaed620cbd.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 072 节 ｜ 时长：00:09:42</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>微信小程序提供加速度计API，用于监听设备加速度数据，包含启动、停止监听及数据返回机制。</p>
+<ul>
+<li>小程序提供监听加速度数据的API，通过调用微信点accelerometerchange实现，每秒调用五次，返回X、Y、Z轴的加速度分量，数据为重力加速度。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>加速度数据监听API</strong>（00:00:00 - 00:09:35）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">加速度数据监听API</h3>
+<p>小程序提供监听加速度数据的API，通过调用微信点accelerometerchange实现，每秒调用五次，返回X、Y、Z轴的加速度分量，数据为重力加速度。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">加速度数据监听API</h3>
+<ul>
+<li>通过调用微信点accelerometerchange API监听加速度数据</li>
+<li>每秒调用五次，返回X、Y、Z轴的加速度分量</li>
+<li>数据为重力加速度</li>
+<li>需要先开启监听，通过调用微信点Start Accelerometer API</li>
+<li>可随时停止监听，通过调用微信点Stop Accelerometer API</li>
+</ul>
+<h2 id="s70">代码及关键配置</h2>
+<h3 id="s73">加速度数据监听API</h3>
+<pre><code>accelerometerchange
+</code></pre>
+<h3 id="s77">加速度数据监听API</h3>
+<pre><code>Start Accelerometer
+</code></pre>
+<h3 id="s81">加速度数据监听API</h3>
+<pre><code>Stop Accelerometer
+</code></pre>
+<h3 id="s85">加速度数据监听API（配置）</h3>
+<pre><code>success
+</code></pre>
+<h3 id="s89">加速度数据监听API（配置）</h3>
+<pre><code>fail
+</code></pre>
+<h3 id="s93">加速度数据监听API（配置）</h3>
+<pre><code>complete
+</code></pre>
+<h2 id="s97">技术细节和注意事项</h2>
+<ul>
+<li>开发者工具模拟的数据不如真机准确</li>
+<li>需要结合画布组件和动画实现数据可视化</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s129">本节知识点总结</h2>
+<ul>
+<li>通过调用微信点accelerometerchange API监听加速度数据</li>
+<li>每秒调用五次，返回X、Y、Z轴的加速度分量</li>
+<li>数据为重力加速度</li>
+<li>需要先开启监听，通过调用微信点Start Accelerometer API</li>
+<li>可随时停止监听，通过调用微信点Stop Accelerometer API</li>
+</ul>
+<h2 id="s159">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 072 节（lesson_072）</li>
+<li>视频时间：00:00:00 - 00:09:42</li>
+</ul>
+<div class="next"><a href="n-1ffacbe4be0935.html">← 上一篇<b>微信小程序API之网络设备信息</b></a><a href="n-03f1391425ceb8.html">下一篇 →<b>微信小程序API之其他设备操作</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">加速度数据监听API</a><a href="#s37">技术实现过程</a><a href="#s40">加速度数据监听API</a><a href="#s70">代码及关键配置</a><a href="#s73">加速度数据监听API</a><a href="#s77">加速度数据监听API</a><a href="#s81">加速度数据监听API</a><a href="#s85">加速度数据监听API（配置）</a><a href="#s89">加速度数据监听API（配置）</a><a href="#s93">加速度数据监听API（配置）</a><a href="#s97">技术细节和注意事项</a><a href="#s129">本节知识点总结</a><a href="#s159">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

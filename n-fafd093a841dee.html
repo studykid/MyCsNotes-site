@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线程池的参数和作用 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">拓展阅读　/　面试　·　约 4 分钟</p><h1>线程池的参数和作用</h1><button id="save" data-id="n-fafd093a841dee.html">☆ 收藏</button><h2 id="s0">核心价值</h2>
+<p>属于池化技术，避免 Java 线程频繁创建与销毁的性能损耗，实现线程复用，广泛应用于 Tomcat、Dubbo RPC 等框架，合理配置参数直接影响硬件利用率和系统性能 [证据1]。</p>
+<h2 id="s6">ThreadPoolExecutor 基础使用</h2>
+<p>可通过构造函数创建，完成任务执行后需通过<code>shutdown()</code>发起关闭请求，并配合<code>awaitTermination()</code>确认线程池真正关闭，示例代码实现了创建、配置、执行、关闭的完整流程 [证据1]。</p>
+<h2 id="s12">线程池创建的 7 个核心参数</h2>
+<ul>
+<li><code>corePoolSize</code>：核心线程池大小，核心线程创建后不会销毁；</li>
+<li><code>maximumPoolSize</code>：线程池总大小，与核心线程数的差值为非核心线程池大小；</li>
+<li><code>keepAliveTime + unit</code>：非核心线程的空闲销毁时间及时间单位；</li>
+<li><code>workQueue</code>：阻塞任务队列，核心线程满时存放新任务，支持 ArrayBlockingQueue 等多种 JUC 阻塞队列；</li>
+<li><code>handler</code>：拒绝策略，仅对有界队列生效，无界队列永不触发；</li>
+<li><code>threadFactory</code>：线程工厂，自定义线程创建逻辑（如线程名称） [证据1]。</li>
+</ul>
+<h2 id="s47">Tomcat 线程池扩展机制</h2>
+<p>核心线程数 corePoolSize，线程池就创建新线程来执行。当线程数达到 corePoolSize 后，新增的任务就放到工作队列 workQueue 里，而线程池中的线程则努力地从 workQueue 里拉活来干，也就是调用 poll 方法来获取任务。如果任务很多，并且 workQueue 是个有界队列，队列可能会满，此时线程池就会紧急创建新的临时线程来救场，如果总的线程数达到了最大值，就会触发拒绝策略 [证据2]。</p>
+<h2 id="s53">线程池配置建议</h2>
+<p>鉴于这两个线程池的核心原理是一样的，下面我们就重点看看 ThreadPoolExecutor 类是如何实现线程池的。Executors 实现了以下四种类型的 ThreadPoolExecutor：Executors 利用工厂模式实现的四种线程池，我们在使用的时候需要结合生产环境下的实际场景。不过我不太推荐使用它们，因为选择使用 Executors 提供的工厂类，将会忽略很多线程池的参数设置，工厂类一旦选择设置默认参数，就很容易导致无法调优参数设置，从而产生性能问题或者资源浪费。这里我建议你使用 ThreadPoolExecutor 自我定制一套线程池 [证据3]。</p>
+<h2 id="s59">线程池声明规范</h2>
+<p>禁止使用 Executors 工具类：其提供的 <code>newFixedThreadPool</code> 和 <code>newCachedThreadPool</code> 易引发 OOM，是生产事故的高频诱因。<code>newFixedThreadPool</code>：核心线程数固定，但使用<strong>无界的 LinkedBlockingQueue</strong>，可能导致内存溢出 [证据4]。</p>
+<h2 id="s65">正确配置示例</h2>
+<p>public static ThreadPoolExecutor getRightThreadPool() {
+return new ThreadPoolExecutor(
+5, // corePoolSize
+200, // maximumPoolSize
+60L, TimeUnit.SECONDS,
+new ArrayBlockingQueue&lt;&gt;(1000),
+new ThreadFactoryBuilder().setNameFormat(&quot;demo-threadpool-%d&quot;).get());
+}
+[证据5]</p>
+<div class="next"><a href="n-49addbac403e0e.html">← 上一篇<b>海量数据统计字数</b></a><a href="n-de7653ac86d969.html">下一篇 →<b>大模型的原理</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">核心价值</a><a href="#s6">ThreadPoolExecutor 基础使用</a><a href="#s12">线程池创建的 7 个核心参数</a><a href="#s47">Tomcat 线程池扩展机制</a><a href="#s53">线程池配置建议</a><a href="#s59">线程池声明规范</a><a href="#s65">正确配置示例</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

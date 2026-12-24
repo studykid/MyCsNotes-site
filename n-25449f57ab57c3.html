@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>配置中心 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　SpringCloud　·　约 3 分钟</p><h1>配置中心</h1><button id="save" data-id="n-25449f57ab57c3.html">☆ 收藏</button><p>配置中心的设计
+区分软件的配置
+首先，我们要区分软件的配置，软件配置的区分有多种方式。
+有一种方式是把软件的配置分成静态配置和动态配置。所谓静态配置其实就是在软件启动时的一些配置，运行时基本不会进行修改，也可以理解为是环境或软件初始化时需要用到的配置。
+例如，操作系统的网络配置，软件运行时 Docker 进程的配置，这些配置在软件环境初始化时就确定了，[证据4]</p>
+<p>配置中心可以使用 zookeeper 的状态来通知各个业务进程某个配置文件有变化，通知时只告知文件内容有变化，具体数据让业务进程重新去配置中心拉取。我们项目目前 是这样实现的。[证据2]</p>
+<p>为什么需要一个变更通知的组件，而不是让配置中心直接推送？ 原因是，分布式环境下，服务器太多，推送不太现实，而采用一个 Pub/Sub 的通知服务可以让数据交换经济一些。为什么不直接 Pub 数据过去，还要订阅方反向拉数据？ 直接推数据当然可以，但让程序反过来用 API 读配置的好处是，一方面，API 可以校验请求者的权限，另一方面，有时候还是需要调用配置中心的基本 API，比如下载最新的证书之类的。还有就是，服务启动时需要从服务中心拉一份配置下来。[证据1]</p>
+<p>配置应该还是放在文件里，然后把文件推到 agent 上，每个机器本地存盘，这样即使配置中心挂了 服务依然可以从本地获取配置[证据2]</p>
+<p>我们公司配置中心的使用分为业务相关配置和运维相关配置 (Mq,zk,db 相关的配置 ) 。运维相关配置放在配置中心，开发人员无权操作。业务相关配置放在应用包里。然后发布通过统一发布系统发布。整个应用发布过程无需运维参与。比全部配置放配置中心，然后线上配置都需要运维修改的模式。效率提高很多。因为运维并不了解具体业务以及业务配置。运维操作更容易出错。在应用包里，可以开发环境就验证线上环境配置。不会出现配置多一个空格这种细小错误。导致上线才暴露问题。个人体会。[证据2]</p>
+<p>软件配置的区分有多种方式。有一种方式是把软件的配置分成静态配置和动态配置。所谓静态配置其实就是在软件启动时的一些配置，运行时基本不会进行修改，也可以理解为是环境或软件初始化时需要用到的配置。例如，操作系统的网络配置，软件运行时 Docker 进程的配置，这些配置在软件环境初始化时就确定了，[证据4]</p>
+<div class="next"><a href="n-17559ce708fd0b.html">← 上一篇<b>负载均衡</b></a><a href="n-aca5ee21dab0f0.html">下一篇 →<b>限流器</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

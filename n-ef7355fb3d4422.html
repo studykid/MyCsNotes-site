@@ -1,0 +1,138 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　JavaScript　·　约 5 分钟</p><h1>JavaScript</h1><button id="save" data-id="n-ef7355fb3d4422.html">☆ 收藏</button><p><strong>JavaScript（简称 JS）</strong> 是<strong>网页的「大脑和动作」</strong>，负责让网页<strong>动起来、有交互、能计算</strong>。</p>
+<p>它和 HTML、CSS 一起，组成<strong>前端开发三剑客</strong>：</p>
+<ul>
+<li><strong>HTML</strong>：网页骨架（结构、内容）</li>
+<li><strong>CSS</strong>：网页化妆（样式、美化）</li>
+<li><strong>JavaScript</strong>：网页大脑（交互、逻辑、动态效果）</li>
+</ul>
+<hr>
+<h2 id="s24">1. 一句话讲清 JS 是干嘛的</h2>
+<p><strong>HTML 定结构，CSS 定颜值，JS 定行为。</strong></p>
+<p>JS 能实现的效果你每天都在用：</p>
+<ul>
+<li>点击按钮弹出提示、切换皮肤、展开菜单</li>
+<li>表单验证（输入手机号、密码对错）</li>
+<li>轮播图、倒计时、滚动动画</li>
+<li>登录、点赞、发送消息、加载数据</li>
+<li>甚至整个网页游戏、APP、小程序</li>
+</ul>
+<p><strong>没有 JS，网页就是一张静止的图片；有了 JS，网页才会 「听话」。</strong></p>
+<hr>
+<h2 id="s64">2. JS 最核心特点（新手必懂）</h2>
+<ol>
+<li><strong>运行在浏览器里</strong>，不用安装复杂环境，打开网页就能跑</li>
+<li><strong>弱类型语言</strong>，写起来非常简单自由</li>
+<li><strong>脚本语言</strong>，写完直接运行，不用复杂编译</li>
+<li><strong>全能语言</strong>：前端、后端、APP、小程序、游戏都能用</li>
+<li><strong>作用域机制</strong>：支持块级作用域和函数作用域（如 var 声明的变量会提升）[证据1]</li>
+</ol>
+<hr>
+<h2 id="s95">3. 最简单的 JS 语法（一看就会）</h2>
+<h3 id="s98">① 输出一句话（最基础）</h3>
+<p>js</p>
+<pre><code>// 弹出提示框
+alert(&quot;你好，JavaScript！&quot;);
+
+// 在控制台打印（程序员调试用）
+console.log(&quot;我在学习JS&quot;);
+</code></pre>
+<h3 id="s105">② 变量（存数据）</h3>
+<p>js</p>
+<pre><code>// 定义一个变量
+let name = &quot;小明&quot;;
+let age = 18;
+
+// 使用变量
+console.log(name + &quot;今年&quot; + age + &quot;岁&quot;);
+</code></pre>
+<h3 id="s112">③ 函数（做动作）</h3>
+<p>js</p>
+<pre><code>// 定义一个函数：点击时执行
+function sayHi() {
+  alert(&quot;哈喽！&quot;);
+}
+</code></pre>
+<h3 id="s119">④ 操作网页（和 HTML 互动）</h3>
+<p>js</p>
+<pre><code>// 找到页面上的元素，修改内容
+document.getElementById(&quot;title&quot;).innerText = &quot;我被JS改了！&quot;;
+</code></pre>
+<hr>
+<h2 id="s127">4. JS 能做什么？（超实用清单）</h2>
+<h3 id="s130">网页交互</h3>
+<ul>
+<li>点击、悬浮、输入、滑动、拖拽</li>
+<li>弹窗、提示、加载动画</li>
+</ul>
+<h3 id="s145">数据处理</h3>
+<ul>
+<li>计算、判断、循环、存储信息</li>
+<li>表单验证（检查账号密码）</li>
+</ul>
+<h3 id="s160">网络请求</h3>
+<ul>
+<li>登录、注册、获取新闻、发送消息</li>
+<li>不用刷新页面就能更新内容</li>
+</ul>
+<h3 id="s175">全平台开发</h3>
+<ul>
+<li>网页开发（最主流）</li>
+<li>小程序、APP（React Native/Uniapp）</li>
+<li>后端开发（Node.js）</li>
+<li>桌面软件、游戏</li>
+</ul>
+<hr>
+<h2 id="s201">5. JS 放在哪里？</h2>
+<h3 id="s204">① 直接写在 HTML 里</h3>
+<p>html</p>
+<pre><code>&lt;script&gt;
+  alert(&quot;我是JS代码&quot;);
+&lt;/script&gt;
+</code></pre>
+<h3 id="s211">② 单独 .js 文件（最常用）</h3>
+<p>html</p>
+<pre><code>&lt;script src=&quot;script.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<hr>
+<h2 id="s219">6. JS 三大核心模块（必学路线）</h2>
+<ol>
+<li><strong>基础语法</strong>
+变量、数据类型、判断、循环、函数、对象</li>
+<li><strong>DOM 操作</strong>
+操作网页元素（改文字、改样式、加事件）</li>
+<li><strong>BOM / 异步</strong>
+定时器、网络请求、本地存储
+<ul>
+<li>包括 Promise、async/await 等异步编程模式[证据5]</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="s247">7. 超简单总结（3 秒记住）</h2>
+<ul>
+<li><strong>JavaScript = 网页大脑</strong></li>
+<li>负责<strong>交互、逻辑、动态效果</strong></li>
+<li>前端必学，<strong>全世界最流行的语言</strong></li>
+<li>和 HTML + CSS 配合，能做出任何网页</li>
+</ul>
+<hr>
+<h3 id="s273">总结</h3>
+<ul>
+<li>HTML：结构</li>
+<li>CSS：样式</li>
+<li><strong>JavaScript：交互与逻辑</strong></li>
+</ul>
+<h2 id="s293">进阶主题</h2>
+<ul>
+<li><strong>作用域机制</strong>：JavaScript 使用 var 声明的变量存在函数作用域和全局作用域，且变量提升现象需要注意[证据1]</li>
+<li><strong>异步编程</strong>：通过 Promise、async/await 实现非阻塞操作，优化性能[证据5]</li>
+<li><strong>ES6+特性</strong>：包括let/const、箭头函数、模块化开发等现代语法[证据3]</li>
+<li><strong>性能优化</strong>：涉及网络请求优化、动画渲染优化等技巧[证据4]</li>
+</ul>
+<h2 id="s318">推荐资源</h2>
+<ul>
+<li>《You Don’t Know JS》系列（涵盖作用域、异步等核心主题）[证据5]</li>
+<li>JavaScript Algorithms（算法实现库）[证据3]</li>
+<li>JavaScript 30 秒代码（快速学习实用代码片段）[证据3]</li>
+</ul>
+<div class="next"><a href="n-9b6758a57e7ac1.html">← 上一篇<b>高性能网络通信 (Networking &amp; Protocol)</b></a><a href="n-94cbda67362595.html">下一篇 →<b>JavaScript作用域</b></a></div></article><aside><strong>本篇目录</strong><a href="#s24">1. 一句话讲清 JS 是干嘛的</a><a href="#s64">2. JS 最核心特点（新手必懂）</a><a href="#s95">3. 最简单的 JS 语法（一看就会）</a><a href="#s98">① 输出一句话（最基础）</a><a href="#s105">② 变量（存数据）</a><a href="#s112">③ 函数（做动作）</a><a href="#s119">④ 操作网页（和 HTML 互动）</a><a href="#s127">4. JS 能做什么？（超实用清单）</a><a href="#s130">网页交互</a><a href="#s145">数据处理</a><a href="#s160">网络请求</a><a href="#s175">全平台开发</a><a href="#s201">5. JS 放在哪里？</a><a href="#s204">① 直接写在 HTML 里</a><a href="#s211">② 单独 .js 文件（最常用）</a><a href="#s219">6. JS 三大核心模块（必学路线）</a><a href="#s247">7. 超简单总结（3 秒记住）</a><a href="#s273">总结</a><a href="#s293">进阶主题</a><a href="#s318">推荐资源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

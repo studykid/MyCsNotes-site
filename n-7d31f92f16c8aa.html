@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS问题 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　css　·　约 5 分钟</p><h1>CSS问题</h1><button id="save" data-id="n-7d31f92f16c8aa.html">☆ 收藏</button><p>我给你总结<strong>最真实、最容易遇到、最让人崩溃</strong>的 CSS 新手坑，全是实战踩出来的，看完能少走 80% 弯路。</p>
+<hr>
+<h2 id="s4">1. 以为 <code>width:100%</code> 就是宽度，结果盒子被撑大</h2>
+<p><strong>现象</strong>：</p>
+<p>给元素设了 <code>width: 200px</code>，又加了 <code>padding</code> 或 <code>border</code>，结果元素变宽了。</p>
+<p><strong>原因</strong>：</p>
+<p>默认 <code>box-sizing: content-box</code>，<strong>宽度 = 内容 + padding + border</strong>。</p>
+<p><strong>解决</strong>：</p>
+<p>全局加一句，世界瞬间美好：</p>
+<p>css</p>
+<pre><code>* {
+  box-sizing: border-box;
+}
+</code></pre>
+<hr>
+<h2 id="s30">2. 想居中，只会用 <code>margin:0 auto</code>，还经常无效</h2>
+<p><strong>现象</strong>：</p>
+<p>块级元素怎么都居中不了，行内元素更不行。</p>
+<p><strong>原因</strong>：</p>
+<p><code>margin:0 auto</code> 只对<strong>有宽度的块级元素</strong>生效。</p>
+<p><strong>真正通用居中方案</strong>：</p>
+<p>css</p>
+<pre><code>/* 水平 + 垂直 居中（万能） */
+.parent {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+</code></pre>
+<hr>
+<h2 id="s53">3. 浮动 <code>float</code> 后，父元素高度塌陷</h2>
+<p><strong>现象</strong>：</p>
+<p>子元素浮动了，父盒子高度变成 0，下面的内容跑上来。</p>
+<p><strong>解决</strong>：</p>
+<p>给父元素加：</p>
+<p>css</p>
+<pre><code>.parent {
+  overflow: hidden;
+}
+</code></pre>
+<p>或现代方案：直接用 Flex，<strong>别用 float 布局</strong>。</p>
+<hr>
+<h2 id="s76">4. 行内元素之间莫名有空白间隙</h2>
+<p><strong>现象</strong>：</p>
+<p>两个 <code>&lt;span&gt;</code> 或 <code>&lt;a&gt;</code> 之间，明明没写空格，却有缝隙。</p>
+<p><strong>原因</strong>：</p>
+<p>HTML 换行符会被解析成<strong>空格</strong>。</p>
+<p><strong>解决</strong>：</p>
+<p>css</p>
+<pre><code>父元素 { font-size: 0; }
+子元素 { font-size: 16px; }
+</code></pre>
+<p>或直接写成一行：<code>&lt;a&gt;&lt;/a&gt;&lt;a&gt;&lt;/a&gt;</code></p>
+<hr>
+<h2 id="s102">5. <code>margin-top</code> 传递（父子一起往下掉）</h2>
+<p><strong>现象</strong>：</p>
+<p>给子元素加 <code>margin-top</code>，结果<strong>父子一起往下挪</strong>。</p>
+<p><strong>原因</strong>：</p>
+<p>margin 重叠（CSS 经典坑）。</p>
+<p><strong>解决</strong>：</p>
+<p>给父元素加：</p>
+<p>css</p>
+<pre><code>.parent {
+  overflow: hidden;
+  /* 或加 padding / border */
+}
+</code></pre>
+<hr>
+<h2 id="s128">6. 样式不生效：优先级搞不懂</h2>
+<p><strong>现象</strong>：</p>
+<p>写了样式，浏览器就是不显示，检查发现被划掉。</p>
+<p><strong>优先级顺序（必须背）</strong>：</p>
+<p><code>!important</code> &gt; 行内样式 &gt; ID &gt; 类、属性、伪类 &gt; 标签 &gt; *</p>
+<p><strong>新手禁忌</strong>：</p>
+<p>不要动不动写 <code>!important</code>，会让样式彻底失控。</p>
+<hr>
+<h2 id="s150">7. 想设置宽高，却用了行内元素</h2>
+<p><strong>现象</strong>：</p>
+<p>给 <code>&lt;span&gt; &lt;a&gt; &lt;i&gt;</code> 设置宽高，完全无效。</p>
+<p><strong>原因</strong>：</p>
+<p>行内元素<strong>不能设置宽高</strong>。</p>
+<p><strong>解决</strong>：</p>
+<p>css</p>
+<pre><code>span {
+  display: inline-block;
+  width: 100px;
+  height: 100px;
+}
+</code></pre>
+<hr>
+<h2 id="s173">8. z-index 无效，层级混乱</h2>
+<p><strong>现象</strong>：</p>
+<p>设置 <code>z-index:999</code>，还是被挡住。</p>
+<p><strong>原因</strong>：</p>
+<p>z-index <strong>只对定位元素生效</strong>（relative/absolute/fixed）。</p>
+<p>而且会受<strong>父级层级</strong>影响。</p>
+<p><strong>解决</strong>：</p>
+<p>css</p>
+<pre><code>.element {
+  position: relative; /* 必须加 */
+  z-index: 10;
+}
+</code></pre>
+<hr>
+<h2 id="s199">9. 背景图不显示 / 路径错误</h2>
+<p><strong>现象</strong>：</p>
+<p>写了 <code>background-image</code>，但就是不显示图片。</p>
+<p><strong>常见错误</strong>：</p>
+<p>css</p>
+<pre><code>background-image: url(xxx.jpg);  // 没加引号可以
+background-image: url(&quot;xxx.jpg&quot;);// 正确
+// 错误：多写逗号 / 少写括号 / 路径错
+</code></pre>
+<p><strong>检查方法</strong>：</p>
+<p>浏览器 F12 → 看图片是否报 404。</p>
+<hr>
+<h2 id="s222">10. 移动端页面莫名其妙被放大、留白</h2>
+<p><strong>现象</strong>：</p>
+<p>手机上看页面，左右有空白，字特别小。</p>
+<p><strong>解决</strong>：</p>
+<p>HTML 必须加这句（新手必忘）：</p>
+<p>html</p>
+<p>预览</p>
+<pre><code>&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+</code></pre>
+<hr>
+<h1 id="s245">最最最重要的 3 条忠告</h1>
+<ol>
+<li><strong>布局优先用 Flex，别用 float</strong></li>
+<li><strong>一开始就写 <code>* { box-sizing:border-box; }</code></strong></li>
+<li><strong>样式不生效，第一件事：F12 检查浏览器是否识别</strong></li>
+</ol>
+<div class="next"><a href="n-b9cf69cfc428a1.html">← 上一篇<b>上下文 作用域 闭包</b></a><a href="n-db66b36ef076e4.html">下一篇 →<b>css</b></a></div></article><aside><strong>本篇目录</strong><a href="#s4">1. 以为 `width:100%` 就是宽度，结果盒子被撑大</a><a href="#s30">2. 想居中，只会用 `margin:0 auto`，还经常无效</a><a href="#s53">3. 浮动 `float` 后，父元素高度塌陷</a><a href="#s76">4. 行内元素之间莫名有空白间隙</a><a href="#s102">5. `margin-top` 传递（父子一起往下掉）</a><a href="#s128">6. 样式不生效：优先级搞不懂</a><a href="#s150">7. 想设置宽高，却用了行内元素</a><a href="#s173">8. z-index 无效，层级混乱</a><a href="#s199">9. 背景图不显示 / 路径错误</a><a href="#s222">10. 移动端页面莫名其妙被放大、留白</a><a href="#s245">最最最重要的 3 条忠告</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

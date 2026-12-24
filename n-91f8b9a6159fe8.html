@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>解决集群Yellow与Red的问题 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 2 分钟</p><h1>解决集群Yellow与Red的问题</h1><button id="save" data-id="n-91f8b9a6159fe8.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 068 节 ｜ 时长：00:11:54</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>讲解了集群健康状态红黄绿的含义，以及如何通过API分析和解决集群变红变黄的问题。</p>
+<ul>
+<li>讲解了集群健康状态红黄绿的含义，以及如何通过API分析和解决集群变红变黄的问题。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>集群健康状态与问题解决</strong>（00:00:00 - 00:11:46）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">集群健康状态与问题解决</h3>
+<p>讲解了集群健康状态红黄绿的含义，以及如何通过API分析和解决集群变红变黄的问题。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">集群健康状态与问题解决</h3>
+<ul>
+<li>红黄绿状态代表索引的健康程度</li>
+<li>通过clusterHealth API查看集群状态</li>
+<li>使用clusterAllocationExplain API分析分片未分配的原因</li>
+<li>通过删除错误索引和修改配置解决集群变红变黄问题</li>
+</ul>
+<h2 id="s65">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s71">技术细节和注意事项</h2>
+<ul>
+<li>创建索引时错误设置可能导致集群变红</li>
+<li>副本分片无法分配可能导致集群变黄</li>
+<li>集群重启或索引关闭时可能出现短暂的red状态</li>
+<li>Dangling索引问题可能导致集群变红</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elastics Search</li>
+</ul>
+</blockquote>
+<h2 id="s108">本节知识点总结</h2>
+<ul>
+<li>红黄绿状态代表索引的健康程度</li>
+<li>通过clusterHealth API查看集群状态</li>
+<li>使用clusterAllocationExplain API分析分片未分配的原因</li>
+<li>通过删除错误索引和修改配置解决集群变红变黄问题</li>
+</ul>
+<h2 id="s133">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 068 节（lesson_068）</li>
+<li>视频时间：00:00:00 - 00:11:54</li>
+</ul>
+<div class="next"><a href="n-e683b75f344340.html">← 上一篇<b>诊断集群的潜在问题</b></a><a href="n-538e29606617e1.html">下一篇 →<b>提升集群读性能</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">集群健康状态与问题解决</a><a href="#s37">技术实现过程</a><a href="#s40">集群健康状态与问题解决</a><a href="#s65">代码及关键配置</a><a href="#s71">技术细节和注意事项</a><a href="#s108">本节知识点总结</a><a href="#s133">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

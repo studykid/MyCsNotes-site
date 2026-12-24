@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>控制反转 (IoC) 与 依赖注入 (DI) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　Spring　·　约 2 分钟</p><h1>控制反转 (IoC) 与 依赖注入 (DI)</h1><button id="save" data-id="n-b4cbf2c56f8c76.html">☆ 收藏</button><p>这是 Spring 的灵魂，解决了对象之间<strong>耦合度过高</strong>的问题。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>对象控制权的转移</strong>。</li>
+<li>**程序员关注点：
+<ul>
+<li><strong>容器（BeanFactory/ApplicationContext）</strong>：理解它如何像工厂一样通过反射创建对象。</li>
+<li><strong>单例与多例</strong>：理解 Spring Bean 默认是单例的，这意味着它必须是<strong>线程安全</strong>的（不要在 Bean 里放成员变量存储请求数据）。</li>
+<li><strong>依赖循环（Circular Dependency）</strong>：理解 Spring 如何通过“三级缓存”解决属性注入时的循环依赖问题。</li>
+</ul>
+</li>
+</ul>
+<p>【新增内容】</p>
+<ul>
+<li>**核心概念补充：
+<ul>
+<li>控制反转（IOC）本质是将程序执行流程控制权从程序员转移到框架，如Spring通过反射创建对象实现解耦[证据4]。</li>
+<li>依赖注入（DI）是具体实现方式，通过构造函数/参数传递依赖对象而非内部new[证据3]。</li>
+<li>控制反转容器与依赖注入框架的区别：前者描述宽泛设计思想，后者侧重具体实现，Spring主要用DI实现IOC[证据2]。</li>
+<li>依赖反转原则（DIP）要求高层模块不直接依赖低层模块，二者共同依赖抽象，抽象不依赖具体实现[证据3]。</li>
+<li>模板模式是另一种实现控制反转的方式，如JUnit框架通过模板方法实现测试流程控制[证据3]。</li>
+<li>IoC概念源于面向对象设计，早期案例显示：开关应控制抽象的'开/关'行为而非具体灯的实现[证据5]。</li>
+</ul>
+</li>
+</ul>
+<div class="next"><a href="n-74bbb6a5e8e193.html">← 上一篇<b>Spring的容器</b></a><a href="n-fe24f038aa2edb.html">下一篇 →<b>面向切面编程 (AOP)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

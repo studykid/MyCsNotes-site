@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用机器学习实现时序数据的异常检测（上） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 6 分钟</p><h1>用机器学习实现时序数据的异常检测（上）</h1><button id="save" data-id="n-a5904455e47d5a.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 086 节 ｜ 时长：00:14:39</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了使用Elasticsearch机器学习进行时序数据异常检测的基本概念、应用场景及操作方法。</p>
+<ul>
+<li>Elasticsearch的机器学习功能是Xpack中的一个收费功能，用于异常检测，主要解决基于规则或dashboard难以实时发现潜在问题的场景。</li>
+<li>异常检测在IT运维、信息安全和物联网领域有广泛应用，用于发现潜在问题、内部攻击、病毒感染等。</li>
+<li>非监督机器学习不需要人工标签，依靠历史数据自动学习。Elasticsearch的机器学习使用非监督机器学习。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch机器学习异常检测</strong>（00:00:00 - 00:12:50）</li>
+<li><strong>异常检测的使用场景</strong>（00:00:22 - 00:00:51）</li>
+<li><strong>非监督机器学习</strong>（00:03:03 - 00:03:20）</li>
+<li><strong>贝叶斯统计</strong>（00:03:23 - 00:03:36）</li>
+<li><strong>异常检测的定义</strong>（00:03:40 - 00:05:45）</li>
+<li><strong>Kibana操作</strong>（00:06:55 - 00:09:16）</li>
+<li><strong>异常检测结果分析</strong>（00:10:10 - 00:12:16）</li>
+<li><strong>Elasticsearch Machine Learning 异常检测</strong>（00:12:11 - 00:14:31）</li>
+</ul>
+<h2 id="s73">原理解释</h2>
+<h3 id="s76">Elasticsearch机器学习异常检测</h3>
+<p>Elasticsearch的机器学习功能是Xpack中的一个收费功能，用于异常检测，主要解决基于规则或dashboard难以实时发现潜在问题的场景。</p>
+<h3 id="s82">异常检测的使用场景</h3>
+<p>异常检测在IT运维、信息安全和物联网领域有广泛应用，用于发现潜在问题、内部攻击、病毒感染等。</p>
+<h3 id="s88">非监督机器学习</h3>
+<p>非监督机器学习不需要人工标签，依靠历史数据自动学习。Elasticsearch的机器学习使用非监督机器学习。</p>
+<h3 id="s94">贝叶斯统计</h3>
+<p>Elasticsearch的机器学习使用贝叶斯统计，通过历史数据计算当前值和未来值的预测。</p>
+<h3 id="s100">异常检测的定义</h3>
+<p>异常检测是发现与正常行为不同的事件，但不一定代表不好。通过概率模型识别低概率事件作为异常。</p>
+<h3 id="s106">Kibana操作</h3>
+<p>在Kibana中创建机器学习任务，选择索引模式，配置参数，运行任务并查看结果。</p>
+<h3 id="s112">异常检测结果分析</h3>
+<p>通过查看异常点的详细信息，如字段值、典型值差距，以及预测结果，进行进一步分析。</p>
+<h3 id="s118">Elasticsearch Machine Learning 异常检测</h3>
+<p>讲解了如何使用Elasticsearch Machine Learning进行异常检测，包括创建saved query、使用filter过滤数据、结合saved query创建新的异常检测任务。</p>
+<h2 id="s124">技术实现过程</h2>
+<h3 id="s127">Elasticsearch机器学习异常检测</h3>
+<ul>
+<li>Elasticsearch的机器学习功能是Xpack中的收费功能</li>
+<li>用于异常检测，解决基于规则或dashboard难以实时发现潜在问题的场景</li>
+<li>主要针对时序数据的异常检测和预测</li>
+</ul>
+<h3 id="s147">异常检测的使用场景</h3>
+<ul>
+<li>IT运维领域：发现系统异常、自动调节预值、触发警报</li>
+<li>信息安全领域：发现内部攻击、检测病毒感染</li>
+<li>物联网领域：管理设备、发现潜在问题</li>
+</ul>
+<h3 id="s167">非监督机器学习</h3>
+<ul>
+<li>非监督机器学习不需要人工标签</li>
+<li>依靠历史数据自动学习</li>
+<li>Elasticsearch的机器学习使用非监督机器学习</li>
+</ul>
+<h3 id="s187">贝叶斯统计</h3>
+<ul>
+<li>使用贝叶斯统计进行概率计算</li>
+<li>通过历史数据计算当前值和未来值的预测</li>
+</ul>
+<h3 id="s202">异常检测的定义</h3>
+<ul>
+<li>异常代表不同，未必代表不好</li>
+<li>通过概率模型识别低概率事件作为异常</li>
+<li>需要给出一定的指导意见来定义异常</li>
+</ul>
+<h3 id="s222">Kibana操作</h3>
+<ul>
+<li>在Kibana中点击machine learning图标</li>
+<li>创建新的job，选择index pattern</li>
+<li>配置bucket span、sum、total等参数</li>
+<li>运行任务并查看结果</li>
+</ul>
+<h3 id="s247">异常检测结果分析</h3>
+<ul>
+<li>查看异常点的具体信息，如字段值、典型值差距</li>
+<li>使用forecast按钮进行数据预测</li>
+<li>查看置信区间和预测结果</li>
+</ul>
+<h3 id="s267">Elasticsearch Machine Learning 异常检测</h3>
+<ul>
+<li>通过Single Metric Viewer选择异常点，跳转到Discovery界面查看数据</li>
+<li>使用filter过滤Total为复数的数据，保留Total大于0的数据</li>
+<li>创建saved query并用于机器学习任务</li>
+<li>结合saved query创建新的异常检测结果</li>
+</ul>
+<h2 id="s292">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s298">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s304">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch的机器学习功能是Xpack中的收费功能，用于异常检测，解决基于规则或dashboard难以实时发现潜在问题的场景。</li>
+<li>异常检测在IT运维、信息安全和物联网领域有广泛应用，用于发现潜在问题、内部攻击、病毒感染等。</li>
+<li>非监督机器学习不需要人工标签，依靠历史数据自动学习，Elasticsearch的机器学习使用非监督机器学习。</li>
+<li>贝叶斯统计用于通过历史数据计算当前值和未来值的预测，从而识别异常。</li>
+<li>异常检测是发现与正常行为不同的事件，通过概率模型识别低概率事件作为异常。</li>
+<li>在Kibana中创建机器学习任务，选择索引模式，配置参数，运行任务并查看结果。</li>
+</ul>
+<h2 id="s339">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 086 节（lesson_086）</li>
+<li>视频时间：00:00:00 - 00:14:39</li>
+</ul>
+<div class="next"><a href="n-1160f524019676.html">← 上一篇<b>用APM进行程序性能监控</b></a><a href="n-ecc56a1ff25c13.html">下一篇 →<b>用机器学习实现时序数据的异常检测（下）</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">Elasticsearch机器学习异常检测</a><a href="#s82">异常检测的使用场景</a><a href="#s88">非监督机器学习</a><a href="#s94">贝叶斯统计</a><a href="#s100">异常检测的定义</a><a href="#s106">Kibana操作</a><a href="#s112">异常检测结果分析</a><a href="#s118">Elasticsearch Machine Learning 异常检测</a><a href="#s124">技术实现过程</a><a href="#s127">Elasticsearch机器学习异常检测</a><a href="#s147">异常检测的使用场景</a><a href="#s167">非监督机器学习</a><a href="#s187">贝叶斯统计</a><a href="#s202">异常检测的定义</a><a href="#s222">Kibana操作</a><a href="#s247">异常检测结果分析</a><a href="#s267">Elasticsearch Machine Learning 异常检测</a><a href="#s292">代码及关键配置</a><a href="#s298">技术细节和注意事项</a><a href="#s304">本节知识点总结</a><a href="#s339">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

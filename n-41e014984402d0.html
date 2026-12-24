@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小程序之性能优化 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 4 分钟</p><h1>小程序之性能优化</h1><button id="save" data-id="n-41e014984402d0.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 091 节 ｜ 时长：00:13:09</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节内容围绕小程序性能优化展开，涵盖页面跳转、图片加载、分包加载等多个方面的优化策略。</p>
+<ul>
+<li>讲解了小程序页面跳转时的加载速度问题，并提出优化方法。</li>
+<li>讲解了微信小程序中图片优化的相关策略。</li>
+<li>讲解了微信小程序的分包加载优化方案。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>小程序页面跳转优化</strong>（00:00:00 - 00:11:30）</li>
+<li><strong>小程序图片优化策略</strong>（00:10:17 - 00:10:38）</li>
+<li><strong>小程序分包加载优化</strong>（00:10:40 - 00:11:30）</li>
+<li><strong>小程序分包加载</strong>（00:10:57 - 00:13:02）</li>
+</ul>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">小程序页面跳转优化</h3>
+<p>讲解了小程序页面跳转时的加载速度问题，并提出优化方法。</p>
+<h3 id="s62">小程序图片优化策略</h3>
+<p>讲解了微信小程序中图片优化的相关策略。</p>
+<h3 id="s68">小程序分包加载优化</h3>
+<p>讲解了微信小程序的分包加载优化方案。</p>
+<h3 id="s74">小程序分包加载</h3>
+<p>小程序推出了分包加载的优化方案，首次启动时先下载主包，进入分包页面时再下载对应的分包。主包和分包的分配是根据功能模块和页面划分的，开发者可以按需加载代码包。</p>
+<h2 id="s80">技术实现过程</h2>
+<h3 id="s83">小程序页面跳转优化</h3>
+<ul>
+<li>小程序页面跳转时存在300-400毫秒的延迟</li>
+<li>数据请求需要100-200毫秒，导致总延迟达500-600毫秒</li>
+<li>通过预加载下一个页面的数据来优化跳转速度</li>
+<li>使用PageManager对象存储和获取预加载数据</li>
+<li>利用Promise对象实现异步请求的链式调用</li>
+</ul>
+<h3 id="s113">小程序图片优化策略</h3>
+<ul>
+<li>手评图片建议本地加载以提高渲染速度</li>
+<li>内容类图片建议迁移到CDN节点以减少代码包大小</li>
+</ul>
+<h3 id="s128">小程序分包加载优化</h3>
+<ul>
+<li>微信小程序限制代码包大小为2MB</li>
+<li>分包加载方案允许主包和分包分开下载</li>
+<li>主包在首次启动时下载，分包在进入对应页面时下载</li>
+</ul>
+<h3 id="s148">小程序分包加载</h3>
+<ul>
+<li>小程序分包加载优化方案</li>
+<li>首次启动下载主包，进入分包页面时下载对应分包</li>
+<li>主包和分包根据功能模块和页面划分</li>
+<li>按需加载代码包以扩展功能和服务</li>
+</ul>
+<h2 id="s173">代码及关键配置</h2>
+<h3 id="s176">小程序页面跳转优化</h3>
+<pre><code>navigate2
+</code></pre>
+<h3 id="s180">小程序页面跳转优化</h3>
+<pre><code>request
+</code></pre>
+<h3 id="s184">小程序页面跳转优化</h3>
+<pre><code>FPromise
+</code></pre>
+<h3 id="s188">小程序页面跳转优化</h3>
+<pre><code>PageManager
+</code></pre>
+<h2 id="s192">技术细节和注意事项</h2>
+<ul>
+<li>小程序每个页面的配置方法接受一个object参数</li>
+<li>微信小程序在页面访问时会重新创建对象实例</li>
+<li>预加载数据需要在跳转行为触发时进行</li>
+<li>小程序功能扩展受限于代码包大小</li>
+<li>老版本采用整包加载方式</li>
+<li>开发者需控制代码包大小以提升用户体验</li>
+<li>分包依据APP.json文件中的Subpackages字段进行配置</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>Elasi Search</li>
+<li>ELASTICSERCE</li>
+</ul>
+</blockquote>
+<h2 id="s249">本节知识点总结</h2>
+<ul>
+<li>小程序页面跳转时存在300-400毫秒的延迟，数据请求需要100-200毫秒，总延迟可达500-600毫秒。</li>
+<li>通过预加载下一个页面的数据来优化跳转速度，使用PageManager对象存储和获取预加载数据。</li>
+<li>利用Promise对象实现异步请求的链式调用。</li>
+<li>手评图片建议本地加载以提高渲染速度，内容类图片建议迁移到CDN节点以减少代码包大小。</li>
+<li>微信小程序限制代码包大小为2MB，分包加载方案允许主包和分包分开下载。</li>
+<li>主包在首次启动时下载，分包在进入对应页面时下载，主包和分包根据功能模块和页面划分，按需加载代码包以扩展功能和服务。</li>
+</ul>
+<h2 id="s284">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 091 节（lesson_091）</li>
+<li>视频时间：00:00:00 - 00:13:09</li>
+</ul>
+<div class="next"><a href="n-5591ddbc601766.html">← 上一篇<b>小程序之WePY框架介绍</b></a><a href="n-c48bb05695a1e2.html">下一篇 →<b>9小时搞定微信小程序开发 · 目录</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序页面跳转优化</a><a href="#s62">小程序图片优化策略</a><a href="#s68">小程序分包加载优化</a><a href="#s74">小程序分包加载</a><a href="#s80">技术实现过程</a><a href="#s83">小程序页面跳转优化</a><a href="#s113">小程序图片优化策略</a><a href="#s128">小程序分包加载优化</a><a href="#s148">小程序分包加载</a><a href="#s173">代码及关键配置</a><a href="#s176">小程序页面跳转优化</a><a href="#s180">小程序页面跳转优化</a><a href="#s184">小程序页面跳转优化</a><a href="#s188">小程序页面跳转优化</a><a href="#s192">技术细节和注意事项</a><a href="#s249">本节知识点总结</a><a href="#s284">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

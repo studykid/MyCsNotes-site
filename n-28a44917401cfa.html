@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>环境一致性与隔离 (Environment &amp; Isolation) · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">进阶专题　/　后端项目　·　约 2 分钟</p><h1>环境一致性与隔离 (Environment &amp; Isolation)</h1><button id="save" data-id="n-28a44917401cfa.html">☆ 收藏</button><p>解决“在我机器上能跑，服务器上不行”的世纪难题。</p>
+<ul>
+<li><strong>元知识点：</strong> <strong>不可变基础设施 (Immutable Infrastructure)</strong>。</li>
+<li><strong>程序员关注点：</strong>
+<ul>
+<li><strong>容器化 (Docker)</strong>：理解 <strong>Namespace</strong> (空间隔离) 和 <strong>Cgroups</strong> (资源限制) 的元知识。</li>
+<li><strong>配置管理</strong>：理解代码与配置分离（12-Factor App 理念），如何通过环境变量管理多套环境。</li>
+</ul>
+</li>
+</ul>
+<p>【补充内容】</p>
+<ul>
+<li><strong>分布式一致性挑战</strong>：在微服务架构中，需处理跨服务事务一致性问题，常见方案包括两阶段提交、补偿事务等 [证据3]。</li>
+<li><strong>ACID特性</strong>：数据库事务的原子性（A）通过Undo Log实现回滚，持久性（D）依赖Redo Log和WAL机制确保数据可靠性 [证据1]。</li>
+<li><strong>隔离级别影响</strong>：需根据业务场景（如秒杀 vs 报表）在性能与数据准确性间权衡，理解脏读、不可重复读等并发问题 [证据1]。</li>
+<li><strong>最终一致性设计</strong>：消息队列的事务消息实现分布式事务时，仅能保证最终一致性，适用于时效性要求不高的场景 [证据4]。</li>
+</ul>
+<div class="next"><a href="n-d32cae7fe9204a.html">← 上一篇<b>版本控制与协作模式 (VCS &amp; Branching)</b></a><a href="n-3050eed5b550be.html">下一篇 →<b>观测性与反馈 (Observability)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

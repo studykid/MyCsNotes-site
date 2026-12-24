@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信小程序开放能力组件之web-view · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　9小时搞定微信小程序开发　·　约 3 分钟</p><h1>微信小程序开放能力组件之web-view</h1><button id="save" data-id="n-1403ef4d7e89f5.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 059 节 ｜ 时长：00:05:03</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节介绍了微信小程序中WebView组件的配置与使用，包括业务域名配置、消息通信、跳转接口及JSSDK功能支持。</p>
+<ul>
+<li>通过WebView组件加载外部网页需要配置业务域名，并通过特定接口实现通信。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>WebView组件配置与使用</strong>（00:00:00 - 00:04:56）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">WebView组件配置与使用</h3>
+<p>通过WebView组件加载外部网页需要配置业务域名，并通过特定接口实现通信。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">WebView组件配置与使用</h3>
+<ul>
+<li>WebView组件需要配置业务域名，需在小程序管理后台添加域名并上传验证文件</li>
+<li>通过band属性绑定bandmessage事件，实现网页向小程序发送postmessage消息</li>
+<li>WebView组件提供多个接口，如navigate2、navigateback等，用于网页跳转小程序页面</li>
+<li>外部网页可通过JSSDK 1.3.2调用微信提供的接口获取环境信息</li>
+<li>WebView组件提供图像、音频、地理位置等接口，支持多种功能</li>
+<li>通过Unshare App Message方法获取当前WebView的URL，用于页面转发信息携带</li>
+<li>外部网页可通过window.vx.js.environment变量判断是否在小程序环境中</li>
+</ul>
+<h2 id="s80">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s86">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>JSSDK 1.3.2</li>
+</ul>
+</blockquote>
+<h2 id="s108">本节知识点总结</h2>
+<ul>
+<li>WebView组件需要配置业务域名，需在小程序管理后台添加域名并上传验证文件</li>
+<li>通过band属性绑定bandmessage事件，实现网页向小程序发送postmessage消息</li>
+<li>WebView组件提供多个接口，如navigate2、navigateback等，用于网页跳转小程序页面</li>
+<li>外部网页可通过JSSDK 1.3.2调用微信提供的接口获取环境信息</li>
+<li>WebView组件提供图像、音频、地理位置等接口，支持多种功能</li>
+<li>通过Unshare App Message方法获取当前WebView的URL，用于页面转发信息携带</li>
+</ul>
+<h2 id="s143">来源</h2>
+<ul>
+<li>课程：9小时搞定微信小程序开发</li>
+<li>课时：第 059 节（lesson_059）</li>
+<li>视频时间：00:00:00 - 00:05:03</li>
+</ul>
+<div class="next"><a href="n-60f49d70ae219c.html">← 上一篇<b>微信小程序开放能力组件之open-data</b></a><a href="n-df1b763f28410a.html">下一篇 →<b>微信小程序之API概述</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">WebView组件配置与使用</a><a href="#s37">技术实现过程</a><a href="#s40">WebView组件配置与使用</a><a href="#s80">代码及关键配置</a><a href="#s86">技术细节和注意事项</a><a href="#s108">本节知识点总结</a><a href="#s143">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

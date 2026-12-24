@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10分钟带你彻底搞懂MyBatis-Spring启动过程工作原理 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　10分钟带你彻底搞懂MyBatis-Spring启动过程工作原理　·　约 5 分钟</p><h1>10分钟带你彻底搞懂MyBatis-Spring启动过程工作原理</h1><button id="save" data-id="n-590d38b86acde6.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：10分钟带你彻底搞懂MyBatis-Spring启动过程工作原理 ｜ 课时：第 001 节 ｜ 时长：00:08:05</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了MyBatis-Spring组件如何通过Spring的启动扩展点实现集成，并分析了关键类如SircleSession Factory Bean和CircleSessionTemplate的作用与实现方式。</p>
+<ul>
+<li>讲解了MyBatis-Spring组件如何利用Spring的启动扩展点实现与Spring框架的集成，重点分析了SircleSession Factory Bean类的实现方式。</li>
+</ul>
+<h2 id="s18">核心技术概念</h2>
+<ul>
+<li><strong>MyBatis-Spring集成</strong>（00:00:00 - 00:07:58）</li>
+</ul>
+<h2 id="s28">原理解释</h2>
+<h3 id="s31">MyBatis-Spring集成</h3>
+<p>讲解了MyBatis-Spring组件如何利用Spring的启动扩展点实现与Spring框架的集成，重点分析了SircleSession Factory Bean类的实现方式。</p>
+<h2 id="s37">技术实现过程</h2>
+<h3 id="s40">MyBatis-Spring集成</h3>
+<ul>
+<li>MyBatis-Spring组件利用Spring的启动扩展点实现集成</li>
+<li>SircleSession Factory Bean类实现了Factory Bean、Initialize Bean和Application Listener扩展点</li>
+<li>SircleSession Factory Bean通过AfterPropertiesSet方法创建SircleSessionFactory</li>
+<li>On Application Event方法用于响应Spring的Context Refreshed Event事件，重新获取Mapped Statement</li>
+<li>MapperFactoryBean通过cycleSession的getMapper方法获取Mapper对象</li>
+<li>CircleSessionTemplate类实现了全局唯一的CircleSession实例，确保线程安全</li>
+<li>CircleSessionTemplate使用动态代理实现线程安全性，通过TransactionSynchronizationManager存储SessionHolder</li>
+</ul>
+<h2 id="s80">代码及关键配置</h2>
+<h3 id="s83">MyBatis-Spring集成</h3>
+<pre><code>Build Circle Session Factory
+</code></pre>
+<h3 id="s87">MyBatis-Spring集成</h3>
+<pre><code>AfterPropertiesSet方法
+</code></pre>
+<h3 id="s91">MyBatis-Spring集成</h3>
+<pre><code>On Application Event方法
+</code></pre>
+<h3 id="s95">MyBatis-Spring集成</h3>
+<pre><code>Configuration的GetMappedStatementNames
+</code></pre>
+<h3 id="s99">MyBatis-Spring集成</h3>
+<pre><code>SQL session interceptor类
+</code></pre>
+<h3 id="s103">MyBatis-Spring集成</h3>
+<pre><code>TransactionSynchronizationManager
+</code></pre>
+<h2 id="s107">技术细节和注意事项</h2>
+<ul>
+<li>课程此处未展开解释MyBatis内部实现细节</li>
+<li>课程此处未展开解释CircleSessionTemplate的具体实现过程</li>
+<li>课程此处未展开解释动态代理机制的具体实现</li>
+</ul>
+<blockquote>
+<p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
+<ul>
+<li>SircleSession Factory Bean</li>
+<li>CircleSessionTemplate</li>
+<li>SQL session interceptor类</li>
+<li>TransactionSynchronizationManager</li>
+</ul>
+</blockquote>
+<h2 id="s154">本节知识点总结</h2>
+<ul>
+<li>MyBatis-Spring组件利用Spring的启动扩展点实现与Spring框架的集成</li>
+<li>SircleSession Factory Bean类实现了Factory Bean、Initialize Bean和Application Listener扩展点</li>
+<li>SircleSession Factory Bean通过AfterPropertiesSet方法创建SircleSessionFactory</li>
+<li>On Application Event方法用于响应Spring的Context Refreshed Event事件，重新获取Mapped Statement</li>
+<li>MapperFactoryBean通过cycleSession的getMapper方法获取Mapper对象</li>
+<li>CircleSessionTemplate类实现了全局唯一的CircleSession实例，确保线程安全</li>
+</ul>
+<h2 id="s189">来源</h2>
+<ul>
+<li>课程：10分钟带你彻底搞懂MyBatis-Spring启动过程工作原理</li>
+<li>课时：第 001 节（lesson_001）</li>
+<li>视频时间：00:00:00 - 00:08:05</li>
+</ul>
+<div class="next"><a href="n-85215ed217e629.html">← 上一篇<b>英特尔</b></a><a href="n-2fe9986f07600e.html">下一篇 →<b>10分钟带你彻底搞懂MyBatis-Spring启动过程工作原理 · 目录</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">MyBatis-Spring集成</a><a href="#s37">技术实现过程</a><a href="#s40">MyBatis-Spring集成</a><a href="#s80">代码及关键配置</a><a href="#s83">MyBatis-Spring集成</a><a href="#s87">MyBatis-Spring集成</a><a href="#s91">MyBatis-Spring集成</a><a href="#s95">MyBatis-Spring集成</a><a href="#s99">MyBatis-Spring集成</a><a href="#s103">MyBatis-Spring集成</a><a href="#s107">技术细节和注意事项</a><a href="#s154">本节知识点总结</a><a href="#s189">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

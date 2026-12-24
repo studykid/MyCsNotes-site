@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ES6 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　JavaScript　·　约 2 分钟</p><h1>ES6</h1><button id="save" data-id="n-61f136741b1b51.html">☆ 收藏</button><p><strong>JS (Prototype-based)：</strong> 没有真正的“类”（即便 ES6 引入了 <code>class</code> 关键字，也只是语法糖）。对象直接指向另一个对象（原型）。</p>
+<ul>
+<li>如果你在对象 A 上找不到某个方法，JS 会去 A 的原型（对象 B）上找，直到找到为止。这种<strong>运行时动态修改原型链</strong>的能力，给了 JS 极大的灵活性，也带来了难以调试的风险</li>
+</ul>
+<p><strong>：</strong> 现在的专业前端或后端（Node.js）开发，基本都会使用 <strong>TypeScript</strong>。TS 为 JS 披上了一层类似 Java 的强类型外衣，让你能在编译期就发现绝大多数低级错误。</p>
+<p>【新增内容】</p>
+<ul>
+<li>推荐学习资源：阮一峰翻译的 ES6 教程、You Don’t Know JS 系列书籍（涵盖作用域、this、类型系统等）、Modern JS Cheatsheet（GitHub 1.6w 星标）[资料2]</li>
+<li>原型链细节：Function.prototype.<strong>proto</strong> === Object.prototype，但专栏中提到 Function.prototype.<strong>proto</strong> 指向自身，说明原型链存在动态变化特性 [资料3]</li>
+</ul>
+<div class="next"><a href="n-b9ca7647642b48.html">← 上一篇<b>jstack</b></a><a href="n-8844425e4a952b.html">下一篇 →<b>未命名</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>复杂度分析（The Scale of Efficiency） · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　数据结构与算法　·　约 2 分钟</p><h1>复杂度分析（The Scale of Efficiency）</h1><button id="save" data-id="n-fa9e6553821438.html">☆ 收藏</button><ul>
+<li><strong>元知识点：</strong> <strong>Big O 表示法</strong>。</li>
+<li><strong>程序员关注点：</strong> 关注<strong>最坏情况</strong>和<strong>平均情况</strong>。你必须直观地感受到 
+o（1），o(n)，o(logn)，o(nlogn)，o(n2)
+ 随数据量增长时的巨大鸿沟。</li>
+<li><strong>进阶关注点：</strong> <strong>空间与时间的互换</strong>（例如用缓存换取计算速度）。</li>
+</ul>
+<p>补充内容：</p>
+<ul>
+<li><strong>复杂度分析的目的</strong>：从执行时间和占用空间两个维度评估算法性能，描述其与数据规模的增长关系 [证据4]。</li>
+<li><strong>大O表示法的本质</strong>：忽略低阶项、常数和系数，仅保留最高阶项，且以语句执行频度为度量单位 [证据3]。</li>
+<li><strong>复杂度分析的三种场景</strong>：
+<ul>
+<li>最好情况时间复杂度（best case）：输入规模最小时的性能表现</li>
+<li>最坏情况时间复杂度（worst case）：输入规模最大时的性能表现</li>
+<li>平均情况时间复杂度（average case）：所有可能输入的加权平均值 [证据5]。</li>
+</ul>
+</li>
+<li><strong>特殊复杂度类型</strong>：均摊时间复杂度（amortized time complexity），用于描述多次操作后单次操作的平均成本 [证据5]</li>
+</ul>
+<div class="next"><a href="n-233d67631ea936.html">← 上一篇<b>内存布局与访问模式（Physical Reality）</b></a><a href="n-f0c0616b37e64a.html">下一篇 →<b>数据抽象的逻辑结构</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

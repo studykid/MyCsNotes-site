@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>剖析分布式查询及相关性算分 · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">课程笔记　/　Elasticsearch核心技术与实战　·　约 5 分钟</p><h1>剖析分布式查询及相关性算分</h1><button id="save" data-id="n-5f3fc8adfa61a4.html">☆ 收藏</button><small>课程整理稿，技术细节请结合原课与官方文档核对。</small><blockquote>
+<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 041 节 ｜ 时长：00:06:03</p>
+</blockquote>
+<h2 id="s5">本节主要内容</h2>
+<p>本节讲解了Elasticsearch的分布式查询机制、相关性算分问题及优化方法。</p>
+<ul>
+<li>Elasticsearch在搜索时分为query和fetch两个阶段。query阶段由协调节点选择主分片和副本分片，执行查询并返回排序后的文档ID；fetch阶段由协调节点收集ID，重新排序并获取详细文档数据。</li>
+<li>query then fetch机制在处理深度分页时存在性能问题，因为协调节点需要处理大量文档，且每个分片的文档数量乘以分页大小会影响性能。</li>
+<li>每个分片基于自身数据进行相关性计算，数据量少时可能导致算分偏差。可通过设置主分片数或使用DFS Query Then Fetch参数解决。</li>
+</ul>
+<h2 id="s28">核心技术概念</h2>
+<ul>
+<li><strong>Elasticsearch分布式搜索机制</strong>（00:00:00 - 00:05:55）</li>
+<li><strong>Query then Fetch的性能问题</strong>（00:01:40 - 00:01:55）</li>
+<li><strong>相关性算分问题</strong>（00:01:57 - 00:02:28）</li>
+<li><strong>DFS Query Then Fetch参数</strong>（00:02:36 - 00:02:55）</li>
+<li><strong>演示案例</strong>（00:03:00 - 00:05:35）</li>
+</ul>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">Elasticsearch分布式搜索机制</h3>
+<p>Elasticsearch在搜索时分为query和fetch两个阶段。query阶段由协调节点选择主分片和副本分片，执行查询并返回排序后的文档ID；fetch阶段由协调节点收集ID，重新排序并获取详细文档数据。</p>
+<h3 id="s67">Query then Fetch的性能问题</h3>
+<p>query then fetch机制在处理深度分页时存在性能问题，因为协调节点需要处理大量文档，且每个分片的文档数量乘以分页大小会影响性能。</p>
+<h3 id="s73">相关性算分问题</h3>
+<p>每个分片基于自身数据进行相关性计算，数据量少时可能导致算分偏差。可通过设置主分片数或使用DFS Query Then Fetch参数解决。</p>
+<h3 id="s79">DFS Query Then Fetch参数</h3>
+<p>DFS Query Then Fetch参数在搜索时收集每个分片的TF-IDF信息，进行完整相关性算分，但会消耗更多CPU和内存，性能较低。</p>
+<h3 id="s85">演示案例</h3>
+<p>通过插入三条数据并设置不同分片数，演示query then fetch机制和DFS Query Then Fetch参数对相关性算分的影响。</p>
+<h2 id="s91">技术实现过程</h2>
+<h3 id="s94">Elasticsearch分布式搜索机制</h3>
+<ul>
+<li>搜索分为query和fetch两个阶段</li>
+<li>query阶段由协调节点选择分片并执行查询</li>
+<li>fetch阶段由协调节点收集并获取详细文档数据</li>
+</ul>
+<h3 id="s114">Query then Fetch的性能问题</h3>
+<ul>
+<li>query then fetch在深度分页时性能差</li>
+<li>协调节点处理大量文档导致性能下降</li>
+</ul>
+<h3 id="s129">相关性算分问题</h3>
+<ul>
+<li>分片数据量少导致相关性算分偏差</li>
+<li>设置主分片数或使用DFS Query Then Fetch参数解决</li>
+</ul>
+<h3 id="s144">DFS Query Then Fetch参数</h3>
+<ul>
+<li>DFS Query Then Fetch收集TF-IDF信息</li>
+<li>进行完整相关性算分，但性能较低</li>
+</ul>
+<h3 id="s159">演示案例</h3>
+<ul>
+<li>插入三条数据并设置不同分片数</li>
+<li>DFS Query Then Fetch参数使算分符合预期</li>
+</ul>
+<h2 id="s174">代码及关键配置</h2>
+<p>（原文未给出代码或配置）</p>
+<h2 id="s180">技术细节和注意事项</h2>
+<p>（无）</p>
+<h2 id="s186">本节知识点总结</h2>
+<ul>
+<li>Elasticsearch的搜索分为query和fetch两个阶段，query阶段由协调节点选择主分片和副本分片并执行查询，fetch阶段由协调节点收集文档ID并获取详细数据。</li>
+<li>Query then Fetch机制在深度分页时性能较差，因为协调节点需要处理大量文档，且分片数量乘以分页大小会影响性能。</li>
+<li>分片数据量少可能导致相关性算分偏差，可通过设置主分片数或使用DFS Query Then Fetch参数解决。</li>
+<li>DFS Query Then Fetch参数在搜索时收集每个分片的TF-IDF信息，进行完整相关性算分，但会消耗更多CPU和内存，性能较低。</li>
+<li>通过插入三条数据并设置不同分片数，可以演示query then fetch机制和DFS Query Then Fetch参数对相关性算分的影响。</li>
+</ul>
+<h2 id="s216">来源</h2>
+<ul>
+<li>课程：Elasticsearch核心技术与实战</li>
+<li>课时：第 041 节（lesson_041）</li>
+<li>视频时间：00:00:00 - 00:06:03</li>
+</ul>
+<div class="next"><a href="n-fb86710f10aadd.html">← 上一篇<b>分片及其生命周期</b></a><a href="n-b35ed9ea5c4f24.html">下一篇 →<b>排序及DocValues&amp;Fielddata</b></a></div></article><aside><strong>本篇目录</strong><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Elasticsearch分布式搜索机制</a><a href="#s67">Query then Fetch的性能问题</a><a href="#s73">相关性算分问题</a><a href="#s79">DFS Query Then Fetch参数</a><a href="#s85">演示案例</a><a href="#s91">技术实现过程</a><a href="#s94">Elasticsearch分布式搜索机制</a><a href="#s114">Query then Fetch的性能问题</a><a href="#s129">相关性算分问题</a><a href="#s144">DFS Query Then Fetch参数</a><a href="#s159">演示案例</a><a href="#s174">代码及关键配置</a><a href="#s180">技术细节和注意事项</a><a href="#s186">本节知识点总结</a><a href="#s216">来源</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

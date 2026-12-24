@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redis 如何使用 CopyOnWrite · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">应用技术　/　redis　·　约 2 分钟</p><h1>Redis 如何使用 CopyOnWrite</h1><button id="save" data-id="n-5b519a94be39e6.html">☆ 收藏</button><p>Redis 完全依赖<strong>Linux 内核的 COW 机制</strong>，核心用于<strong>RDB 持久化、AOF 重写、主从全量同步</strong>，目标是<strong>持久化时不阻塞主线程、不冻结服务</strong>。</p>
+<h4 id="s3">1. 核心场景：BGSAVE / BGREWRITEAOF</h4>
+<ul>
+<li>
+<p><strong>流程</strong>：</p>
+<ol>
+<li>
+<p>执行 <code>BGSAVE</code>（生成 RDB）或 <code>BGREWRITEAOF</code>（重写 AOF）时，Redis 主进程调用 <code>fork()</code> 创建子进程。</p>
+</li>
+<li>
+<p>fork 瞬间：<strong>父子进程共享全部内存页</strong>（只读），子进程拿到的是 fork 那一刻的完整内存快照。</p>
+</li>
+<li>
+<p>子进程：<strong>只做读操作</strong>，遍历内存，把数据写入 RDB/AOF 文件，<strong>永不触发 COW</strong>。</p>
+</li>
+<li>
+<p>主进程：继续处理客户端读写请求。</p>
+<ul>
+<li>读：直接共享内存，无开销。</li>
+<li>写：修改某页时，触发 Linux COW，<strong>只复制被修改的页</strong>，主进程在新页上修改，子进程仍读原始页。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>关键效果</strong>：</p>
+<ul>
+<li>持久化全程<strong>不阻塞主线程</strong>，Redis 持续提供服务。</li>
+<li>子进程看到的是<strong>一致的快照</strong>，RDB/AOF 数据完整、无脏读。</li>
+<li>内存开销：仅复制被修改的页；极端（全量修改）时内存可能临时翻倍。</li>
+</ul>
+</li>
+</ul>
+<h4 id="s69">2. 主从复制（全量同步）</h4>
+<ul>
+<li>
+<p>主节点给新从节点做<strong>全量同步</strong>时，流程同 BGSAVE：</p>
+<ol>
+<li>主节点 fork 子进程生成 RDB。</li>
+<li>主进程继续处理写请求，COW 保证子进程 RDB 是一致快照。</li>
+<li>RDB 发往从节点加载，主节点再补发增量命令，完成同步。</li>
+</ol>
+</li>
+</ul>
+<h4 id="s96">3. Redis 对 COW 的优化</h4>
+<ul>
+<li>fork 后短暂提高哈希表负载因子，<strong>减少 rehash 触发</strong>，避免大量页被修改、频繁 COW 复制。</li>
+<li>控制 fork 时机：避免在内存极高、写入极猛时执行 BGSAVE，防止 COW 导致内存飙升。</li>
+</ul>
+<div class="next"><a href="n-e1eef82596b05b.html">← 上一篇<b>高性能网络通信 (Networking &amp; Protocol)</b></a><a href="n-5a809dc07ef4cd.html">下一篇 →<b>存储引擎模型 (Storage Engine Models)</b></a></div></article><aside><strong>本篇目录</strong><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>

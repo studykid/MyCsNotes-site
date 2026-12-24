@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jstack · MyCsNotes</title><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><body><header><nav><a class="brand" href="./index.html"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#087869"/><path d="M12 10l-6 6 6 6m8-12 6 6-6 6M18 7l-4 18" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>MyCsNotes</a><a href="./index.html#library">全部笔记</a><a href="./index.html#saved">收藏</a><button id="theme" aria-label="切换明暗主题">◐</button></nav></header><main class="read"><article><a class="back" href="./index.html#library">← 返回书架</a><p class="meta">编程与算法　/　监控Java的工具　·　约 2 分钟</p><h1>jstack</h1><button id="save" data-id="n-b9ca7647642b48.html">☆ 收藏</button><h3 id="s0">jstat命令</h3>
+<p>jstat命令可用来打印目标Java进程的性能数据。它包括多条子命令：</p>
+<ul>
+<li>-class：打印类加载相关数据</li>
+<li>-compiler：打印即时编译相关数据</li>
+<li>-gc：打印垃圾回收相关数据（包含eden/survivor/old区等）
+示例：$ jstat -gc 18331 1000 5 [证据2]</li>
+</ul>
+<h3 id="s23">jmap内存统计</h3>
+<p>jmap可显示Java进程的内存对象统计信息，例如：[证据3]
+4: 339394 11429680 [Lorg.python.core.PyObject;
+5: 308637 11194264 [Ljava.lang.Object; (java.base@11)
+...（完整输出略）</p>
+<h3 id="s29">jps进程查询</h3>
+<p>使用jps -mlv可列出所有Java进程及其参数，例如：[证据2]
+18331 org.example.Foo Hello World
+18332 jdk.jcmd/sun.tools.jps.Jps -mlv ...</p>
+<div class="next"><a href="n-8065ba94438c2c.html">← 上一篇<b>问题2</b></a><a href="n-61f136741b1b51.html">下一篇 →<b>ES6</b></a></div></article><aside><strong>本篇目录</strong><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a><a href="#">↑ 回到顶部</a></aside></main><footer>MyCsNotes　 /　 计算机学习笔记</footer></body></html>
