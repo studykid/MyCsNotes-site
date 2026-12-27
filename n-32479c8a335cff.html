@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>向量检索如何减少重复计算 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-32479c8a335cff.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">进阶专题　/　检索系统实战</div><h1>向量检索如何减少重复计算</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">拆开耗时</a><a href="#s9">一次请求内怎样复用</a><a href="#s16">排查另一类重复</a><a href="#s22">自测</a></details>
+<div class="body"><p>一个搜索请求同时查课程资料和读书笔记。假设两套索引使用相同的编码模型、相同的查询前缀和相同的归一化方式，可以只计算一次查询向量，再分别计算相似度。</p>
+<h2 id="s3">拆开耗时</h2>
+<p>假设一次编码需要 18 毫秒，两个索引各算一次相似度分别需要 4 和 2 毫秒，合并排序需要 3 毫秒。串行重复编码共需 45 毫秒，复用查询向量后是 27 毫秒，减少 40%。这是一组说明计算方法的假设数据。</p>
+<h2 id="s9">一次请求内怎样复用</h2>
+<pre><code class="language-python">def search(query, encoder, courses, notes):
+    vector = encoder(query)
+    course_hits = courses.search(vector)
+    note_hits = notes.search(vector)
+    return course_hits, note_hits
+</code></pre>
+<p>先把复用范围限制在同一次请求内，能避免跨用户缓存和过期管理问题。即使两个模型的输出维度相同，也不能推断它们的向量空间可以互换。</p>
+<h2 id="s16">排查另一类重复</h2>
+<p>一篇笔记分成二十个片段，文档标题也被复制了二十份。如果每次查询都遍历所有片段进行标题匹配，就会重复处理相同字符串。可以在索引加载时建立文档到片段编号的映射，先匹配标题，再从对应片段中选取高分结果。索引重载时应同时替换映射和向量，避免编号错位。</p>
+<h2 id="s22">自测</h2>
+<p>如果平均耗时下降，但最慢的少数请求更慢了，应继续检查什么？按查询类型比较延迟分布，特别留意高分位耗时、冷启动和索引重载期间的排队。</p>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-bd2157984cf2d7.html">怎样评估检索结果</a><a href="n-58fa1d873b8cf8.html">同名文档的消歧和结果去重</a></section>
+<div class="adj"><a href="n-58fa1d873b8cf8.html">← 上一篇<b>同名文档的消歧和结果去重</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">拆开耗时</a><a href="#s9">一次请求内怎样复用</a><a href="#s16">排查另一类重复</a><a href="#s22">自测</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

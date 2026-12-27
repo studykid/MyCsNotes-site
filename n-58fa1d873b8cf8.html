@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>同名文档的消歧和结果去重 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-58fa1d873b8cf8.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">进阶专题　/　检索系统实战</div><h1>同名文档的消歧和结果去重</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">给课时一个稳定身份</a><a href="#s9">先分组再展示</a><a href="#s18">排错步骤</a><a href="#s43">自测</a></details>
+<div class="body"><p>一门课有十二节都叫“阶段小结”。读者只输入课程名和这四个字，搜索框最多显示五条。如果每节课都有一份独立笔记，即使排序完全合理，也无法让十二个目标同时进入前五。</p>
+<h2 id="s3">给课时一个稳定身份</h2>
+<p>入库时为每节课保存课程标识、课时标识、显示标题和来源路径。显示标题可以修改，标识应尽量保持稳定。把“第七节”和“第 007 节”统一成相同的序号时，需要先识别课时语境，不能把标题里的版本号也当成课时编号。</p>
+<h2 id="s9">先分组再展示</h2>
+<p>设初始结果依次是甲课片段一、甲课片段二、乙课片段一、丙课片段一。直接截取前三项，只有两节不同的课。按课时分组，每组先取最相关的片段，再用剩余位置补充其他片段，就能在首屏展示三节课。</p>
+<p>这种策略适合挑选文档。进入某节课以后，读者更需要上下文，此时应优先展示相邻段落。</p>
+<h2 id="s18">排错步骤</h2>
+<ol>
+<li>查目标是否真的进入索引，记录其课时标识。</li>
+<li>查候选集合有没有目标。没有时检查过滤和召回。</li>
+<li>有候选却没展示时，检查排序、截断和同源片段占位。</li>
+<li>如果读者没有指定编号，展示课时列表，并提供按编号筛选的入口。</li>
+</ol>
+<h2 id="s43">自测</h2>
+<p>两门课都有“第 7 节”。只用数字 7 作键会发生什么？后写入的文档可能覆盖先写入的记录。因此至少应同时使用课程标识和课时标识。</p>
+</div>
+<section class="related"><h2>关联阅读</h2><a href="n-bd2157984cf2d7.html">怎样评估检索结果</a><a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></section>
+<div class="adj"><a href="n-bd2157984cf2d7.html">← 上一篇<b>怎样评估检索结果</b></a><a href="n-32479c8a335cff.html">下一篇 →<b>向量检索如何减少重复计算</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">给课时一个稳定身份</a><a href="#s9">先分组再展示</a><a href="#s18">排错步骤</a><a href="#s43">自测</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
