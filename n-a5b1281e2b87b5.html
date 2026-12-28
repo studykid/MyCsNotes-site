@@ -7,7 +7,7 @@
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　垃圾回收</div><h1>Java 垃圾回收算法知识点总结</h1>
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-19 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
 
-
+<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、基础垃圾回收算法</a><a href="#s100">二、分代垃圾回收算法核心逻辑</a><a href="#s125">三、年轻代与 YoungGC</a><a href="#s160">四、老年代与 FullGC</a><a href="#s202">五、课后思考题解答</a></details>
 <div class="body"><h2 id="s0">一、基础垃圾回收算法</h2>
 <p>所有基础算法第一步均为<strong>标记</strong>（通过可达性分析标记死亡对象），核心差异在后续处理环节，各算法特性对比如下：</p>
@@ -49,7 +49,7 @@
 <ol>
 <li><strong>标记 - 清除</strong>：释放死亡对象内存并加入空闲列表，逻辑简单、回收快，但产生内存碎片，影响分配效率与利用率，CMS 垃圾回收器基于此改进。</li>
 <li><strong>标记 - 整理</strong>：标记存活对象并移动至内存一端，解决碎片问题，内存分配效率高，回收速度慢，Serial 垃圾回收器采用该算法。</li>
-<li><strong>标记 - 复制</strong>：将内存分为工作和备用区，存活对象复制至备用区后互换分区角色，无碎片、回收快，但内存利用率仅 50%，长存活对象反复复制会耗时。【证据1】</li>
+<li><strong>标记 - 复制</strong>：将内存分为工作和备用区，存活对象复制至备用区后互换分区角色，无碎片、回收快，但内存利用率仅 50%，长存活对象反复复制会耗时。</li>
 </ol>
 <h2 id="s100">二、分代垃圾回收算法核心逻辑</h2>
 <ol>
@@ -95,7 +95,7 @@
 <li>JVM 内部仅用<strong>4 位</strong>表示对象的 GC 年龄，4 位二进制数的取值范围为 0-15，因此参数值受限于此。</li>
 <li>若对象存活超过 15 次 GC，基本判定为长期存活对象，应晋升老年代，避免占用年轻代空间。</li>
 </ol>
-<p>【证据3】Scavenge 算法中使用碰撞指针（Bump-pointer）技术实现高效内存分配，新对象按顺序紧邻前一个对象分配，消除内存碎片。【证据1】现代垃圾回收器综合多种算法优势，例如在 YoungGC 中结合标记-复制的高效率与标记-整理的低碎片特性。</p>
+<p>Scavenge 算法中使用碰撞指针（Bump-pointer）技术实现高效内存分配，新对象按顺序紧邻前一个对象分配，消除内存碎片。现代垃圾回收器综合多种算法优势，例如在 YoungGC 中结合标记-复制的高效率与标记-整理的低碎片特性。</p>
 </div>
 
 <section class="related"><h2>关联阅读</h2><a href="n-c6da1d70d81885.html">可达性分析知识点总结</a></section>
