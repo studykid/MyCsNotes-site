@@ -5,19 +5,26 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　Elasticsearch</div><h1>存储引擎模型 (Storage Engine Models)</h1>
-<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s20">Elasticsearch 的刷新与可见性</a><a href="#s29">来源</a></details>
 <div class="body"><p>这是中间件处理数据的核心方式。</p>
 <ul>
 <li><strong>内存存储 (In-Memory)</strong>：如 <strong>Redis</strong>。元知识是<strong>数据结构的高效性</strong>（如跳表、压缩列表）以及<strong>单线程/多线程模型</strong>对 I/O 的处理。</li>
-<li><strong>顺序写/日志存储 (LSM Tree / Append-only Log)</strong>：如 <strong>Kafka</strong> 和 <strong>RocketMQ</strong>。元知识是<strong>磁盘顺序写比随机写快万倍</strong>，以及通过 <strong>零拷贝 (Zero-copy)</strong> 减少 CPU 损耗。</li>
+<li><strong>顺序写/日志存储 (Append-only Log)</strong>：如 <strong>Kafka</strong> 和 <strong>RocketMQ</strong>。元知识是顺序追加可以减少随机寻址，实际收益取决于设备和负载，以及通过 <strong>零拷贝 (Zero-copy)</strong> 减少 CPU 损耗。</li>
 <li><strong>倒排索引 (Inverted Index)</strong>：如 <strong>Elasticsearch</strong>。元知识是<strong>词典与倒排表的映射</strong>，牺牲写入速度来换取极度复杂的搜索性能。</li>
+</ul>
+<h2 id="s20">Elasticsearch 的刷新与可见性</h2>
+<p>写入返回成功后，立即搜索为什么可能找不到文档？搜索依赖已经打开的索引段。刷新会让新段可供搜索，刷新频率也会影响写入成本。</p>
+<p>给文档分配唯一标识，写入后按条件搜索，再在测试索引上执行刷新并重复查询。记录首次命中的时间。要验证的是搜索可见性，不能根据这次实验推断断电后的持久性。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://www.elastic.co/docs/manage-data/data-store/near-real-time-search">Elastic 近实时搜索</a></li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-1853cc88f4dc2f.html">Query DSL</a><a href="n-09d13c00112be6.html">倒排索引</a><a href="n-7a11983b13d8b0.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-36fb7e0f430198.html">高可用与分片 (Sharding &amp; High Availability)</a><a href="n-e1eef82596b05b.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
 <div class="adj"><a href="n-09d13c00112be6.html">← 上一篇<b>倒排索引</b></a><a href="n-7a11983b13d8b0.html">下一篇 →<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s20">Elasticsearch 的刷新与可见性</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、LinkedBlockingDeque简介</a><a href="#s28">二、与其他阻塞队列对比</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、LinkedBlockingDeque简介</a><a href="#s28">二、与其他阻塞队列对比</a><a href="#s48">Java 21 使用要点</a><a href="#s54">来源</a></details>
 <div class="body"><h2 id="s0">一、LinkedBlockingDeque简介</h2>
 <p>LinkedBlockingDeque是Java并发工具包(JUC)提供的双端阻塞队列实现，属于java.util.concurrent包。其核心特性包括：</p>
 <ol>
@@ -23,9 +23,15 @@
 <li>功能差异：不支持优先级排序（与PriorityBlockingQueue不同），不支持延迟出队（与DelayQueue不同）</li>
 <li>适用场景：常用于需要同时进行生产消费的双端数据处理场景</li>
 </ul>
+<h2 id="s48">Java 21 使用要点</h2>
+<p>从一端 <code>putLast</code>、另一端 <code>takeFirst</code> 可以构成先进先出的工作队列。改用 <code>takeLast</code> 后，消费顺序也会改变。</p>
+<h2 id="s54">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedBlockingDeque.html">Oracle Java 21 · LinkedBlockingDeque 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><a href="n-0d29d0d055d543.html">← 上一篇<b>Java 阻塞并发队列知识点总结</b></a><a href="n-eea1e0c95e7e59.html">下一篇 →<b>LinkedBlockingQueue</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、LinkedBlockingDeque简介</a><a href="#s28">二、与其他阻塞队列对比</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、LinkedBlockingDeque简介</a><a href="#s28">二、与其他阻塞队列对比</a><a href="#s48">Java 21 使用要点</a><a href="#s54">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

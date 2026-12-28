@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">LinkedBlockingQueue 核心特性</a><a href="#s25">相关队列对比</a><a href="#s89">内部实现原理</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">LinkedBlockingQueue 核心特性</a><a href="#s25">相关队列对比</a><a href="#s89">内部实现原理</a><a href="#s109">Java 21 使用要点</a><a href="#s115">来源</a></details>
 <div class="body"><h3 id="s0">LinkedBlockingQueue 核心特性</h3>
 <ul>
 <li>实现接口：<code>implements BlockingQueue&lt;E&gt;, java.io.Serializable</code></li>
@@ -54,9 +54,15 @@
 <li>删除操作：采用标记删除法（先逻辑删除再物理删除）解决并发冲突</li>
 <li>双端阻塞队列：<code>LinkedBlockingDeque</code> 实现双端操作</li>
 </ul>
+<h2 id="s109">Java 21 使用要点</h2>
+<p>无参构造的容量上限为 <code>Integer.MAX_VALUE</code>。若消费速度长期落后，建议显式设置容量并处理队列满的情况。</p>
+<h2 id="s115">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html">Oracle Java 21 · LinkedBlockingQueue 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><a href="n-ad28af201238f1.html">← 上一篇<b>LinkedBlockingDeque</b></a><a href="n-e8eba8612ce0ec.html">下一篇 →<b>LinkedTransferQueue</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">LinkedBlockingQueue 核心特性</a><a href="#s25">相关队列对比</a><a href="#s89">内部实现原理</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">LinkedBlockingQueue 核心特性</a><a href="#s25">相关队列对比</a><a href="#s89">内部实现原理</a><a href="#s109">Java 21 使用要点</a><a href="#s115">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

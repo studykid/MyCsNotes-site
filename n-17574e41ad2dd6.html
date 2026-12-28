@@ -8,7 +8,7 @@
 <div class="info">约 7 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a><a href="#s241">Java 21 使用要点</a><a href="#s247">来源</a></details>
 <div class="body"><h2 id="s0">一、AQS 核心定位</h2>
 <ol>
 <li>
@@ -112,9 +112,15 @@
 <li>文中未提及的细节：acquireQueued () 中阻塞线程前，还会通过 shouldParkAfterFailedAcquire () 将前置节点状态设为 SIGNAL，是线程挂起的前置条件。</li>
 <li>课后思考题：需阅读源码分析 ReentrantLock 中无参 tryLock () 的实现逻辑（无参 tryLock () 为非阻塞加锁，直接调用 tryAcquire ()，失败则立即返回 false，不进入等待队列）。</li>
 </ol>
+<h2 id="s241">Java 21 使用要点</h2>
+<p>子类定义获取与释放同步状态的规则，框架负责等待队列和阻塞唤醒。区分独占与共享获取，有助于解释锁和门闩的差异。</p>
+<h2 id="s247">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/AbstractQueuedSynchronizer.html">Oracle Java 21 · AQS 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-cc6cfdeaaadc12.html">线程安全</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-2f23c70b74b17a.html">线程池</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a></section>
 <div class="adj"><span></span><a href="n-64d1a9a6e1dc21.html">下一篇 →<b>CountDownLatch</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、AQS 核心定位</a><a href="#s62">二、AQS 核心数据结构</a><a href="#s90">三、AQS 的模板方法与抽象方法设计</a><a href="#s132">四、AQS 在 ReentrantLock 中的实现</a><a href="#s184">五、AQS 的中断与超时机制</a><a href="#s226">六、补充要点与思考题</a><a href="#s241">Java 21 使用要点</a><a href="#s247">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

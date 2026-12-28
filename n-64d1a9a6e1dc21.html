@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CountDownLatch（锁存器）</a><a href="#s3">1. 核心用法</a><a href="#s29">2. 实现原理</a><a href="#s52">3. 代码示例</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CountDownLatch（锁存器）</a><a href="#s3">1. 核心用法</a><a href="#s29">2. 实现原理</a><a href="#s52">3. 代码示例</a><a href="#s58">Java 21 使用要点</a><a href="#s64">来源</a></details>
 <div class="body"><h2 id="s0">CountDownLatch（锁存器）</h2>
 <h3 id="s3">1. 核心用法</h3>
 <p>是一个同步辅助类，用于<strong>一个线程等待其他多个线程的指定事件发生</strong>，相比 Thread 的 join () 函数更通用（join () 仅等待线程结束且需知道被等待线程，CountDownLatch 的事件可自定义，无需知晓被等待线程）。</p>
@@ -27,9 +27,15 @@
 </ol>
 <h3 id="s52">3. 代码示例</h3>
 <p>通过对比 join () 和 CountDownLatch 的实现，体现后者可等待 “指定业务逻辑完成” 而非仅线程结束的特性。</p>
+<h2 id="s58">Java 21 使用要点</h2>
+<p>计数降到零后，后续 <code>await()</code> 会直接通过。下一批任务需要新的门闩，任务异常退出时也应确保执行 <code>countDown()</code>。</p>
+<h2 id="s64">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html">Oracle Java 21 · CountDownLatch 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-60c773eb9bfa78.html">原子类</a></section>
 <div class="adj"><a href="n-17574e41ad2dd6.html">← 上一篇<b>AQS</b></a><a href="n-14a9d9a6b53c84.html">下一篇 →<b>CyclicBarrier</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">CountDownLatch（锁存器）</a><a href="#s3">1. 核心用法</a><a href="#s29">2. 实现原理</a><a href="#s52">3. 代码示例</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">CountDownLatch（锁存器）</a><a href="#s3">1. 核心用法</a><a href="#s29">2. 实现原理</a><a href="#s52">3. 代码示例</a><a href="#s58">Java 21 使用要点</a><a href="#s64">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

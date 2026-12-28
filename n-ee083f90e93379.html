@@ -5,10 +5,10 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　阻塞队列</div><h1>DelayQueue</h1>
-<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a><a href="#s39">Java 21 使用要点</a><a href="#s45">来源</a></details>
 <div class="body"><h2 id="s0">三、特殊阻塞并发队列实现与用法</h2>
 <h3 id="s3">1. DelayQueue</h3>
 <ul>
@@ -37,9 +37,15 @@ advanceClock 方法要做的事情，就是遍历 delayQueue 中的所有 Bucket
 我用一张图来说明这个重新插入过程。
 从这张图中，我们可以看到，在 T0 时刻，任务①存放在 Level 0 的时间轮上，而任务②和③
 存放在 Level 1 的时间轮上。…</p>
+<h2 id="s39">Java 21 使用要点</h2>
+<p>队列中可以已有元素而 <code>poll()</code> 仍返回 null，因为队首延迟尚未到期。<code>size()</code> 也会计入未到期元素。</p>
+<h2 id="s45">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/DelayQueue.html">Oracle Java 21 · DelayQueue 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><a href="n-dfc75eb7512a83.html">← 上一篇<b>ArrayBlockingQueue</b></a><a href="n-0d29d0d055d543.html">下一篇 →<b>Java 阻塞并发队列知识点总结</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a><a href="#s39">Java 21 使用要点</a><a href="#s45">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

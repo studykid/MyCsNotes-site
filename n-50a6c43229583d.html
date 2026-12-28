@@ -5,19 +5,26 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　RocketMQ</div><h1>高可用与分片 (Sharding &amp; High Availability)</h1>
-<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s20">RocketMQ 主从切换</a><a href="#s29">来源</a></details>
 <div class="body"><p>这是中间件如何处理“大数据量”和“单点故障”的逻辑。</p>
 <ul>
-<li><strong>副本机制 (Replication)</strong>：主从同步、读写分离。元知识是<strong>同步复制（强一致）与异步复制（最终一致）</strong>的权衡。</li>
+<li><strong>副本机制 (Replication)</strong>：主从同步、读写分离。元知识是同步与异步复制在确认延迟和故障恢复点之间的权衡。</li>
 <li><strong>分片/槽位 (Partitioning/Sharding)</strong>：如 Redis Cluster 的哈希槽、Kafka 的 Partition。元知识是<strong>数据分布的均匀性</strong>和<strong>横向扩展能力</strong>。</li>
 <li><strong>选举算法</strong>：当主节点挂了，谁来当老大？（参考之前提到的 Raft 或 Paxos 在这些中间件中的应用）。</li>
+</ul>
+<h2 id="s20">RocketMQ 主从切换</h2>
+<p>在启用 Controller 的部署中，先区分路由发现与主节点选举。Controller 可以独立部署，也可以嵌入 NameServer。部署位置会影响故障排查时需要检查的进程。</p>
+<p>若已有路由仍可查询，但主节点异常后迟迟没有切换，分别检查 Controller 集群是否可用、Broker 是否完成注册以及是否存在符合要求的副本。仅凭能查到路由，无法证明自动切换正常。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://rocketmq.apache.org/docs/deploymentOperations/03autofailover/">RocketMQ 主从自动切换</a></li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-f2845522d22337.html">存储引擎模型 (Storage Engine Models)</a><a href="n-69ef8109177262.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-9b6758a57e7ac1.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
 <div class="adj"><a href="n-69ef8109177262.html">← 上一篇<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a><a href="n-9b6758a57e7ac1.html">下一篇 →<b>高性能网络通信 (Networking &amp; Protocol)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s20">RocketMQ 主从切换</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

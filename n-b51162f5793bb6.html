@@ -8,7 +8,7 @@
 <div class="info">约 6 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、精度丢失问题：Double/Float 的先天缺陷</a><a href="#s25">二、舍入和格式化问题：避免精度叠加异常</a><a href="#s50">三、BigDecimal 判等问题：equals≠值相等</a><a href="#s82">四、数值溢出问题：无异常的隐性错误</a><a href="#s109">五、核心原则与重点回顾</a><a href="#s139">六、拓展知识点</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、精度丢失问题：Double/Float 的先天缺陷</a><a href="#s25">二、舍入和格式化问题：避免精度叠加异常</a><a href="#s50">三、BigDecimal 判等问题：equals≠值相等</a><a href="#s82">四、数值溢出问题：无异常的隐性错误</a><a href="#s109">五、核心原则与重点回顾</a><a href="#s139">六、拓展知识点</a><a href="#s159">Java 21 使用要点</a><a href="#s165">来源</a></details>
 <div class="body"><h2 id="s0">一、精度丢失问题：Double/Float 的先天缺陷</h2>
 <ol>
 <li><strong>问题根源</strong>：计算机以二进制存储浮点数，Java 遵循 IEEE 754 标准，部分十进制浮点数（如 0.1）无法被二进制精确表示，会产生无限循环小数，累加后导致精度丢失，直接影响金融计算等场景的结果准确性。</li>
@@ -66,9 +66,15 @@
 <li><strong>数据库数值类型设计</strong>：MySQL 中浮点数（float/double）存在精度问题，高精度场景应使用<strong>DECIMAL（定点数）</strong>，以字符串形式存储，建议定义为<code>DECIMAL(13,2)</code>/<code>DECIMAL(13,4)</code>；</li>
 <li><strong>金额存储替代方案</strong>：可用 Long 存储 “分” 单位的金额规避精度问题，但易因忘记单位转换出错，不如直接使用 DECIMAL 稳妥。</li>
 </ol>
+<h2 id="s159">Java 21 使用要点</h2>
+<p>比较 <code>2.0</code> 与 <code>2.00</code> 时，<code>compareTo</code> 返回 0，<code>equals</code> 却返回 false。用作集合键之前应明确小数位数是否属于业务标识。</p>
+<h2 id="s165">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html">Oracle Java 21 · BigDecimal 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-b4bf1a75e75ed6.html">String</a></section>
 <div class="adj"><span></span><a href="n-b4bf1a75e75ed6.html">下一篇 →<b>String</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、精度丢失问题：Double/Float 的先天缺陷</a><a href="#s25">二、舍入和格式化问题：避免精度叠加异常</a><a href="#s50">三、BigDecimal 判等问题：equals≠值相等</a><a href="#s82">四、数值溢出问题：无异常的隐性错误</a><a href="#s109">五、核心原则与重点回顾</a><a href="#s139">六、拓展知识点</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、精度丢失问题：Double/Float 的先天缺陷</a><a href="#s25">二、舍入和格式化问题：避免精度叠加异常</a><a href="#s50">三、BigDecimal 判等问题：equals≠值相等</a><a href="#s82">四、数值溢出问题：无异常的隐性错误</a><a href="#s109">五、核心原则与重点回顾</a><a href="#s139">六、拓展知识点</a><a href="#s159">Java 21 使用要点</a><a href="#s165">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

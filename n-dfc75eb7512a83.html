@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. ArrayBlockingQueue</a><a href="#s30">2. 内存布局特性</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. ArrayBlockingQueue</a><a href="#s30">2. 内存布局特性</a><a href="#s50">Java 21 使用要点</a><a href="#s56">来源</a></details>
 <div class="body"><h3 id="s0">1. ArrayBlockingQueue</h3>
 <ul>
 <li>基于<strong>数组</strong>的<strong>有界</strong>阻塞队列，创建时指定大小，支持<strong>公平 / 非公平模式</strong>（由 ReentrantLock 的公平性实现，默认非公平）；</li>
@@ -23,9 +23,15 @@
 <li>队列满时入队操作会阻塞直至有空闲位置，适用于生产者消费者模式 ；</li>
 <li>默认容量为256，可通过构造函数指定，当队列剩余量低于长度20%时触发日志丢弃机制 。</li>
 </ul>
+<h2 id="s50">Java 21 使用要点</h2>
+<p>容量固定。队列满时 <code>offer</code> 返回 false，<code>put</code> 则等待空间。生产者要明确选择拒绝、限时等待或持续等待。</p>
+<h2 id="s56">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html">Oracle Java 21 · ArrayBlockingQueue 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><span></span><a href="n-ee083f90e93379.html">下一篇 →<b>DelayQueue</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">1. ArrayBlockingQueue</a><a href="#s30">2. 内存布局特性</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">1. ArrayBlockingQueue</a><a href="#s30">2. 内存布局特性</a><a href="#s50">Java 21 使用要点</a><a href="#s56">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -8,15 +8,21 @@
 <div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">Java 21 使用要点</a><a href="#s9">来源</a></details>
 <div class="body"><p>和 SynchronousQueue 的功能，性能
 比 LinkedBlockingQueue 更好；PriorityBlockingQueue 支持按照优先级出队；
 DelayQueue 支持延时出队。
 单端阻塞队列示意图
 2.双端阻塞队列：其实现是 LinkedBlockingDeque。</p>
+<h2 id="s3">Java 21 使用要点</h2>
+<p>每次交付都需要匹配一次接收。即使有生产者正在等待，<code>size()</code> 也为零，因此队列长度无法反映阻塞的生产者数量。</p>
+<h2 id="s9">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/SynchronousQueue.html">Oracle Java 21 · SynchronousQueue 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a></section>
 <div class="adj"><a href="n-db2d55988be49f.html">← 上一篇<b>PriorityBlockingQueue</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s3">Java 21 使用要点</a><a href="#s9">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

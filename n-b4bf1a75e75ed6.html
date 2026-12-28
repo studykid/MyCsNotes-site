@@ -8,7 +8,7 @@
 <div class="info">约 6 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一、String 类实现原理</a><a href="#s50">二、String 三大核心技术</a><a href="#s53">1. 压缩技术（JDK9 优化）</a><a href="#s73">2. 常量池技术</a><a href="#s103">3. 不可变性（类被 final 修饰）</a><a href="#s140">三、StringBuilder</a><a href="#s165">四、常见问题与解答</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一、String 类实现原理</a><a href="#s50">二、String 三大核心技术</a><a href="#s53">1. 压缩技术（JDK9 优化）</a><a href="#s73">2. 常量池技术</a><a href="#s103">3. 不可变性（类被 final 修饰）</a><a href="#s140">三、StringBuilder</a><a href="#s165">四、常见问题与解答</a><a href="#s190">Java 21 使用要点</a><a href="#s196">来源</a></details>
 <div class="body"><p><strong>JDK 版本差异</strong>：JDK8 底层基于<code>char[]</code>实现，包含<code>value</code>（存储字符）、<code>hash</code>（缓存哈希值）两个核心属性；JDK9 优化为<code>byte[]</code>存储，新增<code>coder</code>属性标识编码类型，JDK6 还包含<code>offset</code>、<code>count</code>属性。</p>
 <h2 id="s3">一、String 类实现原理</h2>
 <ol>
@@ -75,9 +75,15 @@
 <li><strong>课后思考题答案</strong>：UTF-8 编码下，JDK8 和 JDK9 结果一致，&quot;abc&quot; 的<code>getBytes()</code>长度为 3，&quot;王 abc 争&quot; 为 9（中文字符占 3 字节，英文字符占 1 字节）。</li>
 <li><strong>JDK6 substring () 内存泄露</strong>：将原字符串和子串均设为 null，可让底层<code>char[]</code>被垃圾回收。</li>
 </ol>
+<h2 id="s190">Java 21 使用要点</h2>
+<p>字符串不可变。调用 <code>s.replace(&quot;a&quot;, &quot;b&quot;)</code> 后，若未保存返回值，变量 s 仍指向原字符串。</p>
+<h2 id="s196">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html">Oracle Java 21 · String 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-b51162f5793bb6.html">BigDecimal</a></section>
 <div class="adj"><a href="n-b51162f5793bb6.html">← 上一篇<b>BigDecimal</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">一、String 类实现原理</a><a href="#s50">二、String 三大核心技术</a><a href="#s53">1. 压缩技术（JDK9 优化）</a><a href="#s73">2. 常量池技术</a><a href="#s103">3. 不可变性（类被 final 修饰）</a><a href="#s140">三、StringBuilder</a><a href="#s165">四、常见问题与解答</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">一、String 类实现原理</a><a href="#s50">二、String 三大核心技术</a><a href="#s53">1. 压缩技术（JDK9 优化）</a><a href="#s73">2. 常量池技术</a><a href="#s103">3. 不可变性（类被 final 修饰）</a><a href="#s140">三、StringBuilder</a><a href="#s165">四、常见问题与解答</a><a href="#s190">Java 21 使用要点</a><a href="#s196">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

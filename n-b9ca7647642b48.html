@@ -5,10 +5,10 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　监控Java的工具</div><h1>jstack</h1>
-<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a><a href="#s35">Java 21 使用要点</a><a href="#s41">来源</a></details>
 <div class="body"><h3 id="s0">jstat命令</h3>
 <p>jstat命令可用来打印目标Java进程的性能数据。它包括多条子命令：</p>
 <ul>
@@ -26,9 +26,15 @@
 <p>使用jps -mlv可列出所有Java进程及其参数，例如：
 18331 org.example.Foo Hello World
 18332 jdk.jcmd/sun.tools.jps.Jps -mlv ...</p>
+<h2 id="s35">Java 21 使用要点</h2>
+<p>线程转储只反映采样时刻。连续采样并比较同一线程的栈帧和锁等待信息，有助于区分短暂等待和持续阻塞。</p>
+<h2 id="s41">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/jstack.html">Oracle Java 21 · jstack 使用要点依据</a></li>
+</ul>
 </div>
 
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a><a href="#s35">Java 21 使用要点</a><a href="#s41">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a><a href="#s93">Java 21 使用要点</a><a href="#s99">来源</a></details>
 <div class="body"><h2 id="s0">基本特性</h2>
 <p>CopyOnWriteArrayList 是 Java 并发包提供的线程安全列表实现，其核心特征是写时复制（Copy-On-Write）。与传统同步容器如 Vector 不同，它通过以下机制实现并发安全：</p>
 <ul>
@@ -38,9 +38,15 @@
 <li>注意迭代器行为：迭代期间写入操作会创建新数组，迭代器返回的是原数组快照</li>
 <li>与 CopyOnWriteArraySet 的区别：后者是基于 Set 接口的写时复制实现</li>
 </ol>
+<h2 id="s93">Java 21 使用要点</h2>
+<p>迭代器保留创建时的数组快照。开始遍历后新加入的元素不会出现在这次遍历中，迭代器也不支持删除。</p>
+<h2 id="s99">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html">Oracle Java 21 · CopyOnWriteArrayList 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a><a href="n-d817078e0ce544.html">写时复制介绍</a></section>
 <div class="adj"><span></span><a href="n-765a9897ff730a.html">下一篇 →<b>CopyOnWriteArraySet</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">基本特性</a><a href="#s18">实现原理</a><a href="#s38">适用场景</a><a href="#s58">性能特性</a><a href="#s73">使用注意事项</a><a href="#s93">Java 21 使用要点</a><a href="#s99">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

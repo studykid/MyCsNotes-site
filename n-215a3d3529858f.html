@@ -8,7 +8,7 @@
 <div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明</a><a href="#s136">Java 21 使用要点</a><a href="#s142">来源</a></details>
 <div class="body"><h2 id="s0">一、ThreadLocal 的核心定位</h2>
 <p>共享变量是线程安全问题的核心原因之一，ThreadLocal 作为无锁编程方案，其作用域介于类的成员变量和函数内局部变量之间：<strong>线程私有且支持多函数共享</strong>，既避免线程安全问题，又解决函数间变量频繁参数传递的耦合问题。</p>
 <h2 id="s6">二、基本用法</h2>
@@ -63,9 +63,15 @@
 <li><strong>事故案例</strong>：在高频接口中使用 ThreadLocal 缓存用户信息时，未及时调用 remove() 导致老年代内存持续增长，需重启才能释放。</li>
 <li><strong>Tomcat 线程池复用问题 </strong>：线程池中的线程被复用时，若前一个请求未清理 ThreadLocal 数据，后续请求可能获取到之前的数据。因此必须在业务逻辑结束时显式调用 remove() 清理数据。</li>
 </ol>
+<h2 id="s136">Java 21 使用要点</h2>
+<p>线程池复用工作线程。请求结束时在 <code>finally</code> 中调用 <code>remove()</code>，可避免下一个请求读到上一个请求留在同一线程里的值。</p>
+<h2 id="s142">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html">Oracle Java 21 · ThreadLocal 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-60c773eb9bfa78.html">原子类</a></section>
 <div class="adj"><a href="n-2a59313cb295c5.html">← 上一篇<b>LOCK</b></a><a href="n-60c773eb9bfa78.html">下一篇 →<b>原子类</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明</a><a href="#s136">Java 21 使用要点</a><a href="#s142">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -5,19 +5,26 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　Kafka</div><h1>高可用与分片 (Sharding &amp; High Availability)</h1>
-<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s20">Kafka 的最小同步副本数</a><a href="#s29">来源</a></details>
 <div class="body"><p>这是中间件如何处理“大数据量”和“单点故障”的逻辑。</p>
 <ul>
-<li><strong>副本机制 (Replication)</strong>：主从同步、读写分离。元知识是<strong>同步复制（强一致）与异步复制（最终一致）</strong>的权衡。</li>
+<li><strong>副本机制 (Replication)</strong>：主从同步、读写分离。元知识是同步与异步复制在确认延迟和故障恢复点之间的权衡。</li>
 <li><strong>分片/槽位 (Partitioning/Sharding)</strong>：如 Redis Cluster 的哈希槽、Kafka 的 Partition。元知识是<strong>数据分布的均匀性</strong>和<strong>横向扩展能力</strong>。</li>
 <li><strong>选举算法</strong>：当主节点挂了，谁来当老大？（参考之前提到的 Raft 或 Paxos 在这些中间件中的应用）。</li>
+</ul>
+<h2 id="s20">Kafka 的最小同步副本数</h2>
+<p>假设副本因子为 3，最小同步副本数为 2，生产者使用 <code>acks=all</code>。只剩一个同步副本时，写入无法满足最低要求。</p>
+<p>当三个副本都在同步集合内时，<code>acks=all</code> 要求集合内全部副本确认。最小同步副本数限制能否接受写入，不代表固定等待两个确认。分区数增加也不能替代副本冗余。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://kafka.apache.org/41/configuration/topic-configs/">Kafka 主题配置与 min.insync.replicas</a></li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-250dba23e8d07b.html">存储引擎模型 (Storage Engine Models)</a><a href="n-53f7cb28d95b34.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-1838e64178a9f7.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
 <div class="adj"><a href="n-53f7cb28d95b34.html">← 上一篇<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a><a href="n-1838e64178a9f7.html">下一篇 →<b>高性能网络通信 (Networking &amp; Protocol)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s20">Kafka 的最小同步副本数</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

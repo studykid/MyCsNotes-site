@@ -5,19 +5,26 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　RocketMQ</div><h1>存储引擎模型 (Storage Engine Models)</h1>
-<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s20">RocketMQ 的队列位置</a><a href="#s29">来源</a></details>
 <div class="body"><p>这是中间件处理数据的核心方式。</p>
 <ul>
 <li><strong>内存存储 (In-Memory)</strong>：如 <strong>Redis</strong>。元知识是<strong>数据结构的高效性</strong>（如跳表、压缩列表）以及<strong>单线程/多线程模型</strong>对 I/O 的处理。</li>
-<li><strong>顺序写/日志存储 (LSM Tree / Append-only Log)</strong>：如 <strong>Kafka</strong> 和 <strong>RocketMQ</strong>。元知识是<strong>磁盘顺序写比随机写快万倍</strong>，以及通过 <strong>零拷贝 (Zero-copy)</strong> 减少 CPU 损耗。</li>
+<li><strong>顺序写/日志存储 (Append-only Log)</strong>：如 <strong>Kafka</strong> 和 <strong>RocketMQ</strong>。元知识是顺序追加可以减少随机寻址，实际收益取决于设备和负载，以及通过 <strong>零拷贝 (Zero-copy)</strong> 减少 CPU 损耗。</li>
 <li><strong>倒排索引 (Inverted Index)</strong>：如 <strong>Elasticsearch</strong>。元知识是<strong>词典与倒排表的映射</strong>，牺牲写入速度来换取极度复杂的搜索性能。</li>
+</ul>
+<h2 id="s20">RocketMQ 的队列位置</h2>
+<p>一个主题可以包含多个消息队列。消费者可从指定队列位置读取一批消息，利用这一特性可以回溯仍在保留期内的记录。</p>
+<p>队列 A 和 B 各有一条偏移量为 7 的消息。两者的偏移量不能用来比较全局先后。排查遗漏时记录主题、队列标识、消费组和消费位置，再检查该位置是否仍可读取。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://rocketmq.apache.org/docs/domainModel/04messagequeue/">RocketMQ 消息队列模型</a></li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-69ef8109177262.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-50a6c43229583d.html">高可用与分片 (Sharding &amp; High Availability)</a><a href="n-9b6758a57e7ac1.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
 <div class="adj"><span></span><a href="n-69ef8109177262.html">下一篇 →<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s20">RocketMQ 的队列位置</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

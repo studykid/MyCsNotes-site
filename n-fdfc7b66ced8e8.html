@@ -5,10 +5,10 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　内存模型　/　JMM</div><h1>JMM</h1>
-<div class="info">约 11 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 12 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a><a href="#s398">Java 21 使用要点</a><a href="#s404">来源</a></details>
 <div class="body"><p>Java内存模型</p>
 <h2 id="s3">一、CPU 缓存引发可见性问题</h2>
 <ol>
@@ -160,9 +160,15 @@
 </ul>
 </li>
 </ol>
+<h2 id="s398">Java 21 使用要点</h2>
+<p>解锁与随后对同一监视器的加锁建立先行发生关系。若读写双方使用不同的锁，就不能依靠这一条规则保证可见性。</p>
+<h2 id="s404">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Oracle Java 21 · JMM 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-174c3749c73eef.html">JVM 内存布局与管理 (Memory Management)</a><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-09a2f19a2b39d8.html">有序性</a></section>
 <div class="adj"><span></span><a href="n-174c3749c73eef.html">下一篇 →<b>JVM 内存布局与管理 (Memory Management)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">一、CPU 缓存引发可见性问题</a><a href="#s23">二、指令重排引发有序性问题</a><a href="#s48">三、并发执行引发原子性问题</a><a href="#s90">四、Java 内存模型（JMM）基础</a><a href="#s110">五、课后思考题与答疑核心观点</a><a href="#s145">一、volatile 关键字</a><a href="#s168">二、synchronized 关键字</a><a href="#s186">三、final 关键字</a><a href="#s204">四、happens-before 规则</a><a href="#s237">五、课后思考题与答疑</a><a href="#s258">一、缓存一致性协议（以 MESI 为例）</a><a href="#s300">二、Store Buffer 与 Invalidate Queue 的引入</a><a href="#s318">三、重审 Java 中的可见性问题</a><a href="#s356">四、volatile 关键字的核心作用</a><a href="#s371">五、课程配套内容</a><a href="#s398">Java 21 使用要点</a><a href="#s404">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

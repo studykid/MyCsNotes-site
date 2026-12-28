@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CyclicBarrier（栅栏）</a><a href="#s3">1. 核心用法</a><a href="#s24">2. 实现原理</a><a href="#s47">3. 替代实现</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CyclicBarrier（栅栏）</a><a href="#s3">1. 核心用法</a><a href="#s24">2. 实现原理</a><a href="#s47">3. 替代实现</a><a href="#s53">Java 21 使用要点</a><a href="#s59">来源</a></details>
 <div class="body"><h2 id="s0">CyclicBarrier（栅栏）</h2>
 <h3 id="s3">1. 核心用法</h3>
 <p>是一个同步辅助类，用于<strong>多个线程互相等待，所有线程均就位后再同时执行</strong>，核心是 “线程间互相等待，统一触发执行”。</p>
@@ -26,9 +26,15 @@
 </ol>
 <h3 id="s47">3. 替代实现</h3>
 <p>可使用 CountDownLatch 实现 CyclicBarrier 的功能（初始化 count 为 1，所有线程调用<code>await()</code>等待，主线程调用<code>countDown()</code>让所有线程同时执行）。</p>
+<h2 id="s53">Java 21 使用要点</h2>
+<p>一轮参与者全部到达后，屏障可用于下一轮。若等待时发生超时，要处理同一轮其他参与者收到的 <code>BrokenBarrierException</code>。</p>
+<h2 id="s59">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CyclicBarrier.html">Oracle Java 21 · CyclicBarrier 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-60c773eb9bfa78.html">原子类</a></section>
 <div class="adj"><a href="n-64d1a9a6e1dc21.html">← 上一篇<b>CountDownLatch</b></a><a href="n-2a59313cb295c5.html">下一篇 →<b>LOCK</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">CyclicBarrier（栅栏）</a><a href="#s3">1. 核心用法</a><a href="#s24">2. 实现原理</a><a href="#s47">3. 替代实现</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">CyclicBarrier（栅栏）</a><a href="#s3">1. 核心用法</a><a href="#s24">2. 实现原理</a><a href="#s47">3. 替代实现</a><a href="#s53">Java 21 使用要点</a><a href="#s59">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

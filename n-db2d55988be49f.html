@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">PriorityBlockingQueue</a><a href="#s6">三、特殊阻塞并发队列实现与用法</a><a href="#s9">1. DelayQueue</a><a href="#s39">2. SynchronousQueue</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">PriorityBlockingQueue</a><a href="#s6">三、特殊阻塞并发队列实现与用法</a><a href="#s9">1. DelayQueue</a><a href="#s39">2. SynchronousQueue</a><a href="#s54">Java 21 使用要点</a><a href="#s60">来源</a></details>
 <div class="body"><h2 id="s0">PriorityBlockingQueue</h2>
 <p><strong>无界</strong>的优先级队列，底层基于动态扩容的堆实现，写操作永不阻塞，仅读阻塞 。</p>
 <h2 id="s6">三、特殊阻塞并发队列实现与用法</h2>
@@ -25,9 +25,15 @@
 <li>特殊的阻塞队列，<strong>不存储任何元素</strong>，用于两个线程间的直接数据传递；</li>
 <li>核心特性：执行<code>put()</code>的线程必须阻塞，直到有其他线程执行<code>take()</code>操作，否则一直等待 。</li>
 </ul>
+<h2 id="s54">Java 21 使用要点</h2>
+<p>出队遵循优先级，普通迭代器不保证按优先级访问。相同优先级需要稳定顺序时，可给比较器增加序号作为次级排序条件。</p>
+<h2 id="s60">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/PriorityBlockingQueue.html">Oracle Java 21 · PriorityBlockingQueue 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a></section>
 <div class="adj"><a href="n-e8eba8612ce0ec.html">← 上一篇<b>LinkedTransferQueue</b></a><a href="n-b08e228958b57a.html">下一篇 →<b>SynchronousQueue</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">PriorityBlockingQueue</a><a href="#s6">三、特殊阻塞并发队列实现与用法</a><a href="#s9">1. DelayQueue</a><a href="#s39">2. SynchronousQueue</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">PriorityBlockingQueue</a><a href="#s6">三、特殊阻塞并发队列实现与用法</a><a href="#s9">1. DelayQueue</a><a href="#s39">2. SynchronousQueue</a><a href="#s54">Java 21 使用要点</a><a href="#s60">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

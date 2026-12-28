@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">基本原理</a><a href="#s6">实现特性</a><a href="#s29">应用场景</a><a href="#s35">性能注意事项</a><a href="#s55">代码示例</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">基本原理</a><a href="#s6">实现特性</a><a href="#s29">应用场景</a><a href="#s35">性能注意事项</a><a href="#s55">代码示例</a><a href="#s61">Java 21 使用要点</a><a href="#s67">来源</a></details>
 <div class="body"><h2 id="s0">基本原理</h2>
 <p>CopyOnWriteArraySet在写入数据时会创建一个新的set，并将原始数据clone到新set中，写入完成后用新set替换老的set。这种实现方式保证了读操作无锁，通过下图可以看到读写可以并行进行：遍历操作基于原array执行，而写操作基于新array进行。</p>
 <h2 id="s6">实现特性</h2>
@@ -30,9 +30,15 @@
 <p>public class ObserverRegistry {
 private ConcurrentMap&lt;Class&lt;?&gt;, CopyOnWriteArraySet&lt;ObserverAction&gt;&gt; registry =
 ...</p>
+<h2 id="s61">Java 21 使用要点</h2>
+<p>这个集合适合规模较小、读取远多于写入的场景。评估监听器集合时，同时估算注册频率和复制数组的成本。</p>
+<h2 id="s67">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArraySet.html">Oracle Java 21 · CopyOnWriteArraySet 使用要点依据</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a><a href="n-d817078e0ce544.html">写时复制介绍</a></section>
 <div class="adj"><a href="n-134a6712037d55.html">← 上一篇<b>CopyOnWriteArrayList</b></a><a href="n-d817078e0ce544.html">下一篇 →<b>写时复制介绍</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">基本原理</a><a href="#s6">实现特性</a><a href="#s29">应用场景</a><a href="#s35">性能注意事项</a><a href="#s55">代码示例</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">基本原理</a><a href="#s6">实现特性</a><a href="#s29">应用场景</a><a href="#s35">性能注意事项</a><a href="#s55">代码示例</a><a href="#s61">Java 21 使用要点</a><a href="#s67">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

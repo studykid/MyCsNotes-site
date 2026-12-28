@@ -5,19 +5,26 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　Redis</div><h1>存储引擎模型 (Storage Engine Models)</h1>
-<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s20">Redis 的恢复点</a><a href="#s29">来源</a></details>
 <div class="body"><p>这是中间件处理数据的核心方式。</p>
 <ul>
 <li><strong>内存存储 (In-Memory)</strong>：如 <strong>Redis</strong>。元知识是<strong>数据结构的高效性</strong>（如跳表、压缩列表）以及<strong>单线程/多线程模型</strong>对 I/O 的处理。</li>
-<li><strong>顺序写/日志存储 (LSM Tree / Append-only Log)</strong>：如 <strong>Kafka</strong> 和 <strong>RocketMQ</strong>。元知识是<strong>磁盘顺序写比随机写快万倍</strong>，以及通过 <strong>零拷贝 (Zero-copy)</strong> 减少 CPU 损耗。</li>
+<li><strong>顺序写/日志存储 (Append-only Log)</strong>：如 <strong>Kafka</strong> 和 <strong>RocketMQ</strong>。元知识是顺序追加可以减少随机寻址，实际收益取决于设备和负载，以及通过 <strong>零拷贝 (Zero-copy)</strong> 减少 CPU 损耗。</li>
 <li><strong>倒排索引 (Inverted Index)</strong>：如 <strong>Elasticsearch</strong>。元知识是<strong>词典与倒排表的映射</strong>，牺牲写入速度来换取极度复杂的搜索性能。</li>
+</ul>
+<h2 id="s20">Redis 的恢复点</h2>
+<p>RDB 保存某个时间点的数据快照。AOF 记录写操作，重启时可重放日志。选择策略时要同时估算可容忍的数据损失、重放耗时和磁盘开销。</p>
+<p>假设只启用 RDB，最近一次成功快照在 10 点，10 点 03 分写入订单，10 点 04 分主机故障。从该快照恢复时，订单不在其中。换用 AOF 后，还要核对同步策略和实际落盘时间。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/">Redis 持久化策略</a></li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-5b519a94be39e6.html">Redis 如何使用 CopyOnWrite</a><a href="n-835d360da45375.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-300c2710426d1b.html">高可用与分片 (Sharding &amp; High Availability)</a><a href="n-679a5b91fbfa22.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
 <div class="adj"><a href="n-5b519a94be39e6.html">← 上一篇<b>Redis 如何使用 CopyOnWrite</b></a><a href="n-835d360da45375.html">下一篇 →<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s20">Redis 的恢复点</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
