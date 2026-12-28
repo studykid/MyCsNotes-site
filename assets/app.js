@@ -6,6 +6,30 @@ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fa
 const set=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}}
 const el=(tag,text='',cls='')=>{const x=document.createElement(tag);x.textContent=text;x.className=cls;return x}
 const link=(url,text,cls)=>{const x=el('a',text,cls);x.href=url;return x}
+const sameTitle=new Map()
+for(const note of notes){
+ const key=note.title.normalize('NFKC').trim().toLowerCase()
+ if(!sameTitle.has(key))sameTitle.set(key,[])
+ sameTitle.get(key).push(note)
+}
+function topicLinks(note,current=false){
+ if(!note)return
+ const group=sameTitle.get(note.title.normalize('NFKC').trim().toLowerCase())
+ if(group.length<2)return
+ const box=el('div','','topic-links')
+ box.setAttribute('role','navigation')
+ box.setAttribute('aria-label','同名笔记 · '+note.title)
+ box.append(el('strong',current?'同名笔记':note.title.split(' (')[0]+' · 按主题阅读'))
+ for(const peer of group){
+  const unique=group.filter(x=>x.topic===peer.topic).length===1
+  const label=unique?peer.topic:[peer.cat,...peer.folders].join(' / ')
+  const active=current&&peer.id===note.id
+  const item=active?el('span',label):link(peer.id,label)
+  if(active)item.setAttribute('aria-current','page')
+  box.append(item)
+ }
+ return box
+}
 const saved=new Set(read('cs-fav',[]))
 function theme(dark){document.documentElement.dataset.mode=dark?'dark':'light';$('#theme').textContent=dark?'☀':'◐'}
 theme(read('cs-v2-dark',matchMedia('(prefers-color-scheme: dark)').matches))
@@ -34,6 +58,8 @@ function branch(obj,container){
 branch(tree,$('#tree'))
 if(!home){
  const here=$('#tree .active');if(here)$('#nav').scrollTop=Math.max(0,here.offsetTop-250)
+ const siblings=topicLinks(map.get(id),true)
+ if(siblings)$('article h1').after(siblings)
  const btn=$('#save')
  function flag(){btn.textContent=saved.has(id)?'★ 已收藏':'☆ 收藏';btn.setAttribute('aria-pressed',saved.has(id))}
  btn.onclick=()=>{if(saved.has(id))saved.delete(id);else saved.add(id);set('cs-fav',[...saved]);flag()};flag()
@@ -96,10 +122,14 @@ if(!home){
  let terms=[],heading=isHome?'精选专题':titles[v]
  if(q){
  list.append(el('p','正在检索全文…'))
- try{await load()}catch{if(n===rev)list.textContent='全文索引暂不可用，请联网重试。';return}
+ let limited=false
+ try{await load()}catch{limited=true}
  if(n!==rev)return
  list.replaceChildren()
  data=window.CSFind.search(notes,q);terms=window.CSFind.terms(q).filter(Boolean).slice(0,20)
+ if(limited)list.append(el('p','全文索引暂不可用，当前仅搜索标题、主题和分类。','search-notice'))
+ const links=topicLinks(data[0])
+ if(links)list.append(links)
  heading='搜索结果'
  }else if(r){data=r.ids.map(k=>map.get(k));heading=r.title+' · '+r.desc}
  else if(v==='recent')data=recent.map(x=>map.get(x.id)).filter(Boolean)
@@ -114,7 +144,7 @@ if(!home){
  for(const x of data.slice(0,limit)){
  const a=link(x.id,'','row'),body=el('div'),h=el('h3'),desc=el('p')
  h.append(mark(x.title,terms))
- const raw=q?x.plain:x.summary
+ const raw=(q&&x.plain)||x.summary||""
  const start=terms.map(t=>raw.toLowerCase().indexOf(t.toLowerCase())).find(i=>i>=0)??0
  desc.append(mark((start>26?'…':'')+raw.slice(Math.max(0,start-26),start+118),terms))
  body.append(el('small',[x.cat,x.topic!==x.cat?x.topic:''].filter(Boolean).join(' / ')),h,desc)
