@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>脏读 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-7a925b2173353a.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　sql</div><h1>脏读</h1>
+<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">两个会话怎么验证</a><a href="#s26">怎样区分</a><a href="#s32">来源</a></details>
+<div class="body"><p>订单库存原为 10。事务 A 将库存改成 7，还没有提交。事务 B 此时若已经读到 7，就发生了脏读。即使 A 最后提交，B 读取的那一刻仍然看到了未提交的数据。</p>
+<h2 id="s3">两个会话怎么验证</h2>
+<ol>
+<li>在测试表中准备一条库存为 10 的记录。会话 A 开启事务，把库存更新为 7，暂不提交。</li>
+<li>会话 B 在 PostgreSQL 的 Read Committed 隔离级别下，用普通 SELECT 查询同一条记录，读到的是 10。</li>
+<li>会话 A 回滚。会话 B 再查，仍应看到 10。</li>
+</ol>
+<p>PostgreSQL 将 Read Uncommitted 按 Read Committed 实现。仅把隔离级别名称改成 Read Uncommitted，无法在这里复现脏读。</p>
+<h2 id="s26">怎样区分</h2>
+<p>先确认另一个事务的提交时点。若两次读取之间已有提交，而且同一条记录的值发生了变化，继续看<a href="n-f8b75b5a690cc3.html">不可重复读</a>。</p>
+<h2 id="s32">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL 事务隔离与并发现象</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-f8b75b5a690cc3.html">不可重复读</a></div></div><div><h3>文中引用</h3><div><a href="n-f8b75b5a690cc3.html">不可重复读</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-822c9d69f02c49.html">幻读</a></section>
+<div class="adj"><a href="n-822c9d69f02c49.html">← 上一篇<b>幻读</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">两个会话怎么验证</a><a href="#s26">怎样区分</a><a href="#s32">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

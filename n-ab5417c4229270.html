@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>最左前缀 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ab5417c4229270.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　MySQL</div><h1>最左前缀</h1>
+<div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">对比两种筛选</a><a href="#s10">容易混淆的地方</a><a href="#s16">来源</a></details>
+<div class="body"><p>假设订单表上有联合索引 (tenant_id, status, created_at)。可以把索引理解为先按租户分组，每个租户内部再按状态排列，相同状态下按时间排列。</p>
+<h2 id="s3">对比两种筛选</h2>
+<pre><code class="language-sql">EXPLAIN SELECT id FROM orders
+WHERE tenant_id = 7 AND status = 'paid';
+
+EXPLAIN SELECT id FROM orders
+WHERE status = 'paid';
+</code></pre>
+<p>第一条查询给出了前两列，可以定位到连续的一段索引。第二条缺少租户条件，各租户的已支付订单可能分散在不同位置，无法按同样的前缀直接定位。</p>
+<h2 id="s10">容易混淆的地方</h2>
+<p>交换 WHERE 中两个等值条件的书写顺序，不会改变索引列顺序。缺少首列也不能直接推断执行计划必然全表扫描。再看<a href="n-a490036b0bb481.html">覆盖索引</a>，理解为什么扫描索引也可能有收益。</p>
+<h2 id="s16">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html">MySQL 8.4 多列索引</a></li>
+<li><a rel="noreferrer" href="https://dev.mysql.com/doc/refman/8.4/en/mysql-indexes.html">MySQL 8.4 索引的使用方式</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-a490036b0bb481.html">覆盖索引</a></div></div><div><h3>文中引用</h3><div><a href="n-a490036b0bb481.html">覆盖索引</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-4c2d5273b8d5d0.html">回表</a><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-9f65ff2d14b8ec.html">存储引擎与存储层（Persistence）</a><a href="n-f617c968a42516.html">并发控制（Locking &amp; MVCC）</a><a href="n-ee665778e64316.html">索引与检索逻辑（How to Find）</a></section>
+<div class="adj"><a href="n-f617c968a42516.html">← 上一篇<b>并发控制（Locking &amp; MVCC）</b></a><a href="n-ee665778e64316.html">下一篇 →<b>索引与检索逻辑（How to Find）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">对比两种筛选</a><a href="#s10">容易混淆的地方</a><a href="#s16">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
