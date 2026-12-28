@@ -100,6 +100,7 @@
 <li><strong>答疑</strong>：CMS 回收老年代用标记 - 清除算法，多次回收后串行整理内存碎片，堆内存越大，该阶段 STW 时间越长；而 G1 可自定义最大 STW 时间，会根据该时间调整回收的 Region 数量，即便堆内存大，也能保证系统稳定运行，且底层设计在性能和稳定性上综合更优，这也是 CMS 被逐步淘汰的原因。</li>
 </ol>
 </div>
+
 <section class="related"><h2>关联阅读</h2><a href="n-9053d08a88bb96.html">CMS 和 G1 并发垃圾回收实现解析</a></section>
 <div class="adj"><a href="n-9053d08a88bb96.html">← 上一篇<b>CMS 和 G1 并发垃圾回收实现解析</b></a><span></span></div></article>
 <aside><div class="cap">本文目录</div><a href="#s0">一、垃圾回收器性能评价指标</a><a href="#s23">二、四大类常用垃圾回收器</a><a href="#s85">三、垃圾回收器的对比与选型</a><a href="#s201">四、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside>

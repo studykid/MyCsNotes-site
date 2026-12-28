@@ -105,6 +105,7 @@
 </li>
 </ol>
 </div>
+
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
 <div class="adj"><a href="n-a0451b5b2af1c0.html">← 上一篇<b>竞态</b></a><a href="n-cc6cfdeaaadc12.html">下一篇 →<b>线程安全</b></a></div></article>
 <aside><div class="cap">本文目录</div><a href="#s0">一、线程安全终止的核心需求</a><a href="#s6">二、安全终止线程的四种方式</a><a href="#s9">1. 基于自定义标志终止</a><a href="#s15">2. 基于线程内置中断标志终止</a><a href="#s41">3. 基于中断异常终止</a><a href="#s50">4. 核心特点</a><a href="#s56">三、可中断 / 不可中断阻塞函数的底层实现（基于 AQS）</a><a href="#s62">1. 不可中断阻塞函数（如`lock()`）</a><a href="#s82">2. 可中断阻塞函数（如`lockInterruptibly()`）</a><a href="#s97">四、Java 中断 VS 操作系统中断</a><a href="#s175">五、课后思考题与答疑</a><a href="#s178">1. 思考题</a><a href="#s184">2. 核心答疑</a><a href="#">↑ 回到顶部</a></aside>

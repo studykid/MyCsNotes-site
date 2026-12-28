@@ -61,6 +61,7 @@
 <h2 id="s139">五、关键思考题</h2>
 <p>线程获取读锁后未释放，再次请求写锁会<strong>获取失败并进入等待队列</strong>，因读写锁不支持锁升级，最终会导致线程阻塞（可通过代码验证该阻塞行为）。</p>
 </div>
+
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
 <div class="adj"><a href="n-c70fbcbcc0f9d3.html">← 上一篇<b>线程池的参数和作用</b></a><a href="n-60c277c4720cf9.html">下一篇 →<b>进程线程</b></a></div></article>
 <aside><div class="cap">本文目录</div><a href="#s0">一、读写锁基本特性与用法</a><a href="#s25">二、锁升级与锁降级</a><a href="#s40">三、读写锁底层实现原理（基于 AQS）</a><a href="#s46">1. state 变量拆分</a><a href="#s61">2. 写锁（WriteLock）实现</a><a href="#s79">3. 读锁（ReadLock）实现</a><a href="#s102">四、读写锁升级版：StampedLock</a><a href="#s139">五、关键思考题</a><a href="#">↑ 回到顶部</a></aside>

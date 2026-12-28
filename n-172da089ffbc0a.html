@@ -50,6 +50,7 @@ Java 原生反序列化机制 <strong>完全信任输入的字节流</strong>，
 <p>SpringCloud 用的是 Json 序列化，Dubbo 虽然兼容了 Java 序列化，但默认使用的是 Hessian 序列化。这是为什么呢？因为 JSON/Hessian 等协议通过制定数据结构限制实例化范围，避免反序列化创建不确定的实例 。</p>
 <p>如今 Protobuf 等新型序列化协议因设计简单且安全，已广泛用于替代 Java 原生序列化 。</p>
 </div>
+
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-819628f7a4837d.html">Java的序列化</a><a href="n-db868c5eea3126.html">内部类</a></section>
 <div class="adj"><a href="n-3f2afefa8d7ace.html">← 上一篇<b>Java对象</b></a><a href="n-819628f7a4837d.html">下一篇 →<b>Java的序列化</b></a></div></article>
 <aside><div class="cap">本文目录</div><a href="#s7">二、核心原理（新手秒懂）</a><a href="#s50">三、漏洞为什么能触发？（3 个必要条件）</a><a href="#s77">四、攻击示例及风险</a><a href="#s90">五、替代方案建议</a><a href="#">↑ 回到顶部</a></aside>

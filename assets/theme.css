@@ -17,3 +17,11 @@ nav a,summary{padding:8px 11px;border-radius:7px;cursor:pointer}i{font:20px/1 sy
 .topic-links a:hover,.topic-links a:focus-visible,.topic-links [aria-current]{background:var(--soft);border-color:var(--accent)}
 .search-notice{color:var(--muted);font-size:14px}
 @media(max-width:540px){.topic-links strong{flex-basis:100%}}
+
+.connections{margin:28px 0;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.connections h2{font-size:18px;margin:0 0 10px}
+.connections>div{display:grid;grid-template-columns:7em minmax(0,1fr);border-top:1px solid var(--line);padding:10px 0;align-items:baseline}
+.connections h3{margin:0;color:var(--muted);font-size:14px}
+.connections a{display:block;padding:4px 0;color:var(--accent)}
+.connections a:hover{text-decoration:underline}
+@media(max-width:540px){.connections>div{grid-template-columns:1fr}.connections{padding:12px}}
