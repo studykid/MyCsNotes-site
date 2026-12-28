@@ -41,12 +41,12 @@
 <li>request body search支持更复杂的查询DSL</li>
 <li>可以添加from/size参数实现分页</li>
 <li>可以添加sort参数实现排序</li>
-<li>可以添加sauce参数过滤返回字段</li>
+<li>可以添加 <code>_source</code> 参数过滤返回字段</li>
 <li>脚本字段可用于计算新字段</li>
 </ul>
 <h3 id="s113">脚本字段</h3>
 <ul>
-<li>脚本字段使用pinlist脚本计算新字段</li>
+<li>脚本字段使用 Painless 脚本计算新字段</li>
 <li>可以拼接订单日期和字符串</li>
 <li>适用于需要计算不同值的场景</li>
 </ul>
@@ -69,16 +69,28 @@
 <p>（无）</p>
 <h2 id="s190">本节知识点总结</h2>
 <ul>
-<li>Request body search支持更复杂的查询DSL，可以添加from/size参数实现分页，可以添加sort参数实现排序，可以添加sauce参数过滤返回字段，脚本字段可用于计算新字段。</li>
-<li>脚本字段使用pinlist脚本计算新字段，可以拼接订单日期和字符串，适用于需要计算不同值的场景。</li>
+<li>Request body search支持更复杂的查询DSL，可以添加from/size参数实现分页，可以添加sort参数实现排序，可以添加 <code>_source</code> 参数过滤返回字段，脚本字段可用于计算新字段。</li>
+<li>脚本字段使用 Painless 脚本计算新字段，可以拼接订单日期和字符串，适用于需要计算不同值的场景。</li>
 <li>Match query默认是OR关系，operator end可设置为AND关系，slope参数允许中间插入字符，match query可返回多个结果。</li>
 <li>Match phrase query要求查询词按顺序出现，slope参数允许插入指定数量的词，在数据中未找到one love的匹配结果。</li>
 </ul>
 <h2 id="s215">来源</h2>
 <ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 016 节（lesson_016）</li>
-<li>视频时间：00:00:00 - 00:05:29</li>
+<li>
+<p><a rel="noreferrer" href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields">Elastic 字段过滤</a></p>
+</li>
+<li>
+<p><a rel="noreferrer" href="https://www.elastic.co/docs/reference/scripting-languages/painless/painless">Painless 脚本语言</a></p>
+</li>
+<li>
+<p>课程：Elasticsearch核心技术与实战</p>
+</li>
+<li>
+<p>课时：第 016 节（lesson_016）</p>
+</li>
+<li>
+<p>视频时间：00:00:00 - 00:05:29</p>
+</li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>

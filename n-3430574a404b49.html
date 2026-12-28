@@ -43,8 +43,8 @@
 </ul>
 <h3 id="s106">Elasticsearch脚本处理</h3>
 <ul>
-<li>在ingest pipeline中使用pinlist执行脚本</li>
-<li>在update操作中使用context.下滑线source.字段名获取字段值</li>
+<li>在ingest pipeline中使用 Painless 执行脚本</li>
+<li>在update操作中使用 <code>ctx._source.字段名</code> 获取字段值</li>
 <li>在search和聚合中使用doc方式获取字段值</li>
 <li>Painless脚本用于计算字段长度和修改字段值</li>
 <li>脚本可以保存在clusterstate中以供重复使用</li>
@@ -72,15 +72,27 @@
 <li>Ingest node是Elasticsearch 5.0后引入的新节点类型，具备数据预处理能力，拦截index和bucket API请求。</li>
 <li>通过定义pipeline对数据进行顺序加工，支持内置processor和自定义processor，并提供simulator API测试pipeline效果。</li>
 <li>可以将pipeline保存到ES中并用于数据写入。</li>
-<li>在ingest pipeline中使用pinlist执行脚本，而在update操作中使用context._source.字段名获取字段值。</li>
+<li>在ingest pipeline中使用 Painless 执行脚本，而在update操作中使用 <code>ctx._source.字段名</code> 获取字段值。</li>
 <li>在search和聚合中使用doc方式获取字段值，Painless脚本用于计算字段长度和修改字段值。</li>
 <li>脚本可以保存在clusterstate中以供重复使用，脚本执行时会缓存以减少编译开销。</li>
 </ul>
 <h2 id="s229">来源</h2>
 <ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 052 节（lesson_052）</li>
-<li>视频时间：00:00:00 - 00:18:58</li>
+<li>
+<p><a rel="noreferrer" href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/update-document">Elastic 更新脚本的字段访问</a></p>
+</li>
+<li>
+<p><a rel="noreferrer" href="https://www.elastic.co/docs/reference/enrich-processor/script-processor">Ingest 脚本直接访问 ctx 中的字段</a></p>
+</li>
+<li>
+<p>课程：Elasticsearch核心技术与实战</p>
+</li>
+<li>
+<p>课时：第 052 节（lesson_052）</p>
+</li>
+<li>
+<p>视频时间：00:00:00 - 00:18:58</p>
+</li>
 </ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
