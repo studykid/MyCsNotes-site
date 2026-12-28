@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何通过Controller定义处理方法，并结合RequestMapping注解实现请求映射。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-820c6cbb15eeb9.html"><meta property="og:type" content="article"><meta property="og:title" content="如何定义处理方法（上） · MyCsNotes"><meta property="og:description" content="本节讲解了如何通过Controller定义处理方法，并结合RequestMapping注解实现请求映射。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-820c6cbb15eeb9.html"><title>如何定义处理方法（上） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-820c6cbb15eeb9.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>如何定义处理方法（上）</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Controller定义与请求映射（00:00:00 - 00:06:06）</a><a href="#s49">Controller Demo（00:05:42 - 00:11:01）</a><a href="#s112">本节知识点总结</a><a href="#s132">来源</a></details>
+<div class="body"><p>本节讲解了如何通过Controller定义处理方法，并结合RequestMapping注解实现请求映射。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Controller定义与请求映射（00:00:00 - 00:06:06）</h3>
+<p>讲解如何定义Controller及其方法，包括使用RequestMapping注解定义映射关系，以及相关属性如Path、Method、Headers、Consumes、Produces等的使用。</p>
+<ul>
+<li>使用Controller注解定义控制器类</li>
+<li>RequestMapping属性包括Path、Method、Headers、Consumes、Produces</li>
+<li>Path指定UI映射路径，Method指定HTTP方法</li>
+<li>Headers用于指定请求头参数</li>
+<li>Consumes指定请求内容类型，Produces指定响应内容类型</li>
+<li>Spring MVC提供了快捷方式如RestController</li>
+<li>通过指定HTTP方法使用GetMapping、PostMapping等</li>
+</ul>
+<h3 id="s49">Controller Demo（00:05:42 - 00:11:01）</h3>
+<p>讲解了一个complex controller demo的例子，基于之前的waiter service进行修改，展示了不同controller的使用方式。</p>
+<ul>
+<li>complex controller demo例子基于之前的例子修改</li>
+<li>演示了getby id和getby name方法</li>
+<li>getpad方法在不存在Name参数时才会匹配</li>
+<li>Request Mapping注解可以指定Value、Path、Method、参数等</li>
+<li>可以限定参数等于或不等于某个值</li>
+<li>headers可以限定HTTP头，如content type</li>
+<li>consumes和produces分别对应content type和accept头</li>
+<li>演示了如何添加ID和RequestBody</li>
+<li>使用Postman进行测试，展示了GET和POST请求的使用</li>
+<li>展示了content type和accept头对请求的影响</li>
+<li>当未指定content type或accept时会报错</li>
+</ul>
+<h2 id="s112">本节知识点总结</h2>
+<ul>
+<li>RequestMapping注解的Path属性用于指定UI映射路径，Method属性用于指定HTTP方法。</li>
+<li>Headers属性可以用于限定请求头参数，Consumes和Produces分别指定请求和响应的内容类型。</li>
+<li>可以通过限定参数等于或不等于某个值来进一步细化请求匹配条件。</li>
+</ul>
+<h2 id="s132">来源</h2>
+<p>玩转Spring全家桶 · 第 042 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-304f70a4fb0349.html">← 上一篇<b>理解请求的处理机制</b></a><a href="n-1d72ef6bec7b50.html">下一篇 →<b>如何定义处理方法（下）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Controller定义与请求映射（00:00:00 - 00:06:06）</a><a href="#s49">Controller Demo（00:05:42 - 00:11:01）</a><a href="#s112">本节知识点总结</a><a href="#s132">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

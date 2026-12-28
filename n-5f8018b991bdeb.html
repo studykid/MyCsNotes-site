@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中条件注解的实现机制及其在不同场景下的应用，包括Profile和Conditional注解的使用、条件上下文的处理以及条件评估的流程。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5f8018b991bdeb.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring条件注解 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中条件注解的实现机制及其在不同场景下的应用，包括Profile和Conditional注解的使用、条件上下文的处理以及条件评估的流程。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5f8018b991bdeb.html"><title>Spring条件注解 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5f8018b991bdeb.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring条件注解</h1>
+<div class="info">约 6 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring条件注解（00:00:00 - 00:07:21）</a><a href="#s59">Profile配置与默认值（00:06:49 - 00:07:47）</a><a href="#s112">Profile的重构与Conditional实现（00:07:47 - 00:09:37）</a><a href="#s150">条件上下文与数据判断（00:09:37 - 00:10:36）</a><a href="#s188">条件注解的实现（00:11:01 - 00:14:21）</a><a href="#s261">条件注解与排序逻辑（00:13:57 - 00:14:20）</a><a href="#s294">ConfigurationClass与PostProcessor（00:14:27 - 00:16:12）</a><a href="#s327">条件评估与Bean定义解析（00:16:12 - 00:16:48）</a><a href="#s355">本节知识点总结</a><a href="#s375">来源</a></details>
+<div class="body"><p>本节探讨了Spring框架中条件注解的实现机制及其在不同场景下的应用，包括Profile和Conditional注解的使用、条件上下文的处理以及条件评估的流程。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring条件注解（00:00:00 - 00:07:21）</h3>
+<p>讨论了Spring条件注解的两种实现方式，包括Profile注解和Conditional注解，以及它们的实现原理和使用场景。</p>
+<ul>
+<li>Spring3.1提出了Profile注解，基于配置条件实现，关联Evaryment里的Profile数据</li>
+<li>从Spring 4.0开始，Profile会基于Conditional进行重构，实现方式发生变化但语义不变</li>
+<li>Conditional注解关联Conditional的具体实现，用于条件化装配</li>
+<li>conditional实现原理分为三个要点：conditional context、条件判断、配置阶段</li>
+<li>配置阶段分为configuration class解析阶段和BeanDefinition定义阶段</li>
+<li>condition的入口与configuration处理在同一个入口，Configuration class post-processer增加逻辑判断</li>
+<li>通过IDEA演示条件化配置的实现，定义Bean并根据profile控制访问奇数或偶数</li>
+<li>使用profile区分不同环境配置，如生产环境、线上环境等</li>
+<li>通过设置Active Profile来激活特定的profile配置</li>
+</ul>
+<h3 id="s59">Profile配置与默认值（00:06:49 - 00:07:47）</h3>
+<p>讲解了如何通过获取event和environment来设置profile，默认值的设置以及默认profile的作用。</p>
+<ul>
+<li>获取event</li>
+<li>获取environment</li>
+<li>设置default的profile</li>
+<li>默认profile是兜底方案</li>
+<li>默认profile在不存在时产生默认值</li>
+<li>默认值为1</li>
+<li>激活或添加profile</li>
+<li>活跃的profile会优先使用</li>
+<li>profile做条件判断进行操作</li>
+</ul>
+<h3 id="s112">Profile的重构与Conditional实现（00:07:47 - 00:09:37）</h3>
+<p>提到在4.0之后profile进行了重构，讨论了conditional的实现方式，包括如何通过创建conditional类来实现条件判断。</p>
+<ul>
+<li>profile在4.0之后重构</li>
+<li>conditional的实现</li>
+<li>创建conditional类</li>
+<li>idea会提醒实现conditional</li>
+<li>属性要求是conditional的子类</li>
+<li>实现类会帮助完成条件判断</li>
+</ul>
+<h3 id="s150">条件上下文与数据判断（00:09:37 - 00:10:36）</h3>
+<p>讲解了条件上下文的使用，如何通过获取信息进行判断，并根据不同的profile条件执行不同的操作。</p>
+<ul>
+<li>条件上下文</li>
+<li>通过调节上下文获取信息</li>
+<li>获取Eremant</li>
+<li>根据profile判断条件是否满足</li>
+<li>当profile为even时条件满足</li>
+<li>获取条件并进行判断</li>
+</ul>
+<h3 id="s188">条件注解的实现（00:11:01 - 00:14:21）</h3>
+<p>讲解了两种条件注解的实现方式，分别是基于page和编程条件的实现，以及它们的运作方式。</p>
+<ul>
+<li>老的API和新的API都可以使用</li>
+<li>条件注解的实现是互斥的，但逻辑上不应该互斥</li>
+<li>条件是否匹配决定了是否激活或跳过定义</li>
+<li>条件注解的实现涉及配置阶段和评估器</li>
+<li>从4.0版本开始，conditional注解与相关API一起实现</li>
+<li>conditional注解有一个方法should skip，用于判断是否应该跳过</li>
+<li>配置阶段包括解析配置和解析并的定义</li>
+<li>并的定义有三种方式：XML方式、注解方式、configuration class方式和atbin方式</li>
+<li>config class和atbin方式是两个不同的阶段</li>
+<li>条件类型会被获取并添加，然后进行排序</li>
+<li>排序通过audit或aud注解的方式进行</li>
+<li>优先级高的条件先执行</li>
+<li>只要第一个条件满足，整个条件就满足</li>
+</ul>
+<h3 id="s261">条件注解与排序逻辑（00:13:57 - 00:14:20）</h3>
+<p>通过audit注解的方式进行排序，优先级高的先执行。逻辑是只要第一个条件满足就返回，属于或的关系，不是与的关系。需要注意条件的满足方式。</p>
+<ul>
+<li>通过audit注解的方式进行排序</li>
+<li>优先级高的往前面执行</li>
+<li>只要第一个条件满足就返回</li>
+<li>条件满足属于或的关系</li>
+<li>不是与的关系</li>
+</ul>
+<h3 id="s294">ConfigurationClass与PostProcessor（00:14:27 - 00:16:12）</h3>
+<p>ConfigurationClass和PostProcessor是注解驱动中的重要API，用于处理组件扫描后的条件判断，将Configuration Class转换为BeanDefinition，并处理如Import、Conditional等注解。</p>
+<ul>
+<li>ConfigurationClass是注解驱动中的重要API</li>
+<li>PostProcessor用于处理组件扫描后的条件判断</li>
+<li>将Configuration Class转换为BeanDefinition</li>
+<li>处理Import、Conditional等注解</li>
+<li>ComponentScan也在其中处理</li>
+</ul>
+<h3 id="s327">条件评估与Bean定义解析（00:16:12 - 00:16:48）</h3>
+<p>在Configuration Class的解析过程中，会插入条件评估，判断条件是否满足。条件满足后，BeanDefinition会继续解析，分为两种方式：一种是Configuration Class解析，另一种是AddBean方式解析。</p>
+<ul>
+<li>Configuration Class的解析过程中插入条件评估</li>
+<li>条件评估满足后，BeanDefinition继续解析</li>
+<li>两种解析方式：Configuration Class解析和AddBean方式解析</li>
+<li>例子中使用AddBean方式进行解析</li>
+</ul>
+<h2 id="s355">本节知识点总结</h2>
+<ul>
+<li>Profile注解在Spring 4.0后重构，基于Conditional实现，用于条件化装配。</li>
+<li>条件判断涉及条件上下文、条件评估器和配置阶段的逻辑判断。</li>
+<li>条件注解的实现涉及配置阶段和评估器，条件是否匹配决定是否激活或跳过定义。</li>
+</ul>
+<h2 id="s375">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 211 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-1f85b5a354ad48.html">← 上一篇<b>Spring@Enable模块驱动</b></a><a href="n-94df394e197beb.html">下一篇 →<b>课外资料：SpringBoot和SpringCloud是怎样在Spring注解内核上扩展的</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring条件注解（00:00:00 - 00:07:21）</a><a href="#s59">Profile配置与默认值（00:06:49 - 00:07:47）</a><a href="#s112">Profile的重构与Conditional实现（00:07:47 - 00:09:37）</a><a href="#s150">条件上下文与数据判断（00:09:37 - 00:10:36）</a><a href="#s188">条件注解的实现（00:11:01 - 00:14:21）</a><a href="#s261">条件注解与排序逻辑（00:13:57 - 00:14:20）</a><a href="#s294">ConfigurationClass与PostProcessor（00:14:27 - 00:16:12）</a><a href="#s327">条件评估与Bean定义解析（00:16:12 - 00:16:48）</a><a href="#s355">本节知识点总结</a><a href="#s375">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

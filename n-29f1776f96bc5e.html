@@ -1,0 +1,169 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring Boot中为何需要新建MessageSourceBean以实现国际化逻辑和适配校验场景。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-29f1776f96bc5e.html"><meta property="og:type" content="article"><meta property="og:title" content="课外资料：SpringBoot为什么要新建MessageSourceBean？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring Boot中为何需要新建MessageSourceBean以实现国际化逻辑和适配校验场景。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-29f1776f96bc5e.html"><title>课外资料：SpringBoot为什么要新建MessageSourceBean？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-29f1776f96bc5e.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>课外资料：SpringBoot为什么要新建MessageSourceBean？</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Boot创建Bean的原因（00:00:00 - 00:07:04）</a><a href="#s34">Spring Boot中的Message Source注册（00:06:40 - 00:10:25）</a><a href="#s97">Spring应用上下文管理（00:10:25 - 00:14:54）</a><a href="#s148">应用上下文启动（00:13:39 - 00:18:00）</a><a href="#s266">工厂方法与Mess source（00:18:00 - 00:18:09）</a><a href="#s284">覆盖自动装配（00:18:24 - 00:18:27）</a><a href="#s302">配置类与Primary（00:18:44 - 00:18:47）</a><a href="#s320">Bean定义与Mass Source（00:19:16 - 00:19:22）</a><a href="#s338">PrimarySource优先级（00:20:30 - 00:20:32）</a><a href="#s356">Run方法与注册逻辑（00:20:40 - 00:21:00）</a><a href="#s374">getAllSource逻辑（00:21:03 - 00:21:09）</a><a href="#s392">优先级设置（00:21:06 - 00:21:14）</a><a href="#s415">优先级高于Out of Creation（00:21:12 - 00:21:20）</a><a href="#s428">Spring Boot场景中的预创建（00:21:23 - 00:21:32）</a><a href="#s446">Spring Boot默认实现的特性（00:21:41 - 00:21:47）</a><a href="#s469">对接DB或Redis的实现方式（00:21:49 - 00:21:54）</a><a href="#s487">本节知识点总结</a><a href="#s507">来源</a></details>
+<div class="body"><p>本节探讨了Spring Boot中为何需要新建MessageSourceBean以实现国际化逻辑和适配校验场景。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Boot创建Bean的原因（00:00:00 - 00:07:04）</h3>
+<p>Spring Boot在创建Bean的原因是由于application context实现了或继承了message source接口，其底层没有数据内容也是可以的。此外，Spring Boot的场景中BinValidation的校验非常普遍，MathSource作为国际化接口可以帮助适配或桥接校验逻辑，因此需要提前注册一个MathSource。</p>
+<ul>
+<li>application context实现了或继承了message source接口</li>
+<li>Spring Boot场景中BinValidation的校验非常普遍</li>
+<li>MathSource作为国际化接口帮助适配或桥接校验逻辑</li>
+<li>需要提前注册一个MathSource</li>
+</ul>
+<h3 id="s34">Spring Boot中的Message Source注册（00:06:40 - 00:10:25）</h3>
+<p>在Spring Boot中，message source的注册是在容器启动时完成的，与外部化配置和自动化装配相关。在定义期或配置期，会创建相应的bean，其生命周期较早。在initializer时，会搜索应用上下文中的Bean定义，并将逻辑放入message source中。</p>
+<ul>
+<li>message source在容器启动时完成注册</li>
+<li>外部化配置和自动化装配相关</li>
+<li>定义期或配置期创建bean</li>
+<li>initializer时搜索应用上下文中的Bean定义</li>
+<li>将逻辑放入message source中</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>我们回到这个代码里面来</p>
+<p><strong>代码</strong></p>
+<p>比如说你要自定一个我们的message source这个Bean</p>
+<p><strong>代码</strong></p>
+<p>我们把这里改成这个demo</p>
+<p><strong>代码</strong></p>
+<p>这个demo就是在spinpool的场景中去使用</p>
+<p><strong>代码</strong></p>
+<p>自定我的mssource</p>
+<h3 id="s97">Spring应用上下文管理（00:10:25 - 00:14:54）</h3>
+<p>讲解了如何通过Spring的ApplicationContext来管理应用上下文，并通过获取Bean来操作应用组件。</p>
+<ul>
+<li>使用run方法返回application context</li>
+<li>通过名称或类型获取message source</li>
+<li>获取Bean时需要注意Bean是否存在</li>
+<li>使用getBeanDefinition来查询Bean定义</li>
+<li>判断Bean是否存在以确保安全输出</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>EnableAltConclusion</p>
+<p><strong>代码</strong></p>
+<p>PSVM</p>
+<p><strong>代码</strong></p>
+<p>SplinkApplicationContextRound</p>
+<h3 id="s148">应用上下文启动（00:13:39 - 00:18:00）</h3>
+<p>讲解了应用上下文启动过程，包括Spring boot的启动过程以及相关配置调整</p>
+<ul>
+<li>应用上下文启动</li>
+<li>Spring boot的启动过程</li>
+<li>缺少web设定</li>
+<li>调整web设定</li>
+<li>复制代码</li>
+<li>重启程序</li>
+<li>设置断点</li>
+<li>启动容器</li>
+<li>获取BeanFactory</li>
+<li>检查Bean是否存在</li>
+<li>EmptySource的输出</li>
+<li>EmptySource的来源</li>
+<li>推进方法返回的Bean名称</li>
+<li>振动化装配失败</li>
+<li>条件判断配置属性是否存在</li>
+<li>默认配置属性</li>
+<li>增加messages.publish文件</li>
+<li>resourcebunds所需的配置</li>
+<li>重启后检查条件是否满足</li>
+<li>自动装配成功</li>
+<li>MessageSource对象变化</li>
+<li>binDefn的定义和作用</li>
+</ul>
+<h3 id="s266">工厂方法与Mess source（00:18:00 - 00:18:09）</h3>
+<p>工厂方法对应Mess source，位于Outpongrelation中的Mess source方法。</p>
+<ul>
+<li>工厂方法是Mess source</li>
+<li>Mess source对应Outpongrelation中的方法</li>
+</ul>
+<h3 id="s284">覆盖自动装配（00:18:24 - 00:18:27）</h3>
+<p>如何覆盖自动装配的实现，通过复制reliudable实现。</p>
+<ul>
+<li>如何覆盖自动装配</li>
+<li>复制reliudable实现</li>
+</ul>
+<h3 id="s302">配置类与Primary（00:18:44 - 00:18:47）</h3>
+<p>配置类与前面的configurationclass相同，但称为primary主要的。</p>
+<ul>
+<li>配置类与configurationclass相同</li>
+<li>称为primary主要的</li>
+</ul>
+<h3 id="s320">Bean定义与Mass Source（00:19:16 - 00:19:22）</h3>
+<p>Bean定义通过名称关联，与Mass Source相关联。</p>
+<ul>
+<li>Bean定义通过名称关联</li>
+<li>Mass Source方法</li>
+</ul>
+<h3 id="s338">PrimarySource优先级（00:20:30 - 00:20:32）</h3>
+<p>PrimarySource具有更高的优先级，优先注册。</p>
+<ul>
+<li>PrimarySource优先级更高</li>
+<li>优先注册</li>
+</ul>
+<h3 id="s356">Run方法与注册逻辑（00:20:40 - 00:21:00）</h3>
+<p>Run方法在创建对象时准备应用上下文，传递Primary数据进行注册。</p>
+<ul>
+<li>Run方法准备应用上下文</li>
+<li>传递Primary数据进行注册</li>
+</ul>
+<h3 id="s374">getAllSource逻辑（00:21:03 - 00:21:09）</h3>
+<p>getAllSource根据primary优先级，然后source之后的逻辑。</p>
+<ul>
+<li>getAllSource根据primary优先级</li>
+<li>source之后的逻辑</li>
+</ul>
+<h3 id="s392">优先级设置（00:21:06 - 00:21:14）</h3>
+<p>通过传递primarySource参数的方式，将当前的引导类传入，以实现优先级高于out of creation的class方式。</p>
+<ul>
+<li>传递primarySource参数</li>
+<li>将当前引导类传入</li>
+<li>优先级高于out of creation的class方式</li>
+</ul>
+<h3 id="s415">优先级高于Out of Creation（00:21:12 - 00:21:20）</h3>
+<p>通过参数传递引导类，实现优先级高于out of creation的class方式。</p>
+<ul>
+<li>通过参数传递引导类</li>
+</ul>
+<h3 id="s428">Spring Boot场景中的预创建（00:21:23 - 00:21:32）</h3>
+<p>在Spring Boot的场景中，预创建了一个MathSource的Bean，以实现特定的逻辑。</p>
+<ul>
+<li>预创建MathSource的Bean</li>
+<li>原因</li>
+</ul>
+<h3 id="s446">Spring Boot默认实现的特性（00:21:41 - 00:21:47）</h3>
+<p>Spring Boot的默认实现是一个不能刷新的或弹性不足的相对静态数据。</p>
+<ul>
+<li>默认实现不能刷新</li>
+<li>弹性不足</li>
+<li>相对静态数据</li>
+</ul>
+<h3 id="s469">对接DB或Redis的实现方式（00:21:49 - 00:21:54）</h3>
+<p>如果想要实现对接DB或Redis等实现，也可以同种方式进行操作。</p>
+<ul>
+<li>对接DB或Redis</li>
+<li>同种方式操作</li>
+</ul>
+<h2 id="s487">本节知识点总结</h2>
+<ul>
+<li>MessageSource作为国际化接口，用于适配或桥接校验逻辑</li>
+<li>需要提前注册MessageSource以确保其在应用上下文中可用</li>
+<li>Spring Boot中MessageSource的注册与容器启动、外部化配置和自动化装配相关</li>
+</ul>
+<h2 id="s507">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 141 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-35fc9b8cefea62.html">← 上一篇<b>MessageSource内建依赖：到底“我”是谁？</b></a><a href="n-da7db78888b865.html">下一篇 →<b>面试题精选</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Boot创建Bean的原因（00:00:00 - 00:07:04）</a><a href="#s34">Spring Boot中的Message Source注册（00:06:40 - 00:10:25）</a><a href="#s97">Spring应用上下文管理（00:10:25 - 00:14:54）</a><a href="#s148">应用上下文启动（00:13:39 - 00:18:00）</a><a href="#s266">工厂方法与Mess source（00:18:00 - 00:18:09）</a><a href="#s284">覆盖自动装配（00:18:24 - 00:18:27）</a><a href="#s302">配置类与Primary（00:18:44 - 00:18:47）</a><a href="#s320">Bean定义与Mass Source（00:19:16 - 00:19:22）</a><a href="#s338">PrimarySource优先级（00:20:30 - 00:20:32）</a><a href="#s356">Run方法与注册逻辑（00:20:40 - 00:21:00）</a><a href="#s374">getAllSource逻辑（00:21:03 - 00:21:09）</a><a href="#s392">优先级设置（00:21:06 - 00:21:14）</a><a href="#s415">优先级高于Out of Creation（00:21:12 - 00:21:20）</a><a href="#s428">Spring Boot场景中的预创建（00:21:23 - 00:21:32）</a><a href="#s446">Spring Boot默认实现的特性（00:21:41 - 00:21:47）</a><a href="#s469">对接DB或Redis的实现方式（00:21:49 - 00:21:54）</a><a href="#s487">本节知识点总结</a><a href="#s507">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

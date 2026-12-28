@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要讲解Spring容器配置元信息的结构、XML配置方式、命名空间与Schema定义、BeanDefinition及其默认值处理等核心概念。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f0bbac1ac1e553.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring容器配置元信息 · MyCsNotes"><meta property="og:description" content="本节主要讲解Spring容器配置元信息的结构、XML配置方式、命名空间与Schema定义、BeanDefinition及其默认值处理等核心概念。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f0bbac1ac1e553.html"><title>Spring容器配置元信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f0bbac1ac1e553.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring容器配置元信息</h1>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring IOC容器配置元信息（00:00:00 - 00:06:13）</a><a href="#s64">Spring配置方式（00:05:46 - 00:11:52）</a><a href="#s127">XML命名空间与Schema（00:11:31 - 00:14:28）</a><a href="#s192">BeanDefinition（00:14:28 - 00:17:11）</a><a href="#s265">默认值定义（00:16:52 - 00:17:25）</a><a href="#s293">XML类型定义（00:18:43 - 00:19:01）</a><a href="#s316">XML元素结构（00:19:02 - 00:19:26）</a><a href="#s334">默认值处理（00:19:28 - 00:19:38）</a><a href="#s352">XML解析与注解（00:19:41 - 00:20:31）</a><a href="#s380">复合类型与内容定义（00:20:31 - 00:20:47）</a><a href="#s408">元素组与属性组（00:20:47 - 00:21:50）</a><a href="#s431">XML定义与解析器（00:21:50 - 00:22:35）</a><a href="#s454">Bean XML文件定义（00:22:11 - 00:22:19）</a><a href="#s472">BeanDefinition parser（00:22:27 - 00:22:34）</a><a href="#s500">本节知识点总结</a><a href="#s510">来源</a></details>
+<div class="body"><p>本节主要讲解Spring容器配置元信息的结构、XML配置方式、命名空间与Schema定义、BeanDefinition及其默认值处理等核心概念。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring IOC容器配置元信息（00:00:00 - 00:06:13）</h3>
+<p>讨论Spring XML配置元信息中的Beans及其相关属性，包括profile、DefaultLazyInitializer、DefaultMerge、DefaultOutwell等属性的使用和含义。</p>
+<ul>
+<li>Beans在XML配置中作为根元素，嵌套相关Bean</li>
+<li>profile属性从Spring 3.1开始引入，版本需在3.1以后支持</li>
+<li>DefaultLazyInitializer属性用于配置默认的延迟加载是否</li>
+<li>UltereBeams表示外部的Beans，inner表示内部的Beans，内部未设置时继承外部</li>
+<li>DefaultMerge属性默认值为default，表示继承owner的beings</li>
+<li>DefaultOutwell属性默认值为no，表示不使用outvalent方式进行自动连接</li>
+<li>outvalent候选默认为空或node，用于匹配Bean名称的pattern</li>
+<li>default initialization must用于定义默认的初始化和销毁方法</li>
+<li>initial method和destroy method可以在XML中定义，未指定时继承默认值</li>
+<li>默认情况下，initial method和destroy method留空</li>
+</ul>
+<h3 id="s64">Spring配置方式（00:05:46 - 00:11:52）</h3>
+<p>讲解了Spring配置中使用XML配置元件，包括应用上下文、注解驱动、component scan、XMount标签、以及MBin export等方式。</p>
+<ul>
+<li>XML配置元件中应用上下文的使用</li>
+<li>context annotation config激活Spring注解驱动</li>
+<li>XMount标签从Spring 2.5开始引入</li>
+<li>component scan注解从3.1开始引用</li>
+<li>MBin export方式用于暴露GMX</li>
+<li>Java Management Extension (JMX) 的管理方式</li>
+<li>MBin server标签用于暴露应用为MBin server</li>
+<li>meleted resource标签从Spring 1.2开始支持</li>
+<li>trasex element与注解支持相关</li>
+<li>Purpose Overwrite方式用于覆盖属性值</li>
+<li>PurpletyPaceholder用于引入外部配置文件</li>
+</ul>
+<h3 id="s127">XML命名空间与Schema（00:11:31 - 00:14:28）</h3>
+<p>讲解了XML命名空间（namespace）的使用规则，以及Schema文件的配置方式。重点在于命名空间的默认使用、前缀的添加规则，以及Schema文件的本地读取方式。</p>
+<ul>
+<li>nslist就是namespace的意思</li>
+<li>namespace出现后不需要前缀，因为是默认的</li>
+<li>context需要加前缀</li>
+<li>Schema文件配置在XSD文件中</li>
+<li>Schema文件可以通过本地路径读取，无需访问网络</li>
+<li>schema location声明包含命名空间和实际物理地址</li>
+<li>命名空间声明后，location会做对应的声明</li>
+<li>context引入时需要加前缀</li>
+<li>命名空间前缀可以自定义，如Beans</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>复制这关代码</p>
+<p><strong>代码</strong></p>
+<p>Commal C</p>
+<h3 id="s192">BeanDefinition（00:14:28 - 00:17:11）</h3>
+<p>讲解了BeanDefinition类及其相关属性，包括名称、元素和属性的定义方式</p>
+<ul>
+<li>BeanDefinition类包含很多属性和相关的Bean名称</li>
+<li>名称如BinElements</li>
+<li>Element后缀的属性表示元素名称或信息相关</li>
+<li>Attribute方式表示属性相关</li>
+<li>BeanDefinitionParser是BeanDefinition的解析器</li>
+<li>populate defaults方法用于填充默认值</li>
+<li>Default Lazy Entity Attributes指定默认值的名称</li>
+<li>默认值比较方式为留空或default</li>
+<li>parent default检查上层outer的值</li>
+<li>document default definition是文档中的默认定义</li>
+<li>DOM技术用于操作XML结构</li>
+<li>Document类表示整个XML文档</li>
+<li>Document中的默认定义用于lazy, merge, out-while, out-while quantity, initial和destroy方法</li>
+</ul>
+<h3 id="s265">默认值定义（00:16:52 - 00:17:25）</h3>
+<p>文档中的默认值定义，如果存在则继承，不存在则为false。某些属性如candid没有默认值，直接使用定义的值。</p>
+<ul>
+<li>默认值存在则继承</li>
+<li>默认值不存在则为false</li>
+<li>candid属性没有默认值</li>
+<li>属性值直接使用定义的值</li>
+</ul>
+<h3 id="s293">XML类型定义（00:18:43 - 00:19:01）</h3>
+<p>XML中定义了两种类型：SimpleType和ComplexType。SimpleType包括基本数据类型和枚举类型，ComplexType包含复合结构。</p>
+<ul>
+<li>SimpleType包括基本数据类型和枚举类型</li>
+<li>ComplexType包含复合结构</li>
+<li>ComplexType会包含其他结构</li>
+</ul>
+<h3 id="s316">XML元素结构（00:19:02 - 00:19:26）</h3>
+<p>XML元素结构中，root元素称为top level，包含profile和相关属性。</p>
+<ul>
+<li>root元素称为top level</li>
+<li>包含profile和相关属性</li>
+</ul>
+<h3 id="s334">默认值处理（00:19:28 - 00:19:38）</h3>
+<p>当不写或留空时，系统会将默认值填入。代码中会根据情况判断是否使用默认值。</p>
+<ul>
+<li>不写或留空时使用默认值</li>
+<li>代码中判断是否使用默认值</li>
+</ul>
+<h3 id="s352">XML解析与注解（00:19:41 - 00:20:31）</h3>
+<p>讲解了XML解析中注解的使用，以及如何通过注解呈现原信息。提到了XML中的identition与注解的区别，以及注解在代码中的呈现方式。</p>
+<ul>
+<li>identition与注解不同</li>
+<li>注解在代码中常称为注释</li>
+<li>注释需要翻译成注释</li>
+<li>注释针对定义的病definition</li>
+</ul>
+<h3 id="s380">复合类型与内容定义（00:20:31 - 00:20:47）</h3>
+<p>讲解了复合类型（complex type）的定义，以及如何通过XML定义其内容。提到了indefined type的扩展和ID元素的使用。</p>
+<ul>
+<li>complex type是一个复合类型</li>
+<li>complex type的content包括相关的内容</li>
+<li>indefined type的扩展</li>
+<li>ID元素的定义</li>
+</ul>
+<h3 id="s408">元素组与属性组（00:20:47 - 00:21:50）</h3>
+<p>讲解了元素组（group）和属性组的定义，以及它们在XML中的用途。提到了继承和扩展组的方式，以及相关属性如构造器参数、Qualifier等。</p>
+<ul>
+<li>元素组的继承和扩展</li>
+<li>属性组包括main属性、class属性、preven性</li>
+<li>属性组的目的是复用</li>
+</ul>
+<h3 id="s431">XML定义与解析器（00:21:50 - 00:22:35）</h3>
+<p>讲解了XML文件的定义，包括Bean XML文件和相关context文件。提到了BeanDefinition parser的使用和delicate类的处理。</p>
+<ul>
+<li>Bean XML文件的定义</li>
+<li>BeanDefinition parser处理相关属性</li>
+<li>delicate类处理商行文容器属性</li>
+</ul>
+<h3 id="s454">Bean XML文件定义（00:22:11 - 00:22:19）</h3>
+<p>介绍了Bean XML文件的定义，包括Bean 10.SSD这种XM文件以及相关的context文件</p>
+<ul>
+<li>Bean 10.SSD这种XM文件</li>
+<li>相关的context文件</li>
+</ul>
+<h3 id="s472">BeanDefinition parser（00:22:27 - 00:22:34）</h3>
+<p>提到BeanDefinition parser以及delicate这个类会处理相关的商行文容器及其属性，给一些默认词的一个呈现</p>
+<ul>
+<li>BeanDefinition parser</li>
+<li>delicate这个类</li>
+<li>处理相关的商行文容器及其属性</li>
+<li>给一些默认词的一个呈现</li>
+</ul>
+<h2 id="s500">本节知识点总结</h2>
+<ul>
+<li>XML中定义了两种类型：SimpleType和ComplexType</li>
+</ul>
+<h2 id="s510">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 109 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-2124a7812d9a47.html">← 上一篇<b>SpringBean属性元信息：PropertyValues</b></a><a href="n-810c0b506453a1.html">下一篇 →<b>基于XML资源装载SpringBean配置元信息</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring IOC容器配置元信息（00:00:00 - 00:06:13）</a><a href="#s64">Spring配置方式（00:05:46 - 00:11:52）</a><a href="#s127">XML命名空间与Schema（00:11:31 - 00:14:28）</a><a href="#s192">BeanDefinition（00:14:28 - 00:17:11）</a><a href="#s265">默认值定义（00:16:52 - 00:17:25）</a><a href="#s293">XML类型定义（00:18:43 - 00:19:01）</a><a href="#s316">XML元素结构（00:19:02 - 00:19:26）</a><a href="#s334">默认值处理（00:19:28 - 00:19:38）</a><a href="#s352">XML解析与注解（00:19:41 - 00:20:31）</a><a href="#s380">复合类型与内容定义（00:20:31 - 00:20:47）</a><a href="#s408">元素组与属性组（00:20:47 - 00:21:50）</a><a href="#s431">XML定义与解析器（00:21:50 - 00:22:35）</a><a href="#s454">Bean XML文件定义（00:22:11 - 00:22:19）</a><a href="#s472">BeanDefinition parser（00:22:27 - 00:22:34）</a><a href="#s500">本节知识点总结</a><a href="#s510">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

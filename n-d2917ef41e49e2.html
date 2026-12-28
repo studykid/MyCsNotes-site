@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节概述了Spring框架的核心特性、数据存储、Web技术、框架整合与测试等关键模块，帮助理解其架构设计和功能实现。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d2917ef41e49e2.html"><meta property="og:type" content="article"><meta property="og:title" content="特性总览：核心特性、数据存储、Web技术、框架整合与测试 · MyCsNotes"><meta property="og:description" content="本节概述了Spring框架的核心特性、数据存储、Web技术、框架整合与测试等关键模块，帮助理解其架构设计和功能实现。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d2917ef41e49e2.html"><title>特性总览：核心特性、数据存储、Web技术、框架整合与测试 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d2917ef41e49e2.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>特性总览：核心特性、数据存储、Web技术、框架整合与测试</h1>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">核心特性（00:00:14 - 00:02:15）</a><a href="#s59">数据存储（00:02:15 - 00:02:46）</a><a href="#s87">DL的支持（00:03:13 - 00:03:27）</a><a href="#s110">OM映射（00:03:30 - 00:03:51）</a><a href="#s133">XML编列（00:03:56 - 00:04:14）</a><a href="#s156">Web技术（00:04:20 - 00:06:04）</a><a href="#s219">HTTP Client与Web Client（00:05:36 - 00:05:44）</a><a href="#s247">技术整合与生态整合（00:06:14 - 00:06:55）</a><a href="#s275">Ebo模式与Java消息服务（00:07:00 - 00:07:29）</a><a href="#s303">Java连接架构（00:07:32 - 00:07:47）</a><a href="#s331">Java管理扩展（GMX）（00:07:51 - 00:08:16）</a><a href="#s359">Spring框架的优化（00:08:26 - 00:08:31）</a><a href="#s377">本地任务与本地调度（00:08:39 - 00:09:09）</a><a href="#s405">缓存抽象（00:09:27 - 00:09:54）</a><a href="#s433">Spring测试（00:09:56 - 00:11:24）</a><a href="#s461">Spring框架的核心特性（00:11:16 - 00:11:49）</a><a href="#s467">本节知识点总结</a><a href="#s487">来源</a></details>
+<div class="body"><p>本节概述了Spring框架的核心特性、数据存储、Web技术、框架整合与测试等关键模块，帮助理解其架构设计和功能实现。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">核心特性（00:00:14 - 00:02:15）</h3>
+<p>Spring的核心特性包括IoC 容器、事件、资源管理、国际化、校验、数据绑定、类型转换、表达式和AOP。</p>
+<ul>
+<li>IoC 容器是学习Spring时必谈的内容</li>
+<li>Spring的事件是相对陌生的部分</li>
+<li>资源管理继承于Java的资源管理</li>
+<li>国际化基于Java API进行实践</li>
+<li>校验由Spring自己实现特殊API</li>
+<li>数据绑定是外部属性与Java POGO的setget进行转化</li>
+<li>类型转换是Spring的核心特性之一</li>
+<li>Spring表达式与GSP表达式如出一辙</li>
+<li>AOP是Spring核心内容中很厉害的一部分</li>
+</ul>
+<h3 id="s59">数据存储（00:02:15 - 00:02:46）</h3>
+<p>数据存储部分包括JDBC和事务抽象，JDBC是Java的API与数据库交互的通道，Spring在此基础上做了实现。</p>
+<ul>
+<li>JDBC是Java的API与数据库交互的通道</li>
+<li>JDBC template是常用工具</li>
+<li>事务抽象来源于EJB，Spring做了简化</li>
+<li>事务抽象在核心实现中有单独的API或规范</li>
+</ul>
+<h3 id="s87">DL的支持（00:03:13 - 00:03:27）</h3>
+<p>Spring中对DL的支持是一个很大的封装，帮助简化DL的写法和实现方式，例如SQL exception的封装。</p>
+<ul>
+<li>DL的支持是Spring的一个大封装</li>
+<li>帮助简化DL的写法和实现方式</li>
+<li>例如SQL exception的封装</li>
+</ul>
+<h3 id="s110">OM映射（00:03:30 - 00:03:51）</h3>
+<p>OM映射讨论的是Hablit和GDO的支持，以及GPA作为GDO的替代者，Hablit是GPA的一个默实现。</p>
+<ul>
+<li>OM映射讨论Hablit和GDO的支持</li>
+<li>GPA是GDO的替代者</li>
+<li>Hablit是GPA的一个默实现</li>
+</ul>
+<h3 id="s133">XML编列（00:03:56 - 00:04:14）</h3>
+<p>XML编列与Java序列化进行对比，反编列对应反序列化，涉及GXB（Java API for XML Binding）。</p>
+<ul>
+<li>XML编列与Java序列化对比</li>
+<li>反编列对应反序列化</li>
+<li>涉及GXB（Java API for XML Binding）</li>
+</ul>
+<h3 id="s156">Web技术（00:04:20 - 00:06:04）</h3>
+<p>Web技术分为Web Servile技术和Web Reactive技术站，Servile技术站从Spring1到Spring4，Reactive从Spring5开始。</p>
+<ul>
+<li>Web技术分为Web Servile技术和Web Reactive技术站</li>
+<li>Servile技术站从Spring1到Spring4</li>
+<li>Reactive技术站从Spring5开始</li>
+<li>WebFlex和MVC在注解方面相同，底层实现不同</li>
+<li>Reactive默认使用native web server</li>
+<li>Reactive也可使用Servlet引擎</li>
+<li>Servlet 3.0+支持WebSocket</li>
+<li>WebSocket技术站支持sock.js</li>
+<li>Reactive包括WebSocket和Web Client</li>
+<li>Web Client将同步执行变为回调方式</li>
+<li>Web Reactive底层与4MVC类似，API封装有变化</li>
+</ul>
+<h3 id="s219">HTTP Client与Web Client（00:05:36 - 00:05:44）</h3>
+<p>HTTP Client是一个同步的HTTP执行客户，而Web Client引用后将同步执行变为一步回调方式，两者在API封装方面有变化，部分API实现从4MVC直接copy到WebFlex。</p>
+<ul>
+<li>HTTP Client是同步的HTTP执行客户</li>
+<li>Web Client将同步执行变为一步回调方式</li>
+<li>WebFlex的API封装与4MVC有变化</li>
+<li>部分API实现从4MVC直接copy到WebFlex</li>
+</ul>
+<h3 id="s247">技术整合与生态整合（00:06:14 - 00:06:55）</h3>
+<p>技术整合涉及庞杂部分，没有具体API或规范进行整合，属于生态整合。例如Remoting有多种实现，如IMI、Hesson、Double、Swift等，Spring framework对此进行了封装。</p>
+<ul>
+<li>技术整合没有具体API或规范进行整合</li>
+<li>生态整合的例子包括Remoting的多种实现</li>
+<li>Spring framework对多种远程调用协议进行了封装</li>
+<li>统一封装支持HTTP调用和Person调用</li>
+</ul>
+<h3 id="s275">Ebo模式与Java消息服务（00:07:00 - 00:07:29）</h3>
+<p>Ebo模式通常采用同步模式，Java消息服务（JMS）是Java的Ebo调用，使用传统GMS规范实现，如ActingQ规范，不包含像Kafka或RocketMQ的实现。</p>
+<ul>
+<li>Ebo模式通常采用同步模式</li>
+<li>Java消息服务（JMS）是Java的Ebo调用</li>
+<li>使用传统GMS规范实现，如ActingQ规范</li>
+<li>不包含Kafka或RocketMQ的实现</li>
+</ul>
+<h3 id="s303">Java连接架构（00:07:32 - 00:07:47）</h3>
+<p>Java连接架构是JavaE的一套架构，用于统一一些Java资源连接，如JDBC连接，现在使用该套路的人非常少。</p>
+<ul>
+<li>Java连接架构是JavaE的一套架构</li>
+<li>用于统一一些Java资源连接</li>
+<li>包括JDBC等连接</li>
+<li>现在使用该套路的人非常少</li>
+</ul>
+<h3 id="s331">Java管理扩展（GMX）（00:07:51 - 00:08:16）</h3>
+<p>GMX是Java的管理扩展，用于Java的管理，如查询CPU利用率、磁盘利用率等。GMX是一个复杂的规范，包含四大模型，如标准病、动态病等。</p>
+<ul>
+<li>GMX是Java的管理扩展</li>
+<li>用于查询CPU利用率、磁盘利用率等</li>
+<li>GMX是一个复杂的规范，包含四大模型</li>
+<li>包括标准病、动态病等</li>
+</ul>
+<h3 id="s359">Spring框架的优化（00:08:26 - 00:08:31）</h3>
+<p>Spring框架在优化后，通过引入注解Meggment Resource，简化了实现。</p>
+<ul>
+<li>Spring框架在优化后简化了实现</li>
+<li>从Spring非用客1.2开始引入注解Meggment Resource</li>
+</ul>
+<h3 id="s377">本地任务与本地调度（00:08:39 - 00:09:09）</h3>
+<p>本地任务和本地调度是类似的，通常利用加码的多线程技术进行实现。本地是单机版的，并不是分布式的。</p>
+<ul>
+<li>本地任务和本地调度是类似的</li>
+<li>利用加码的多线程技术进行实现</li>
+<li>本地是单机版的</li>
+<li>不是分布式的</li>
+</ul>
+<h3 id="s405">缓存抽象（00:09:27 - 00:09:54）</h3>
+<p>缓存抽象是Screen PhoneRoc中的一个封装，简化了缓存的基本操作，通过注解方式实现缓存透明化，支持普通方法调用时的缓存运用。</p>
+<ul>
+<li>缓存抽象是Screen PhoneRoc中的一个封装</li>
+<li>简化缓存的基本操作</li>
+<li>通过注解方式实现缓存透明化</li>
+<li>支持普通方法调用时的缓存运用</li>
+</ul>
+<h3 id="s433">Spring测试（00:09:56 - 00:11:24）</h3>
+<p>Spring测试包含模拟对象、急诊测试和MVC测试。模拟对象用于单元测试，急诊测试包括Test Context框架，MVC测试用于服务端和客户端测试。</p>
+<ul>
+<li>Spring测试包含模拟对象、急诊测试和MVC测试</li>
+<li>模拟对象用于单元测试</li>
+<li>急诊测试包括Test Context框架</li>
+<li>MVC测试用于服务端和客户端测试</li>
+</ul>
+<h3 id="s461">Spring框架的核心特性（00:11:16 - 00:11:49）</h3>
+<p>Spring框架的核心特性设计得非常好，以至于在整合整个Java生态时非常便利。</p>
+<h2 id="s467">本节知识点总结</h2>
+<ul>
+<li>Spring的事件是相对陌生的部分，需特别关注其实现方式。</li>
+<li>JDBC是Java与数据库交互的通道，Spring在此基础上进行了封装。</li>
+<li>OM映射讨论Hablit和GDO的支持，GPA作为GDO的替代者，Hablit是GPA的一个默实现。</li>
+</ul>
+<h2 id="s487">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 004 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a><a href="n-8f1ba6bc86ac4b.html">Spring模块化设计：Spring功能特性如何在不同模块中组织？</a></section>
+<div class="adj"><a href="n-88977e45095e41.html">← 上一篇<b>课前准备：学习三件套（工具、代码与大脑）</b></a><a href="n-ecef6a05c9c564.html">下一篇 →<b>Spring版本特性：Spring各个版本引入了哪些新特性？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">核心特性（00:00:14 - 00:02:15）</a><a href="#s59">数据存储（00:02:15 - 00:02:46）</a><a href="#s87">DL的支持（00:03:13 - 00:03:27）</a><a href="#s110">OM映射（00:03:30 - 00:03:51）</a><a href="#s133">XML编列（00:03:56 - 00:04:14）</a><a href="#s156">Web技术（00:04:20 - 00:06:04）</a><a href="#s219">HTTP Client与Web Client（00:05:36 - 00:05:44）</a><a href="#s247">技术整合与生态整合（00:06:14 - 00:06:55）</a><a href="#s275">Ebo模式与Java消息服务（00:07:00 - 00:07:29）</a><a href="#s303">Java连接架构（00:07:32 - 00:07:47）</a><a href="#s331">Java管理扩展（GMX）（00:07:51 - 00:08:16）</a><a href="#s359">Spring框架的优化（00:08:26 - 00:08:31）</a><a href="#s377">本地任务与本地调度（00:08:39 - 00:09:09）</a><a href="#s405">缓存抽象（00:09:27 - 00:09:54）</a><a href="#s433">Spring测试（00:09:56 - 00:11:24）</a><a href="#s461">Spring框架的核心特性（00:11:16 - 00:11:49）</a><a href="#s467">本节知识点总结</a><a href="#s487">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

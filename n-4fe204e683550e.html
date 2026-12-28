@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何通过扩展XML元素和定义类型来实现灵活的XML结构，并处理相关资源绑定与配置问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4fe204e683550e.html"><meta property="og:type" content="article"><meta property="og:title" content="基于ExtensibleXMLauthoring扩展SpringXML元素 · MyCsNotes"><meta property="og:description" content="本节解决如何通过扩展XML元素和定义类型来实现灵活的XML结构，并处理相关资源绑定与配置问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4fe204e683550e.html"><title>基于ExtensibleXMLauthoring扩展SpringXML元素 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4fe204e683550e.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>基于ExtensibleXMLauthoring扩展SpringXML元素</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">XML扩展标签（00:00:00 - 00:03:05）</a><a href="#s59">XML Schema定义（00:03:05 - 00:07:16）</a><a href="#s122">定义类型和元素（00:06:40 - 00:10:28）</a><a href="#s185">命名空间绑定（00:10:28 - 00:13:45）</a><a href="#s218">简单类型实现（00:13:21 - 00:16:48）</a><a href="#s266">属性操作（00:16:48 - 00:20:36）</a><a href="#s324">资源绑定与配置（00:20:06 - 00:23:36）</a><a href="#s357">XML文件处理（00:23:36 - 00:28:02）</a><a href="#s395">XSD文件打包问题（00:27:37 - 00:28:18）</a><a href="#s418">XSD文件定义问题（00:28:35 - 00:30:22）</a><a href="#s441">XSD文件约束问题（00:30:35 - 00:31:43）</a><a href="#s464">XSD文件类型转换（00:32:15 - 00:32:26）</a><a href="#s487">XSD文件约束范围（00:32:29 - 00:32:45）</a><a href="#s510">本节知识点总结</a><a href="#s530">来源</a></details>
+<div class="body"><p>本节解决如何通过扩展XML元素和定义类型来实现灵活的XML结构，并处理相关资源绑定与配置问题。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">XML扩展标签（00:00:00 - 00:03:05）</h3>
+<p>讨论如何扩展XML中的标签，涉及Extensible XML Authoring的概念，以及实现XML扩展所需的步骤。</p>
+<ul>
+<li>Extensible XML Authoring是可扩展XML的一种编写方式</li>
+<li>XML扩展需要定义XML元素和属性的结构</li>
+<li>需要制定namespace handle</li>
+<li>需要注册命名空间与Skamera的映射</li>
+<li>XML元素与BeanDefinition的解析关系</li>
+<li>XML Schamera文件的编写方式参考已有的Spring SSD方式</li>
+<li>XML文件以XSD方式定义结构</li>
+<li>通过复制已有结构构建新的XML文件</li>
+<li>XML文件可以放在包名下或resource目标下</li>
+</ul>
+<h3 id="s59">XML Schema定义（00:03:05 - 00:07:16）</h3>
+<p>在MateGongInfo包下创建euros文件，复制原信息并定义user类型，包括属性和元素。定义City类型并关联到User类型，注意命名空间的设置。</p>
+<ul>
+<li>创建euros文件</li>
+<li>复制原信息</li>
+<li>定义user类型</li>
+<li>定义属性ID和name</li>
+<li>设置属性类型为sd或intage</li>
+<li>定义required属性</li>
+<li>定义City类型</li>
+<li>设置City的SimpleType</li>
+<li>限制City的值</li>
+<li>关联User和City类型</li>
+<li>设置命名空间</li>
+</ul>
+<h3 id="s122">定义类型和元素（00:06:40 - 00:10:28）</h3>
+<p>讲解如何定义类型和元素，包括类型名称、元素名称以及类型对应的定义。</p>
+<ul>
+<li>类型是表示它是某一种类型</li>
+<li>有两种制定类型：user和city</li>
+<li>元素的名称通常用小写方式</li>
+<li>element就是user</li>
+<li>type可以写user或进行扩展</li>
+<li>通过context来进行定义</li>
+<li>复制并调整无关信息</li>
+<li>创建schema并进行优化导入</li>
+<li>定义id和name为必须字段</li>
+<li>输入示例：id=1, name=小码哥</li>
+<li>定义city并选择示例值如杭州</li>
+</ul>
+<h3 id="s185">命名空间绑定（00:10:28 - 00:13:45）</h3>
+<p>需要将命名空间进行绑定，通过实现一个namespace handle来完成。这涉及到继承一个辅助类，并实现相应的接口。</p>
+<ul>
+<li>实现一个namespace handle</li>
+<li>继承NameSpace Handle Spot类</li>
+<li>实现NameSpace Handle接口</li>
+<li>覆盖方法以执行特定操作</li>
+<li>注册parser以实现X面元素解析</li>
+</ul>
+<h3 id="s218">简单类型实现（00:13:21 - 00:16:48）</h3>
+<p>讲解如何通过继承AbstractSingleBeanDefinitionParser来实现简单类型的解析，强调单个元素的处理方式。</p>
+<ul>
+<li>使用factorybin的方式实现</li>
+<li>继承AbstractSingleBeanDefinitionParser</li>
+<li>针对单个元素进行解析</li>
+<li>需要覆盖getBinClass方法</li>
+<li>解析元素包含id、name、city三个属性</li>
+<li>使用getElement和getAttributor方法获取属性值</li>
+<li>ID是必须存在的，由schema约定</li>
+<li>解析后的对象需要通过Bean builder进行构建</li>
+</ul>
+<h3 id="s266">属性操作（00:16:48 - 00:20:36）</h3>
+<p>通过传入元素和属性名来获取属性值，并进行判断操作。</p>
+<ul>
+<li>将Stream直接传过去</li>
+<li>ID传过去</li>
+<li>用一种方法来进行操作</li>
+<li>传两个参数过去，一个是element</li>
+<li>setattribute或者setpurposevalue</li>
+<li>第一个参数叫attribute name</li>
+<li>attribute value等于element get attribute</li>
+<li>判断是否有文本内容</li>
+<li>将attribute name和value拿过来</li>
+<li>定一个BeanDefinition parser</li>
+</ul>
+<h3 id="s324">资源绑定与配置（00:20:06 - 00:23:36）</h3>
+<p>讲解了如何通过复制和转移操作实现资源绑定，包括对handle和内space的绑定，以及如何定义资源路径和URL的关系。</p>
+<ul>
+<li>复制一份handle并进行转移操作</li>
+<li>将资源绑定到对应的BeanDefinition parser</li>
+<li>定义资源路径和URL的关系</li>
+<li>复制location并设置文件对应的URL和本地路径的关系</li>
+<li>通过资源路径查看正确的路径（如ORG是source root path）</li>
+</ul>
+<h3 id="s357">XML文件处理（00:23:36 - 00:28:02）</h3>
+<p>讲解了如何将XML文件加入项目，并注册user对象，但指出只能定义一个user对象，若需多个则需后续讲解。同时提到创建一个名为extensible xml authoring demo的实例，并涉及XML资源的加载和依赖查找操作。</p>
+<ul>
+<li>将userscontext xml文件加入项目</li>
+<li>user对象注册成功</li>
+<li>只能定义一个user对象</li>
+<li>创建extensible xml authoring demo实例</li>
+<li>使用BeanFactory进行依赖查找</li>
+<li>通过类型查找Bean对象，但未定义ID</li>
+</ul>
+<h3 id="s395">XSD文件打包问题（00:27:37 - 00:28:18）</h3>
+<p>XSD文件未被正确打包导致无法读取，原因是MAMO默认打包原则不会将文件依赖进去，解决方法包括通过Resource组件过滤或在Resource目录下创建同名目录结构。</p>
+<ul>
+<li>XSD文件被放置在加包下面</li>
+<li>MAMO默认打包原则不会将文件依赖进去</li>
+<li>解决方法：通过Resource组件过滤或在Resource目录下创建同名目录结构</li>
+</ul>
+<h3 id="s418">XSD文件定义问题（00:28:35 - 00:30:22）</h3>
+<p>XSD文件定义存在问题，导致错误提示中没有G的元素和simple time，需要修复XSD文件定义。</p>
+<ul>
+<li>XSD文件定义存在问题</li>
+<li>错误提示中没有G的元素和simple time</li>
+<li>修复方法：将元素类型改为string类型</li>
+</ul>
+<h3 id="s441">XSD文件约束问题（00:30:35 - 00:31:43）</h3>
+<p>XSD文件中缺少约束，导致可以选择三个元素之外的值，需要定义基属性和约束。</p>
+<ul>
+<li>XSD文件缺少约束</li>
+<li>可以选择三个元素之外的值</li>
+<li>定义基属性和约束</li>
+</ul>
+<h3 id="s464">XSD文件类型转换（00:32:15 - 00:32:26）</h3>
+<p>XSD文件类型转换过程中，City类型被转换为枚举类型，需要在后台操作时进行转换。</p>
+<ul>
+<li>City类型被转换为枚举类型</li>
+<li>后台操作时由Spring进行转换</li>
+<li>转换过程中需要定义基属性和约束</li>
+</ul>
+<h3 id="s487">XSD文件约束范围（00:32:29 - 00:32:45）</h3>
+<p>XSD文件中定义的约束范围限制了只能选择特定值，如北京、上海等城市，不能随意选择。</p>
+<ul>
+<li>约束范围限制只能选择特定值</li>
+<li>如北京、上海等城市</li>
+<li>不能随意选择</li>
+</ul>
+<h2 id="s510">本节知识点总结</h2>
+<ul>
+<li>XML扩展需要定义元素和属性结构，并绑定命名空间。</li>
+<li>XSD文件未被正确打包会导致无法读取，需通过Resource组件过滤或创建同名目录结构。</li>
+<li>XSD文件定义存在问题时，需修复元素类型或约束条件以确保正确性。</li>
+</ul>
+<h2 id="s530">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 118 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-10cfa15d48d07e.html">← 上一篇<b>基于Java注解装载SpringIoC容器配置元信息</b></a><a href="n-2ad0524c8a019c.html">下一篇 →<b>ExtensibleXMLauthoring扩展原理</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">XML扩展标签（00:00:00 - 00:03:05）</a><a href="#s59">XML Schema定义（00:03:05 - 00:07:16）</a><a href="#s122">定义类型和元素（00:06:40 - 00:10:28）</a><a href="#s185">命名空间绑定（00:10:28 - 00:13:45）</a><a href="#s218">简单类型实现（00:13:21 - 00:16:48）</a><a href="#s266">属性操作（00:16:48 - 00:20:36）</a><a href="#s324">资源绑定与配置（00:20:06 - 00:23:36）</a><a href="#s357">XML文件处理（00:23:36 - 00:28:02）</a><a href="#s395">XSD文件打包问题（00:27:37 - 00:28:18）</a><a href="#s418">XSD文件定义问题（00:28:35 - 00:30:22）</a><a href="#s441">XSD文件约束问题（00:30:35 - 00:31:43）</a><a href="#s464">XSD文件类型转换（00:32:15 - 00:32:26）</a><a href="#s487">XSD文件约束范围（00:32:29 - 00:32:45）</a><a href="#s510">本节知识点总结</a><a href="#s530">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解如何通过自定义HealthIndicator来监控系统健康状态，特别是咖啡库存的健康检查逻辑。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b16072f82aeaaa.html"><meta property="og:type" content="article"><meta property="og:title" content="动手定制自己的HealthIndicator · MyCsNotes"><meta property="og:description" content="本节讲解如何通过自定义HealthIndicator来监控系统健康状态，特别是咖啡库存的健康检查逻辑。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b16072f82aeaaa.html"><title>动手定制自己的HealthIndicator · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b16072f82aeaaa.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>动手定制自己的HealthIndicator</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">SpringBoot Health Endpoint（00:00:00 - 00:05:23）</a><a href="#s235">Health Endpoint 和 Health Indicator（00:05:01 - 00:07:48）</a><a href="#s298">本节知识点总结</a><a href="#s318">来源</a></details>
+<div class="body"><p>本节讲解如何通过自定义HealthIndicator来监控系统健康状态，特别是咖啡库存的健康检查逻辑。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">SpringBoot Health Endpoint（00:00:00 - 00:05:23）</h3>
+<p>SpringBoot的Health Endpoint用于检查应用程序的健康状况，可以了解系统是否正常运行。</p>
+<ul>
+<li>Health Endpoint用于检查应用程序的健康状况</li>
+<li>系统是否正常运行良好</li>
+<li>实际生产中会增加自定义指标</li>
+<li>自定义指标用于判断系统是否正常</li>
+<li>技术设施是否运行良好</li>
+<li>需要自己实现健康检查</li>
+<li>实现自己的healthindicator</li>
+<li>SpringBoot自带的healthindicator</li>
+<li>SpringBoot自带的healthindicator状态包括Done、AutoService</li>
+<li>状态Up表示系统正常运行</li>
+<li>状态Unload表示位置状态</li>
+<li>默认返回200的响应码</li>
+<li>SpringBoot提供了大量的Health Indicator</li>
+<li>Health Indicator通过Health Indicator Registry收集</li>
+<li>Health Indicator实现具体的检查逻辑</li>
+<li>可以配置默认打开或关闭某些Health Indicator</li>
+<li>Show Details配置用于控制健康状态的详细信息显示</li>
+<li>Show Details设置为always可查看详细状态</li>
+<li>SpringBoot自带的Health Indicator支持开源基础设施</li>
+<li>支持DataSource健康检查</li>
+<li>支持Redis健康检查</li>
+<li>DataSource Health Indicator扩展Abstract Health Indicator</li>
+<li>DataSource Health Indicator通过Do Health Check进行检查</li>
+<li>检查时会尝试获取数据库信息</li>
+<li>根据不同的数据库使用不同的校验语句</li>
+<li>使用JDPC template进行查询</li>
+<li>磁盘空间检查通过指定目录进行</li>
+<li>检查可用磁盘空间是否大于预设值</li>
+<li>实现自定义Health Indicator需要实现Health Indicator接口</li>
+<li>或继承Abstract Health Indicator</li>
+<li>根据自定义检查逻辑返回Health状态</li>
+<li>Health中可以添加详细信息</li>
+<li>在第十章的例子中有一个Indicator的demo</li>
+<li>POM文件中增加了Spring Boot Starter Actuator</li>
+<li>添加了Micrometer的Prometheus依赖</li>
+<li>application.properties中配置了endpoints发布在web上</li>
+<li>health的show details设置为always</li>
+<li>设置了一些info信息</li>
+<li>info endpoint可以查看这些信息</li>
+<li>添加了一个coffee indicator</li>
+<li>coffee indicator检查coffee count是否大于零</li>
+<li>count大于零时健康状态为Up</li>
+<li>count等于零时健康状态为Down</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>health.show details=always</p>
+<h3 id="s235">Health Endpoint 和 Health Indicator（00:05:01 - 00:07:48）</h3>
+<p>讲解了如何通过Health Endpoint和Health Indicator来监控系统健康状态，包括咖啡库存的健康检查逻辑。</p>
+<ul>
+<li>将coffee service注入</li>
+<li>每次检查时取coffee的count</li>
+<li>如果count大于零，健康状况是好的</li>
+<li>将count附进去，加一个message表示有足够的咖啡</li>
+<li>如果count等于0，健康状况是down</li>
+<li>将count设为0，表示没有咖啡</li>
+<li>通过CoffeeRepository获取coffee count</li>
+<li>演示了health是up的情况</li>
+<li>通过修改数据使health变为down</li>
+<li>当存在down状态时，整个系统的status是down</li>
+<li>系统返回200状态码表示有问题</li>
+</ul>
+<h2 id="s298">本节知识点总结</h2>
+<ul>
+<li>Health Endpoint用于检查应用程序的健康状况，实际生产中会增加自定义指标。</li>
+<li>自定义Health Indicator用于判断系统是否正常，例如咖啡库存的健康检查。</li>
+<li>Health Indicator需要自己实现，通过注入服务并检查特定条件（如咖啡数量）来判断健康状态。</li>
+</ul>
+<h2 id="s318">来源</h2>
+<p>玩转Spring全家桶 · 第 076 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-aaff728db9d25e.html">← 上一篇<b>认识SpringBoot的各类ActuatorEndpoint</b></a><a href="n-e4fd51061497e6.html">下一篇 →<b>通过Micrometer获取运行数据</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">SpringBoot Health Endpoint（00:00:00 - 00:05:23）</a><a href="#s235">Health Endpoint 和 Health Indicator（00:05:01 - 00:07:48）</a><a href="#s298">本节知识点总结</a><a href="#s318">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

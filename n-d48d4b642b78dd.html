@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了依赖查找与依赖注入在Spring框架中的应用差异，解释了为何Spring更强调依赖注入而非依赖查找。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d48d4b642b78dd.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖查找VS.依赖注入：为什么Spring总会强调后者，而选择性忽视前者？ · MyCsNotes"><meta property="og:description" content="本节探讨了依赖查找与依赖注入在Spring框架中的应用差异，解释了为何Spring更强调依赖注入而非依赖查找。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d48d4b642b78dd.html"><title>依赖查找VS.依赖注入：为什么Spring总会强调后者，而选择性忽视前者？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d48d4b642b78dd.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>依赖查找VS.依赖注入：为什么Spring总会强调后者，而选择性忽视前者？</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">依赖查找与依赖注入对比（00:00:00 - 00:03:56）</a><a href="#s49">来源</a></details>
+<div class="body"><p>本节探讨了依赖查找与依赖注入在Spring框架中的应用差异，解释了为何Spring更强调依赖注入而非依赖查找。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">依赖查找与依赖注入对比（00:00:00 - 00:03:56）</h3>
+<p>课程通过五个维度对比了依赖查找和依赖注入的优劣情况，包括依赖处理方式、便利性、代码入侵性、API依赖性以及可读性。</p>
+<ul>
+<li>依赖查找是拉的模式，依赖注入是推的模式</li>
+<li>依赖注入比依赖查找更便利，因为它将查找和注入合二为一</li>
+<li>依赖查找对业务逻辑有侵入性，需要调用相关API</li>
+<li>依赖注入的侵入性相对较低，如使用注解方式</li>
+<li>依赖注入通常不依赖容器API，如EJB容器或Spring容器</li>
+<li>依赖查找的可读性更高，因为依赖类型和路径更明显</li>
+<li>依赖注入可能存在歧义，如Spring中的Auto-Wiring机制</li>
+</ul>
+<h2 id="s49">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 019 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-94e776238f4af3.html">← 上一篇<b>轻量级IoC容器：如何界定IoC容器的“轻重”？</b></a><a href="n-2b754a92153c22.html">下一篇 →<b>构造器注入VS.Setter注入：为什么Spring官方文档的解读会与作者的初心出现偏差？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">依赖查找与依赖注入对比（00:00:00 - 00:03:56）</a><a href="#s49">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

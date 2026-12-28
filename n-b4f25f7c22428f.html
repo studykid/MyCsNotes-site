@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring容器中管理对象与游离对象存在的原因及其来源。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b4f25f7c22428f.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring容器管理和游离对象：为什么会有管理对象和游离对象？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring容器中管理对象与游离对象存在的原因及其来源。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b4f25f7c22428f.html"><title>Spring容器管理和游离对象：为什么会有管理对象和游离对象？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b4f25f7c22428f.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring容器管理和游离对象：为什么会有管理对象和游离对象？</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">依赖注入与依赖查找的来源（00:00:00 - 00:02:46）</a><a href="#s104">本节知识点总结</a><a href="#s124">来源</a></details>
+<div class="body"><p>本节探讨了Spring容器中管理对象与游离对象存在的原因及其来源。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">依赖注入与依赖查找的来源（00:00:00 - 00:02:46）</h3>
+<p>讲解了依赖注入和依赖查找的来源，包括Spring容器管理对象和非容器管理对象，如单体对象和游离对象（Visitable Dependency）。</p>
+<ul>
+<li>依赖注入和依赖查找的来源统称为依赖的来源</li>
+<li>Spring容器管理对象和优理对象</li>
+<li>第一个来源是关于Spring Definition（BeanDefinition）</li>
+<li>通过业务代码或应用代码进行定义</li>
+<li>第二个来源是关于单体对象</li>
+<li>Spring内建了一些单体对象和BeanDefinition</li>
+<li>第三个来源是游离对象（Visitable Dependency）或非Spring容器管理对象</li>
+<li>只有第三个来源（Visitable Dependency）是可解决的依赖注入的对象</li>
+<li>不能用于依赖查找，只能用依赖注入</li>
+<li>生命周期管理只有死病病definition有</li>
+<li>单体对象和Visitable Dependency是容器外的对象</li>
+<li>单体对象可以被依赖查找</li>
+<li>Visitable Dependency不能被依赖查找</li>
+<li>BeanDefinition有配置元信息，如Primary、自动绑定、Lazy等</li>
+<li>单体对象和Visitable Dependency没有这些信息</li>
+<li>BeanDefinition和依赖注入都能用到依赖查找和依赖注入</li>
+<li>单体对象也能用于依赖查找和依赖注入</li>
+<li>Visitable Dependency只能用于依赖注入</li>
+</ul>
+<h2 id="s104">本节知识点总结</h2>
+<ul>
+<li>依赖注入和依赖查找的来源包括容器管理对象和非容器管理对象</li>
+<li>游离对象（Visitable Dependency）是Spring内建的单体对象的一种</li>
+<li>Spring Definition（BeanDefinition）是容器管理对象的定义方式</li>
+</ul>
+<h2 id="s124">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 073 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-293c86ac158c4d.html">← 上一篇<b>依赖注入的来源：难道依赖注入的来源与依赖查找的不同吗？</b></a><a href="n-2d357100a8f9b1.html">下一篇 →<b>SpringBeanDefinition作为依赖来源：SpringBean的来源</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">依赖注入与依赖查找的来源（00:00:00 - 00:02:46）</a><a href="#s104">本节知识点总结</a><a href="#s124">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

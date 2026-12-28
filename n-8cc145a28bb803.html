@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何利用ZooKeeper实现服务注册与发现，替代传统服务注册中心如Eureka。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8cc145a28bb803.html"><meta property="og:type" content="article"><meta property="og:title" content="使用Zookeeper作为服务注册中心 · MyCsNotes"><meta property="og:description" content="本节介绍了如何利用ZooKeeper实现服务注册与发现，替代传统服务注册中心如Eureka。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8cc145a28bb803.html"><title>使用Zookeeper作为服务注册中心 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-8cc145a28bb803.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用Zookeeper作为服务注册中心</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">ZooKeeper（00:00:00 - 00:06:18）</a><a href="#s120">使用ZooKeeper进行服务发现（00:05:56 - 00:12:20）</a><a href="#s173">本节知识点总结</a><a href="#s193">来源</a></details>
+<div class="body"><p>本节介绍了如何利用ZooKeeper实现服务注册与发现，替代传统服务注册中心如Eureka。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">ZooKeeper（00:00:00 - 00:06:18）</h3>
+<p>ZooKeeper是一套分布式协调服务，最初作为Hadoop组件存在，由Yahoo在2008年左右推出市场，后成为Apache顶级项目。其主要目标是简单，操作有序，支持多副本部署，通常使用三副本或五副本。</p>
+<ul>
+<li>ZooKeeper是分布式协调服务</li>
+<li>最初作为Hadoop组件存在</li>
+<li>由Yahoo在2008年左右推出市场</li>
+<li>后成为Apache顶级项目</li>
+<li>ZooKeeper的目标是简单</li>
+<li>操作有序，根据时间戳排序</li>
+<li>多副本部署，通常三副本或五副本</li>
+<li>在Spring Cloud中使用ZooKeeper作为注册中心需引入ZooKeeper Discovery依赖</li>
+<li>配置ZooKeeper的connect string</li>
+<li>本地启动ZooKeeper示例使用218端口</li>
+<li>生产环境中建议使用集群方式，至少三副本</li>
+<li>ZooKeeper的最新版本是3.5（beta），稳定版本是3.4</li>
+<li>ZooKeeper在CAP理论中属于CP，保持一致性和分区容忍性</li>
+<li>注册中心应追求AP（可用性）</li>
+<li>ZooKeeper在服务注册中心出现问题时，服务调用可能受影响</li>
+<li>ZooKeeper在脑裂时可能带来问题，建议在同机房或可用区使用</li>
+<li>ZooKeeper支持本地缓存，减少服务调用影响</li>
+<li>跨机房调用建议使用多注册中心</li>
+<li>本地启动ZooKeeper可通过下载包或Docker方式</li>
+<li>Docker启动ZooKeeper3.5镜像，绑定2181端口</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>ZooKeeper的connect string</p>
+<h3 id="s120">使用ZooKeeper进行服务发现（00:05:56 - 00:12:20）</h3>
+<p>讲解了如何使用ZooKeeper替代Eureka进行服务发现，包括服务注册和调用过程。</p>
+<ul>
+<li>使用ZooKeeper的waiter service和customer service</li>
+<li>将Eureka的discovery替换为ZooKeeper</li>
+<li>在boostrap中声明应用名称</li>
+<li>使用Docker启动ZooKeeper镜像</li>
+<li>通过ZKClient命令行连接ZooKeeper</li>
+<li>查看注册到ZooKeeper的服务节点信息</li>
+<li>customer service也进行了类似的配置，添加了Actuator并替换Eureka为ZooKeeper</li>
+<li>Customer Service启动后从ZooKeeper获取waiter service信息并进行调用</li>
+<li>服务注册信息包含服务ID、地址、端口、URI等信息</li>
+</ul>
+<h2 id="s173">本节知识点总结</h2>
+<ul>
+<li>ZooKeeper是分布式协调服务，支持多副本部署，操作有序且根据时间戳排序。</li>
+<li>使用ZooKeeper进行服务发现时，需在boostrap中声明应用名称，并配置ZooKeeper的地址。</li>
+<li>通过ZKClient命令行连接ZooKeeper，可实现服务注册与调用过程。</li>
+</ul>
+<h2 id="s193">来源</h2>
+<p>玩转Spring全家桶 · 第 095 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-732e05d54da3f0.html">← 上一篇<b>深入理解服务发现背后的DiscoveryClient</b></a><a href="n-ca3b37e49bd6f9.html">下一篇 →<b>使用Consul作为服务注册中心</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">ZooKeeper（00:00:00 - 00:06:18）</a><a href="#s120">使用ZooKeeper进行服务发现（00:05:56 - 00:12:20）</a><a href="#s173">本节知识点总结</a><a href="#s193">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

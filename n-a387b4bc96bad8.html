@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Application Scope在实际应用中的必要性及其与其他作用域的区别与潜在问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a387b4bc96bad8.html"><meta property="og:type" content="article"><meta property="og:title" content="application-Bean作用域：applicationBean是否真的有必要？ · MyCsNotes"><meta property="og:description" content="本节探讨了Application Scope在实际应用中的必要性及其与其他作用域的区别与潜在问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a387b4bc96bad8.html"><title>application-Bean作用域：applicationBean是否真的有必要？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a387b4bc96bad8.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>application-Bean作用域：applicationBean是否真的有必要？</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Application Scope（00:00:00 - 00:02:46）</a><a href="#s99">对象作用域与搜索范围（00:02:46 - 00:06:44）</a><a href="#s137">Servant Context Scope（00:06:14 - 00:10:19）</a><a href="#s205">应用上下文与对象处理（00:10:19 - 00:14:16）</a><a href="#s322">对象克隆与UserBin定义（00:13:53 - 00:14:08）</a><a href="#s346">Request Session Application用途（00:14:08 - 00:14:26）</a><a href="#s364">SyncT和port type掌握（00:14:26 - 00:14:40）</a><a href="#s387">本节知识点总结</a><a href="#s407">来源</a></details>
+<div class="body"><p>本节探讨了Application Scope在实际应用中的必要性及其与其他作用域的区别与潜在问题。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Application Scope（00:00:00 - 00:02:46）</h3>
+<p>Application Scope在Page上的作用域与Request和Session的作用域没有区别，但在实现上有较大差异。</p>
+<ul>
+<li>Application Scope在Page上的作用域与Request和Session没有区别</li>
+<li>Application Scope的实现方式与Request和Session不同</li>
+<li>Application Scope称为Servant Context Scope</li>
+<li>通过ID方式学习Application Scope</li>
+<li>Servant Request Scope没有继承Abstract Request Attributes Scope抽象类</li>
+<li>Servant Request Scope直接实现了Scope</li>
+<li>Servant Request Scope直接与Web应用上下文（Servant Context）打交道</li>
+<li>Servant Request Scope从应用上下文中获取Attributes</li>
+<li>如果Attributes不存在则从object的provider创建</li>
+<li>Server程序包含CMVC的两个上下文：root application和dispense server</li>
+<li>root application和dispense server上下文与server关系紧密，是1比1的</li>
+<li>dispense server上下文是root application上下文的子上下文</li>
+<li>dispense server上下文中的数据可以通过父上下文获取</li>
+<li>Servlet context是一个单例，可以直接使用</li>
+<li>Servlet context方便存储和访问数据</li>
+<li>Servant Context与病（可能指数据或对象）关联</li>
+<li>病（可能指数据或对象）关联到Servlet context</li>
+</ul>
+<h3 id="s99">对象作用域与搜索范围（00:02:46 - 00:06:44）</h3>
+<p>通过Model和Map对象进行数据传递，页面中呈现名称。Gisp的搜索范围包括page、request、session、serve.context，搜索到即OK。将对象改为application scope后，对象存储在应用上下文中，通过Servant Context访问。</p>
+<ul>
+<li>Model中增加名称</li>
+<li>Map的Key为User，对象入Bean</li>
+<li>页面呈现名称</li>
+<li>Gisp的搜索范围包括page、request、session、serve.context</li>
+<li>对象改为application scope后存储在应用上下文中</li>
+<li>通过Servant Context访问对象</li>
+</ul>
+<h3 id="s137">Servant Context Scope（00:06:14 - 00:10:19）</h3>
+<p>讨论Servant Context Scope的get操作触发问题，以及如何通过修改代码和配置来验证其行为。</p>
+<ul>
+<li>Servant Context Scope的get操作需要被触发</li>
+<li>通过修改页面代码为userobject.name来检查对象是否存在</li>
+<li>重新执行代码并设置断点检查触发情况</li>
+<li>检查application scope的运作方式及其复杂性</li>
+<li>注册操作也是通过scope进行实现</li>
+<li>检查配置中Application scope的设置是否正确</li>
+<li>对象仅被存储而未进行其他操作</li>
+<li>get方法未做太多操作</li>
+<li>尝试通过DefaultListableInfector的getBean方法进行scope搜索</li>
+<li>怀疑代码是否正确定义了user上下文</li>
+<li>user对象的定义名称应为user（小写）</li>
+<li>从页面上看，名称并不等于user</li>
+</ul>
+<h3 id="s205">应用上下文与对象处理（00:10:19 - 00:14:16）</h3>
+<p>讲解了在应用上下文中处理user对象和scope对象的过程，包括复制名称、页面显示、编码设置等。</p>
+<ul>
+<li>userobject放到应用上下文中</li>
+<li>server的context scope进行执行</li>
+<li>上行文名称不叫user，而是叫scope.user</li>
+<li>复制名称后放到页面上</li>
+<li>页面出现变化</li>
+<li>病的生命周期已初始化</li>
+<li>病的名称等于scope.user</li>
+<li>目标的并名称是scop target.user</li>
+<li>出现编码问题，未指定字符器</li>
+<li>需要指定字符器</li>
+<li>在html中增加代码，设置encoding为YouTube-8</li>
+<li>重新打包运行</li>
+<li>call命名后输出三个字</li>
+<li>取得user object或应用上下文对象</li>
+<li>病的名称不叫user，而是scop target.user</li>
+<li>病的名称与用户对象不同，是新生成的</li>
+<li>UserBin是Web App Configuration中定义的</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>复制名称后放到页面上</p>
+<p><strong>代码</strong></p>
+<p>在html前面增加一段代码</p>
+<p><strong>代码</strong></p>
+<p>设置encoding为YouTube-8</p>
+<p><strong>配置</strong></p>
+<p>GSP的指令这个配置指令</p>
+<h3 id="s322">对象克隆与UserBin定义（00:13:53 - 00:14:08）</h3>
+<p>该病和我们这个病的名称并不是同一个，它是新生成的一个，可以认为是克隆的一个。对象里面是我们普通的user病，而UserBin实际上是我们在Web App Configuration里面所定义的。</p>
+<ul>
+<li>对象是克隆生成的</li>
+<li>UserBin是在Web App Configuration中定义的</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>Web App Configuration</p>
+<h3 id="s346">Request Session Application用途（00:14:08 - 00:14:26）</h3>
+<p>Request Session Application实际上它的用途不一样，其中Application实际上用途并不太广泛，并且很容易出问题。因此建议大家通常可以用到Request Session。</p>
+<ul>
+<li>Application用途不广泛且容易出问题</li>
+<li>建议使用Request Session</li>
+</ul>
+<h3 id="s364">SyncT和port type掌握（00:14:26 - 00:14:40）</h3>
+<p>从前面来看，我们只要掌握SyncT或者port type，就是说单理和原生两种就够了。后面来记住，我们可以选择信的掌握，因为可以有很多贴在方案去实现。</p>
+<ul>
+<li>掌握SyncT或port type</li>
+<li>单理和原生两种类型</li>
+<li>掌握方式可选择</li>
+</ul>
+<h2 id="s387">本节知识点总结</h2>
+<ul>
+<li>Application Scope与Request、Session作用域在Page上表现相同，但实现方式不同</li>
+<li>Application Scope的使用可能带来复杂性和潜在问题，建议优先使用Request或Session</li>
+<li>Servant Context Scope的get操作需要被触发，且其行为可通过代码和配置验证</li>
+</ul>
+<h2 id="s407">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 084 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-77bc3021b11ae8.html">← 上一篇<b>session-Bean作用域：sessionBean在SpringMVC场景下存在哪些局限性？</b></a><a href="n-b604ce55712705.html">下一篇 →<b>自定义Bean作用域：设计Bean作用域应该注意哪些原则？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Application Scope（00:00:00 - 00:02:46）</a><a href="#s99">对象作用域与搜索范围（00:02:46 - 00:06:44）</a><a href="#s137">Servant Context Scope（00:06:14 - 00:10:19）</a><a href="#s205">应用上下文与对象处理（00:10:19 - 00:14:16）</a><a href="#s322">对象克隆与UserBin定义（00:13:53 - 00:14:08）</a><a href="#s346">Request Session Application用途（00:14:08 - 00:14:26）</a><a href="#s364">SyncT和port type掌握（00:14:26 - 00:14:40）</a><a href="#s387">本节知识点总结</a><a href="#s407">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

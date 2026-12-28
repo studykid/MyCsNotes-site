@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解如何配置和使用Eureka作为服务注册中心，包括服务注册、验证及使用建议。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ce311136e041fd.html"><meta property="og:type" content="article"><meta property="og:title" content="使用Eureka作为服务注册中心 · MyCsNotes"><meta property="og:description" content="本节讲解如何配置和使用Eureka作为服务注册中心，包括服务注册、验证及使用建议。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ce311136e041fd.html"><title>使用Eureka作为服务注册中心 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ce311136e041fd.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用Eureka作为服务注册中心</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Eureka服务注册与发现（00:00:00 - 00:05:53）</a><a href="#s95">Eureka Server配置（00:05:30 - 00:06:02）</a><a href="#s156">Weight Service配置（00:06:02 - 00:07:11）</a><a href="#s196">服务注册与验证（00:07:11 - 00:10:07）</a><a href="#s224">Eureka使用建议（00:10:07 - 00:10:44）</a><a href="#s242">本节知识点总结</a><a href="#s257">来源</a></details>
+<div class="body"><p>本节讲解如何配置和使用Eureka作为服务注册中心，包括服务注册、验证及使用建议。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Eureka服务注册与发现（00:00:00 - 00:05:53）</h3>
+<p>讲解如何使用Eureka作为服务注册中心，包括Eureka的使用场景、版本说明、本地测试配置以及服务注册的实现方式。</p>
+<ul>
+<li>Eureka是Netflix提供的服务定位工具，用于AWS环境中的服务发现</li>
+<li>Eureka 2.0版本已停止更新，建议使用1.0版本</li>
+<li>Eureka服务需要部署在Spring Cloud的Netflix工程中</li>
+<li>本地测试时可通过Spring Cloud starter引入Eureka服务</li>
+<li>Eureka Server不需要向Eureka注册</li>
+<li>服务注册需要引入Spring Cloud的Starter Netflix Eureka client</li>
+<li>可以通过Enable Discovery Client或Enable Eureka Client注解开启服务发现</li>
+<li>配置文件中可设置Eureka Server的地址、注册方式（IP或主机名）</li>
+<li>boostrap配置文件用于配置应用名和从配置中心获取配置</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>Enable Eureka Server注解</p>
+<p><strong>配置</strong></p>
+<p>Enable Discovery Client注解</p>
+<p><strong>配置</strong></p>
+<p>Enable Eureka Client注解</p>
+<p><strong>配置</strong></p>
+<p>配置Eureka Server地址</p>
+<p><strong>配置</strong></p>
+<p>配置应用名</p>
+<p><strong>配置</strong></p>
+<p>配置boostrap.name</p>
+<h3 id="s95">Eureka Server配置（00:05:30 - 00:06:02）</h3>
+<p>在IDEA中导入Eureka Server和Eureka Waiter Service，通过勾选依赖项配置Spring Boot和Spring Cloud版本，添加EnableEurekaServer注解启动服务，并在配置文件中设置端口和注册配置。</p>
+<ul>
+<li>导入Eureka Server和Eureka Waiter Service</li>
+<li>勾选Eureka Server依赖和web依赖</li>
+<li>Spring Boot版本为2.1.4</li>
+<li>Spring Cloud版本为releaseTrain BringWitch和SRE</li>
+<li>添加EnableEurekaServer注解</li>
+<li>配置端口为8761</li>
+<li>不向Eureka注册，也不获取注册信息</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>server.port=8761</p>
+<p><strong>配置</strong></p>
+<p>eureka.client.register-with-eureka=false</p>
+<p><strong>配置</strong></p>
+<p>eureka.client.fetch-registry=false</p>
+<h3 id="s156">Weight Service配置（00:06:02 - 00:07:11）</h3>
+<p>配置Weight Service的POM依赖，添加Eureka Client依赖，使用EnableDiscoveryClient注解声明使用DiscoveryClient，并在配置文件中设置应用名和端口。</p>
+<ul>
+<li>导入Spring Cloud Starter Netflix Eureka Client依赖</li>
+<li>添加EnableDiscoveryClient注解</li>
+<li>在application.properties中设置server.port=0</li>
+<li>在bootstrap.properties中设置应用名waiterService</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>spring.application.name=waiterService</p>
+<p><strong>配置</strong></p>
+<p>server.port=0</p>
+<h3 id="s196">服务注册与验证（00:07:11 - 00:10:07）</h3>
+<p>启动Eureka Server和Weight Service后，通过浏览器访问Eureka界面查看服务注册情况，并验证服务是否成功注册。</p>
+<ul>
+<li>启动Eureka Server和Weight Service</li>
+<li>访问8761端口查看Eureka界面</li>
+<li>Weight Service注册信息包括IP、应用名、端口</li>
+<li>查看最近注册信息和注册时间</li>
+</ul>
+<h3 id="s224">Eureka使用建议（00:10:07 - 00:10:44）</h3>
+<p>提到Eureka的使用建议，指出其不适合生产环境，且2.0版本不再开源。</p>
+<ul>
+<li>不建议在非Advice情况下使用Eureka</li>
+<li>2.0版本不再开源</li>
+</ul>
+<h2 id="s242">本节知识点总结</h2>
+<ul>
+<li>Eureka Server不需要向Eureka注册，但需要配置端口和注册信息</li>
+<li>Eureka不适合生产环境使用，且2.0版本不再开源</li>
+</ul>
+<h2 id="s257">来源</h2>
+<p>玩转Spring全家桶 · 第 091 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-9b448e892c927c.html">← 上一篇<b>认识SpringCloud的组成部分</b></a><a href="n-a0e3e0f1d19bf5.html">下一篇 →<b>使用SpringCloudLoadbalancer访问服务</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Eureka服务注册与发现（00:00:00 - 00:05:53）</a><a href="#s95">Eureka Server配置（00:05:30 - 00:06:02）</a><a href="#s156">Weight Service配置（00:06:02 - 00:07:11）</a><a href="#s196">服务注册与验证（00:07:11 - 00:10:07）</a><a href="#s224">Eureka使用建议（00:10:07 - 00:10:44）</a><a href="#s242">本节知识点总结</a><a href="#s257">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

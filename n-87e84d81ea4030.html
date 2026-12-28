@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要讲解Spring MVC中视图解析机制及Jackson的自动配置与使用，涉及数据格式处理、序列化反序列化配置及内容协商机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-87e84d81ea4030.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringMVC中的常用视图（上） · MyCsNotes"><meta property="og:description" content="本节主要讲解Spring MVC中视图解析机制及Jackson的自动配置与使用，涉及数据格式处理、序列化反序列化配置及内容协商机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-87e84d81ea4030.html"><title>SpringMVC中的常用视图（上） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-87e84d81ea4030.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>SpringMVC中的常用视图（上）</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring MVC视图解析机制（00:00:00 - 00:05:48）</a><a href="#s69">Jackson自动配置（00:05:21 - 00:05:45）</a><a href="#s107">Jackson配置示例（00:05:45 - 00:11:50）</a><a href="#s160">创建Coffee对象（00:11:21 - 00:13:31）</a><a href="#s188">本节知识点总结</a><a href="#s208">来源</a></details>
+<div class="body"><p>本节主要讲解Spring MVC中视图解析机制及Jackson的自动配置与使用，涉及数据格式处理、序列化反序列化配置及内容协商机制。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring MVC视图解析机制（00:00:00 - 00:05:48）</h3>
+<p>讲解了Spring MVC中视图解析的相关机制，包括支持的视图类型、模板引擎、Jackson和Protobuf等数据格式的使用，以及Message Converter的配置。</p>
+<ul>
+<li>Spring MVC支持多种视图格式，如Jackson、JSON、XML、Protobuf等</li>
+<li>前后端分离开发中后端主要提供数据，前端负责展示</li>
+<li>部分系统仍使用模板引擎如JSP、FreeMarker等</li>
+<li>Spring Boot提供了多种模板引擎的支持</li>
+<li>Spring MVC的视图解析机制涉及Message Converter的配置</li>
+<li>Spring Boot自动注册HTTP Message Converters</li>
+<li>Jackson JSON和XML的视图支持需要配置WebMVC Configure</li>
+<li>Spring Boot自动配置Jackson的序列化器和反序列化器</li>
+<li>可以通过Customizer自定义ObjectMapper Builder</li>
+<li>Spring Boot配置了多种ViewResolver，如InternalViewResolver、binNameViewResolver等</li>
+<li>使用FreeMarker时Spring Boot会配置FreeMarkerViewResolver</li>
+</ul>
+<h3 id="s69">Jackson自动配置（00:05:21 - 00:05:45）</h3>
+<p>Jackson组件通过注解处理序列化和反序列化，配置ObjectMapper，并在Spring Boot中自动处理相关配置。</p>
+<ul>
+<li>Jackson Component的一个注解</li>
+<li>Serializer和Deserializer会被添加到Jackson中</li>
+<li>Jackson的ObjectMapper配置</li>
+<li>Spring Boot会自动处理Class Path中相关类型的配置</li>
+<li>只需添加依赖即可，无需手动配置</li>
+<li>Spring Boot自动配置相关内容会在后续章节展开</li>
+</ul>
+<h3 id="s107">Jackson配置示例（00:05:45 - 00:11:50）</h3>
+<p>通过示例演示Jackson的配置和使用，包括依赖添加、模块配置、序列化反序列化器注册、内容协商机制等。</p>
+<ul>
+<li>添加Jackson Data Type和HyperNet 5依赖</li>
+<li>使用jsondataformatxml进行JSON到XML的序列化</li>
+<li>使用GSN Component注册序列化和反序列化器</li>
+<li>使用lambda表达式配置ObjectMapper的builder customizer</li>
+<li>CoffeeController中添加JSON新增方法，使用request body绑定数据</li>
+<li>使用@Valid注解进行校验</li>
+<li>移除produce注解以支持返回XML类型</li>
+<li>处理延迟加载的Proxy对象</li>
+<li>通过Accept头指定返回类型为XML</li>
+</ul>
+<h3 id="s160">创建Coffee对象（00:11:21 - 00:13:31）</h3>
+<p>通过JSON方式创建Coffee对象，并指定上传的CountdownType为JSON类型</p>
+<ul>
+<li>使用JSON方式创建Coffee</li>
+<li>body中使用JSON格式</li>
+<li>head指定上传的CountdownType为JSON类型</li>
+<li>创建出ID为6的美式咖啡，价格为25</li>
+</ul>
+<h2 id="s188">本节知识点总结</h2>
+<ul>
+<li>Spring MVC支持多种视图格式，如Jackson、JSON、XML、Protobuf等，适用于前后端分离开发</li>
+<li>Jackson通过注解处理序列化和反序列化，Spring Boot自动配置ObjectMapper，无需手动配置</li>
+<li>创建Coffee对象时需使用JSON格式，并指定上传的CountdownType为JSON类型</li>
+</ul>
+<h2 id="s208">来源</h2>
+<p>玩转Spring全家桶 · 第 046 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-fa607a3f2b83b4.html">← 上一篇<b>SpringMVC中的视图解析机制（下）</b></a><a href="n-57504c5810f7e5.html">下一篇 →<b>SpringMVC中的常用视图（下）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring MVC视图解析机制（00:00:00 - 00:05:48）</a><a href="#s69">Jackson自动配置（00:05:21 - 00:05:45）</a><a href="#s107">Jackson配置示例（00:05:45 - 00:11:50）</a><a href="#s160">创建Coffee对象（00:11:21 - 00:13:31）</a><a href="#s188">本节知识点总结</a><a href="#s208">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

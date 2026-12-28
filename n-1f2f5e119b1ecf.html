@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过演示和配置讲解了如何使用Resilience4j实现服务限流，包括RateLimit的配置、限流机制的验证以及Residence4G的限流功能。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1f2f5e119b1ecf.html"><meta property="og:type" content="article"><meta property="og:title" content="使用Resilience4j实现服务限流（下） · MyCsNotes"><meta property="og:description" content="本节通过演示和配置讲解了如何使用Resilience4j实现服务限流，包括RateLimit的配置、限流机制的验证以及Residence4G的限流功能。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1f2f5e119b1ecf.html"><title>使用Resilience4j实现服务限流（下） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1f2f5e119b1ecf.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用Resilience4j实现服务限流（下）</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">RateLimit限流保护（00:00:00 - 00:06:54）</a><a href="#s174">Rate Limit配置（00:06:16 - 00:07:22）</a><a href="#s202">限流演示（00:07:23 - 00:10:38）</a><a href="#s235">Residence4G使用（00:10:40 - 00:11:07）</a><a href="#s263">本节知识点总结</a><a href="#s283">来源</a></details>
+<div class="body"><p>本节通过演示和配置讲解了如何使用Resilience4j实现服务限流，包括RateLimit的配置、限流机制的验证以及Residence4G的限流功能。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">RateLimit限流保护（00:00:00 - 00:06:54）</h3>
+<p>RateLimit用于限定特定时间段内执行的次数，超过次数后可以等待，超过等待时间则报错，不会继续后续调用。</p>
+<ul>
+<li>RateLimit用于限定特定时间段内执行的次数</li>
+<li>超过次数后可以等待</li>
+<li>超过等待时间则报错，不会继续后续调用</li>
+<li>使用方式与SQL Breaker和Bookhead类似</li>
+<li>RateLimit Registry和Configure</li>
+<li>可以通过注解方式在方法或类上添加rate limit</li>
+<li>名称是rate limit的名称</li>
+<li>Resilience4J的Spring Boot2支持有rate limit properties</li>
+<li>rate limit properties对应resilience4j rate limit.limiters</li>
+<li>名称中可以添加时间段内调用次数、刷新时间、超时配置</li>
+<li>使用毫秒作为单位</li>
+<li>第13章例子中准备了rate limit waiter service</li>
+<li>将线流保护加在waiter service上</li>
+<li>在Controller层添加Rate Limit</li>
+<li>Coffee Controller通过Rate Limit注解做限流</li>
+<li>Order Controller使用编程方式创建rate limit</li>
+<li>catch request not permitted异常并返回none的coffee order</li>
+<li>create方法使用注解方式，无特别处理</li>
+<li>启动console需要通过Docker</li>
+<li>使用Postman发起请求测试限流</li>
+<li>在actorator查看rate limit事件</li>
+<li>第六次调用时从successful acquire变为failed acquire</li>
+<li>创建订单时前三次成功，第四次失败</li>
+<li>自动配置与之前一致，不展开更多内容</li>
+<li>默认使用great-rate-limit-configure创建default</li>
+<li>根据参数动态配置</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>resilience4j rate limit.limiters</p>
+<p><strong>配置</strong></p>
+<p>resilience4j rate limit.limiters.name</p>
+<p><strong>配置</strong></p>
+<p>resilience4j rate limit.limiters.capacity</p>
+<p><strong>配置</strong></p>
+<p>resilience4j rate limit.limiters.rejectThreshold</p>
+<p><strong>配置</strong></p>
+<p>resilience4j rate limit.limiters.timeoutDuration</p>
+<h3 id="s174">Rate Limit配置（00:06:16 - 00:07:22）</h3>
+<p>讲解了Rate Limit的配置项及其默认行为，提到配置项会根据参数动态生成，建议通过Configuration Properties查看详细配置。</p>
+<ul>
+<li>默认配置为great-rate-limit-configure</li>
+<li>会创建一些default配置</li>
+<li>如果没有指定数值，则根据参数动态生成配置</li>
+<li>可以通过查看Configuration Properties了解配置内容</li>
+</ul>
+<h3 id="s202">限流演示（00:07:23 - 00:10:38）</h3>
+<p>通过重启服务并进行AB测试，演示了限流机制如何限制请求并发量和调用次数，部分请求被拒绝或超时。</p>
+<ul>
+<li>重启waiter service和customer service</li>
+<li>通过AB测试发起并发请求</li>
+<li>部分请求被waiter service的reject limit拒绝</li>
+<li>部分请求因未获取到资源而超时</li>
+<li>实际只有四次请求成功到达后端</li>
+</ul>
+<h3 id="s235">Residence4G使用（00:10:40 - 00:11:07）</h3>
+<p>介绍了Residence4G的限流和并发控制功能，并提到其还有其他用法，鼓励学员自行探索。</p>
+<ul>
+<li>通过Residence4G实现限流保护</li>
+<li>使用Blockhead方式实现并发控制</li>
+<li>使用Rate Limit实现时间段内调用次数保护</li>
+<li>Residence4G还有其他用法</li>
+</ul>
+<h2 id="s263">本节知识点总结</h2>
+<ul>
+<li>RateLimit用于限定特定时间段内执行的次数，超过次数后可以等待，超过等待时间则报错</li>
+<li>Rate Limit配置会根据参数动态生成，建议通过Configuration Properties查看详细配置</li>
+<li>限流演示中部分请求被拒绝或超时，实际只有四次请求成功到达后端</li>
+</ul>
+<h2 id="s283">来源</h2>
+<p>玩转Spring全家桶 · 第 105 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-3877b97cec2b44.html">← 上一篇<b>使用Resilience4j实现服务限流（上）</b></a><a href="n-3b73c87d695250.html">下一篇 →<b>SpringBucks实战项目进度小结</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">RateLimit限流保护（00:00:00 - 00:06:54）</a><a href="#s174">Rate Limit配置（00:06:16 - 00:07:22）</a><a href="#s202">限流演示（00:07:23 - 00:10:38）</a><a href="#s235">Residence4G使用（00:10:40 - 00:11:07）</a><a href="#s263">本节知识点总结</a><a href="#s283">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

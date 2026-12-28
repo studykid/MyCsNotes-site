@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决如何创建、配置和管理BeanFactory以支持Spring应用上下文的初始化和运行。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-60ab21639eefde.html"><meta property="og:type" content="article"><meta property="og:title" content="BeanFactory创建阶段 · MyCsNotes"><meta property="og:description" content="本节主要解决如何创建、配置和管理BeanFactory以支持Spring应用上下文的初始化和运行。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-60ab21639eefde.html"><title>BeanFactory创建阶段 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-60ab21639eefde.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>BeanFactory创建阶段</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">BeanFactory创建阶段（00:00:00 - 00:06:06）</a><a href="#s59">BeanFactory的销毁和关闭（00:05:41 - 00:05:49）</a><a href="#s77">Default ListableBeanFactory的创建（00:05:58 - 00:06:10）</a><a href="#s95">设置BeanFactory的ID（00:07:11 - 00:07:24）</a><a href="#s108">customBeanFactory方法（00:07:30 - 00:07:58）</a><a href="#s131">loadbin definition方法（00:08:28 - 00:08:51）</a><a href="#s149">XML方式加载BeanDefinition（00:09:14 - 00:09:47）</a><a href="#s172">注解方式加载BeanDefinition（00:10:13 - 00:10:27）</a><a href="#s190">BeanFactory的关联和保存（00:10:37 - 00:10:51）</a><a href="#s208">BeanFactory的创建和get操作（00:10:55 - 00:11:37）</a><a href="#s231">Abstract Refreshable Application Context（00:11:55 - 00:12:29）</a><a href="#s264">Default ListableBeanFactory关联（00:12:11 - 00:12:15）</a><a href="#s277">本节知识点总结</a><a href="#s297">来源</a></details>
+<div class="body"><p>本节主要解决如何创建、配置和管理BeanFactory以支持Spring应用上下文的初始化和运行。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">BeanFactory创建阶段（00:00:00 - 00:06:06）</h3>
+<p>该阶段是BeanFactory创建阶段，会获取或创建BeanFactory</p>
+<ul>
+<li>refreshBeanFactory方法用于刷新应用上下文底层的BeanFactory</li>
+<li>getBeanFactory方法用于返回应用上下文的底层BeanFactory</li>
+<li>销毁或关闭已存在的BeanFactory</li>
+<li>创建一个新的BeanFactory</li>
+<li>设置BeanFactory ID</li>
+<li>设置是否允许BeanDefinition重复定义</li>
+<li>设置是否允许循环依赖</li>
+<li>加载BeanDefinition</li>
+<li>将局部创建的BeanFactory关联到当前应用上下文</li>
+</ul>
+<h3 id="s59">BeanFactory的销毁和关闭（00:05:41 - 00:05:49）</h3>
+<p>如果已经关联了BeanFactory，首先要把Bean销毁，同时把BeanFactory进行关闭</p>
+<ul>
+<li>销毁Bean</li>
+<li>关闭BeanFactory</li>
+</ul>
+<h3 id="s77">Default ListableBeanFactory的创建（00:05:58 - 00:06:10）</h3>
+<p>这里会创建一个default listableBeanFactory，这是大多数Spring的实现都继承的类，XML和注解驱动的方式都继承了这个类</p>
+<ul>
+<li>创建default listableBeanFactory</li>
+<li>XML和注解驱动方式继承该类</li>
+</ul>
+<h3 id="s95">设置BeanFactory的ID（00:07:11 - 00:07:24）</h3>
+<p>将当前application context自己的ID设置到BeanFactory里面去，作为它的序列化的ID</p>
+<ul>
+<li>设置application context的ID到BeanFactory</li>
+</ul>
+<h3 id="s108">customBeanFactory方法（00:07:30 - 00:07:58）</h3>
+<p>customBeanFactory方法中有两个操作：是否允许BeanDefinition的重复定义，是否允许循环的引用，底层有状态标示位两个</p>
+<ul>
+<li>允许重复定义</li>
+<li>允许循环引用</li>
+<li>状态标示位</li>
+</ul>
+<h3 id="s131">loadbin definition方法（00:08:28 - 00:08:51）</h3>
+<p>loadbin definition方法在abstract refreshable application context中是一个抽象接口，不同实现可能有差异，如XML和注解方式</p>
+<ul>
+<li>抽象接口</li>
+<li>XML和注解方式实现差异</li>
+</ul>
+<h3 id="s149">XML方式加载BeanDefinition（00:09:14 - 00:09:47）</h3>
+<p>通过资源的方式加载XML，解析成Document，然后通过XML的方式解析BeanDefinition，注册到BeanFactory中</p>
+<ul>
+<li>资源加载XML</li>
+<li>解析成Document</li>
+<li>注册到BeanFactory</li>
+</ul>
+<h3 id="s172">注解方式加载BeanDefinition（00:10:13 - 00:10:27）</h3>
+<p>通过注解的方式读取相关资源，进行相关操作，与XML方式实现不同</p>
+<ul>
+<li>注解方式读取资源</li>
+<li>与XML方式实现不同</li>
+</ul>
+<h3 id="s190">BeanFactory的关联和保存（00:10:37 - 00:10:51）</h3>
+<p>将BeanFactory关联到整个应用上线，作为一个属性保存，减少重复创建的问题</p>
+<ul>
+<li>关联到应用上线</li>
+<li>保存为属性</li>
+</ul>
+<h3 id="s208">BeanFactory的创建和get操作（00:10:55 - 00:11:37）</h3>
+<p>BeanFactory创建好后，get操作直接获取对象，加锁保证线程安全，未初始化时会报错</p>
+<ul>
+<li>get操作获取对象</li>
+<li>加锁保证线程安全</li>
+<li>未初始化时报错</li>
+</ul>
+<h3 id="s231">Abstract Refreshable Application Context（00:11:55 - 00:12:29）</h3>
+<p>讨论了Abstract Refreshable Application Context在BeanDefinition Load时的实现差异，以及XML和注解两种实现方式的差异。</p>
+<ul>
+<li>抽象类</li>
+<li>XML和注解实现差异</li>
+<li>关注Abstract Refreshable Application Context</li>
+<li>在BeanDefinition Load时的实现差异</li>
+<li>XML和注解两种实现存在差异</li>
+</ul>
+<h3 id="s264">Default ListableBeanFactory关联（00:12:11 - 00:12:15）</h3>
+<p>在抽象API中关联了一个叫Default List for BeanFactory</p>
+<ul>
+<li>关联Default List for BeanFactory</li>
+</ul>
+<h2 id="s277">本节知识点总结</h2>
+<ul>
+<li>BeanFactory的创建和销毁过程涉及刷新、获取、关闭等操作，确保上下文的正确初始化。</li>
+<li>XML和注解方式在加载BeanDefinition时存在实现差异，需根据具体方式处理。</li>
+<li>BeanFactory的ID设置和线程安全机制是确保其正确使用和避免重复创建的关键。</li>
+</ul>
+<h2 id="s297">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 231 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-bfde7db57fa8dd.html">← 上一篇<b>Spring应用上下文启动准备阶段</b></a><a href="n-b1bf63b99cddcf.html">下一篇 →<b>BeanFactory准备阶段</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">BeanFactory创建阶段（00:00:00 - 00:06:06）</a><a href="#s59">BeanFactory的销毁和关闭（00:05:41 - 00:05:49）</a><a href="#s77">Default ListableBeanFactory的创建（00:05:58 - 00:06:10）</a><a href="#s95">设置BeanFactory的ID（00:07:11 - 00:07:24）</a><a href="#s108">customBeanFactory方法（00:07:30 - 00:07:58）</a><a href="#s131">loadbin definition方法（00:08:28 - 00:08:51）</a><a href="#s149">XML方式加载BeanDefinition（00:09:14 - 00:09:47）</a><a href="#s172">注解方式加载BeanDefinition（00:10:13 - 00:10:27）</a><a href="#s190">BeanFactory的关联和保存（00:10:37 - 00:10:51）</a><a href="#s208">BeanFactory的创建和get操作（00:10:55 - 00:11:37）</a><a href="#s231">Abstract Refreshable Application Context（00:11:55 - 00:12:29）</a><a href="#s264">Default ListableBeanFactory关联（00:12:11 - 00:12:15）</a><a href="#s277">本节知识点总结</a><a href="#s297">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决如何通过国际化接口、资源初始化、消息处理、文件监听与更新机制实现动态资源管理和消息格式化。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-da7db78888b865.html"><meta property="og:type" content="article"><meta property="og:title" content="面试题精选 · MyCsNotes"><meta property="og:description" content="本节主要解决如何通过国际化接口、资源初始化、消息处理、文件监听与更新机制实现动态资源管理和消息格式化。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-da7db78888b865.html"><title>面试题精选 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-da7db78888b865.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>面试题精选</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring国际化接口（00:00:00 - 00:07:50）</a><a href="#s39">初始化Purpose对象（00:07:14 - 00:12:44）</a><a href="#s122">消息处理与文件监听（00:12:44 - 00:17:18）</a><a href="#s190">文件变化监听（00:16:46 - 00:22:33）</a><a href="#s248">文件监听与线程池处理（00:22:33 - 00:28:06）</a><a href="#s296">事件监听与路径处理（00:27:17 - 00:33:16）</a><a href="#s339">文件监听与更新机制（00:33:16 - 00:38:19）</a><a href="#s387">对象同步与文件重新加载（00:37:45 - 00:43:52）</a><a href="#s465">本节知识点总结</a><a href="#s485">来源</a></details>
+<div class="body"><p>本节主要解决如何通过国际化接口、资源初始化、消息处理、文件监听与更新机制实现动态资源管理和消息格式化。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring国际化接口（00:00:00 - 00:07:50）</h3>
+<p>讨论Spring国际化接口的相关面试题，包括核心接口、层次性接口、Messource接口的实现以及StaticMessageSource和EmptyMessageSource的使用。</p>
+<ul>
+<li>核心接口是Messource</li>
+<li>层次性接口和Rectical、Messource接口</li>
+<li>StaticMessageSource是一个静态实现，类似于ListResourceBundle</li>
+<li>EmptyMessageSource用于兜底，当没有MessageBing时使用</li>
+<li>StaticMessageSource通过编程方式插入，不依赖外部配置文件</li>
+</ul>
+<h3 id="s39">初始化Purpose对象（00:07:14 - 00:12:44）</h3>
+<p>通过加载文件到Purpose对象中实现初始化</p>
+<ul>
+<li>声明一个Purpose对象</li>
+<li>在构造器中完成资源加载</li>
+<li>通过路径读取资源</li>
+<li>使用资源加载器实现资源加载</li>
+<li>将资源存储在本地变量或对象属性中</li>
+<li>实现get resource loader方法</li>
+<li>根据是否存在默认值选择使用当前对象或默认值</li>
+<li>获取资源对象并读取</li>
+<li>将读取的数据转换为perptist实现</li>
+<li>复用资源管理部分的例子进行数据读取和处理</li>
+<li>锁定编码为YouTubeCon8</li>
+<li>传递resource和encoding参数</li>
+<li>获取read并处理异常</li>
+<li>创建Purpose并加载read</li>
+<li>关闭read并加载Purpose</li>
+</ul>
+<h3 id="s122">消息处理与文件监听（00:12:44 - 00:17:18）</h3>
+<p>需要将消息格式和定位信息关联，并通过publish读取消息。实现动态资源调整，需要监听文件变化，使用Java的Watch Service实现文件监听。</p>
+<ul>
+<li>将message format pattern读出来并通过publish读取</li>
+<li>将code关联过来，如果存在的话</li>
+<li>传对象过去，return new一个message</li>
+<li>将format和locate丢进去</li>
+<li>实现withal方法或ubtract master source withal方法</li>
+<li>资源是文件资源，需要确定是否为文件</li>
+<li>使用getfile来判断是否为文件</li>
+<li>使用Java的Watch Service实现文件监听</li>
+<li>定位文件并进行重构</li>
+<li>判断文件是否在打包中，如果是则直接处理</li>
+<li>增加文件监听逻辑，处理文件变化</li>
+<li>定义on messages publish change方法，当文件变化时执行</li>
+</ul>
+<h3 id="s190">文件变化监听（00:16:46 - 00:22:33）</h3>
+<p>通过给文件或资源命名并声明资源，判断是否为文件，如果是则进行文件变化监听。</p>
+<ul>
+<li>给文件命名，如messages</li>
+<li>声明resource并获取其值</li>
+<li>判断资源是否为文件</li>
+<li>如果是文件则进行监听变化</li>
+<li>将文件转换为文件路径</li>
+<li>注册Watch Service到指定路径</li>
+<li>新建Watch Service并构建</li>
+<li>使用工具类获取默认文件系统</li>
+<li>注册修改事件</li>
+<li>注射FireWatch并选择Modified类型</li>
+</ul>
+<h3 id="s248">文件监听与线程池处理（00:22:33 - 00:28:06）</h3>
+<p>讲解了如何通过监听目录变化并使用线程池处理文件变化事件，包括异步处理和事件处理机制。</p>
+<ul>
+<li>使用线程池处理文件变化</li>
+<li>线程池用于将同步事件转为异步处理</li>
+<li>创建单线程线程池处理任务</li>
+<li>通过Lambda表达式提交任务</li>
+<li>处理文件变化事件时判断watch key有效性</li>
+<li>获取并处理watch key中的事件</li>
+<li>判断事件是否属于注册目录或子文件</li>
+<li>事件关联的对象为注册目录的子文件或子文件夹</li>
+</ul>
+<h3 id="s296">事件监听与路径处理（00:27:17 - 00:33:16）</h3>
+<p>讲解了事件监听的注册路径，以及事件发生源和监听目录的关系。当目录中存在子文件或子文件夹时，每个子文件被视为一个事件。事件关联的对象是注册目录的子文件或子文件夹。注册目录的事件类型为修改事件，因此事件会包含修改的子文件或子目录的变化。事件的相对路径需要转换为绝对路径，处理过程中会拼接路径并处理特殊符号。</p>
+<ul>
+<li>注册的路径是事件的发生源</li>
+<li>每个子文件或子文件夹被视为一个事件</li>
+<li>事件关联的对象是注册目录的子文件或子文件夹</li>
+<li>事件类型为修改事件</li>
+<li>事件包含修改的子文件或子目录的变化</li>
+<li>事件的相对路径需要转换为绝对路径</li>
+<li>处理路径时会拼接路径并处理特殊符号</li>
+</ul>
+<h3 id="s339">文件监听与更新机制（00:33:16 - 00:38:19）</h3>
+<p>当文件没有变化时，不会发送通知。修改文件后重新编译，会触发新的Watchkey，将所有事件拖过来。需要判断文件名称是否符合特定条件，进行过滤。</p>
+<ul>
+<li>当文件没有变化时，不会发通知</li>
+<li>修改文件后重新编译，会触发新的Watchkey</li>
+<li>需要判断文件名称是否符合特定条件</li>
+<li>在控制台查看调整文件</li>
+<li>需要同步IDA环境</li>
+<li>在调试时需要注释掉部分代码</li>
+<li>需要重构resource文件的名称</li>
+<li>需要判断相对路径的文件名是否符合特定条件</li>
+</ul>
+<h3 id="s387">对象同步与文件重新加载（00:37:45 - 00:43:52）</h3>
+<p>讲解了如何通过同步对象和重新加载文件来更新数据，包括使用load方法传递content或read内容，以及通过文件路径读取文件进行存储。</p>
+<ul>
+<li>对象是现成安全的对象</li>
+<li>需要同步对象并重新装载</li>
+<li>通过load方法传递content或read内容</li>
+<li>将文件路径转换为文件进行读取</li>
+<li>利用文件方式存储数据</li>
+<li>重新加载后访问新的publish</li>
+<li>覆盖对象并同步清除后put all</li>
+<li>用交换方式实现同步</li>
+<li>将两个操作变为一个操作</li>
+<li>数据变化后重新启动检验</li>
+<li>调整循环获取相同名称的东西并休眠</li>
+<li>每秒输出数据内容</li>
+<li>实时读取文件以检验数据变化</li>
+<li>修改时间间隔以观察数据更新</li>
+</ul>
+<h2 id="s465">本节知识点总结</h2>
+<ul>
+<li>Spring国际化接口的核心是Messource，StaticMessageSource用于静态资源加载，EmptyMessageSource用于兜底。</li>
+<li>文件监听通过Java的Watch Service实现，需判断资源是否为文件，并将文件路径转换为绝对路径。</li>
+<li>线程池用于将同步文件变化事件转为异步处理，需处理Watch Key有效性及文件名称过滤。</li>
+</ul>
+<h2 id="s485">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 142 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-29f1776f96bc5e.html">← 上一篇<b>课外资料：SpringBoot为什么要新建MessageSourceBean？</b></a><a href="n-98e9a0663c5c5a.html">下一篇 →<b>Spring校验使用场景：为什么Validator并不只是Bean的校验？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring国际化接口（00:00:00 - 00:07:50）</a><a href="#s39">初始化Purpose对象（00:07:14 - 00:12:44）</a><a href="#s122">消息处理与文件监听（00:12:44 - 00:17:18）</a><a href="#s190">文件变化监听（00:16:46 - 00:22:33）</a><a href="#s248">文件监听与线程池处理（00:22:33 - 00:28:06）</a><a href="#s296">事件监听与路径处理（00:27:17 - 00:33:16）</a><a href="#s339">文件监听与更新机制（00:33:16 - 00:38:19）</a><a href="#s387">对象同步与文件重新加载（00:37:45 - 00:43:52）</a><a href="#s465">本节知识点总结</a><a href="#s485">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

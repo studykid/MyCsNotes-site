@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍如何使用Consul作为服务注册中心，实现服务发现与健康检查，并通过DNS解析服务地址。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ca3b37e49bd6f9.html"><meta property="og:type" content="article"><meta property="og:title" content="使用Consul作为服务注册中心 · MyCsNotes"><meta property="og:description" content="本节介绍如何使用Consul作为服务注册中心，实现服务发现与健康检查，并通过DNS解析服务地址。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ca3b37e49bd6f9.html"><title>使用Consul作为服务注册中心 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ca3b37e49bd6f9.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用Consul作为服务注册中心</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Console作为服务注册中心（00:00:00 - 00:06:23）</a><a href="#s65">服务注册与发现（00:05:48 - 00:10:04）</a><a href="#s134">本节知识点总结</a><a href="#s149">来源</a></details>
+<div class="body"><p>本节介绍如何使用Consul作为服务注册中心，实现服务发现与健康检查，并通过DNS解析服务地址。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Console作为服务注册中心（00:00:00 - 00:06:23）</h3>
+<p>介绍Console作为服务注册中心的功能，支持服务发现、健康检查、KV存储、多数据中心、安全通信等特性。</p>
+<ul>
+<li>Console是一个分布式的高可用的人口感知数据中心变化的分布式技术设施</li>
+<li>支持服务发现、健康检查、KV存储、多数据中心、安全通信</li>
+<li>通过HTTP API进行服务注册与发现</li>
+<li>支持DNS解析服务，通过域名访问服务</li>
+<li>与NJX联动实现动态更新配置</li>
+<li>使用Spring Cloud Starter Console Discovery替换ZooKeeper或Eureka Server</li>
+<li>启动Console时绑定8500和8600端口，其中8600为UDP端口用于DNS解析</li>
+<li>Console UI界面可通过8500端口访问，观察服务注册情况</li>
+<li>提供waiter service和customer service示例进行服务注册与发现</li>
+</ul>
+<p><strong>配置</strong></p>
+<p><strong>配置</strong></p>
+<h3 id="s65">服务注册与发现（00:05:48 - 00:10:04）</h3>
+<p>通过Docker启动console并运行程序，使用serverpod框架，服务注册到console的控制台，通过DNS解析获取服务地址，使用console作为服务注册中心替代Zookeeper和Eureka。</p>
+<ul>
+<li>通过Docker在本地8500端口启动console</li>
+<li>启动程序后，console控制台显示waiter service的健康节点信息</li>
+<li>waiter service通过访问Spring Boot的actuator的health节点获取信息</li>
+<li>application.properties中配置show detail为always以显示详细信息</li>
+<li>console的leader节点使用8300端口</li>
+<li>使用dig命令解析waiterService.service.console域名获取IP</li>
+<li>customer service使用console discovery替代Zookeeper和Eureka</li>
+<li>在application中配置console地址</li>
+<li>waiter service和customer service代码层面无变化，仅依赖不同</li>
+<li>服务调用时从console的serverlist获取waiter service信息</li>
+<li>console控制台显示服务信息，如waiter service和customer service的运行状态</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>application.properties中配置show detail为always</p>
+<h2 id="s134">本节知识点总结</h2>
+<ul>
+<li>Consul支持服务发现、健康检查、KV存储、多数据中心、安全通信等特性。</li>
+<li>通过HTTP API进行服务注册与发现，同时支持DNS解析服务。</li>
+</ul>
+<h2 id="s149">来源</h2>
+<p>玩转Spring全家桶 · 第 096 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-8cc145a28bb803.html">← 上一篇<b>使用Zookeeper作为服务注册中心</b></a><a href="n-9e9013514b6298.html">下一篇 →<b>使用Nacos作为服务注册中心</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Console作为服务注册中心（00:00:00 - 00:06:23）</a><a href="#s65">服务注册与发现（00:05:48 - 00:10:04）</a><a href="#s134">本节知识点总结</a><a href="#s149">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

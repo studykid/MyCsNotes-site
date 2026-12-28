@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="通过Spring Cloud Sleuth实现分布式系统中的请求链路追踪，并结合Zipkin进行数据可视化。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1a0ace21fd316d.html"><meta property="og:type" content="article"><meta property="og:title" content="使用SpringCloudSleuth实现链路追踪 · MyCsNotes"><meta property="og:description" content="通过Spring Cloud Sleuth实现分布式系统中的请求链路追踪，并结合Zipkin进行数据可视化。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1a0ace21fd316d.html"><title>使用SpringCloudSleuth实现链路追踪 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1a0ace21fd316d.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用SpringCloudSleuth实现链路追踪</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Sleuth 链路追踪实现（00:00:00 - 00:06:05）</a><a href="#s77">OpenZipkin和Sleuth的使用（00:05:37 - 00:12:52）</a><a href="#s130">Spring Cloud Sleuth 与 Trace/Span 处理（00:12:21 - 00:14:15）</a><a href="#s175">本节知识点总结</a><a href="#s195">来源</a></details>
+<div class="body"><p>通过Spring Cloud Sleuth实现分布式系统中的请求链路追踪，并结合Zipkin进行数据可视化。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Cloud Sleuth 链路追踪实现（00:00:00 - 00:06:05）</h3>
+<p>通过Spring Cloud Sleuth实现链路追踪，需要引入Spring Cloud Starter Sleuth，日志中会输出应用名、traceID、spanID等信息，并可通过Zipkin进行可视化展示。</p>
+<ul>
+<li>引入Spring Cloud Starter Sleuth即可启用链路追踪功能</li>
+<li>日志中会输出应用名（spring.application.name）、traceID、spanID等信息</li>
+<li>可通过Zipkin进行链路追踪数据的可视化展示</li>
+<li>需要配置Zipkin的base URL</li>
+<li>支持通过HTTP请求或MQ（如RabbitMQ、Kafka）方式发送数据到Zipkin</li>
+<li>可通过配置sender.type指定发送方式</li>
+<li>Sleuth的采样比例默认为0.1，可配置为1实现全量采样</li>
+<li>使用Docker启动OpenZipkin容器，需注意其内嵌内存数据库的特性</li>
+<li>示例项目包括Sleuth Customer Service和Sleuth Waiter Service</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>spring.zipkin.base-url</p>
+<p><strong>配置</strong></p>
+<p>spring.sleuth.sampler.rate</p>
+<p><strong>配置</strong></p>
+<p>spring.sleuth.sender.type</p>
+<h3 id="s77">OpenZipkin和Sleuth的使用（00:05:37 - 00:12:52）</h3>
+<p>讲解了如何使用OpenZipkin进行分布式请求链路追踪，以及Spring Cloud Sleuth的实现原理。</p>
+<ul>
+<li>通过浏览器访问OpenZipkin界面进行查询</li>
+<li>使用traceID、span名称等条件进行搜索</li>
+<li>在Postman中发送请求并查看日志中的TraceID和SpanID</li>
+<li>Sleuth通过注入interceptor对Web请求进行追踪</li>
+<li>Sleuth使用Brave库实现追踪功能</li>
+<li>Brave是OpenZipkin推荐的Java客户端之一</li>
+<li>Sleuth对RestTemplate进行增强，添加tracing client http request interceptor</li>
+<li>Sleuth通过tracewebaspect对带有注解的REST方法进行拦截</li>
+<li>Sleuth在请求进入和离开时创建span进行追踪</li>
+</ul>
+<h3 id="s130">Spring Cloud Sleuth 与 Trace/Span 处理（00:12:21 - 00:14:15）</h3>
+<p>在请求进入的地方，会获取到一些 span，并对请求进行处理，包括创建出去的 span 和 tracer 等相关操作。与 web 相关的操作涉及 traceID 和 spanID 的处理。相关代码和配置可以参考 Spring Cloud Sleuth 的源码和 properties 配置。</p>
+<ul>
+<li>在请求进来的地方获取 span</li>
+<li>对请求进行处理，包括创建出去的 span</li>
+<li>处理 tracer 等相关操作</li>
+<li>与 web 相关的操作涉及 traceID 和 spanID</li>
+<li>可以通过 Spring Cloud Sleuth 的 properties 配置了解其配置情况</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>Spring.sleuth.properties</p>
+<p><strong>配置</strong></p>
+<p>Spring.sleuth.web.properties</p>
+<h2 id="s175">本节知识点总结</h2>
+<ul>
+<li>Spring Cloud Sleuth通过注入interceptor对Web请求进行追踪，实现链路信息的记录。</li>
+<li>链路追踪数据可通过HTTP请求或MQ方式发送到Zipkin进行可视化展示。</li>
+<li>Sleuth使用Brave库实现追踪功能，Brave是OpenZipkin推荐的Java客户端之一。</li>
+</ul>
+<h2 id="s195">来源</h2>
+<p>玩转Spring全家桶 · 第 119 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-60d4aec7f754ce.html">← 上一篇<b>通过Dapper理解链路治理</b></a><a href="n-291f05de4e153b.html">下一篇 →<b>如何追踪消息链路</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Sleuth 链路追踪实现（00:00:00 - 00:06:05）</a><a href="#s77">OpenZipkin和Sleuth的使用（00:05:37 - 00:12:52）</a><a href="#s130">Spring Cloud Sleuth 与 Trace/Span 处理（00:12:21 - 00:14:15）</a><a href="#s175">本节知识点总结</a><a href="#s195">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

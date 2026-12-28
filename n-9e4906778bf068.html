@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中内建PropertyEditor对常见类型的支持及其转换机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9e4906778bf068.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring内建PropertyEditor扩展：哪些常见类型被Spring内建PropertyEditor实现？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中内建PropertyEditor对常见类型的支持及其转换机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9e4906778bf068.html"><title>Spring内建PropertyEditor扩展：哪些常见类型被Spring内建PropertyEditor实现？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9e4906778bf068.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring内建PropertyEditor扩展：哪些常见类型被Spring内建PropertyEditor实现？</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring框架中的类型转换（00:00:00 - 00:03:06）</a><a href="#s44">get as test的方法（00:03:06 - 00:07:33）</a><a href="#s132">本节知识点总结</a><a href="#s152">来源</a></details>
+<div class="body"><p>本节探讨了Spring框架中内建PropertyEditor对常见类型的支持及其转换机制。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring框架中的类型转换（00:00:00 - 00:03:06）</h3>
+<p>讨论了Spring框架中基于JavaBeans和PropertyEdit接口的类型转换实现，以及其内部实现细节。</p>
+<ul>
+<li>Spring框架中大多数类件来自org.SpringFimWord.binStot包下的SpringEdit包</li>
+<li>转换场景包括字符串到其他类型的转换，如byte、char、class、currency等</li>
+<li>转换实现基于PropertyEdit接口，实现Set Value和Get as Test方法</li>
+<li>某些实现未实现Get as Test方法，而是继承PurpleEdit Spot实现</li>
+<li>字符类型转换涉及编码（如so8号）和字节宿主方式</li>
+<li>字符串类型转换为半列宿主时直接去掉chair area</li>
+</ul>
+<h3 id="s44">get as test的方法（00:03:06 - 00:07:33）</h3>
+<p>讲解了get as test方法的实现方式，包括如何覆盖super方法，以及如何处理数据还原和格式问题。</p>
+<ul>
+<li>不能调用super方法</li>
+<li>需要调用特定方法进行转换</li>
+<li>value等于purposed</li>
+<li>可以通过迭代方式实现方法</li>
+<li>数据需要进行一定的还原</li>
+<li>数据可以通过安全方式操作</li>
+<li>使用等号进行分割</li>
+<li>不加空格以避免不确定的空格数量</li>
+<li>使用换行符进行格式化</li>
+<li>调用getPurpose方法获取换行符</li>
+<li>append时调用toStream方法</li>
+<li>实现中存在括号和大括号的区别</li>
+<li>Spring实现中包含PurpleEdit的实现</li>
+<li>之前的代码存在缺陷</li>
+<li>get as text方法也需实现</li>
+<li>尽可能还原文本形式</li>
+</ul>
+<h2 id="s132">本节知识点总结</h2>
+<ul>
+<li>Spring框架通过PropertyEdit接口实现字符串到其他类型的转换，如byte、char、class等。</li>
+<li>get as test方法用于数据还原和格式处理，需覆盖super方法并调用特定转换方法。</li>
+<li>部分PropertyEditor实现未实现get as test方法，而是继承自PurpleEdit Spot。</li>
+</ul>
+<h2 id="s152">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 162 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-f74406555c89a9.html">← 上一篇<b>基于JavaBeans接口的类型转换：Spring是如何扩展PropertyEditor接口实现类型转换的？</b></a><a href="n-e25040539d9e9e.html">下一篇 →<b>自定义PropertyEditor扩展：不尝试怎么知道它好不好用？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring框架中的类型转换（00:00:00 - 00:03:06）</a><a href="#s44">get as test的方法（00:03:06 - 00:07:33）</a><a href="#s132">本节知识点总结</a><a href="#s152">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

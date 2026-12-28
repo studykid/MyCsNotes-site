@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节描述了Spring应用上下文关闭阶段的流程，包括关闭方法调用、状态更新、事件发布、对象销毁及优雅关闭机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2a75eaaea75765.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring应用上下文关闭阶段 · MyCsNotes"><meta property="og:description" content="本节描述了Spring应用上下文关闭阶段的流程，包括关闭方法调用、状态更新、事件发布、对象销毁及优雅关闭机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2a75eaaea75765.html"><title>Spring应用上下文关闭阶段 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-2a75eaaea75765.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring应用上下文关闭阶段</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">应用上升文关闭阶段（00:00:00 - 00:03:18）</a><a href="#s69">状态位操作（00:03:18 - 00:03:30）</a><a href="#s92">context event发布（00:03:50 - 00:03:56）</a><a href="#s110">closed方法调用（00:04:00 - 00:04:07）</a><a href="#s128">destroy beans（00:04:20 - 00:04:37）</a><a href="#s151">sync objects管理（00:04:38 - 00:05:11）</a><a href="#s174">destroyable接口（00:05:33 - 00:05:53）</a><a href="#s197">销毁过程（00:05:54 - 00:06:16）</a><a href="#s220">对象销毁与GC机制（00:06:03 - 00:06:35）</a><a href="#s253">缓存清空（00:06:22 - 00:06:31）</a><a href="#s271">Shadowhook机制（00:07:12 - 00:08:17）</a><a href="#s299">信号处理与优雅关闭（00:07:28 - 00:08:17）</a><a href="#s322">容器中的优雅关闭（00:09:02 - 00:09:19）</a><a href="#s345">Java进程关闭与ShutdownHook（00:09:42 - 00:14:32）</a><a href="#s407">进程关闭与回调机制（00:13:58 - 00:19:22）</a><a href="#s435">Spring应用上下文关闭流程（00:18:17 - 00:19:15）</a><a href="#s458">本节知识点总结</a><a href="#s478">来源</a></details>
+<div class="body"><p>本节描述了Spring应用上下文关闭阶段的流程，包括关闭方法调用、状态更新、事件发布、对象销毁及优雅关闭机制。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">应用上升文关闭阶段（00:00:00 - 00:03:18）</h3>
+<p>应用上升文的关闭阶段涉及调用close方法，标记状态为关闭，并执行一系列清理操作。</p>
+<ul>
+<li>调用close方法</li>
+<li>标记active为false，close为true</li>
+<li>在finish阶段会将LiveWin托管到GMXM</li>
+<li>在close阶段会撤销托管</li>
+<li>发布Spring应用上行文关闭事件</li>
+<li>关闭Live Circle Processor</li>
+<li>销毁Spring容器托管的Bean</li>
+<li>关闭BeanFactory</li>
+<li>回调onClose方法</li>
+<li>通过继承或扩展覆盖onClose方法</li>
+<li>注射shutdown hook</li>
+</ul>
+<h3 id="s69">状态位操作（00:03:18 - 00:03:30）</h3>
+<p>active状态位在最后一步操作，变为false，close状态位变为true，整个操作后会撤销live Beans。</p>
+<ul>
+<li>active变成false</li>
+<li>close变成true</li>
+<li>撤销live Beans</li>
+</ul>
+<h3 id="s92">context event发布（00:03:50 - 00:03:56）</h3>
+<p>发布context event，包含closed的时间，称为shedown时间，即closed的时间。</p>
+<ul>
+<li>发布context closed时间</li>
+<li>shedown时间即closed时间</li>
+</ul>
+<h3 id="s110">closed方法调用（00:04:00 - 00:04:07）</h3>
+<p>调用closed方法，live circle中会有一个东西，实现会去掉stop方法。</p>
+<ul>
+<li>调用closed方法</li>
+<li>去掉stop方法</li>
+</ul>
+<h3 id="s128">destroy beans（00:04:20 - 00:04:37）</h3>
+<p>销毁所有缓存的sync，在context的应用上进行操作，调用destroy synch方法，涉及default listable BeanFactory实现。</p>
+<ul>
+<li>销毁所有缓存的sync</li>
+<li>调用destroy synch方法</li>
+<li>涉及default listable BeanFactory实现</li>
+</ul>
+<h3 id="s151">sync objects管理（00:04:38 - 00:05:11）</h3>
+<p>sync objects存储在concounter hash map中，名称和单例实例，原生对象脱离Spring容器管理，Spring容器无法管理后续发展。</p>
+<ul>
+<li>sync objects存储在concounter hash map中</li>
+<li>原生对象脱离Spring容器管理</li>
+<li>Spring容器无法管理后续发展</li>
+</ul>
+<h3 id="s174">destroyable接口（00:05:33 - 00:05:53）</h3>
+<p>depositable接口，Bean有destroy方法进行销毁，会分析有多少Bean注册成该接口，通常调用该接口方法。</p>
+<ul>
+<li>depositable接口</li>
+<li>Bean有destroy方法</li>
+<li>分析注册成该接口的Bean数量</li>
+</ul>
+<h3 id="s197">销毁过程（00:05:54 - 00:06:16）</h3>
+<p>调用destroy病方法，逐一迭代，如果存在该方法则调用，同样方式进入类似操作，反复确认相关销毁。</p>
+<ul>
+<li>调用destroy病方法</li>
+<li>逐一迭代</li>
+<li>反复确认相关销毁</li>
+</ul>
+<h3 id="s220">对象销毁与GC机制（00:06:03 - 00:06:35）</h3>
+<p>在清除缓存和Sync的Catch后，对象不会立即销毁，而是先进行引用脱钩，之后在GC过程中被标记为不可达，最终进行GC。</p>
+<ul>
+<li>清除缓存和Sync的Catch</li>
+<li>对象不会立即销毁</li>
+<li>引用脱钩</li>
+<li>GC过程中标记不可达</li>
+<li>最终进行GC</li>
+</ul>
+<h3 id="s253">缓存清空（00:06:22 - 00:06:31）</h3>
+<p>清空相应缓存，清空Sync的Catch。</p>
+<ul>
+<li>清空相应缓存</li>
+<li>清空Sync的Catch</li>
+</ul>
+<h3 id="s271">Shadowhook机制（00:07:12 - 00:08:17）</h3>
+<p>Shadowhook用于优雅关闭程序，当接收到特定信号时，会触发关闭操作，如调用do close方法，并在运行时执行相关操作。</p>
+<ul>
+<li>Shadowhook用于优雅关闭</li>
+<li>接收到信号时触发关闭</li>
+<li>调用do close方法</li>
+<li>在运行时执行相关操作</li>
+</ul>
+<h3 id="s299">信号处理与优雅关闭（00:07:28 - 00:08:17）</h3>
+<p>通过信号（如kill -3）触发优雅关闭，kill -9为强制关闭。Shadowhook机制允许在关闭前执行清理操作。</p>
+<ul>
+<li>kill -3用于优雅关闭</li>
+<li>kill -9为强制关闭</li>
+<li>Shadowhook机制允许执行清理操作</li>
+</ul>
+<h3 id="s322">容器中的优雅关闭（00:09:02 - 00:09:19）</h3>
+<p>在容器中，如Tonecat和GVM，通过Shadowhook机制实现优雅关闭，允许在关闭前执行清理操作。</p>
+<ul>
+<li>Tonecat和GVM支持优雅关闭</li>
+<li>通过Shadowhook机制实现</li>
+<li>允许执行清理操作</li>
+</ul>
+<h3 id="s345">Java进程关闭与ShutdownHook（00:09:42 - 00:14:32）</h3>
+<p>讲解了Java进程关闭时如何使用ShutdownHook机制，以及如何通过不同的信号（如kill-3、kill-11等）来终止进程，并演示了如何注册ShutdownHook来执行清理操作。</p>
+<ul>
+<li>通过kill-3信号触发类似GC的操作</li>
+<li>通过kill-11信号导致进程崩溃</li>
+<li>注册ShutdownHook来执行关闭前的操作</li>
+<li>在close方法之前调用ShutdownHook</li>
+<li>通过ApplicationListener监听关闭事件</li>
+<li>输出线程信息以验证关闭事件是否触发</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>Shotdownhook</p>
+<p><strong>代码</strong></p>
+<p>Application new Application context Listener</p>
+<p><strong>代码</strong></p>
+<p>thread.getName()</p>
+<p><strong>代码</strong></p>
+<p>输入到控制台</p>
+<h3 id="s407">进程关闭与回调机制（00:13:58 - 00:19:22）</h3>
+<p>通过关闭事件触发回调，使用shadowhook实现优雅关闭。Spring Boot在Refresh时注册shadowhook，通过信号方式通知进程关闭。</p>
+<ul>
+<li>关闭事件触发回调</li>
+<li>使用shadowhook实现优雅关闭</li>
+<li>Spring Boot在Refresh时注册shadowhook</li>
+<li>通过信号方式通知进程关闭</li>
+</ul>
+<h3 id="s435">Spring应用上下文关闭流程（00:18:17 - 00:19:15）</h3>
+<p>Spring应用上下文关闭时发生三件主要事情：调用unclose方法、发送context closed事件、注册或移除shadowhook。</p>
+<ul>
+<li>调用unclose方法</li>
+<li>发送context closed事件</li>
+<li>注册或移除shadowhook</li>
+</ul>
+<h2 id="s458">本节知识点总结</h2>
+<ul>
+<li>关闭阶段会调用close方法，标记状态为关闭，并执行清理操作。</li>
+<li>销毁所有缓存的sync，调用destroy synch方法，涉及default listable BeanFactory实现。</li>
+<li>Shadowhook机制用于优雅关闭，允许在关闭前执行清理操作。</li>
+</ul>
+<h2 id="s478">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 243 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-5a4063bacf49ad.html">← 上一篇<b>Spring应用上下文停止阶段</b></a><a href="n-54a2ef97149bc9.html">下一篇 →<b>面试题精选</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">应用上升文关闭阶段（00:00:00 - 00:03:18）</a><a href="#s69">状态位操作（00:03:18 - 00:03:30）</a><a href="#s92">context event发布（00:03:50 - 00:03:56）</a><a href="#s110">closed方法调用（00:04:00 - 00:04:07）</a><a href="#s128">destroy beans（00:04:20 - 00:04:37）</a><a href="#s151">sync objects管理（00:04:38 - 00:05:11）</a><a href="#s174">destroyable接口（00:05:33 - 00:05:53）</a><a href="#s197">销毁过程（00:05:54 - 00:06:16）</a><a href="#s220">对象销毁与GC机制（00:06:03 - 00:06:35）</a><a href="#s253">缓存清空（00:06:22 - 00:06:31）</a><a href="#s271">Shadowhook机制（00:07:12 - 00:08:17）</a><a href="#s299">信号处理与优雅关闭（00:07:28 - 00:08:17）</a><a href="#s322">容器中的优雅关闭（00:09:02 - 00:09:19）</a><a href="#s345">Java进程关闭与ShutdownHook（00:09:42 - 00:14:32）</a><a href="#s407">进程关闭与回调机制（00:13:58 - 00:19:22）</a><a href="#s435">Spring应用上下文关闭流程（00:18:17 - 00:19:15）</a><a href="#s458">本节知识点总结</a><a href="#s478">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

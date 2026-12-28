@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节总结了服务保护措施的多种实现方式及其相关工具。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-3b73c87d695250.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBucks实战项目进度小结 · MyCsNotes"><meta property="og:description" content="本节总结了服务保护措施的多种实现方式及其相关工具。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-3b73c87d695250.html"><title>SpringBucks实战项目进度小结 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-3b73c87d695250.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>SpringBucks实战项目进度小结</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">服务保护措施（00:00:00 - 00:05:11）</a><a href="#s69">本节知识点总结</a><a href="#s89">来源</a></details>
+<div class="body"><p>本节总结了服务保护措施的多种实现方式及其相关工具。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">服务保护措施（00:00:00 - 00:05:11）</h3>
+<p>本章介绍了服务保护的几种模式，包括断路器、限流、速率限制等，并提到了相关工具如Netflix的Histrix、Resilience4j以及阿里巴巴的Sentinel。</p>
+<ul>
+<li>段路保护（断路器）</li>
+<li>Blockhead的格仓模式</li>
+<li>限定时间段内的调用次数保护（速率限制器Rate Limit）</li>
+<li>Netflix Histrix（已停止维护）</li>
+<li>Resilience4j（Histrix的替代工具）</li>
+<li>Sentinel（阿里巴巴的段路器）</li>
+<li>Curator与Guava的类比关系</li>
+<li>Guava框架的功能：速率限制、缓存、集合工具类</li>
+<li>监控系统集成：将断路信息输出到监控平台</li>
+<li>压测工具：AB、JMeter、WRK</li>
+<li>Springbox服务变化：Wear Service的Rate Limit限制，Customer Service的断路保护和并发控制</li>
+</ul>
+<h2 id="s69">本节知识点总结</h2>
+<ul>
+<li>断路器模式用于防止系统因故障而崩溃，如Hystrix、Resilience4j和Sentinel。</li>
+<li>速率限制器用于控制单位时间内请求的调用次数，防止系统过载。</li>
+<li>Netflix Histrix已停止维护，Resilience4j作为其替代工具被推荐使用。</li>
+</ul>
+<h2 id="s89">来源</h2>
+<p>玩转Spring全家桶 · 第 106 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-1f2f5e119b1ecf.html">← 上一篇<b>使用Resilience4j实现服务限流（下）</b></a><a href="n-2d0a95434eec0f.html">下一篇 →<b>基于Git的配置中心（上）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">服务保护措施（00:00:00 - 00:05:11）</a><a href="#s69">本节知识点总结</a><a href="#s89">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

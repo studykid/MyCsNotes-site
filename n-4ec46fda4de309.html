@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何通过Spring Cloud Stream集成Kafka，并结合定时任务和事件机制实现订单状态的同步与处理。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4ec46fda4de309.html"><meta property="og:type" content="article"><meta property="og:title" content="通过SpringCloudStream访问Kafka · MyCsNotes"><meta property="og:description" content="本节介绍了如何通过Spring Cloud Stream集成Kafka，并结合定时任务和事件机制实现订单状态的同步与处理。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4ec46fda4de309.html"><title>通过SpringCloudStream访问Kafka · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4ec46fda4de309.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>通过SpringCloudStream访问Kafka</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Kafka的使用（00:00:00 - 00:06:27）</a><a href="#s81">Spring Cloud Stream与Kafka的集成（00:05:56 - 00:07:43）</a><a href="#s124">定时任务与事件机制（00:07:43 - 00:12:44）</a><a href="#s167">定时任务与事件处理（00:12:15 - 00:17:40）</a><a href="#s270">本节知识点总结</a><a href="#s290">来源</a></details>
+<div class="body"><p>本节介绍了如何通过Spring Cloud Stream集成Kafka，并结合定时任务和事件机制实现订单状态的同步与处理。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Kafka的使用（00:00:00 - 00:06:27）</h3>
+<p>讲解如何将RevMQ替换为Kafka，并使用Spring CodeStream进行集成。</p>
+<ul>
+<li>Kafka最早于2011年由LinkedIn开源，最初是一个消息队列系统。</li>
+<li>Kafka被广泛应用于各种场景，现在是一个强大的分布式事件流平台。</li>
+<li>Kafka可以与数据库变更同步，如易购数据库之间的同步。</li>
+<li>使用Spring CodeStream来使用Kafka，需要添加Spring CodeStream Kafka依赖。</li>
+<li>配置方式与RevMQ类似，配置在bindings下，包括topic名称、group信息等。</li>
+<li>Kafka需要依赖ZooKeeper，启动时需使用Docker Compose。</li>
+<li>Kafka的Docker启动需参考官方文档，使用Docker Compose配置ZooKeeper和Kafka服务。</li>
+<li>Kafka的配置包括Broker信息、端口号、ZooKeeper地址等。</li>
+<li>使用send2注解将方法返回值发送到另一个topic。</li>
+<li>通过两个注解组合实现消息的payload传递和结果发送。</li>
+<li>程序调整包括订单状态修改和订单ID返回。</li>
+</ul>
+<p><strong>配置</strong></p>
+<p><strong>配置</strong></p>
+<p>spring.kafka.consumer.group-id=WaiterService</p>
+<p><strong>配置</strong></p>
+<h3 id="s81">Spring Cloud Stream与Kafka的集成（00:05:56 - 00:07:43）</h3>
+<p>演示了如何在Spring Cloud Stream中使用Kafka，通过send2注解将方法返回值发送到finished orders中，结合两个注解将消息payload放入参数中，并发送方法结果。程序调整部分包括取出订单、判断是否存在、修改状态、返回订单ID。启动Docker容器并运行程序，通过Postman创建订单并验证状态更新。</p>
+<ul>
+<li>使用send2注解发送方法返回值到finished orders</li>
+<li>通过两个注解组合将消息payload放入参数中</li>
+<li>修改订单状态并返回订单ID</li>
+<li>启动MySQL和Console</li>
+<li>使用Docker Compose启动Kafka和Zookeeper服务</li>
+<li>启动waiter service和rest service</li>
+<li>通过Postman创建订单并验证状态更新</li>
+</ul>
+<h3 id="s124">定时任务与事件机制（00:07:43 - 00:12:44）</h3>
+<p>介绍了Spring中的定时任务和事件机制，包括Task Scheduler抽象、Schedule注解配置定时任务、Application Event事件机制以及如何通过实现接口或注解监听事件。</p>
+<ul>
+<li>Spring Task Scheduler抽象</li>
+<li>使用Enable Scheduling注解开启定时任务支持</li>
+<li>使用Schedule注解配置定时任务</li>
+<li>通过Task Scheduler XML配置定时任务</li>
+<li>Application Event事件机制</li>
+<li>实现Application Event Publish Aware接口发送事件</li>
+<li>使用@EventListener注解监听事件</li>
+</ul>
+<h3 id="s167">定时任务与事件处理（00:12:15 - 00:17:40）</h3>
+<p>讲解了如何配置定时任务，监听特定事件，并在事件触发后执行处理逻辑。</p>
+<ul>
+<li>配置空闲表达式、delay、rate等参数</li>
+<li>使用fixed rate作为定时任务的执行方式</li>
+<li>监听order waiting event事件</li>
+<li>将订单信息保存到order map中</li>
+<li>定时任务中检查order map是否为空</li>
+<li>通过远程调用获取新的Order信息</li>
+<li>保留状态为Brew的Order并打印日志</li>
+<li>调用UpdaterState更新订单状态为taken</li>
+<li>从order map中移除订单</li>
+<li>定时任务再次执行时不再获取该订单</li>
+<li>使用fine client进行远程调用</li>
+<li>在customer controller中处理订单状态为pay</li>
+<li>通过Publish event发送Order in Waiter event</li>
+<li>实现Application Event Publish Aware接口</li>
+<li>保存并发布事件</li>
+<li>启动waiter service、barrester service和customer service</li>
+<li>通过Postman测试customer service的接口</li>
+<li>查看订单状态变化过程</li>
+<li>定时任务查询订单状态并更新为taken</li>
+</ul>
+<h2 id="s270">本节知识点总结</h2>
+<ul>
+<li>Kafka是一个分布式事件流平台，需依赖ZooKeeper，可通过Docker Compose启动。</li>
+<li>Spring Cloud Stream通过send2注解和组合注解实现消息的发送与处理，需配置Kafka依赖。</li>
+<li>定时任务和事件机制可结合使用，用于监听订单状态变化并执行相应逻辑。</li>
+</ul>
+<h2 id="s290">来源</h2>
+<p>玩转Spring全家桶 · 第 116 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-793d8bc721bbf5.html">← 上一篇<b>通过SpringCloudStream访问RabbitMQ</b></a><a href="n-7e162b05159b36.html">下一篇 →<b>SpringBucks实战项目进度小结</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Kafka的使用（00:00:00 - 00:06:27）</a><a href="#s81">Spring Cloud Stream与Kafka的集成（00:05:56 - 00:07:43）</a><a href="#s124">定时任务与事件机制（00:07:43 - 00:12:44）</a><a href="#s167">定时任务与事件处理（00:12:15 - 00:17:40）</a><a href="#s270">本节知识点总结</a><a href="#s290">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

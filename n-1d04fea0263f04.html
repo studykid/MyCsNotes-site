@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="探讨依赖查找（注入）中Bean的缓存行为及其与作用域、生命周期管理的关系。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d04fea0263f04.html"><meta property="og:type" content="article"><meta property="og:title" content="加餐2-依赖查找（注入）的Bean会被缓存吗？ · MyCsNotes"><meta property="og:description" content="探讨依赖查找（注入）中Bean的缓存行为及其与作用域、生命周期管理的关系。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d04fea0263f04.html"><title>加餐2-依赖查找（注入）的Bean会被缓存吗？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1d04fea0263f04.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>加餐2-依赖查找（注入）的Bean会被缓存吗？</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">依赖注入/依赖查找中的病对象生命周期与Scope范围（00:00:00 - 00:03:27）</a><a href="#s54">依赖注入与依赖查找（00:03:28 - 00:07:35）</a><a href="#s127">调试与断点（00:06:56 - 00:07:13）</a><a href="#s155">方法执行与变量获取（00:07:16 - 00:10:33）</a><a href="#s213">单例模式与对象缓存（00:10:33 - 00:14:12）</a><a href="#s241">Prototype Scope（00:13:31 - 00:17:25）</a><a href="#s269">Scope实现与API（00:17:25 - 00:20:15）</a><a href="#s312">Spring的Scope管理（00:19:50 - 00:20:33）</a><a href="#s355">本节知识点总结</a><a href="#s375">来源</a></details>
+<div class="body"><p>探讨依赖查找（注入）中Bean的缓存行为及其与作用域、生命周期管理的关系。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">依赖注入/依赖查找中的病对象生命周期与Scope范围（00:00:00 - 00:03:27）</h3>
+<p>讨论了依赖注入或依赖查找中病对象的生命周期管理，包括不同Scope范围（如单例、原型、request、session、application）的缓存机制和生命周期管理问题。</p>
+<ul>
+<li>单例病会被缓存</li>
+<li>原型病每次创建都是新的</li>
+<li>原型病会导致无法进行GC</li>
+<li>原型病的生命中期管理与IOC容器脱钩</li>
+<li>依赖注入的病对象可能被容器或外部类存储</li>
+<li>request scope的缓存生命周期仅维持一个HTTP请求调用</li>
+<li>session scope与用户会话和浏览器Cookie中的Session ID有关</li>
+<li>application scope在当前Servite应用中缓存</li>
+</ul>
+<h3 id="s54">依赖注入与依赖查找（00:03:28 - 00:07:35）</h3>
+<p>课程中通过两种方式（依赖注入和依赖查找）来说明配置类的使用，并讨论缓存机制。</p>
+<ul>
+<li>使用两个方式分别进行说明</li>
+<li>删除中间代码以简化</li>
+<li>定义了一个Bean（user这个Bean）</li>
+<li>通过adbin的方式进行操作</li>
+<li>配置类是唯一的</li>
+<li>调试缓存行为</li>
+<li>缓存目的是查看每次调用是否相等</li>
+<li>观察调用N次是否输出相同结果</li>
+<li>单立scope或sync scope的存在</li>
+<li>context通过beamfactor实现</li>
+<li>DroveBean方法及其中的Do方法</li>
+<li>get a Bean方法及其差异分析</li>
+<li>parent为dependency时的条件判断</li>
+</ul>
+<h3 id="s127">调试与断点（00:06:56 - 00:07:13）</h3>
+<p>讲解了调试过程中设置和查看断点的方法，以及调试过程中程序执行的流程。</p>
+<ul>
+<li>设置断点</li>
+<li>调试过程中程序执行到断点处</li>
+<li>查看方法内部执行流程</li>
+<li>调试过程中跳过某些代码段</li>
+</ul>
+<h3 id="s155">方法执行与变量获取（00:07:16 - 00:10:33）</h3>
+<p>讲解了方法执行过程中变量获取和操作的过程，以及某些方法的实现细节。</p>
+<ul>
+<li>方法内部有多个操作</li>
+<li>do get Bean 操作用于获取名称和 Bean 的转换</li>
+<li>实现位于特定代码行</li>
+<li>getSyncTen 方法中有一些小的操作</li>
+<li>object factory 实现与依赖注入实现不同</li>
+<li>quake 的 Bean 操作没有缓存</li>
+<li>对象不为空时进行操作</li>
+<li>创建时将 Lambda 表达式放入</li>
+<li>名称关联 SyncToneOptics 对象</li>
+<li>依赖查找通过 Bean 进行操作</li>
+</ul>
+<h3 id="s213">单例模式与对象缓存（00:10:33 - 00:14:12）</h3>
+<p>讲解了单例模式下对象的创建和缓存机制，以及如何通过判断对象是否存在来避免重复创建。</p>
+<ul>
+<li>判断对象是否存在，避免重复创建</li>
+<li>缓存对象以提高性能</li>
+<li>通过get操作从缓存中获取对象</li>
+<li>单例模式下对象数量固定</li>
+</ul>
+<h3 id="s241">Prototype Scope（00:13:31 - 00:17:25）</h3>
+<p>Prototype scope的实例在每次调用时都会创建新的实例，不缓存。</p>
+<ul>
+<li>Prototype scope的实例在每次调用时都会创建新的实例</li>
+<li>不缓存实例</li>
+<li>每次调用会进行实例化和初始化</li>
+<li>不会执行销毁操作</li>
+</ul>
+<h3 id="s269">Scope实现与API（00:17:25 - 00:20:15）</h3>
+<p>讲解了关于scope实现的API，包括注解API和其对应的接口，以及如何通过request attribute scope进行实现。</p>
+<ul>
+<li>注解API是一个接口</li>
+<li>接口有get方法</li>
+<li>通过枚举操作可以看出来一些东西</li>
+<li>scope等于request、session、group application或application时，都会去取serverate request attribute</li>
+<li>http特性：请求到达时会有request、session和application</li>
+<li>get attribute操作会根据scope类型从不同地方取值</li>
+<li>存取方式与scope类型相关</li>
+</ul>
+<h3 id="s312">Spring的Scope管理（00:19:50 - 00:20:33）</h3>
+<p>讨论了Spring框架中内置的scope，包括SyncTone、Portotype、Request、Session或Application，并提到自定义scope时缓存行为由代码执行决定，不能一概而论，答案不固定，但内部实现是相同的。</p>
+<ul>
+<li>Portotype在最后面获取完之后，后面的生命周期就基本上就没有了</li>
+<li>消灰生命周期它就没有了</li>
+<li>后续对象的生命周期管理需要应用程序托管</li>
+<li>讨论的是Spring内建的scope</li>
+<li>自定义scope时，缓存与否由代码执行决定</li>
+<li>不能一概而论，答案不固定</li>
+<li>内部实现是相同的</li>
+</ul>
+<h2 id="s355">本节知识点总结</h2>
+<ul>
+<li>单例作用域的Bean会被缓存，而原型作用域的Bean每次调用都会创建新的实例。</li>
+<li>作用域的缓存机制与生命周期管理密切相关，如request作用域的缓存仅维持一个HTTP请求。</li>
+<li>自定义作用域的缓存行为由代码执行决定，不能一概而论。</li>
+</ul>
+<h2 id="s375">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 247 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-072dfb7cdbee0b.html">← 上一篇<b>加餐1：为什么说ObjectFactory提供的是延迟依赖查找</b></a><a href="n-2045c7776ae4fb.html">下一篇 →<b>加餐3-@Bean的处理流程是怎样的？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">依赖注入/依赖查找中的病对象生命周期与Scope范围（00:00:00 - 00:03:27）</a><a href="#s54">依赖注入与依赖查找（00:03:28 - 00:07:35）</a><a href="#s127">调试与断点（00:06:56 - 00:07:13）</a><a href="#s155">方法执行与变量获取（00:07:16 - 00:10:33）</a><a href="#s213">单例模式与对象缓存（00:10:33 - 00:14:12）</a><a href="#s241">Prototype Scope（00:13:31 - 00:17:25）</a><a href="#s269">Scope实现与API（00:17:25 - 00:20:15）</a><a href="#s312">Spring的Scope管理（00:19:50 - 00:20:33）</a><a href="#s355">本节知识点总结</a><a href="#s375">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决如何实现和理解不同类型转换器及其在实际应用中的使用与区别。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ffca87235309ed.html"><meta property="og:type" content="article"><meta property="og:title" content="面试题精选 · MyCsNotes"><meta property="og:description" content="本节主要解决如何实现和理解不同类型转换器及其在实际应用中的使用与区别。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ffca87235309ed.html"><title>面试题精选 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ffca87235309ed.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>面试题精选</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring类型转换实现（00:00:00 - 00:04:23）</a><a href="#s59">面试题讨论（00:00:00 - 00:04:23）</a><a href="#s92">范形处理（00:00:00 - 00:04:23）</a><a href="#s125">本节知识点总结</a><a href="#s145">来源</a></details>
+<div class="body"><p>本节主要解决如何实现和理解不同类型转换器及其在实际应用中的使用与区别。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring类型转换实现（00:00:00 - 00:04:23）</h3>
+<p>讨论了Spring类型转换的实现方式，包括大厂的两种实现方式，以及类型转换接口和相关实验方式。</p>
+<ul>
+<li>大厂有两种实现方式：基于进化病的PurpleEdit实验接口，以及Spring 3.0之后的通用管理实现</li>
+<li>类型转换接口是Cover的接口，用于转换单一类型</li>
+<li>复合类型或通用类型的实验方式是GeneticCover</li>
+<li>加上条件时使用conditional covered或conditional genetic covered</li>
+<li>底层实现涉及type covered的support实现，继承Purple Editor和Reach Support API</li>
+<li>type covered Delicate负责具体操作</li>
+<li>Purple Editor和Collection Service从Spring的应用上行文传递到最终对象进行转换</li>
+<li>背景转换需要线上安全，因为应用上行文仅有一份，需要共享</li>
+<li>实现内心安全是因为需要共享</li>
+</ul>
+<h3 id="s59">面试题讨论（00:00:00 - 00:04:23）</h3>
+<p>讨论了关于类型转换器有哪些的面试题，以及相关类的使用情况和区别。</p>
+<ul>
+<li>类型转换器有哪些是面试题之一</li>
+<li>Genetic或Cover的实现及其基本区别</li>
+<li>了解这些区别有助于后续扩展</li>
+<li>Spring提供扩展接口帮助操作</li>
+<li>扩展时需要注意conversion service factory Bean的名称确定</li>
+</ul>
+<h3 id="s92">范形处理（00:00:00 - 00:04:23）</h3>
+<p>提到范形是加网坞的新特性，涉及编程API和反式API，以及Spring在API封装上的优秀表现。</p>
+<ul>
+<li>范形是加网坞的新特性</li>
+<li>范形不仅用于编程API，还有反式API</li>
+<li>Spring在API封装上表现优秀</li>
+<li>Reserved Type API的实现将在后续章节讨论</li>
+<li>范形的处理将在下一章详细讨论</li>
+</ul>
+<h2 id="s125">本节知识点总结</h2>
+<ul>
+<li>类型转换接口是Cover的接口，用于转换单一类型，而GeneticCover用于复合类型或通用类型的实验方式。</li>
+<li>类型转换器的实现方式包括基于进化病的PurpleEdit实验接口和Spring 3.0之后的通用管理实现。</li>
+<li>在使用条件时，需使用conditional covered或conditional genetic covered来处理条件转换。</li>
+</ul>
+<h2 id="s145">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 173 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-63e554e0edbacf.html">← 上一篇<b>ConversionService作为依赖-能够同时作为依赖查找和依赖注入的来源吗？</b></a><a href="n-6174a54ed0b400.html">下一篇 →<b>Java泛型基础：泛型参数信息在擦写后还会存在吗？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring类型转换实现（00:00:00 - 00:04:23）</a><a href="#s59">面试题讨论（00:00:00 - 00:04:23）</a><a href="#s92">范形处理（00:00:00 - 00:04:23）</a><a href="#s125">本节知识点总结</a><a href="#s145">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

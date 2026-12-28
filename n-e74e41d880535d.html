@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节总结了Spring框架的核心特性、框架设计、编程模型、注解与配置等关键内容，并强调了学习方法和实践的重要性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e74e41d880535d.html"><meta property="og:type" content="article"><meta property="og:title" content="结束语 · MyCsNotes"><meta property="og:description" content="本节总结了Spring框架的核心特性、框架设计、编程模型、注解与配置等关键内容，并强调了学习方法和实践的重要性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e74e41d880535d.html"><title>结束语 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-e74e41d880535d.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>结束语</h1>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring框架核心特性（00:00:00 - 00:06:50）</a><a href="#s94">框架设计（00:06:19 - 00:09:44）</a><a href="#s157">编程模型（00:07:58 - 00:08:27）</a><a href="#s200">注解与配置（00:08:50 - 00:09:44）</a><a href="#s253">Spring框架特性（00:09:44 - 00:10:19）</a><a href="#s296">学习方法与基础（00:10:21 - 00:11:26）</a><a href="#s329">学习层次与方法（00:11:27 - 00:12:16）</a><a href="#s362">学习方法与资料选择（00:12:18 - 00:13:22）</a><a href="#s390">学习方法（00:12:50 - 00:16:36）</a><a href="#s428">书籍推荐与学习建议（00:16:36 - 00:17:13）</a><a href="#s461">技术资源与学习方法（00:17:13 - 00:18:24）</a><a href="#s489">学习态度与实践（00:18:24 - 00:19:18）</a><a href="#s507">本节知识点总结</a><a href="#s527">来源</a></details>
+<div class="body"><p>本节总结了Spring框架的核心特性、框架设计、编程模型、注解与配置等关键内容，并强调了学习方法和实践的重要性。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring框架核心特性（00:00:00 - 00:06:50）</h3>
+<p>课程回顾了Spring框架的核心特性，包括IOC容器、依赖注入、依赖查找、Bean生命周期管理、事件处理等。</p>
+<ul>
+<li>Spring应用上文所支持的一些企业相关的特性</li>
+<li>资源管理、类型转换、数据绑定、国际化、范围处理</li>
+<li>XML配置、注解配置、Purpose配置</li>
+<li>IOC容器管理对象，包括SyncTerm、单立类型、Portotype、原型类型、Request、Session、Application等类型</li>
+<li>BeanDefinition与Bean实例的关联，包括类的装载、实例化、初始化、生命操作</li>
+<li>BeanFactory存储Sync and Objects</li>
+<li>Prototype类不与SBINIOC容器关联</li>
+<li>IOC容器分为具备企业特性的Application Context和底层的BeanFactory</li>
+<li>BeanFactory管理Bean定义、实例、依赖关系</li>
+<li>依赖注入与依赖查找的区别</li>
+<li>Application Context的四种接口：Application Context、Application Event Publisher、Resource Loader、BeanFactory</li>
+<li>IoC 容器的生命周期，包括Refresh、Stop、Close方法</li>
+<li>Application Context的四种事件：Context Refresh、Context Started、Context Stopped、Context Closed</li>
+<li>事件处理方式：同步、异步、Application Listener、Event Listener注解方法</li>
+<li>Simple Application EventModcast类</li>
+<li>Spring的校验、国际化、类型转换等特性</li>
+</ul>
+<h3 id="s94">框架设计（00:06:19 - 00:09:44）</h3>
+<p>讲解了框架的总览，强调框架除了有好的生态外，更重要的是好的设计。Spring与其他IoC 容器在本质上没有太多差异，但Spring结合了多个好的概念，如模块设计、技术整合、对加碗语言的运用等。</p>
+<ul>
+<li>框架除了有好的生态外，更重要的是好的设计</li>
+<li>Spring与其他IoC 容器在本质上没有太多差异</li>
+<li>Spring结合了多个好的概念，如模块设计、技术整合</li>
+<li>对加碗语言的运用包括语言特性</li>
+<li>每个Spring版本会针对某些语言做一些扩展</li>
+<li>Spring1.2开始探索注解相关的内容</li>
+<li>Spring1.2开始引用Transactional等注解</li>
+<li>API实践使用了Java SDK的API，扩展了一些API进行操作</li>
+<li>扩展了Java中的多值Map，称为MultiValueMap</li>
+<li>实现了一些软引用，如VCASMAP</li>
+<li>实现了一些相关扩展</li>
+</ul>
+<h3 id="s157">编程模型（00:07:58 - 00:08:27）</h3>
+<p>讲解了编程模型是关于编程的一种风格，可以使用面向对象的方式，涉及面向对象的三要素：继承、封装、凸态。面向前面主要使用两种技术：加网内建的动态代理和基建码提升。</p>
+<ul>
+<li>编程模型是关于编程的一种风格</li>
+<li>可以使用面向对象的方式</li>
+<li>面向对象的三要素：继承、封装、凸态</li>
+<li>面向前面主要使用两种技术：动态代理和基建码提升</li>
+<li>EC-lab为代表的提升技术</li>
+<li>对aspect-g进行提升</li>
+<li>更底层的利用字件码的操作</li>
+</ul>
+<h3 id="s200">注解与配置（00:08:50 - 00:09:44）</h3>
+<p>讲解了注解的使用，Spring从1.2版本到现在的5.x版本都有新的注解引入，注解相对稳定，没有出现淘汰情况。属性配置从Spring3D开始引入PropertySource，用于外部化源，配合Configure Service进行类型转换。</p>
+<ul>
+<li>注解在Spring中有很多，会大量讨论</li>
+<li>从1.2版本到5.x版本都有新的注解引入</li>
+<li>注解相对稳定，没有出现淘汰情况</li>
+<li>属性配置从Spring3D开始引入PropertySource</li>
+<li>PropertySource是外部化的源</li>
+<li>配合Configure Service进行类型转换</li>
+<li>利用Add Value注解注入外部配置</li>
+<li>转换成特定类型的一个对象</li>
+<li>面向模块设计，依赖于Maven的Artifacts</li>
+</ul>
+<h3 id="s253">Spring框架特性（00:09:44 - 00:10:19）</h3>
+<p>Spring框架支持自动模型，不需要额外支持。在注解模式中，提供了enable注解模式，如Transaction Management、Aspect、Athenetic等。Spring5之后引入了Reactive Lambda和Cottling语法。</p>
+<ul>
+<li>自动模型支持</li>
+<li>注解模式中的enable注解模式</li>
+<li>Transaction Management</li>
+<li>Aspect</li>
+<li>Athenetic</li>
+<li>Spring5引入Reactive Lambda</li>
+<li>引入Cottling语法</li>
+</ul>
+<h3 id="s296">学习方法与基础（00:10:21 - 00:11:26）</h3>
+<p>学习Spring需要了解Java API和底层API，夯实基础。建议整理第一章相关规范，形成自己的文档，找到学习方法。</p>
+<ul>
+<li>学习Spring需要了解Java API</li>
+<li>夯实Java底层API</li>
+<li>整理第一章相关规范</li>
+<li>形成自己的文档</li>
+<li>找到学习方法</li>
+</ul>
+<h3 id="s329">学习层次与方法（00:11:27 - 00:12:16）</h3>
+<p>学习可以分为五个层次，首先把握基础，基础源于英语系国家，需掌握英语，理解英文文献，如论文性内容。</p>
+<ul>
+<li>学习分为五个层次</li>
+<li>把握基础</li>
+<li>基础源于英语系国家</li>
+<li>掌握英语</li>
+<li>理解英文文献</li>
+</ul>
+<h3 id="s362">学习方法与资料选择（00:12:18 - 00:13:22）</h3>
+<p>学习时不要拘泥于小决，要学会选择材料。对结论进行甄别，用不同材料佐证观点。</p>
+<ul>
+<li>不要拘泥于小决</li>
+<li>学会选择材料</li>
+<li>对结论进行甄别</li>
+<li>用不同材料佐证观点</li>
+</ul>
+<h3 id="s390">学习方法（00:12:50 - 00:16:36）</h3>
+<p>学习需要掌握前沿方法和资料，学会选择材料并进行甄别，保持怀疑态度，验证一切，追求原码，注重细节和场景驱动。</p>
+<ul>
+<li>学好英文，掌握前沿方法和资料</li>
+<li>从资料中不要拘泥小决，要学会选择材料</li>
+<li>对任何他人所讲的内容保持怀疑</li>
+<li>学习时要与场景驱动，了解其用途、限制、瓶颈和适用场景</li>
+<li>思考和辩论相结合，用在实际中验证结果</li>
+<li>最好的验证方法是用在工作中、学习中和能产生结果的地方</li>
+</ul>
+<h3 id="s428">书籍推荐与学习建议（00:16:36 - 00:17:13）</h3>
+<p>推荐了几本关于Spring boot和Java编程的书籍，并强调了阅读最新版本的重要性，同时提醒不要将书中的内容当作教条。</p>
+<ul>
+<li>推荐书籍：Spring boot相关书籍</li>
+<li>推荐书籍：Effective Java</li>
+<li>建议阅读最新版本</li>
+<li>不要将书中的内容当作教条</li>
+<li>代码应灵活适应各种场景并便于理解</li>
+</ul>
+<h3 id="s461">技术资源与学习方法（00:17:13 - 00:18:24）</h3>
+<p>提到技术周报、Spring官方文档等资源，并指出官方文档可能存在不一致和错误，建议读者自行验证。</p>
+<ul>
+<li>技术周报包含定期问答和核心问题分享</li>
+<li>Spring官方文档内容零散，可能有错误</li>
+<li>建议读者自行验证文档中的内容</li>
+<li>学习过程中遇到问题可留言提问</li>
+</ul>
+<h3 id="s489">学习态度与实践（00:18:24 - 00:19:18）</h3>
+<p>强调学习过程中的怀疑和验证态度，并鼓励读者在遇到问题时积极提问。</p>
+<ul>
+<li>学习过程中要怀疑并解释所见事务</li>
+<li>遇到问题可留言提问</li>
+</ul>
+<h2 id="s507">本节知识点总结</h2>
+<ul>
+<li>Spring框架支持自动模型，无需额外配置，注解模式中包含Transaction Management、Aspect等特性。</li>
+<li>框架设计强调模块化、技术整合和语言特性，Spring版本逐步引入注解和扩展。</li>
+<li>学习Spring需掌握Java API和底层知识，注重实践和场景驱动，避免将书籍内容当作教条。</li>
+</ul>
+<h2 id="s527">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 245 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-54a2ef97149bc9.html">← 上一篇<b>面试题精选</b></a><a href="n-072dfb7cdbee0b.html">下一篇 →<b>加餐1：为什么说ObjectFactory提供的是延迟依赖查找</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring框架核心特性（00:00:00 - 00:06:50）</a><a href="#s94">框架设计（00:06:19 - 00:09:44）</a><a href="#s157">编程模型（00:07:58 - 00:08:27）</a><a href="#s200">注解与配置（00:08:50 - 00:09:44）</a><a href="#s253">Spring框架特性（00:09:44 - 00:10:19）</a><a href="#s296">学习方法与基础（00:10:21 - 00:11:26）</a><a href="#s329">学习层次与方法（00:11:27 - 00:12:16）</a><a href="#s362">学习方法与资料选择（00:12:18 - 00:13:22）</a><a href="#s390">学习方法（00:12:50 - 00:16:36）</a><a href="#s428">书籍推荐与学习建议（00:16:36 - 00:17:13）</a><a href="#s461">技术资源与学习方法（00:17:13 - 00:18:24）</a><a href="#s489">学习态度与实践（00:18:24 - 00:19:18）</a><a href="#s507">本节知识点总结</a><a href="#s527">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

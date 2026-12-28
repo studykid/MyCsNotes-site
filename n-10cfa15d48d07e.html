@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何通过Java注解配置Spring IoC容器，包括注解的使用、配置类的定义、资源加载、依赖管理、上下文操作及配置属性等。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-10cfa15d48d07e.html"><meta property="og:type" content="article"><meta property="og:title" content="基于Java注解装载SpringIoC容器配置元信息 · MyCsNotes"><meta property="og:description" content="本节讲解了如何通过Java注解配置Spring IoC容器，包括注解的使用、配置类的定义、资源加载、依赖管理、上下文操作及配置属性等。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-10cfa15d48d07e.html"><title>基于Java注解装载SpringIoC容器配置元信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-10cfa15d48d07e.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>基于Java注解装载SpringIoC容器配置元信息</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">加法注解的补充（00:00:00 - 00:03:38）</a><a href="#s39">配置类与资源加载（00:03:38 - 00:04:09）</a><a href="#s72">依赖查找与配置类注册（00:04:09 - 00:05:25）</a><a href="#s100">ApplicationContext与配置加载（00:05:25 - 00:06:18）</a><a href="#s123">应用上下文关闭与数据获取（00:06:18 - 00:07:14）</a><a href="#s146">Map返回结构（00:07:00 - 00:07:43）</a><a href="#s174">Bean注册与生命周期（00:07:47 - 00:09:26）</a><a href="#s202">BeanDefinitionRead API（00:09:27 - 00:09:46）</a><a href="#s225">SpringIOC配置属性注解（00:10:08 - 00:10:37）</a><a href="#s248">repeatable配置（00:10:51 - 00:11:19）</a><a href="#s276">配置文件与对象操作（00:12:09 - 00:15:15）</a><a href="#s319">环境变量与配置优先级（00:14:43 - 00:16:24）</a><a href="#s357">本节知识点总结</a><a href="#s387">来源</a></details>
+<div class="body"><p>本节讲解了如何通过Java注解配置Spring IoC容器，包括注解的使用、配置类的定义、资源加载、依赖管理、上下文操作及配置属性等。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">加法注解的补充（00:00:00 - 00:03:38）</h3>
+<p>讨论了加法注解在SpringIOC容器中的配置信息，强调了Import Resource、Import以及ComponentScan这三个注解的作用，并指出它们是基于Java反射或Javacastloader进行操作的。</p>
+<ul>
+<li>加法注解主要针对SpringIOC的配取原信息</li>
+<li>Import Resource替换掉XML中的import元素</li>
+<li>Import用于导入某一个configure的Bean</li>
+<li>Component Scan用于扫描组件</li>
+<li>这些注解是基于Java反射或Javacastloader进行操作的</li>
+</ul>
+<h3 id="s39">配置类与资源加载（00:03:38 - 00:04:09）</h3>
+<p>将当前类作为配置类，通过添加import resource来加载XML文件，并选择source loop path。该路径位于classPath下，因此可以被读取。</p>
+<ul>
+<li>将当前类作为configuration</li>
+<li>添加import resource</li>
+<li>路径写法参考前面的代码</li>
+<li>选择source loop path</li>
+<li>路径位于classPath下</li>
+</ul>
+<h3 id="s72">依赖查找与配置类注册（00:04:09 - 00:05:25）</h3>
+<p>将非at configuration的class进行装展，通过将user.class作为configuration。注册当前类作为configurationclass，使用del-regist方法。</p>
+<ul>
+<li>非at configuration的class进行装展</li>
+<li>将user.class作为configuration</li>
+<li>注册当前类作为configurationclass</li>
+<li>使用del-regist方法</li>
+</ul>
+<h3 id="s100">ApplicationContext与配置加载（00:05:25 - 00:06:18）</h3>
+<p>使用unintentionconfigure applicationcontext来加载配置，通过ApplicationContext进行注册。应用上下文刷新后，import resource和import生效。</p>
+<ul>
+<li>使用unintentionconfigure applicationcontext</li>
+<li>ApplicationContext进行注册</li>
+<li>应用上下文刷新后import resource和import生效</li>
+</ul>
+<h3 id="s123">应用上下文关闭与数据获取（00:06:18 - 00:07:14）</h3>
+<p>关闭应用上下文后，通过get Beans by type users点class获取数据，返回一个map，包含名称和类型。</p>
+<ul>
+<li>关闭应用上下文</li>
+<li>通过get Beans by type users点class获取数据</li>
+<li>返回一个map，包含名称和类型</li>
+</ul>
+<h3 id="s146">Map返回结构（00:07:00 - 00:07:43）</h3>
+<p>通过点class会返回一个map，包含名称和类型，用户map通过for each方式导入，输出userbin和内容。</p>
+<ul>
+<li>返回一个map</li>
+<li>包含名称和类型</li>
+<li>通过for each方式导入</li>
+<li>输出userbin和内容</li>
+</ul>
+<h3 id="s174">Bean注册与生命周期（00:07:47 - 00:09:26）</h3>
+<p>注册时会生成Elementation和generator实现，通过类名进行注册，显示第一个字母消息，不是default名实现。</p>
+<ul>
+<li>注册时生成Elementation和generator实现</li>
+<li>通过类名进行注册</li>
+<li>显示第一个字母消息</li>
+<li>不是default名实现</li>
+</ul>
+<h3 id="s202">BeanDefinitionRead API（00:09:27 - 00:09:46）</h3>
+<p>调用Allentended BeanDefinition Read API，会调用Allentended Generative BeanDefinition实现，符合上文约定。</p>
+<ul>
+<li>调用Allentended BeanDefinition Read API</li>
+<li>调用Allentended Generative BeanDefinition实现</li>
+<li>符合上文约定</li>
+</ul>
+<h3 id="s225">SpringIOC配置属性注解（00:10:08 - 00:10:37）</h3>
+<p>包括purpose source和purpose sources两个属性，分别来自3.1和4.0版本，支持Java8的Repeatable注解。</p>
+<ul>
+<li>purpose source和purpose sources两个属性</li>
+<li>分别来自3.1和4.0版本</li>
+<li>支持Java8的Repeatable注解</li>
+</ul>
+<h3 id="s248">repeatable配置（00:10:51 - 00:11:19）</h3>
+<p>在加法8以上版本中，支持repeatable这个alitention，可以将publish source进行导入。过去需要以特定方式书写，现在可以更简单地进行导入。</p>
+<ul>
+<li>加法8以上版本支持repeatable</li>
+<li>publish source可以导入</li>
+<li>过去需要特定方式书写</li>
+<li>现在可以更简单地进行导入</li>
+</ul>
+<h3 id="s276">配置文件与对象操作（00:12:09 - 00:15:15）</h3>
+<p>当有数据时，可以使用Evignment的对象进行操作。举了一个简单的例子，说明如何实现，包括定义B、修改名称、使用站位符、添加值、处理ID、返回对象等。</p>
+<ul>
+<li>使用Evignment的对象进行操作</li>
+<li>定义B</li>
+<li>修改名称</li>
+<li>使用站位符</li>
+<li>添加值</li>
+<li>处理ID</li>
+<li>返回对象</li>
+</ul>
+<h3 id="s319">环境变量与配置优先级（00:14:43 - 00:16:24）</h3>
+<p>讲解了Java中publish默认存在的环境变量与当前用户相关，而非配置文件中定义的，需要注意优先级顺序导致的差异。</p>
+<ul>
+<li>环境变量不是环境变量</li>
+<li>publish默认存在</li>
+<li>当前用户是操作系统当前用户</li>
+<li>返回的是mercy而非配置文件定义</li>
+<li>外部话配置时会详细讨论差异</li>
+<li>优先级顺序导致差异</li>
+</ul>
+<h2 id="s357">本节知识点总结</h2>
+<ul>
+<li>Import Resource和Import注解用于替代XML配置，实现配置信息的导入。</li>
+<li>配置类通过添加import resource加载XML文件，并指定classPath下的路径。</li>
+<li>使用ApplicationContext进行配置加载，应用上下文刷新后，import resource和import生效。</li>
+<li>环境变量的优先级高于配置文件，需注意差异。</li>
+<li>Repeatable注解支持在Java8及以上版本中使用，简化了配置的重复定义。</li>
+</ul>
+<h2 id="s387">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 117 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-d3df2592aac596.html">← 上一篇<b>基于XML资源装载SpringIoC容器配置元信息</b></a><a href="n-4fe204e683550e.html">下一篇 →<b>基于ExtensibleXMLauthoring扩展SpringXML元素</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">加法注解的补充（00:00:00 - 00:03:38）</a><a href="#s39">配置类与资源加载（00:03:38 - 00:04:09）</a><a href="#s72">依赖查找与配置类注册（00:04:09 - 00:05:25）</a><a href="#s100">ApplicationContext与配置加载（00:05:25 - 00:06:18）</a><a href="#s123">应用上下文关闭与数据获取（00:06:18 - 00:07:14）</a><a href="#s146">Map返回结构（00:07:00 - 00:07:43）</a><a href="#s174">Bean注册与生命周期（00:07:47 - 00:09:26）</a><a href="#s202">BeanDefinitionRead API（00:09:27 - 00:09:46）</a><a href="#s225">SpringIOC配置属性注解（00:10:08 - 00:10:37）</a><a href="#s248">repeatable配置（00:10:51 - 00:11:19）</a><a href="#s276">配置文件与对象操作（00:12:09 - 00:15:15）</a><a href="#s319">环境变量与配置优先级（00:14:43 - 00:16:24）</a><a href="#s357">本节知识点总结</a><a href="#s387">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

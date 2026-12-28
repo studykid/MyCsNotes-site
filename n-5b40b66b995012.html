@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何通过条件配置和Spring Profiles来控制应用程序的不同环境配置。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5b40b66b995012.html"><meta property="og:type" content="article"><meta property="og:title" content="理解条件配置SpringProfiles · MyCsNotes"><meta property="og:description" content="本节讲解了如何通过条件配置和Spring Profiles来控制应用程序的不同环境配置。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5b40b66b995012.html"><title>理解条件配置SpringProfiles · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5b40b66b995012.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>理解条件配置SpringProfiles</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Profiles 和条件配置（00:00:00 - 00:05:19）</a><a href="#s54">本节知识点总结</a><a href="#s74">来源</a></details>
+<div class="body"><p>本节讲解了如何通过条件配置和Spring Profiles来控制应用程序的不同环境配置。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Profiles 和条件配置（00:00:00 - 00:05:19）</h3>
+<p>讨论了Spring Profiles和条件配置的相关议题，包括API的使用和配置方式。</p>
+<ul>
+<li>Spring 3.1提出的API包括editprofile、setprofile、setdefaultprofile</li>
+<li>获取profile的方式有getdefault和getactive两种</li>
+<li>匹配方式有新老两种，分别接受Strend和Profiles</li>
+<li>通过启动脚本或启动参数激活profile，如-d参数</li>
+<li>Spring.Profiles.Active属性从Purpose Resolve中获取</li>
+<li>外部配置通过-d参数传递，影响程序行为</li>
+<li>外部配置来源于程序外部，如启动参数或文件</li>
+<li>同一套代码可以在不同环境运行不同行为，如不同国家的货币汇率</li>
+</ul>
+<h2 id="s54">本节知识点总结</h2>
+<ul>
+<li>Spring 3.1 提供了 editprofile、setprofile 和 setdefaultprofile 等 API 来管理 Profiles。</li>
+<li>获取 Profile 的方式包括 getdefault 和 getactive，分别对应默认和激活的 Profile。</li>
+<li>外部配置通过 -d 参数传递，影响程序行为，且 Spring.Profiles.Active 属性从 Purpose Resolve 中获取。</li>
+</ul>
+<h2 id="s74">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 217 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-e55fc5609a2e8b.html">← 上一篇<b>Environment占位符处理</b></a><a href="n-c712a03ae2fdaf.html">下一篇 →<b>Spring4重构@Profile</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Profiles 和条件配置（00:00:00 - 00:05:19）</a><a href="#s54">本节知识点总结</a><a href="#s74">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

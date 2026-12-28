@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过咖啡店项目演示全栈技术的使用，涵盖订单流程、数据库操作及消息队列交互。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-996a38bdcebe69.html"><meta property="og:type" content="article"><meta property="og:title" content="开始我们的线上咖啡馆实战项目：SpringBucks · MyCsNotes"><meta property="og:description" content="本节通过咖啡店项目演示全栈技术的使用，涵盖订单流程、数据库操作及消息队列交互。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-996a38bdcebe69.html"><title>开始我们的线上咖啡馆实战项目：SpringBucks · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-996a38bdcebe69.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>开始我们的线上咖啡馆实战项目：SpringBucks</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">咖啡店项目介绍（00:00:00 - 00:07:14）</a><a href="#s54">HyperNet实体定义（00:06:42 - 00:12:02）</a><a href="#s122">本节知识点总结</a><a href="#s142">来源</a></details>
+<div class="body"><p>本节通过咖啡店项目演示全栈技术的使用，涵盖订单流程、数据库操作及消息队列交互。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">咖啡店项目介绍（00:00:00 - 00:07:14）</h3>
+<p>通过咖啡店项目演示全栈技术的使用，涉及客户、服务员、咖啡师之间的交互流程，包括订单创建、支付、制作、通知等环节。</p>
+<ul>
+<li>客户询问菜单并点单支付</li>
+<li>服务员将订单传递给咖啡师</li>
+<li>咖啡师制作咖啡并通知服务员</li>
+<li>服务员通知客户取咖啡</li>
+<li>涉及数据库操作和缓存操作</li>
+<li>使用MQ（如RabbitMQ）进行服务员与咖啡师、服务员与客户的交互</li>
+<li>订单状态流转：已支付→制作→完成</li>
+<li>订单取消条件：未支付或未开始制作</li>
+</ul>
+<h3 id="s54">HyperNet实体定义（00:06:42 - 00:12:02）</h3>
+<p>讲解了使用HyperNet进行实体定义和数据库操作的过程，包括删除表、创建表、映射字段、外键设置以及使用sequence等。</p>
+<ul>
+<li>如果表存在则删除四张表，包括sequence</li>
+<li>创建HyperNet Sequence序列和Menu表</li>
+<li>使用注解将money对象映射为decimal</li>
+<li>7下滑线order下滑线coffee表的定义方式</li>
+<li>设置外键映射minute to minute</li>
+<li>删除表后drop掉该表</li>
+<li>使用minor amount存储金额为整数Long类型</li>
+<li>使用identity策略生成主键，不创建sequence</li>
+<li>使用MappedSuperclass将公共属性提取到BaseEntity</li>
+<li>Coffee实体继承BaseEntity并配置toolstreet方法</li>
+<li>定义orderstate枚举并映射为Integer</li>
+<li>JPA Complex demo与JPA demo类似，包含Repository演示</li>
+</ul>
+<h2 id="s122">本节知识点总结</h2>
+<ul>
+<li>客户点单支付后，服务员将订单传递给咖啡师，咖啡师制作咖啡并通知服务员，最后服务员通知客户取咖啡。</li>
+<li>使用HyperNet进行实体定义，包括删除表、创建表、映射字段、外键设置以及使用sequence。</li>
+<li>涉及数据库操作和缓存操作，使用MQ（如RabbitMQ）进行服务员与咖啡师、服务员与客户的交互。</li>
+</ul>
+<h2 id="s142">来源</h2>
+<p>玩转Spring全家桶 · 第 017 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-41d6cdc1debd5c.html">← 上一篇<b>定义JPA的实体对象</b></a><a href="n-27e526af4a5d88.html">下一篇 →<b>通过SpringDataJPA操作数据库</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">咖啡店项目介绍（00:00:00 - 00:07:14）</a><a href="#s54">HyperNet实体定义（00:06:42 - 00:12:02）</a><a href="#s122">本节知识点总结</a><a href="#s142">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

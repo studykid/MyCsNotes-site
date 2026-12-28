@@ -1,0 +1,155 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何通过Setter方法实现依赖注入及其不同配置方式的问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-95e7daebe77ca8.html"><meta property="og:type" content="article"><meta property="og:title" content="Setter方法依赖注入：Setter注入的原理是什么？ · MyCsNotes"><meta property="og:description" content="本节解决如何通过Setter方法实现依赖注入及其不同配置方式的问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-95e7daebe77ca8.html"><title>Setter方法依赖注入：Setter注入的原理是什么？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-95e7daebe77ca8.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Setter方法依赖注入：Setter注入的原理是什么？</h1>
+<div class="info">约 7 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">SET方法注入（00:00:00 - 00:10:57）</a><a href="#s34">手动注入（00:00:00 - 00:10:57）</a><a href="#s57">注解方式注入（00:00:00 - 00:10:57）</a><a href="#s80">生成get set方法（00:06:06 - 00:09:42）</a><a href="#s133">手动模式与注解方式（00:09:42 - 00:13:14）</a><a href="#s166">Bean初始化与依赖注入（00:12:48 - 00:12:55）</a><a href="#s199">依赖注入中的唯一性问题（00:14:00 - 00:15:03）</a><a href="#s227">API配置原型（00:15:56 - 00:16:00）</a><a href="#s233">API配置方式（00:16:00 - 00:19:20）</a><a href="#s296">Builder模式与BeanDefinition操作（00:18:57 - 00:22:06）</a><a href="#s334">依赖注入与自动绑定（00:22:06 - 00:26:18）</a><a href="#s390">自动绑定（00:25:51 - 00:26:12）</a><a href="#s413">依赖查找与注入（00:26:12 - 00:26:44）</a><a href="#s436">依赖注入方式（00:26:44 - 00:27:18）</a><a href="#s459">构造器注入（00:27:18 - 00:28:20）</a><a href="#s465">本节知识点总结</a><a href="#s485">来源</a></details>
+<div class="body"><p>本节解决如何通过Setter方法实现依赖注入及其不同配置方式的问题。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">SET方法注入（00:00:00 - 00:10:57）</h3>
+<p>SET方法注入分为手动模式和自动模式。手动模式包括XML配置、Java配置、Java注解配置以及Spring API配置。自动模式通过by name或by type进行自动注入。</p>
+<ul>
+<li>手动模式包括XML配置、Java配置、Java注解配置以及Spring API配置</li>
+<li>自动模式通过by name或by type进行自动注入</li>
+<li>手动模式需要显式配置依赖关系</li>
+<li>自动模式不需要显式配置依赖关系</li>
+</ul>
+<h3 id="s34">手动注入（00:00:00 - 00:10:57）</h3>
+<p>手动注入需要显式配置依赖关系，例如通过XML配置文件或Java配置类定义Bean，并通过set方法进行注入。</p>
+<ul>
+<li>手动注入需要显式配置依赖关系</li>
+<li>通过XML配置文件或Java配置类定义Bean</li>
+<li>通过set方法进行注入</li>
+</ul>
+<h3 id="s57">注解方式注入（00:00:00 - 00:10:57）</h3>
+<p>注解方式注入类似于手动注入，但需要使用注解来定义依赖关系。</p>
+<ul>
+<li>注解方式注入类似于手动注入</li>
+<li>需要使用注解来定义依赖关系</li>
+<li>需要引用Spring-Bean模块中的注解驱动应用上下文</li>
+</ul>
+<h3 id="s80">生成get set方法（00:06:06 - 00:09:42）</h3>
+<p>将setget的方法写入user对象，用于自动保定环节的约束。</p>
+<ul>
+<li>改成user之后写入setget方法</li>
+<li>user对象本来就有toothin方法</li>
+<li>可以嵌讨把toothin显示出来</li>
+<li>生成OK后复制lay并进行绑定</li>
+<li>需要指定名称user</li>
+<li>手动注入方式关联user字段和userbin</li>
+<li>依赖查找过程会伴随着并的创建</li>
+<li>非命名模块或非命名的并可以通过类型方式获取</li>
+<li>useholder class用于唯一类型获取</li>
+</ul>
+<h3 id="s133">手动模式与注解方式（00:09:42 - 00:13:14）</h3>
+<p>讲解了手动模式和注解方式在依赖注入中的实现方式，包括生成新类、配置类、依赖查找和依赖注入的实现。</p>
+<ul>
+<li>手动模式需要生成新类并配置相关依赖</li>
+<li>注解方式需要定义Bean holder和user holder</li>
+<li>需要提供无参构造器以确保依赖注入正确映射</li>
+<li>依赖查找和依赖注入需要通过Application Context进行委托</li>
+<li>未初始化的病会导致找不到user对象的错误</li>
+</ul>
+<h3 id="s166">Bean初始化与依赖注入（00:12:48 - 00:12:55）</h3>
+<p>讨论了User对象找不到的原因，是因为未被初始化，且与导入关系有关。通过配置和复制资源来解决初始化问题，并提到在XML和注解场景中都可以使用XML特性。</p>
+<ul>
+<li>User对象未被初始化</li>
+<li>导入关系导致初始化问题</li>
+<li>复制资源进行初始化</li>
+<li>XML和注解场景均可使用XML特性</li>
+<li>BeanDefinitionRature作为注册中心</li>
+</ul>
+<h3 id="s199">依赖注入中的唯一性问题（00:14:00 - 00:15:03）</h3>
+<p>讲解了依赖注入时出现的非唯一对象问题，以及如何通过设置primary属性来解决，同时提到构造器和Set方式的区别。</p>
+<ul>
+<li>依赖注入时可能出现非唯一对象</li>
+<li>设置primary属性来指定主要对象</li>
+<li>构造器方式和Set方式的区别</li>
+<li>通过jama代表方式进行关联</li>
+</ul>
+<h3 id="s227">API配置原型（00:15:56 - 00:16:00）</h3>
+<p>提到API的一个配置原型系，但未展开解释。</p>
+<h3 id="s233">API配置方式（00:16:00 - 00:19:20）</h3>
+<p>讲解通过API方式实现依赖注入，与XML和注解配置方式的对比，以及底层实现原理。</p>
+<ul>
+<li>通过API方式实现依赖注入</li>
+<li>与XML和注解配置方式的对比</li>
+<li>底层实现原理涉及BeanDefinition的关联</li>
+<li>生成BeanDefinition并注册</li>
+<li>注册时需要注意与以往方式的不同</li>
+<li>引用关联与XML配置方式的关联性</li>
+<li>使用definitionbuilder声明definition</li>
+<li>通过builder生成definition</li>
+<li>调用builddefinition操作</li>
+<li>通过builder调用BeanDefinition方式操作</li>
+<li>通过atValue和atPurposeValue进行关联</li>
+</ul>
+<h3 id="s296">Builder模式与BeanDefinition操作（00:18:57 - 00:22:06）</h3>
+<p>最后的操作是通过builder调用BeanDefinition来操作，返回对象。通过atValue方式关联属性，再用atPurposeValue关联属性值，例如SuperUser，该Bean设置Primary等于True，是主要的Bean，且在X秒内定义。</p>
+<ul>
+<li>最后操作是getbuilder和builddefinition</li>
+<li>通过builder调用BeanDefinition操作</li>
+<li>atValue用于关联属性</li>
+<li>atPurposeValue用于关联属性值</li>
+<li>SuperUser作为Bean，Primary等于True</li>
+<li>SuperUser在X秒内定义</li>
+</ul>
+<h3 id="s334">依赖注入与自动绑定（00:22:06 - 00:26:18）</h3>
+<p>讲解了依赖注入的实现方式，包括手动配置和自动绑定两种方式，提到了XML、注解和API的实现方式，以及通过AutoValue和outvalient进行自动绑定的配置。</p>
+<ul>
+<li>手动配置方式包括XML、注解和API实现</li>
+<li>自动绑定方式通过AutoValue和outvalient实现</li>
+<li>通过XML配置文件进行自动绑定配置</li>
+<li>自动绑定会根据by name或by type查找对应对象</li>
+<li>配置文件中存在两个user对象：标准user和superuser</li>
+<li>自动绑定会查找没有alligus这个user的对象</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>XML文件调整为自动方式</p>
+<p><strong>配置</strong></p>
+<p>outvalient配置</p>
+<p><strong>配置</strong></p>
+<p>outwell的配置</p>
+<h3 id="s390">自动绑定（00:25:51 - 00:26:12）</h3>
+<p>自动绑定在XML中使用较多，通过添加前缀out-wailing来实现，复制路径并检查结果是否正确。</p>
+<ul>
+<li>自动绑定在XML中使用较多</li>
+<li>通过添加前缀out-wailing实现</li>
+<li>复制路径并检查结果是否正确</li>
+</ul>
+<h3 id="s413">依赖查找与注入（00:26:12 - 00:26:44）</h3>
+<p>通过名称或类型进行依赖查找，切换方式后结果会根据类型变化，依赖查找上下文中定义了primary类型。</p>
+<ul>
+<li>通过名称或类型进行依赖查找</li>
+<li>切换方式后结果会根据类型变化</li>
+<li>依赖查找上下文中定义了primary类型</li>
+</ul>
+<h3 id="s436">依赖注入方式（00:26:44 - 00:27:18）</h3>
+<p>介绍了手动模式和制动模式下的setA6注入方式，包括XML加法注解和API方式，理解其底层设计初衷。</p>
+<ul>
+<li>手动模式和制动模式下的setA6注入方式</li>
+<li>XML加法注解和API方式</li>
+<li>理解其底层设计初衷</li>
+</ul>
+<h3 id="s459">构造器注入（00:27:18 - 00:28:20）</h3>
+<p>接下来会继续讨论构造器注入的相关内容。</p>
+<h2 id="s465">本节知识点总结</h2>
+<ul>
+<li>手动模式需要显式配置依赖关系，而自动模式通过by name或by type进行自动注入。</li>
+<li>依赖注入时可能出现非唯一对象，可通过设置primary属性来解决。</li>
+<li>依赖查找和依赖注入需要通过Application Context进行委托，且需要提供无参构造器以确保正确映射。</li>
+</ul>
+<h2 id="s485">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 055 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-91376a7c75bfe4.html">← 上一篇<b>自动绑定（Autowiring）限制和不足：如何理解和挖掘官方文档中深层次的含义？</b></a><a href="n-e335b897ea0543.html">下一篇 →<b>构造器依赖注入：官方为什么推荐使用构造器注入？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">SET方法注入（00:00:00 - 00:10:57）</a><a href="#s34">手动注入（00:00:00 - 00:10:57）</a><a href="#s57">注解方式注入（00:00:00 - 00:10:57）</a><a href="#s80">生成get set方法（00:06:06 - 00:09:42）</a><a href="#s133">手动模式与注解方式（00:09:42 - 00:13:14）</a><a href="#s166">Bean初始化与依赖注入（00:12:48 - 00:12:55）</a><a href="#s199">依赖注入中的唯一性问题（00:14:00 - 00:15:03）</a><a href="#s227">API配置原型（00:15:56 - 00:16:00）</a><a href="#s233">API配置方式（00:16:00 - 00:19:20）</a><a href="#s296">Builder模式与BeanDefinition操作（00:18:57 - 00:22:06）</a><a href="#s334">依赖注入与自动绑定（00:22:06 - 00:26:18）</a><a href="#s390">自动绑定（00:25:51 - 00:26:12）</a><a href="#s413">依赖查找与注入（00:26:12 - 00:26:44）</a><a href="#s436">依赖注入方式（00:26:44 - 00:27:18）</a><a href="#s459">构造器注入（00:27:18 - 00:28:20）</a><a href="#s465">本节知识点总结</a><a href="#s485">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

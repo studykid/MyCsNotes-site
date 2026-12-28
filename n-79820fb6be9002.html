@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring类型转换器扩展中，最终注册的转换器为何统一为ConditionalGenericConverter的问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-79820fb6be9002.html"><meta property="og:type" content="article"><meta property="og:title" content="扩展Spring类型转换器：为什么最终注册的都是ConditionalGenericConverter？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring类型转换器扩展中，最终注册的转换器为何统一为ConditionalGenericConverter的问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-79820fb6be9002.html"><title>扩展Spring类型转换器：为什么最终注册的都是ConditionalGenericConverter？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-79820fb6be9002.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>扩展Spring类型转换器：为什么最终注册的都是ConditionalGenericConverter？</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">API扩展与接口类型（00:00:00 - 00:02:45）</a><a href="#s39">属性操作与类型转换（00:02:45 - 00:06:58）</a><a href="#s87">转换实现（00:06:24 - 00:06:54）</a><a href="#s115">注册转换服务（00:06:54 - 00:08:11）</a><a href="#s143">publish属性配置（00:08:11 - 00:09:36）</a><a href="#s171">BNA定义（00:09:36 - 00:10:22）</a><a href="#s194">类型转换与框架设计（00:10:22 - 00:14:33）</a><a href="#s227">类型转换失败问题分析（00:13:59 - 00:17:15）</a><a href="#s265">构造器调用与设置（00:17:15 - 00:20:43）</a><a href="#s293">配置与转换实现（00:20:12 - 00:22:20）</a><a href="#s321">本节知识点总结</a><a href="#s341">来源</a></details>
+<div class="body"><p>本节探讨了Spring类型转换器扩展中，最终注册的转换器为何统一为ConditionalGenericConverter的问题。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">API扩展与接口类型（00:00:00 - 00:02:45）</h3>
+<p>介绍通过Coverty和Genetic Coverty的API进行扩展，以及Conditional Coverty和Conditional Genetic Coverty的接口，还有Coverly Factory接口。</p>
+<ul>
+<li>利用Coverty和Genetic Coverty的API进行扩展</li>
+<li>介绍两种不同的API扩展方式</li>
+<li>Conditional Coverty和Conditional Genetic Coverty接口</li>
+<li>Coverly Factory接口用于生成对象</li>
+<li>Spring中将生成类或构造类的接口设计成Factory</li>
+</ul>
+<h3 id="s39">属性操作与类型转换（00:02:45 - 00:06:58）</h3>
+<p>讲解如何将某个属性转换为文本类型，并通过实现特定接口来操作对象类型。</p>
+<ul>
+<li>将某个属性转换为文本类型</li>
+<li>实现Conditional接口</li>
+<li>使用GeneticCovered实现方式</li>
+<li>将PurpleTis对象转换为Text对象</li>
+<li>通过sourcetype和toketype实现类型转换</li>
+<li>使用class equals方式实现类型比较</li>
+<li>转换过程采用单型方式传递实现</li>
+<li>复制代码实现转换</li>
+</ul>
+<h3 id="s87">转换实现（00:06:24 - 00:06:54）</h3>
+<p>转换过程通过复制类和声明类型实现，当value不存在时使用source进行转换。</p>
+<ul>
+<li>转换过程不需要两个参数</li>
+<li>复制类并声明类型</li>
+<li>当value不存在时使用source传值</li>
+<li>转换过程是固定的套路</li>
+</ul>
+<h3 id="s115">注册转换服务（00:06:54 - 00:08:11）</h3>
+<p>注册转换服务时使用Bean或直接声明类型，创建conversion service factorybin。</p>
+<ul>
+<li>注册转换服务使用Bean或直接声明类型</li>
+<li>Bean是一个普通Bean，用于创建conversion service</li>
+<li>声明类型时复制类名</li>
+<li>转换服务的属性包括covered封装和publish</li>
+</ul>
+<h3 id="s143">publish属性配置（00:08:11 - 00:09:36）</h3>
+<p>publish属性配置为context as test，引用Bean并构建schema进行操作。</p>
+<ul>
+<li>publish属性配置为context as test</li>
+<li>引用Bean并构建schema</li>
+<li>命名空间需要复制并修改为utility</li>
+<li>schema需要成对出现</li>
+</ul>
+<h3 id="s171">BNA定义（00:09:36 - 00:10:22）</h3>
+<p>定义BNA时包含Purpose、ID等属性，通过Key和Value进行配置。</p>
+<ul>
+<li>BNA定义包含Purpose和ID</li>
+<li>Key传入如Net，Value如1</li>
+<li>ID等于1</li>
+</ul>
+<h3 id="s194">类型转换与框架设计（00:10:22 - 00:14:33）</h3>
+<p>讲解了如何将purpose类型转换为string类型，并讨论了框架设计中方法调用的顺序问题。</p>
+<ul>
+<li>将purpose类型转换为string类型</li>
+<li>框架设计者应优先调用match方法</li>
+<li>调用get convertible type方法</li>
+<li>转换失败时出现的错误信息</li>
+<li>注册Coverlet实现时的问题</li>
+</ul>
+<h3 id="s227">类型转换失败问题分析（00:13:59 - 00:17:15）</h3>
+<p>讨论了类型转换失败的问题，分析了转换失败的原因，涉及Coverlet实现、Conversion Service配置以及调试过程。</p>
+<ul>
+<li>转换失败是因为Conversion Service未正确注册</li>
+<li>使用了Purple to string的Coverlet实现</li>
+<li>通过调试堆栈信息分析问题</li>
+<li>检查了Conversion Service的配置是否正确</li>
+<li>发现配置未正确传递给Conversion Service</li>
+<li>涉及BeamVapor和Conversion Service的关联</li>
+</ul>
+<h3 id="s265">构造器调用与设置（00:17:15 - 00:20:43）</h3>
+<p>讲解了构造器的调用关系以及某些参数的设置过程。</p>
+<ul>
+<li>构造器被某个地方调用</li>
+<li>构造器传递参数</li>
+<li>参数在某个阶段被传入</li>
+<li>参数可能未被设置</li>
+</ul>
+<h3 id="s293">配置与转换实现（00:20:12 - 00:22:20）</h3>
+<p>在配置文件中定义转换器时，需要指定名称，否则转换无法成功。转换过程包括match和convert阶段，最终输出结果。context as text方式也可以成功输出，但格式可能不够美观。</p>
+<ul>
+<li>配置文件中需要定义转换器的名称</li>
+<li>转换过程包括match和convert阶段</li>
+<li>转换成功后输出结果</li>
+<li>context as text方式可以成功输出</li>
+</ul>
+<h2 id="s321">本节知识点总结</h2>
+<ul>
+<li>ConditionalGenericConverter是Spring类型转换器扩展的最终注册形式，可能涉及多种转换逻辑的统一处理。</li>
+<li>转换器注册过程中，Conversion Service的配置和绑定是关键，需确保正确传递给服务。</li>
+<li>类型转换失败可能源于Conversion Service未正确注册或配置未传递，需通过调试堆栈信息分析问题。</li>
+</ul>
+<h2 id="s341">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 170 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-a4aa17e19c9cce.html">← 上一篇<b>优化GenericConverter接口：为什么GenericConverter需要补充条件判断？</b></a><a href="n-266ae9fe76974b.html">下一篇 →<b>统一类型转换服务：ConversionService足够通用吗？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">API扩展与接口类型（00:00:00 - 00:02:45）</a><a href="#s39">属性操作与类型转换（00:02:45 - 00:06:58）</a><a href="#s87">转换实现（00:06:24 - 00:06:54）</a><a href="#s115">注册转换服务（00:06:54 - 00:08:11）</a><a href="#s143">publish属性配置（00:08:11 - 00:09:36）</a><a href="#s171">BNA定义（00:09:36 - 00:10:22）</a><a href="#s194">类型转换与框架设计（00:10:22 - 00:14:33）</a><a href="#s227">类型转换失败问题分析（00:13:59 - 00:17:15）</a><a href="#s265">构造器调用与设置（00:17:15 - 00:20:43）</a><a href="#s293">配置与转换实现（00:20:12 - 00:22:20）</a><a href="#s321">本节知识点总结</a><a href="#s341">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中通过Java注解实现Bean配置元信息的底层机制，包括注解解析、注册流程及条件判断等。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c7a36c8f9aa93d.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean配置元信息底层实现之Java注解 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中通过Java注解实现Bean配置元信息的底层机制，包括注解解析、注册流程及条件判断等。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c7a36c8f9aa93d.html"><title>SpringBean配置元信息底层实现之Java注解 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c7a36c8f9aa93d.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean配置元信息底层实现之Java注解</h1>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Java注解解析与注册（00:00:00 - 00:05:51）</a><a href="#s84">Environment对象的返回（00:05:26 - 00:05:37）</a><a href="#s102">Register API的使用（00:05:45 - 00:06:21）</a><a href="#s120">Regist方法的实现（00:06:22 - 00:06:35）</a><a href="#s138">DoRegist的Bean操作（00:06:41 - 00:06:51）</a><a href="#s156">普通病与unintended的子类（00:06:58 - 00:07:03）</a><a href="#s179">Component scan的扫描（00:07:15 - 00:07:20）</a><a href="#s197">introspect的字型扫描（00:07:27 - 00:07:35）</a><a href="#s215">标准反射与SM实现（00:07:45 - 00:07:56）</a><a href="#s233">从5.2版本开始的重构（00:07:59 - 00:08:06）</a><a href="#s251">ASM与Spring的集成（00:08:36 - 00:08:54）</a><a href="#s274">条件判断与注册（00:08:54 - 00:09:20）</a><a href="#s297">Bean定义的处理（00:09:20 - 00:09:46）</a><a href="#s325">Scope信息的使用（00:09:46 - 00:10:17）</a><a href="#s348">封装与装潢（00:10:17 - 00:10:42）</a><a href="#s371">通用配置与属性设置（00:10:42 - 00:11:16）</a><a href="#s394">BeanDefinition操作（00:11:12 - 00:12:14）</a><a href="#s417">Bean定义属性设置（00:11:16 - 00:11:37）</a><a href="#s435">本节知识点总结</a><a href="#s455">来源</a></details>
+<div class="body"><p>本节探讨了Spring框架中通过Java注解实现Bean配置元信息的底层机制，包括注解解析、注册流程及条件判断等。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Java注解解析与注册（00:00:00 - 00:05:51）</h3>
+<p>讨论了Java注解的解析和注册过程，包括相关API和实现细节。</p>
+<ul>
+<li>Java注解有一个核心API，即Inautended Bean Deflation Reader</li>
+<li>该API没有直接继承或实现BeanDifferenceRead接口</li>
+<li>其资源是JavaPool类，位于JavaLanguage包中</li>
+<li>条件评估工具用于判断注解的条件是否成立</li>
+<li>单例和原生注解在作用域上有区别，单例是全局唯一的，原生每次操作都需要处理</li>
+<li>Bean的解析通过API内部实现，涉及postcommoddefinitionalentations方法</li>
+<li>注解驱动注册相关binpostprocess进行操作</li>
+<li>BeanDefinition的注册通过API实现</li>
+<li>构造器参数需要注入或传入BeanDefinition rich API或相关实现</li>
+<li>get或click的environment方法用于获取BeanDefinition的定义</li>
+<li>environment的获取方式取决于是否实现compatible的接口</li>
+<li>Default Listable是传统实现方式</li>
+<li>application context或config实现中包含get environment方法</li>
+<li>environment对象的返回方式根据实现不同而不同</li>
+</ul>
+<h3 id="s84">Environment对象的返回（00:05:26 - 00:05:37）</h3>
+<p>环境对象的返回不关心是创建的还是已有的，只要能返回且不为空就足够。</p>
+<ul>
+<li>环境对象的返回不关心是创建的还是已有的</li>
+<li>环境对象不返回空</li>
+</ul>
+<h3 id="s102">Register API的使用（00:05:45 - 00:06:21）</h3>
+<p>Register API用于注册当前类，即使它不是Component内也可以注册。</p>
+<ul>
+<li>Register API用于注册当前类</li>
+<li>即使它非Component内也是可以的</li>
+</ul>
+<h3 id="s120">Regist方法的实现（00:06:22 - 00:06:35）</h3>
+<p>Regist方法通过变蓝参数的方式指定一个或多个class进行注册，使用传统的循环方式进行逐一注册。</p>
+<ul>
+<li>Regist方法通过变蓝参数的方式指定一个或多个class</li>
+<li>使用传统的循环方式进行逐一注册</li>
+</ul>
+<h3 id="s138">DoRegist的Bean操作（00:06:41 - 00:06:51）</h3>
+<p>DoRegist的Bean操作会有一个实现，涉及声明unintended generative病definition。</p>
+<ul>
+<li>DoRegist的Bean操作会有一个实现</li>
+<li>声明unintended generative病definition</li>
+</ul>
+<h3 id="s156">普通病与unintended的子类（00:06:58 - 00:07:03）</h3>
+<p>普通病有子类unintended，而unintended有另一个子类，区别在于是否被注解标注。</p>
+<ul>
+<li>普通病有子类unintended</li>
+<li>unintended有另一个子类</li>
+<li>区别在于是否被注解标注</li>
+</ul>
+<h3 id="s179">Component scan的扫描（00:07:15 - 00:07:20）</h3>
+<p>Component scan的扫描是在context里面进行的，Springbin的实现方式与此类似。</p>
+<ul>
+<li>Component scan的扫描是在context里面进行的</li>
+<li>Springbin的实现方式与此类似</li>
+</ul>
+<h3 id="s197">introspect的字型扫描（00:07:27 - 00:07:35）</h3>
+<p>introspect的字型扫描相当于x光扫描，查看内部元素并返回。</p>
+<ul>
+<li>introspect的字型扫描相当于x光扫描</li>
+<li>查看内部元素并返回</li>
+</ul>
+<h3 id="s215">标准反射与SM实现（00:07:45 - 00:07:56）</h3>
+<p>标准反射是通过加瓦反射实现的，而SM实现则是通过Simple方式。</p>
+<ul>
+<li>标准反射是通过加瓦反射实现的</li>
+<li>SM实现是通过Simple方式</li>
+</ul>
+<h3 id="s233">从5.2版本开始的重构（00:07:59 - 00:08:06）</h3>
+<p>从5.2版本开始进行了相关重构，过去使用Simple实现Tentimate Data Rule Read。</p>
+<ul>
+<li>从5.2版本开始进行了相关重构</li>
+<li>过去使用Simple实现Tentimate Data Rule Read</li>
+</ul>
+<h3 id="s251">ASM与Spring的集成（00:08:36 - 00:08:54）</h3>
+<p>ASM在Spring中通过Inline代码实现，使用弱反射（introspect）方式操作类型，进行透视操作，获取信息。</p>
+<ul>
+<li>ASM在Spring中通过Inline代码实现</li>
+<li>使用弱反射（introspect）方式操作类型</li>
+<li>透视操作后获取信息</li>
+</ul>
+<h3 id="s274">条件判断与注册（00:08:54 - 00:09:20）</h3>
+<p>通过条件评估决定是否跳过注册，条件不满足则不能注册，条件满足则继续。</p>
+<ul>
+<li>通过条件评估决定是否跳过注册</li>
+<li>条件不满足则不能注册</li>
+<li>条件满足则继续</li>
+</ul>
+<h3 id="s297">Bean定义的处理（00:09:20 - 00:09:46）</h3>
+<p>注册时会将BeanDefinition转换为BeanDefinition holder，生成Bean名称并存储部分信息，调用BeanDefinition reader进行操作。</p>
+<ul>
+<li>将BeanDefinition转换为BeanDefinition holder</li>
+<li>生成Bean名称由Bean name generator生成</li>
+<li>存储部分信息</li>
+<li>调用BeanDefinition reader进行操作</li>
+</ul>
+<h3 id="s325">Scope信息的使用（00:09:46 - 00:10:17）</h3>
+<p>注册后利用scope信息继续选择，使用proxy模式基于CGLive或传统多参代理方式。</p>
+<ul>
+<li>利用scope信息继续选择</li>
+<li>使用proxy模式基于CGLive</li>
+<li>使用传统多参代理方式</li>
+</ul>
+<h3 id="s348">封装与装潢（00:10:17 - 00:10:42）</h3>
+<p>通过封装或装潢方式操作，实现简单的实现，如对BeanDefinition进行基本操作。</p>
+<ul>
+<li>通过封装或装潢方式操作</li>
+<li>实现简单的实现</li>
+<li>对BeanDefinition进行基本操作</li>
+</ul>
+<h3 id="s371">通用配置与属性设置（00:10:42 - 00:11:16）</h3>
+<p>使用unintention configure utilities进行post common definition操作，设置lazy、depends on等属性，呈现primary信息。</p>
+<ul>
+<li>使用unintention configure utilities进行post common definition操作</li>
+<li>设置lazy、depends on等属性</li>
+<li>呈现primary信息</li>
+</ul>
+<h3 id="s394">BeanDefinition操作（00:11:12 - 00:12:14）</h3>
+<p>BeanDefinition操作与普通操作没有本质区别，但需要注意某些属性在5.1版本后允许设置，而之前不允许。</p>
+<ul>
+<li>BeanDefinition操作与普通操作没有本质区别</li>
+<li>5.1版本后允许设置某些属性</li>
+<li>过去不允许设置某些方法</li>
+</ul>
+<h3 id="s417">Bean定义属性设置（00:11:16 - 00:11:37）</h3>
+<p>BeanDefinition在5.1之后允许设置一些属性，如set方法。</p>
+<ul>
+<li>BeanDefinition在5.1之后允许设置一些属性</li>
+<li>如set方法</li>
+</ul>
+<h2 id="s435">本节知识点总结</h2>
+<ul>
+<li>Java注解解析涉及特定API，如Inautended Bean Deflation Reader，但其与BeanDifferenceRead接口无直接继承关系。</li>
+<li>注册流程中，Register API允许非Component类注册，且Regist方法通过变蓝参数指定多个class进行注册。</li>
+<li>Bean定义的处理包括转换为BeanDefinition holder、生成Bean名称、存储信息及调用BeanDefinition reader进行操作。</li>
+</ul>
+<h2 id="s455">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 115 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-57bff143e0619d.html">← 上一篇<b>SpringBean配置元信息底层实现之Properties资源</b></a><a href="n-d3df2592aac596.html">下一篇 →<b>基于XML资源装载SpringIoC容器配置元信息</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Java注解解析与注册（00:00:00 - 00:05:51）</a><a href="#s84">Environment对象的返回（00:05:26 - 00:05:37）</a><a href="#s102">Register API的使用（00:05:45 - 00:06:21）</a><a href="#s120">Regist方法的实现（00:06:22 - 00:06:35）</a><a href="#s138">DoRegist的Bean操作（00:06:41 - 00:06:51）</a><a href="#s156">普通病与unintended的子类（00:06:58 - 00:07:03）</a><a href="#s179">Component scan的扫描（00:07:15 - 00:07:20）</a><a href="#s197">introspect的字型扫描（00:07:27 - 00:07:35）</a><a href="#s215">标准反射与SM实现（00:07:45 - 00:07:56）</a><a href="#s233">从5.2版本开始的重构（00:07:59 - 00:08:06）</a><a href="#s251">ASM与Spring的集成（00:08:36 - 00:08:54）</a><a href="#s274">条件判断与注册（00:08:54 - 00:09:20）</a><a href="#s297">Bean定义的处理（00:09:20 - 00:09:46）</a><a href="#s325">Scope信息的使用（00:09:46 - 00:10:17）</a><a href="#s348">封装与装潢（00:10:17 - 00:10:42）</a><a href="#s371">通用配置与属性设置（00:10:42 - 00:11:16）</a><a href="#s394">BeanDefinition操作（00:11:12 - 00:12:14）</a><a href="#s417">Bean定义属性设置（00:11:16 - 00:11:37）</a><a href="#s435">本节知识点总结</a><a href="#s455">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

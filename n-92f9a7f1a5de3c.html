@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中多种内建Resource实现及其与Java原生资源加载方式的关联。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-92f9a7f1a5de3c.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring内建Resource实现：Spring框架提供了多少种内建的Resource实现呢？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中多种内建Resource实现及其与Java原生资源加载方式的关联。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-92f9a7f1a5de3c.html"><title>Spring内建Resource实现：Spring框架提供了多少种内建的Resource实现呢？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-92f9a7f1a5de3c.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring内建Resource实现：Spring框架提供了多少种内建的Resource实现呢？</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Resource接口实现（00:00:00 - 00:06:32）</a><a href="#s34">Java类加载机制（00:06:06 - 00:07:07）</a><a href="#s67">Java文件系统（00:07:07 - 00:09:24）</a><a href="#s95">URL资源加载（00:09:24 - 00:10:55）</a><a href="#s123">Spring资源接口（00:10:55 - 00:12:23）</a><a href="#s151">API的引入时间与抄袭讨论（00:11:47 - 00:13:21）</a><a href="#s179">本节知识点总结</a><a href="#s199">来源</a></details>
+<div class="body"><p>本节探讨了Spring框架中多种内建Resource实现及其与Java原生资源加载方式的关联。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Resource接口实现（00:00:00 - 00:06:32）</h3>
+<p>讨论了Spring框架中Resource接口的实现方式，包括BeanDefinition resource、字节数组类型的Resource以及classpath resource的实现。</p>
+<ul>
+<li>BeanDefinition resource用于描述资源，不支持读取</li>
+<li>字节数组类型的Resource通过InputStream进行读取</li>
+<li>classpath resource对应Java中的class loader、file和URL三种类型</li>
+<li>Servlet Context Resource关注当前应用目录下的资源</li>
+</ul>
+<h3 id="s34">Java类加载机制（00:06:06 - 00:07:07）</h3>
+<p>讲解了Java标准中的三类资源加载方式，包括class loader、file和URL，并讨论了class loader在资源加载中的作用。</p>
+<ul>
+<li>Java标准中有三类资源加载方式：class loader、file、URL</li>
+<li>class loader可以为空，但会使用默认的class loader</li>
+<li>class loader用于读取类路径下的资源</li>
+<li>class和class loader的区别在于作用范围不同</li>
+<li>class loader读取范围更广，可以读取指定的class path</li>
+</ul>
+<h3 id="s67">Java文件系统（00:07:07 - 00:09:24）</h3>
+<p>讲解了Java文件系统中的Path API及其与旧版file API的区别，以及如何通过Files工具类进行文件操作。</p>
+<ul>
+<li>Path是Java 1.7引入的新API，用于区分文件路径和文件内容</li>
+<li>旧版file API将文件路径和内容融合在一起</li>
+<li>Path API将文件路径和内容分开处理</li>
+<li>Files工具类用于操作文件系统</li>
+</ul>
+<h3 id="s95">URL资源加载（00:09:24 - 00:10:55）</h3>
+<p>讲解了URL资源加载的实现方式，以及URL与URL对象之间的关系，以及如何通过open connection获取输入流。</p>
+<ul>
+<li>URLResource通过URL对象进行资源加载</li>
+<li>URL和URL对象可以相互转换</li>
+<li>getInputStream通过open connection获取输入流</li>
+<li>URLResource简化了资源加载的步骤</li>
+</ul>
+<h3 id="s123">Spring资源接口（00:10:55 - 00:12:23）</h3>
+<p>讲解了Spring的resource接口，以及其与Java原生资源加载方式的相似性，以及Spring对Java API的借鉴。</p>
+<ul>
+<li>Spring的resource接口抽象了多种资源加载方式</li>
+<li>Spring的resource接口与Java的resource API非常相似</li>
+<li>Spring部分借鉴了Java的API实现</li>
+<li>resource接口提供了getInputStream、getURL等方法</li>
+</ul>
+<h3 id="s151">API的引入时间与抄袭讨论（00:11:47 - 00:13:21）</h3>
+<p>讨论了Spring是否抄袭Java API的问题，指出Spring的某些功能与Java API相似，并提到Java API的引入时间（2003年12月28日）以及其前身GDK1.2（Java2）的引入时间（2000年）。</p>
+<ul>
+<li>Spring的某些功能与Java API相似</li>
+<li>Java API在2003年12月28日引入</li>
+<li>GDK1.2（Java2）在2000年引入</li>
+<li>Spring的机口在三年前已引入</li>
+</ul>
+<h2 id="s179">本节知识点总结</h2>
+<ul>
+<li>Spring的Resource接口抽象了多种资源加载方式，包括class loader、file和URL等。</li>
+<li>Java类加载机制允许通过class loader读取类路径下的资源，且其作用范围比class更广。</li>
+<li>URLResource通过URL对象进行资源加载，并简化了获取输入流的步骤。</li>
+</ul>
+<h2 id="s199">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 126 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-a33b4d66188a2d.html">← 上一篇<b>Spring资源接口：Resource接口有哪些语义？它是否“借鉴”了SUN的实现呢？</b></a><a href="n-96574aba9af3b6.html">下一篇 →<b>SpringResource接口扩展：Resource能否支持写入以及字符集编码？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Resource接口实现（00:00:00 - 00:06:32）</a><a href="#s34">Java类加载机制（00:06:06 - 00:07:07）</a><a href="#s67">Java文件系统（00:07:07 - 00:09:24）</a><a href="#s95">URL资源加载（00:09:24 - 00:10:55）</a><a href="#s123">Spring资源接口（00:10:55 - 00:12:23）</a><a href="#s151">API的引入时间与抄袭讨论（00:11:47 - 00:13:21）</a><a href="#s179">本节知识点总结</a><a href="#s199">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

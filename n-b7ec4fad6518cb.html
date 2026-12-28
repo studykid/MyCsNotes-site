@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讨论了Spring Bean初始化完成阶段的回调机制，特别是通过SmartInitializingSingleton接口实现的后期回调。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b7ec4fad6518cb.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean初始化完成阶段：SmartInitializingSingleton · MyCsNotes"><meta property="og:description" content="本节讨论了Spring Bean初始化完成阶段的回调机制，特别是通过SmartInitializingSingleton接口实现的后期回调。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b7ec4fad6518cb.html"><title>SpringBean初始化完成阶段：SmartInitializingSingleton · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b7ec4fad6518cb.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean初始化完成阶段：SmartInitializingSingleton</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">SpringBean完成阶段（00:00:00 - 00:03:36）</a><a href="#s74">方法调用与回调（00:03:36 - 00:07:52）</a><a href="#s102">Smart Initialization 接口（00:05:14 - 00:05:53）</a><a href="#s120">初始化方法调用（00:06:03 - 00:06:34）</a><a href="#s138">Spring Bean 初始化与销毁（00:07:07 - 00:12:17）</a><a href="#s211">本节知识点总结</a><a href="#s231">来源</a></details>
+<div class="body"><p>本节讨论了Spring Bean初始化完成阶段的回调机制，特别是通过SmartInitializingSingleton接口实现的后期回调。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">SpringBean完成阶段（00:00:00 - 00:03:36）</h3>
+<p>讨论SpringBean的完成阶段，需要Spring4.1以上版本支持，涉及接口SmartInitializingSyncleton的实现，以及afterSyncTensInstallate方法的回调。</p>
+<ul>
+<li>完成阶段需要Spring4.1以上版本支持</li>
+<li>接口名为SmartInitializingSyncleton</li>
+<li>需要覆盖或实现afterSyncTensInstallate方法</li>
+<li>该方法在所有单例对象实例化后回调</li>
+<li>方法在初始化后期段进行回调</li>
+<li>通过post process after initialization方法调整</li>
+<li>将方法改为8版本</li>
+<li>V6和V7出现，但V8未出现</li>
+<li>方法未被真正执行</li>
+<li>insularize方法执行后会依次执行over回调方法、beforeinsularization方法、出存方法、afterinsularize方法</li>
+<li>do create方法未找到相关回调代码</li>
+<li>分析SmartInitializingSyncleton接口的调用来源</li>
+</ul>
+<h3 id="s74">方法调用与回调（00:03:36 - 00:07:52）</h3>
+<p>讲解了某个方法未被调用的问题，以及如何通过调整代码顺序来实现回调。</p>
+<ul>
+<li>Player InstantedSyncTone 方法未被执行</li>
+<li>需要在视力代码中显示回调该方法</li>
+<li>调整顺序后，afterSyncTenseEditizer 方法被回调</li>
+<li>执行顺序影响结果，调整顺序后输出变为 V8</li>
+</ul>
+<h3 id="s102">Smart Initialization 接口（00:05:14 - 00:05:53）</h3>
+<p>解释了 Smart Initialization 接口的用途及其在特定场景下的使用。</p>
+<ul>
+<li>Smart Initialization 接口通常在 speak application context 场景使用</li>
+<li>该接口通过 Pre-Institinated Synclus 方法来回调</li>
+</ul>
+<h3 id="s120">初始化方法调用（00:06:03 - 00:06:34）</h3>
+<p>讲解了初始化方法的调用过程及其两层含义。</p>
+<ul>
+<li>Finish BeanFactory Initialization 方法中会调用相关方法</li>
+<li>该方法有两层含义：帮助实现定义中的方法，以及提前进行初始化</li>
+</ul>
+<h3 id="s138">Spring Bean 初始化与销毁（00:07:07 - 00:12:17）</h3>
+<p>讲解了Spring Bean的初始化过程，包括注册BeanDefinition、初始化成Spring Bean、依赖查找、以及初始化后的回调机制。</p>
+<ul>
+<li>注册的BeanDefinition会被初始化成Spring Bean</li>
+<li>依赖查找是在已经注射或初熟化的Bean中进行</li>
+<li>通过B4Extimate这个SyncTense方法进行注射或初熟化</li>
+<li>Smart Initializing SyncTone方法用于确保Bean完全初始化后进行回调</li>
+<li>初始化完成后，Bean会被注册到BeanFactory进行缓存</li>
+<li>初始化过程中会创建Bean并进行迭代处理</li>
+<li>初始化完成后，Bean会被完全初始化，可以安全使用</li>
+<li>初始化流程复杂，因为可能涉及依赖对象的初始化</li>
+<li>Post Process中可以调整Bean，但不建议替换</li>
+<li>After SyncTest Instinator方法中可以进行回调，确保Bean已初始化</li>
+<li>Smart Initializing Bean方式与传统Post-Precision不同</li>
+<li>需要依赖Spring 4.1以上版本</li>
+<li>需要显式调用Pre-Intellator Syncrums方法</li>
+</ul>
+<h2 id="s211">本节知识点总结</h2>
+<ul>
+<li>SmartInitializingSingleton接口用于在所有单例对象实例化后回调</li>
+<li>回调方法需在初始化后期段进行，确保Bean完全初始化后执行</li>
+<li>方法调用顺序影响回调结果，需调整代码顺序以确保正确执行</li>
+</ul>
+<h2 id="s231">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 101 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-9d16a74ca50f6c.html">← 上一篇<b>SpringBean初始化后阶段：BeanPostProcessor</b></a><a href="n-e0f19bdc0d8454.html">下一篇 →<b>SpringBean销毁前阶段：DestructionAwareBeanPostProcessor用在怎样的场景</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">SpringBean完成阶段（00:00:00 - 00:03:36）</a><a href="#s74">方法调用与回调（00:03:36 - 00:07:52）</a><a href="#s102">Smart Initialization 接口（00:05:14 - 00:05:53）</a><a href="#s120">初始化方法调用（00:06:03 - 00:06:34）</a><a href="#s138">Spring Bean 初始化与销毁（00:07:07 - 00:12:17）</a><a href="#s211">本节知识点总结</a><a href="#s231">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

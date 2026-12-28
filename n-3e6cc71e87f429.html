@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何使用RestTemplate处理HTTP请求头、类型转换、泛型对象及泛型类型，以解决类型擦除和序列化问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-3e6cc71e87f429.html"><meta property="og:type" content="article"><meta property="og:title" content="RestTemplate的高阶用法 · MyCsNotes"><meta property="og:description" content="本节讲解了如何使用RestTemplate处理HTTP请求头、类型转换、泛型对象及泛型类型，以解决类型擦除和序列化问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-3e6cc71e87f429.html"><title>RestTemplate的高阶用法 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-3e6cc71e87f429.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>RestTemplate的高阶用法</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">HTTP请求头的使用（00:00:00 - 00:05:50）</a><a href="#s57">类型转换处理（00:00:00 - 00:05:50）</a><a href="#s103">泛型对象处理（00:00:00 - 00:05:50）</a><a href="#s127">泛型类型处理（00:05:20 - 00:08:21）</a><a href="#s155">本节知识点总结</a><a href="#s175">来源</a></details>
+<div class="body"><p>本节讲解了如何使用RestTemplate处理HTTP请求头、类型转换、泛型对象及泛型类型，以解决类型擦除和序列化问题。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">HTTP请求头的使用（00:00:00 - 00:05:50）</h3>
+<p>在发起请求时可以携带HTTP头，使用Rest Template的Exchange方法传入Request Entity，并通过.header方法指定请求头。</p>
+<ul>
+<li>使用Rest Template的Exchange方法传入Request Entity</li>
+<li>通过.header方法指定请求头</li>
+<li>GET方法的Request Entity泛型类型是void</li>
+<li>POST方法的Request Entity泛型类型可能不是void</li>
+<li>从Response Entity中取出头信息</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>requestentity.get</p>
+<p><strong>代码</strong></p>
+<p>.post</p>
+<p><strong>代码</strong></p>
+<p>.header</p>
+<h3 id="s57">类型转换处理（00:00:00 - 00:05:50）</h3>
+<p>使用Json Serializer和Deserializer处理特定类型的序列化和反序列化，如Money类型。</p>
+<ul>
+<li>使用Json Serializer和Deserializer处理Money类型</li>
+<li>通过@JsonComponent注解支持特定序列化和反序列化</li>
+<li>提供Money的Serializer和Deserializer</li>
+<li>使用Parameterized Type Reference处理泛型对象</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>@JsonComponent</p>
+<p><strong>代码</strong></p>
+<p>Money Serializer</p>
+<p><strong>代码</strong></p>
+<p>Money Deserializer</p>
+<h3 id="s103">泛型对象处理（00:00:00 - 00:05:50）</h3>
+<ul>
+<li>使用Parameterized Type Reference定义泛型类型</li>
+<li>在Exchange方法中传入PTR对象</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>Parameterized Type Reference</p>
+<p><strong>代码</strong></p>
+<h3 id="s127">泛型类型处理（00:05:20 - 00:08:21）</h3>
+<p>讲解了在使用泛型类型时，需要使用parameterized type reference来正确处理类型擦除的问题，避免类型转换错误。</p>
+<ul>
+<li>使用parameterized type reference来处理泛型类型</li>
+<li>直接传入list会导致类型擦除问题</li>
+<li>JacksonJson在无法识别类型时会将对象转为linked hashmap</li>
+<li>最终获取的是list linked hashmap而不是list coffee</li>
+</ul>
+<h2 id="s155">本节知识点总结</h2>
+<ul>
+<li>使用Parameterized Type Reference处理泛型类型以避免类型擦除问题</li>
+<li>通过Json Serializer和Deserializer支持特定类型的序列化和反序列化</li>
+<li>GET方法的Request Entity泛型类型是void，而POST方法可能不是</li>
+</ul>
+<h2 id="s175">来源</h2>
+<p>玩转Spring全家桶 · 第 054 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-ad2114a47fd660.html">← 上一篇<b>通过RestTemplate访问Web资源</b></a><a href="n-38641b9673e4e3.html">下一篇 →<b>简单定制RestTemplate</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">HTTP请求头的使用（00:00:00 - 00:05:50）</a><a href="#s57">类型转换处理（00:00:00 - 00:05:50）</a><a href="#s103">泛型对象处理（00:00:00 - 00:05:50）</a><a href="#s127">泛型类型处理（00:05:20 - 00:08:21）</a><a href="#s155">本节知识点总结</a><a href="#s175">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

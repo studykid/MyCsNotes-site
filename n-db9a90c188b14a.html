@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring应用上下文刷新阶段中Abstract Application Context的刷新方法及其后续的Singleton上下文刷新过程。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-db9a90c188b14a.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring应用上下文刷新阶段 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring应用上下文刷新阶段中Abstract Application Context的刷新方法及其后续的Singleton上下文刷新过程。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-db9a90c188b14a.html"><title>Spring应用上下文刷新阶段 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-db9a90c188b14a.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring应用上下文刷新阶段</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Abstract Application Context Refresh方法（00:00:00 - 00:05:02）</a><a href="#s124">本节知识点总结</a><a href="#s144">来源</a></details>
+<div class="body"><p>本节探讨了Spring应用上下文刷新阶段中Abstract Application Context的刷新方法及其后续的Singleton上下文刷新过程。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Abstract Application Context Refresh方法（00:00:00 - 00:05:02）</h3>
+<p>讨论了Abstract Application Context Refresh方法的延续，以及其下一个方法调用Singleton上下文刷新阶段。</p>
+<ul>
+<li>Abstract Application Context Refresh方法的延续</li>
+<li>Singleton上下文刷新阶段</li>
+<li>该阶段相对陌生，扩展手段少</li>
+<li>Abstract Application Context中存在on refresh方法</li>
+<li>on refresh方法为空实现</li>
+<li>AppTrack Application Context中包含Post Processor和Bectory的空实现</li>
+<li>unrefresh方法未被当前类实现，子类需进行操作</li>
+<li>子类实现分为几种，如Uptract Refresh Web Application</li>
+<li>Web场景下有特定的实现方式，非Web场景下可能没有实现</li>
+<li>通过包装或计程方式扩展方法</li>
+<li>AppTrack Reflashable Web Application Context类增加了LearMe Source方法</li>
+<li>Web国际化站点中存在国际化和风格切换</li>
+<li>Reactive Web Server Application Context是新的实现</li>
+<li>Spring Boot中通过应用上约文方式引导容器</li>
+<li>Spring Boot中创建Web和Reactive Web的Serv实现</li>
+<li>传统方式与Spring Boot方式相反</li>
+<li>Static Web场景下的实现方式与Web场景类似</li>
+<li>Unrefresh方法提供扩展质量</li>
+<li>Unrefresh方法调用有先后顺序</li>
+<li>方法调用前的对象被初始化后可被利用</li>
+<li>方法调用前的对象包括Message Source、Event、Application Publicer等</li>
+<li>方法实现难度较大</li>
+</ul>
+<h2 id="s124">本节知识点总结</h2>
+<ul>
+<li>Abstract Application Context中on refresh方法为空实现，需开发者自定义</li>
+<li>AppTrack Application Context包含Post Processor和Bectory的空实现</li>
+<li>该阶段扩展手段较少，相对陌生</li>
+</ul>
+<h2 id="s144">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 237 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-5b7aefc3931be6.html">← 上一篇<b>初始化内建Bean：Spring事件广播器</b></a><a href="n-bd466072f7b171.html">下一篇 →<b>Spring事件监听器注册阶段</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Abstract Application Context Refresh方法（00:00:00 - 00:05:02）</a><a href="#s124">本节知识点总结</a><a href="#s144">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

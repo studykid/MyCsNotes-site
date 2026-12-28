@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了Spring Cloud Stream框架的基本概念、消息处理机制以及后续学习方向。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2cbe0c8d4b991c.html"><meta property="og:type" content="article"><meta property="og:title" content="认识SpringCloudStream · MyCsNotes"><meta property="og:description" content="本节介绍了Spring Cloud Stream框架的基本概念、消息处理机制以及后续学习方向。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2cbe0c8d4b991c.html"><title>认识SpringCloudStream · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-2cbe0c8d4b991c.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>认识SpringCloudStream</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Stream（00:00:00 - 00:06:13）</a><a href="#s69">消息的有序性与处理（00:05:44 - 00:06:07）</a><a href="#s92">消息的发送与接收（00:06:07 - 00:07:09）</a><a href="#s135">Spring Integration注解（00:07:00 - 00:07:09）</a><a href="#s153">后续课程内容（00:07:17 - 00:07:26）</a><a href="#s171">学习建议（00:07:30 - 00:07:43）</a><a href="#s194">本节知识点总结</a><a href="#s214">来源</a></details>
+<div class="body"><p>本节介绍了Spring Cloud Stream框架的基本概念、消息处理机制以及后续学习方向。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Cloud Stream（00:00:00 - 00:06:13）</h3>
+<p>Spring Cloud Stream是一个轻量级框架，用于构建消息驱动的应用程序，它提供了一种声明式的编程模型，通过注解或配置来声明消息的收发和特性。</p>
+<ul>
+<li>Spring Cloud Stream是一个轻量级框架</li>
+<li>帮助构建消息驱动的应用程序</li>
+<li>使用声明式的编程模型</li>
+<li>通过注解或配置声明消息的收发和特性</li>
+<li>提供统一的抽象，支持RabbitMQ、Kafka等消息中间件</li>
+<li>支持Consumer Group和Partition等概念</li>
+<li>通过Bandr与消息中间件进行抽象</li>
+<li>Banding是Bandr与应用程序逻辑之间的桥梁</li>
+<li>通过注解定义接口，实现消息的发送和消费</li>
+<li>消费组Consumer Group用于控制消息的消费</li>
+<li>Partition分区用于实现消息的有序性</li>
+</ul>
+<h3 id="s69">消息的有序性与处理（00:05:44 - 00:06:07）</h3>
+<p>即使Kafka保证同一个partition内的消息是有序的，仍建议消费者在处理消息时考虑可能的乱序情况，以确保消费者健壮性。</p>
+<ul>
+<li>Kafka同一个partition内的消息是有序的</li>
+<li>建议消费者处理可能的乱序情况</li>
+<li>保证消费者健壮性</li>
+</ul>
+<h3 id="s92">消息的发送与接收（00:06:07 - 00:07:09）</h3>
+<p>通过Spring Cloud Stream的input和output注解接口发送和接收消息，使用message channel的send方法或send to注解发送消息，使用Stream Lesson注解指定消费的消息队列。</p>
+<ul>
+<li>使用input和output注解接口</li>
+<li>Spring Cloud Stream注入message channel</li>
+<li>使用message channel的send方法发送消息</li>
+<li>方法上添加send to注解发送消息到特定消息队列</li>
+<li>方法上添加Stream Lesson注解指定消费消息队列</li>
+<li>方法参数添加payload表示消息体</li>
+<li>方法参数添加headers和header表示消息投递信息</li>
+</ul>
+<h3 id="s135">Spring Integration注解（00:07:00 - 00:07:09）</h3>
+<p>在Spring Cloud Stream应用程序中可以使用Spring Integration的一些注解，后续例子主要以演示Spring Cloud Stream的方式为主。</p>
+<ul>
+<li>使用Spring Integration注解</li>
+<li>后续例子以Spring Cloud Stream为主</li>
+</ul>
+<h3 id="s153">后续课程内容（00:07:17 - 00:07:26）</h3>
+<p>后续课程将结合RabbitMQ和Kafka，演示如何使用Spring Cloud Stream进行消息的生产和消费。</p>
+<ul>
+<li>结合RabbitMQ和Kafka</li>
+<li>演示消息的生产和消费</li>
+</ul>
+<h3 id="s171">学习建议（00:07:30 - 00:07:43）</h3>
+<p>建议阅读Spring Cloud Stream官方文档，了解详细使用说明和配置，也可以在留言区提问。</p>
+<ul>
+<li>建议阅读官方文档</li>
+<li>了解详细使用说明和配置</li>
+<li>留言区提问</li>
+</ul>
+<h2 id="s194">本节知识点总结</h2>
+<ul>
+<li>Spring Cloud Stream提供统一抽象，支持多种消息中间件如RabbitMQ和Kafka。</li>
+<li>Kafka同一个partition内的消息是有序的，但消费者仍需考虑乱序情况。</li>
+<li>通过input和output注解接口进行消息的发送与接收，使用Stream Lesson注解指定消费队列。</li>
+</ul>
+<h2 id="s214">来源</h2>
+<p>玩转Spring全家桶 · 第 114 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-2d86a4f0a322b8.html">← 上一篇<b>SpringBucks实战项目进度小结</b></a><a href="n-793d8bc721bbf5.html">下一篇 →<b>通过SpringCloudStream访问RabbitMQ</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Stream（00:00:00 - 00:06:13）</a><a href="#s69">消息的有序性与处理（00:05:44 - 00:06:07）</a><a href="#s92">消息的发送与接收（00:06:07 - 00:07:09）</a><a href="#s135">Spring Integration注解（00:07:00 - 00:07:09）</a><a href="#s153">后续课程内容（00:07:17 - 00:07:26）</a><a href="#s171">学习建议（00:07:30 - 00:07:43）</a><a href="#s194">本节知识点总结</a><a href="#s214">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

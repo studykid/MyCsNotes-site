@@ -119,7 +119,7 @@ if(!home){
  }
  function row(x,seen,terms=[]){
  const a=link(x.id,'','row'),body=el('div'),h=el('h3'),desc=el('p')
- h.append(mark(x.title,terms))
+ h.append(mark((x.lesson?String(x.lesson).padStart(3,"0")+" · ":"")+x.title,terms))
  const raw=x.plain||x.summary||''
  const start=terms.map(t=>raw.toLowerCase().indexOf(t.toLowerCase())).find(i=>i>=0)??0
  desc.append(mark((start>26?'…':'')+raw.slice(Math.max(0,start-26),start+118),terms))
@@ -212,6 +212,64 @@ if(!home){
  if(!items.length)list.append(el('p','打开面试题，点击“记为错题”即可保存在本机。'))
  for(const x of items)row(x,seen)
  }
+ function topicOf(x){return (x.topic&&x.topic!==x.cat?x.topic:null)||(x.folders&&x.folders[0])||x.title}
+ function isDir(x){const t=String(x.title||'').trim();return t.endsWith(' · 目录')||t==='目录'}
+ function courseOrder(a,b){
+  const ta=topicOf(a),tb=topicOf(b)
+  if(ta!==tb)return ta.localeCompare(tb,'zh')
+  const da=isDir(a),db=isDir(b)
+  if(da!==db)return da?-1:1
+  const fa=(a.folders||[]).join('/'),fb=(b.folders||[]).join('/')
+  if(fa!==fb)return fa.localeCompare(fb,'zh')
+  const na=a.lesson,nb=b.lesson
+  if(na!=null&&nb!=null&&na!==nb)return na-nb
+  if(na!=null&&nb==null)return -1
+  if(na==null&&nb!=null)return 1
+  return a.title.localeCompare(b.title,'zh')||String(a.id).localeCompare(String(b.id))
+ }
+ function courseNav(selected){
+  const pool=notes.filter(x=>x.cat==='课程笔记')
+  const counts=new Map(),parents=new Map()
+  for(const x of pool){
+   const t=topicOf(x)
+   counts.set(t,(counts.get(t)||0)+(isDir(x)?0:1))
+   if(!parents.has(t)){
+    const folder=x.folders&&x.folders[0]
+    parents.set(t,folder&&folder!==t?folder:'')
+   }
+  }
+  const nav=el('nav','','course-nav')
+  nav.setAttribute('aria-label','课程主题')
+  const all=link('index.html?v=course','全部 · '+[...counts.values()].reduce((a,b)=>a+b,0)+' 节')
+  if(!selected)all.setAttribute('aria-current','page')
+  nav.append(all)
+  const topics=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'zh'))
+  const groups=new Map()
+  for(const t of topics){
+   const g=parents.get(t)||''
+   if(!groups.has(g))groups.set(g,[])
+   groups.get(g).push(t)
+  }
+  for(const [g,items] of groups){
+   const box=el('div','','course-group')
+   if(g)box.append(el('strong',g))
+   for(const t of items){
+    const a=link('index.html?v=course&topic='+encodeURIComponent(t),t+' · '+counts.get(t)+' 节')
+    if(selected===t)a.setAttribute('aria-current','page')
+    box.append(a)
+   }
+   nav.append(box)
+  }
+  nav.addEventListener('click',e=>{
+   const a=e.target.closest('a')
+   if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   history.pushState(null,'',new URL(a.href).search)
+   scrollTo(0,0)
+   draw()
+  })
+  return nav
+ }
  function drawUpdates(seen){
  const box=el('section','','stats')
  for(const [label,value] of [['公开笔记',stats?.notes||notes.length],['已关联',stats?.connected||0],['学习路线',stats?.routes||routes.length],['最近更新',stats?.updated||'—']]){
@@ -257,16 +315,22 @@ if(!home){
  }else if(r){data=r.ids.map(k=>map.get(k));heading=r.title+' · '+r.desc}
  else if(v==='recent')data=recent.map(x=>map.get(x.id)).filter(Boolean)
  else if(v==='saved')data=notes.filter(x=>saved.has(x.id))
- else if(v==='course')data=notes.filter(x=>x.cat==='课程笔记')
+ else if(v==='course'){
+  data=notes.filter(x=>x.cat==='课程笔记')
+  const topic=p.get('topic')
+  if(topic){data=data.filter(x=>topicOf(x)===topic);heading=topic}
+  data=data.slice().sort(courseOrder)
+ }
  else if(v==='interview')data=notes.filter(x=>x.cat==='面试题')
- const bar=el('div','','bar');bar.append(el('h2',heading+(isHome?'':' · '+data.length)))
+ if(!r&&((!q&&v==='course')||(q&&data.some(x=>x.cat==='课程笔记'&&x.topic.toLowerCase().includes(q.toLowerCase())))))list.append(courseNav(q?'':p.get('topic')||''))
+ const bar=el('div','','bar');bar.append(el('h2',heading+(isHome?'':' · '+data.length+' 篇')))
  if(isHome)bar.append(link(view('all'),'全部专题 →'))
  list.append(bar)
  if(!data.length)list.append(el('p',v==='saved'&&!q?'打开文章，点击收藏即可保存在本机。':v==='recent'&&!q?'阅读后会在此显示本机记录。':'没有匹配结果，请试试其他关键词。'))
  const limit=isHome?8:Math.max(20,Number(p.get('limit'))||20)
  for(const x of data.slice(0,limit)){
  const a=link(x.id,'','row'),body=el('div'),h=el('h3'),desc=el('p')
- h.append(mark(x.title,terms))
+ h.append(mark((x.lesson?String(x.lesson).padStart(3,"0")+" · ":"")+x.title,terms))
  const raw=(q&&x.plain)||x.summary||""
  const start=terms.map(t=>raw.toLowerCase().indexOf(t.toLowerCase())).find(i=>i>=0)??0
  desc.append(mark((start>26?'…':'')+raw.slice(Math.max(0,start-26),start+118),terms))
@@ -281,6 +345,7 @@ if(!home){
  input.oninput=()=>{clearTimeout(timer);timer=setTimeout(go,220)}
  document.addEventListener('click',e=>{if(e.target.closest('a'))try{sessionStorage.setItem('cs-last','index.html'+(location.search||'?v=home'))}catch{}})
  addEventListener('pageshow',ev=>{if(ev.persisted){saved.clear();read('cs-fav',[]).forEach(k=>saved.add(k));draw()}})
+ addEventListener('popstate',()=>draw())
  draw()
 }
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{})

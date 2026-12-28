@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何通过XML资源和Schema配置来构建Spring IoC容器的元信息。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d3df2592aac596.html"><meta property="og:type" content="article"><meta property="og:title" content="基于XML资源装载SpringIoC容器配置元信息 · MyCsNotes"><meta property="og:description" content="本节解决如何通过XML资源和Schema配置来构建Spring IoC容器的元信息。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d3df2592aac596.html"><title>基于XML资源装载SpringIoC容器配置元信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d3df2592aac596.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>基于XML资源装载SpringIoC容器配置元信息</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">XML资源与命名空间（00:00:00 - 00:03:19）</a><a href="#s49">Bean配置与扩展（00:03:19 - 00:06:16）</a><a href="#s112">XML Schema与命名空间映射（00:05:52 - 00:06:19）</a><a href="#s150">Schema版本映射与路径（00:06:19 - 00:06:40）</a><a href="#s178">ALP模块与Schema结构（00:06:40 - 00:09:44）</a><a href="#s201">Spring命名空间与Schema文件（00:09:44 - 00:11:04）</a><a href="#s224">本节知识点总结</a><a href="#s244">来源</a></details>
+<div class="body"><p>本节解决如何通过XML资源和Schema配置来构建Spring IoC容器的元信息。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">XML资源与命名空间（00:00:00 - 00:03:19）</h3>
+<p>讨论XML资源的命名空间及其结构，包括命名规则和模块对应关系。</p>
+<ul>
+<li>XML资源的命名空间包括Beans、context等模块</li>
+<li>命名空间的路径为htps3w.Spring framework.org.schema</li>
+<li>模块的命名方式为模块名加xsd后缀</li>
+<li>TX是Transsection的缩写，与事务相关</li>
+<li>TX需要单独引入，不是默认支持</li>
+<li>旧版本可能包含版本号，如sping-Beans 4.2 4.3等</li>
+<li>最新版本会以最新标准解析，无需带版本号</li>
+</ul>
+<h3 id="s49">Bean配置与扩展（00:03:19 - 00:06:16）</h3>
+<p>讲解了如何通过配置和扩展来实现Bean的定义和管理，包括使用Explot BeanDefinition Reader API和Default BeanDefinition Document Reader API，以及如何通过XM扩展方法进行配置。</p>
+<ul>
+<li>使用Explot BeanDefinition Reader API</li>
+<li>包含Default BeanDefinition Document Reader API</li>
+<li>XM的扩展方法用于配置</li>
+<li>配置结构包含原代码和Metal Data中的配置源信息</li>
+<li>建议将配置目录放在Metal.info目录下</li>
+<li>Spring Beans模块包含与XMAR扩展相关的两部分内容</li>
+<li>XMAR杆handles定义命名空间和关系</li>
+<li>UtilianNameSpaceHandle实现元素名称如constance、list、set、map等</li>
+<li>实现版本从Spring2.0开始</li>
+<li>支持XML扩展基于XML schema</li>
+<li>需要进行扩展以支持schema定义的元素</li>
+</ul>
+<h3 id="s112">XML Schema与命名空间映射（00:05:52 - 00:06:19）</h3>
+<p>XML Schema中定义的元素需要通过扩展实现来支持，具体需要实现namespace handle。XML中的冒号作为KV分隔符，通过反斜杠转移后解析为完整命名空间。schema中的映射关系决定了实际落地的元素数量。</p>
+<ul>
+<li>schema定义的元素需要扩展实现</li>
+<li>namespace handle需要实现</li>
+<li>XML中的冒号作为KV分隔符</li>
+<li>反斜杠用于转移冒号</li>
+<li>解析后形成完整命名空间</li>
+<li>schema中的映射关系决定实际落地元素数量</li>
+</ul>
+<h3 id="s150">Schema版本映射与路径（00:06:19 - 00:06:40）</h3>
+<p>不同版本的schema文件会映射到同一个XML解析器，路径需要与包路径一致。命名方式应避免版本号，以防止版本不匹配导致的错误。</p>
+<ul>
+<li>不同版本的schema文件映射到同一个XML解析器</li>
+<li>路径需要与包路径一致</li>
+<li>避免在schema中写版本号</li>
+<li>版本不匹配会导致报错</li>
+</ul>
+<h3 id="s178">ALP模块与Schema结构（00:06:40 - 00:09:44）</h3>
+<p>ALP模块中的Meta-Info目录下包含Scamers文件，对应SXDs文件。路径结构遵循ORG Framework ALP Config的格式，通过目录结构找到相关配置文件。</p>
+<ul>
+<li>ALP模块中的Meta-Info目录包含Scamers文件</li>
+<li>Scamers文件对应SXDs文件</li>
+<li>路径结构遵循ORG Framework ALP Config格式</li>
+</ul>
+<h3 id="s201">Spring命名空间与Schema文件（00:09:44 - 00:11:04）</h3>
+<p>Spring命名空间和Skimmer URL资源中的关系涉及Spring.handles和Spring.scammers文件。通过换行符转移冒号，以key-value形式存储。</p>
+<ul>
+<li>Spring.handles和Spring.scammers文件用于存储命名空间映射</li>
+<li>通过换行符转移冒号</li>
+<li>key-value形式存储映射关系</li>
+</ul>
+<h2 id="s224">本节知识点总结</h2>
+<ul>
+<li>XML资源的命名空间需通过扩展实现，且需处理冒号作为KV分隔符</li>
+<li>不同版本的Schema文件映射到同一个解析器，路径需与包路径一致</li>
+<li>Spring命名空间和Schema文件通过换行符转移冒号，以key-value形式存储映射关系</li>
+</ul>
+<h2 id="s244">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 116 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-c7a36c8f9aa93d.html">← 上一篇<b>SpringBean配置元信息底层实现之Java注解</b></a><a href="n-10cfa15d48d07e.html">下一篇 →<b>基于Java注解装载SpringIoC容器配置元信息</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">XML资源与命名空间（00:00:00 - 00:03:19）</a><a href="#s49">Bean配置与扩展（00:03:19 - 00:06:16）</a><a href="#s112">XML Schema与命名空间映射（00:05:52 - 00:06:19）</a><a href="#s150">Schema版本映射与路径（00:06:19 - 00:06:40）</a><a href="#s178">ALP模块与Schema结构（00:06:40 - 00:09:44）</a><a href="#s201">Spring命名空间与Schema文件（00:09:44 - 00:11:04）</a><a href="#s224">本节知识点总结</a><a href="#s244">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

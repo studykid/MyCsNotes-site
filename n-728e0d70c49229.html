@@ -1,0 +1,225 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架如何实现多种编程模型，并介绍了相关技术概念和实现方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-728e0d70c49229.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring编程模型：Spring实现了哪些编程模型？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架如何实现多种编程模型，并介绍了相关技术概念和实现方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-728e0d70c49229.html"><title>Spring编程模型：Spring实现了哪些编程模型？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-728e0d70c49229.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring编程模型：Spring实现了哪些编程模型？</h1>
+<div class="info">约 10 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring对编辰模型的实现和扩展（00:00:00 - 00:07:00）</a><a href="#s54">Maven依赖管理（00:06:33 - 00:07:36）</a><a href="#s97">接口与依赖分析（00:07:36 - 00:10:05）</a><a href="#s125">接口实现（00:10:05 - 00:10:17）</a><a href="#s148">设计模式（00:10:17 - 00:11:33）</a><a href="#s181">观察者模式（00:10:37 - 00:11:27）</a><a href="#s199">组合模式（00:11:30 - 00:11:58）</a><a href="#s227">模板模式（00:12:00 - 00:12:56）</a><a href="#s270">Transaction（00:12:48 - 00:13:21）</a><a href="#s313">继承（00:13:14 - 00:13:17）</a><a href="#s326">继承与抽象类（00:13:21 - 00:13:45）</a><a href="#s364">动态代理与字节码提升（00:13:45 - 00:15:03）</a><a href="#s417">注解与组件（00:15:06 - 00:17:06）</a><a href="#s455">Profile与属性（00:17:12 - 00:18:42）</a><a href="#s488">API实现方式（00:18:21 - 00:18:46）</a><a href="#s511">范形处理（00:19:04 - 00:20:49）</a><a href="#s539">函数式编程模型（00:21:25 - 00:21:33）</a><a href="#s552">函数接口（00:21:33 - 00:22:40）</a><a href="#s590">WebFlex（00:22:41 - 00:23:57）</a><a href="#s633">模块驱动（00:24:02 - 00:24:16）</a><a href="#s656">enable模块（00:24:16 - 00:24:40）</a><a href="#s694">模块引入与配置（00:24:38 - 00:25:06）</a><a href="#s712">Spring框架的模型（00:25:57 - 00:26:09）</a><a href="#s718">Spring的核心价值（00:26:17 - 00:26:20）</a><a href="#s724">本节知识点总结</a><a href="#s739">来源</a></details>
+<div class="body"><p>本节探讨了Spring框架如何实现多种编程模型，并介绍了相关技术概念和实现方式。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring对编辰模型的实现和扩展（00:00:00 - 00:07:00）</h3>
+<p>讨论Spring对编辰模型的实现和扩展，包括五种编辰模型的实现方式以及相关项目的操作步骤。</p>
+<ul>
+<li>Spring提供了五种编辰模型的实现：面向对象、面向切面、面向元数据、面向函数、面向模块</li>
+<li>需要从GitHub地址checkout项目工程</li>
+<li>项目使用Apache 2.0协议，允许商业用途</li>
+<li>使用Spring 5.2.2版本进行开发</li>
+<li>通过IDEA导入项目，设置为Maven工程</li>
+<li>项目结构包含license和readme文件</li>
+<li>通过Gradle或Maven下载Spring版本</li>
+<li>项目采用模块化设计，可选择多模块方式或Maven工程方式</li>
+</ul>
+<h3 id="s54">Maven依赖管理（00:06:33 - 00:07:36）</h3>
+<p>讲解了Maven依赖的配置方式，包括artifact id、group id、版本号的设置，以及依赖管理的实现方式。</p>
+<ul>
+<li>artifact id是org.framework</li>
+<li>group id是它的一个group id</li>
+<li>版本号可以写成Spring.version格式，如5.2.2.res</li>
+<li>依赖管理可以通过复制部分配置并修改为依赖管理</li>
+<li>选择自动导入，MAME的管理可以管理起来</li>
+<li>需要管理好Maven的配置</li>
+<li>依赖可以看作是间接依赖，如Spring-context的依赖包含alp, Beans, co等</li>
+</ul>
+<h3 id="s97">接口与依赖分析（00:07:36 - 00:10:05）</h3>
+<p>讲解了面向对象编程中的接口，如Avail接口和BeanFactory接口，以及它们在依赖中的作用。</p>
+<ul>
+<li>Avail接口是Spring 3.1提供的新接口</li>
+<li>Avail接口用于传递Application Context</li>
+<li>BeanFactory接口用于实现Bean的生命周期后置处理</li>
+<li>使用JR8的default方法实现接口方法</li>
+</ul>
+<h3 id="s125">接口实现（00:10:05 - 00:10:17）</h3>
+<p>接口的实现方式，包括默认方法覆盖和直接返回，以及不对并做任何处理</p>
+<ul>
+<li>可以选择任意一个方法来进行覆盖</li>
+<li>直接返回</li>
+<li>不对并做任何处理</li>
+</ul>
+<h3 id="s148">设计模式（00:10:17 - 00:11:33）</h3>
+<p>设计模式的讲解，包括观察者模式、组合模式和模板模式</p>
+<ul>
+<li>会做一个更详细的解说</li>
+<li>简单举例</li>
+<li>观察者模式</li>
+<li>组合模式</li>
+<li>模板模式</li>
+</ul>
+<h3 id="s181">观察者模式（00:10:37 - 00:11:27）</h3>
+<p>观察者模式的实现方式，包括Application Event和Simple Application Event Matic Custer</p>
+<ul>
+<li>Simple Application Event Matic Custer</li>
+<li>通过事件的方式让监听器进行状态的回调或事件的处理</li>
+</ul>
+<h3 id="s199">组合模式（00:11:30 - 00:11:58）</h3>
+<p>组合模式的实现方式，包括composite catch manager和多个缓存的合并处理</p>
+<ul>
+<li>composite catch manager</li>
+<li>组合模式实现</li>
+<li>多个缓存进行合并</li>
+<li>同一个缓存方式进行处理</li>
+</ul>
+<h3 id="s227">模板模式（00:12:00 - 00:12:56）</h3>
+<p>模板模式的实现方式，包括JDBC template和Rest template</p>
+<ul>
+<li>JDBC template</li>
+<li>Rest template</li>
+<li>增加依赖</li>
+<li>申明依赖</li>
+<li>GDBC依赖</li>
+<li>传统依赖</li>
+<li>executor上的callback</li>
+</ul>
+<h3 id="s270">Transaction（00:12:48 - 00:13:21）</h3>
+<p>Transaction的依赖引入和相关方法</p>
+<ul>
+<li>依赖引入时会看到GDBC</li>
+<li>executor上有调整的callback</li>
+<li>statementcallback实现</li>
+<li>模板方式的实现</li>
+<li>对象继承</li>
+<li>Speed中大量提供abstract类</li>
+<li>abstractapplicationcontext类后续会经常遇到</li>
+</ul>
+<h3 id="s313">继承（00:13:14 - 00:13:17）</h3>
+<p>继承方面的讲解，包括Speed中的abstract类</p>
+<ul>
+<li>Speed中大量提供了abstract类</li>
+</ul>
+<h3 id="s326">继承与抽象类（00:13:21 - 00:13:45）</h3>
+<p>Spring中抽象类的继承和实现方式</p>
+<ul>
+<li>abstract类非常多</li>
+<li>abstractapplicationcontext类有很多继承类</li>
+<li>class passed和abstract think factory</li>
+<li>有大量实现类</li>
+<li>抽象类实现</li>
+<li>抽象类在Spring中大量存在</li>
+</ul>
+<h3 id="s364">动态代理与字节码提升（00:13:45 - 00:15:03）</h3>
+<p>动态代理和字节码提升的实现方式</p>
+<ul>
+<li>动态代理的创建</li>
+<li>LOP依赖</li>
+<li>GDK Dynamic ALP Proxy实现</li>
+<li>CGLAB实现</li>
+<li>Spring内联CGLAB到框架</li>
+<li>ASM类似方式</li>
+<li>SM是CGLive基础</li>
+<li>SM是最底层操作</li>
+<li>CGLive是其次</li>
+</ul>
+<h3 id="s417">注解与组件（00:15:06 - 00:17:06）</h3>
+<p>注解和组件的使用方式</p>
+<ul>
+<li>模式注解</li>
+<li>Component注解</li>
+<li>ComponentScan扫描</li>
+<li>Repository作为仓储</li>
+<li>Service和Controller的派生</li>
+<li>Component的标注使类成为spinbin</li>
+</ul>
+<h3 id="s455">Profile与属性（00:17:12 - 00:18:42）</h3>
+<p>Profile和属性的使用方式</p>
+<ul>
+<li>Profile用于区分不同系统</li>
+<li>Profile可以是开发环境或生产环境</li>
+<li>属性通过Purple Resolve接口获取</li>
+<li>PropertySource API用于获取数据源</li>
+<li>数据源可以是数据库</li>
+</ul>
+<h3 id="s488">API实现方式（00:18:21 - 00:18:46）</h3>
+<p>讲解了PropertySource API的两种实现方式，一种是通过普通Java API，另一种是通过注解方式。</p>
+<ul>
+<li>PropertySource API有两种实现方式</li>
+<li>一种是通过普通Java API，名称如ABC</li>
+<li>另一种是通过注解方式实现</li>
+</ul>
+<h3 id="s511">范形处理（00:19:04 - 00:20:49）</h3>
+<p>讲解了Spring框架中范形处理的相关内容，包括GeneticTypeResult API及其版本信息，以及resolve type类的使用场景。</p>
+<ul>
+<li>GeneticTypeResult API在Spring2.5.2版本中引入</li>
+<li>该API依赖于Java 5实现</li>
+<li>resolve type类用于处理泛型数据，例如通过反射获取字段类型</li>
+<li>通过反射获取字段类型后，可以读取数据并提取泛型参数</li>
+</ul>
+<h3 id="s539">函数式编程模型（00:21:25 - 00:21:33）</h3>
+<p>介绍了第四种编程模型，即函数驱动或函数式编程的方式。</p>
+<ul>
+<li>第四种编程模型是函数驱动或函数式编程的方式</li>
+</ul>
+<h3 id="s552">函数接口（00:21:33 - 00:22:40）</h3>
+<p>函数接口是Java 8中提出的新接口，具有唯一的方法定义，排除掉Object中的方法，且不包含默认实现</p>
+<ul>
+<li>函数接口是Java 8中提出的新接口</li>
+<li>函数接口仅有一个抽象方法</li>
+<li>排除掉Object中的方法</li>
+<li>不包含默认实现</li>
+<li>Spring在5.0之后大量应用这些属性</li>
+<li>函数接口在标注或没标注都可以认为是函数接口</li>
+</ul>
+<h3 id="s590">WebFlex（00:22:41 - 00:23:57）</h3>
+<p>WebFlex引入新的框架，如Reactor，用于实现Reactive编程模型</p>
+<ul>
+<li>WebFlex依赖需要配置Pom文件</li>
+<li>复制配置并修改Artifact ID后缀</li>
+<li>WebFlex引入Reactor框架</li>
+<li>Reactor是Reactive编程的实现框架</li>
+<li>Reactor包含Mono、Flex等模型</li>
+<li>Flex模型是单一对象或几何对象</li>
+<li>Flex模型包含buffer、catch、collect等方法</li>
+</ul>
+<h3 id="s633">模块驱动（00:24:02 - 00:24:16）</h3>
+<p>模块驱动涉及Maven、OSGI、JUM等自动化模块，是物理环境或文件</p>
+<ul>
+<li>模块驱动涉及Maven、OSGI、JUM等自动化模块</li>
+<li>这些模块是物理环境或文件</li>
+<li>Spring的enable模块可以具体说明和分析</li>
+</ul>
+<h3 id="s656">enable模块（00:24:16 - 00:24:40）</h3>
+<p>enable模块用于激活缓存部分，以及激活事务相关的模块，如EnableTransactionManagement。此外，通过引用WebFlex，可以激活WebMVC模块。</p>
+<ul>
+<li>enable模块可以激活缓存部分</li>
+<li>enable模块可以激活事务</li>
+<li>新的注解用于激活组件</li>
+<li>激活缓存部分</li>
+<li>激活事务相关模块（EnableTransactionManagement）</li>
+<li>通过引用WebFlex激活WebMVC模块</li>
+</ul>
+<h3 id="s694">模块引入与配置（00:24:38 - 00:25:06）</h3>
+<p>引入MVC模块需要修改配置，将模块名称改为WebMVC。未引入时会出现版本未知的问题，需进行配置调整。</p>
+<ul>
+<li>修改配置将模块改为WebMVC</li>
+<li>未引入时可能出现版本未知问题</li>
+</ul>
+<h3 id="s712">Spring框架的模型（00:25:57 - 00:26:09）</h3>
+<p>Spring框架实现了五种编程模型，包括面向对象、面向切面、面向元数据、面向函数和面向模块。</p>
+<h3 id="s718">Spring的核心价值（00:26:17 - 00:26:20）</h3>
+<p>接下来将讨论Spring的核心价值。</p>
+<h2 id="s724">本节知识点总结</h2>
+<ul>
+<li>Maven依赖管理涉及group id、artifact id和版本号的配置，以及依赖管理的实现方式。</li>
+<li>Spring通过接口和抽象类实现多种设计模式，如观察者模式、组合模式和模板模式。</li>
+</ul>
+<h2 id="s739">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 010 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-e8468206ddb846.html">← 上一篇<b>JavaEEAPI整合：为什么Spring要与“笨重”的JavaEE共舞？</b></a><a href="n-4f4d9b0d01ad51.html">下一篇 →<b>Spring核心价值：我们能从SpringFramework中学到哪些经验和教训呢？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring对编辰模型的实现和扩展（00:00:00 - 00:07:00）</a><a href="#s54">Maven依赖管理（00:06:33 - 00:07:36）</a><a href="#s97">接口与依赖分析（00:07:36 - 00:10:05）</a><a href="#s125">接口实现（00:10:05 - 00:10:17）</a><a href="#s148">设计模式（00:10:17 - 00:11:33）</a><a href="#s181">观察者模式（00:10:37 - 00:11:27）</a><a href="#s199">组合模式（00:11:30 - 00:11:58）</a><a href="#s227">模板模式（00:12:00 - 00:12:56）</a><a href="#s270">Transaction（00:12:48 - 00:13:21）</a><a href="#s313">继承（00:13:14 - 00:13:17）</a><a href="#s326">继承与抽象类（00:13:21 - 00:13:45）</a><a href="#s364">动态代理与字节码提升（00:13:45 - 00:15:03）</a><a href="#s417">注解与组件（00:15:06 - 00:17:06）</a><a href="#s455">Profile与属性（00:17:12 - 00:18:42）</a><a href="#s488">API实现方式（00:18:21 - 00:18:46）</a><a href="#s511">范形处理（00:19:04 - 00:20:49）</a><a href="#s539">函数式编程模型（00:21:25 - 00:21:33）</a><a href="#s552">函数接口（00:21:33 - 00:22:40）</a><a href="#s590">WebFlex（00:22:41 - 00:23:57）</a><a href="#s633">模块驱动（00:24:02 - 00:24:16）</a><a href="#s656">enable模块（00:24:16 - 00:24:40）</a><a href="#s694">模块引入与配置（00:24:38 - 00:25:06）</a><a href="#s712">Spring框架的模型（00:25:57 - 00:26:09）</a><a href="#s718">Spring的核心价值（00:26:17 - 00:26:20）</a><a href="#s724">本节知识点总结</a><a href="#s739">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

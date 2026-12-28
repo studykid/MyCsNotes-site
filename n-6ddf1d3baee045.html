@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring事件广播中同步与异步机制的实现及其潜在问题，包括线程切换、事件处理逻辑和接口设计的不足。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6ddf1d3baee045.html"><meta property="og:type" content="article"><meta property="og:title" content="同步和异步Spring事件广播：Spring对J.U.CExecutor接口的理解不够？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring事件广播中同步与异步机制的实现及其潜在问题，包括线程切换、事件处理逻辑和接口设计的不足。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6ddf1d3baee045.html"><title>同步和异步Spring事件广播：Spring对J.U.CExecutor接口的理解不够？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6ddf1d3baee045.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>同步和异步Spring事件广播：Spring对J.U.CExecutor接口的理解不够？</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring事件的同步与异步机制（00:00:00 - 00:07:14）</a><a href="#s39">ApplicationEventModicCuster（00:06:27 - 00:10:56）</a><a href="#s147">同步执行与事件处理（00:10:58 - 00:14:16）</a><a href="#s203">事件监听与注解实现同步异步切换（00:13:50 - 00:21:13）</a><a href="#s345">本节知识点总结</a><a href="#s365">来源</a></details>
+<div class="body"><p>本节探讨了Spring事件广播中同步与异步机制的实现及其潜在问题，包括线程切换、事件处理逻辑和接口设计的不足。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring事件的同步与异步机制（00:00:00 - 00:07:14）</h3>
+<p>Spring事件通常有两种机制，一种是同步方式，另一种是异步方式。同步方式下，事件的发送和处理在同一个线程中完成，可能导致请求失败，特别是在网络请求中。</p>
+<ul>
+<li>同步方式下事件发送和处理在同一个线程中完成</li>
+<li>同步方式可能导致请求失败，如网络请求超时</li>
+<li>同步和异步切换方式由SPEAR提供</li>
+<li>Simple Application Event Modcaster基于API编程，非接口编程</li>
+<li>ApplicationEventModcaster实现不强制同步或异步，可动态切换</li>
+</ul>
+<h3 id="s39">ApplicationEventModicCuster（00:06:27 - 00:10:56）</h3>
+<p>讨论ApplicationEventModicCuster的使用及其缺陷</p>
+<ul>
+<li>ApplicationEventModicCuster必须通过类型方式操作</li>
+<li>切换线程值或TaskExecutor</li>
+<li>设置single单线程执行</li>
+<li>发布的数据未被切换</li>
+<li>multi caster的executor为空</li>
+<li>构造event时存在错误</li>
+<li>代码存在错误</li>
+<li>改造MySpinEmitLesson输出格式化内容</li>
+<li>带上现成信息</li>
+<li>输出当前现成名称</li>
+<li>线程名称无法调整</li>
+<li>应用未停止</li>
+<li>未关闭线程</li>
+<li>主线程被阻塞</li>
+<li>调整线程名称</li>
+<li>保存Executor Service</li>
+<li>命名TaskExecutor</li>
+<li>使用重载方法传递threader factory</li>
+<li>使用Spring时间类NewCustomizer或Customer</li>
+<li>添加名字MySprint</li>
+</ul>
+<h3 id="s147">同步执行与事件处理（00:10:58 - 00:14:16）</h3>
+<p>通过传递TaskExecute实现同步执行，将任务执行变为一步执行。通过监听contact closed event事件来处理关闭操作，使用application event multicast进行关联，调整事件处理逻辑，减少现成开销，并判断是否关闭以防止事件传播。</p>
+<ul>
+<li>传递TaskExecute实现同步执行</li>
+<li>将任务执行变为一步执行</li>
+<li>监听contact closed event事件</li>
+<li>使用application event multicast进行关联</li>
+<li>调整事件处理逻辑以减少现成开销</li>
+<li>判断是否关闭以防止事件传播</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>添加 context closed event 事件处理</p>
+<p><strong>代码</strong></p>
+<p>增加 added event lesson 加上 application lesson</p>
+<p><strong>代码</strong></p>
+<p>调整事件为 context closed</p>
+<h3 id="s203">事件监听与注解实现同步异步切换（00:13:50 - 00:21:13）</h3>
+<p>通过注解实现事件监听和同步异步切换，涉及同步默认执行方式和异步切换的实现方法。</p>
+<ul>
+<li>通过注解实现事件监听</li>
+<li>同步执行方式默认</li>
+<li>需要增加标签实现异步切换</li>
+<li>局部操作与全局操作的区别</li>
+<li>同步和异步切换的实现方式</li>
+<li>通过注解实现同步和异步切换</li>
+<li>使用ApplicationContext类型进行调整</li>
+<li>注册类作为configuration class</li>
+<li>通过EventListener监听事件</li>
+<li>使用Ascentronizer接口实现异步切换</li>
+<li>需要增加enableAscentronizer接口激活异步特性</li>
+<li>切换后线程不再是主线程</li>
+<li>程序可以正常执行无需手动配置线程池</li>
+<li>TaskExecutor未配置时会自动创建</li>
+<li>Simple Application和Invent BlackCast是全局控制</li>
+<li>Invent Laysian注解影响局部，不影响全局控制</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>EventListener</p>
+<p><strong>代码</strong></p>
+<p>on event方法</p>
+<p><strong>代码</strong></p>
+<p>Ascentronizer接口</p>
+<p><strong>代码</strong></p>
+<p>enableAscentronizer接口</p>
+<p><strong>代码</strong></p>
+<p>mySprintEvent3的Port</p>
+<p><strong>代码</strong></p>
+<p>executor</p>
+<p><strong>代码</strong></p>
+<p>mySwingInven的SolidPol</p>
+<p><strong>配置</strong></p>
+<p>ApplicationContext类型调整</p>
+<p><strong>配置</strong></p>
+<p>注册类作为configuration class</p>
+<h2 id="s345">本节知识点总结</h2>
+<ul>
+<li>同步方式下事件发送和处理在同一个线程中完成，可能导致请求失败，如网络请求超时</li>
+<li>ApplicationEventMulticaster实现不强制同步或异步，可动态切换</li>
+<li>切换线程值或TaskExecutor是实现异步广播的关键</li>
+</ul>
+<h2 id="s365">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 197 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-97158dc7018dd7.html">← 上一篇<b>ApplicationEventPublisher底层实现：ApplicationEventMulticaster也是J</b></a><a href="n-ff79531ec8ff72.html">下一篇 →<b>Spring4.1事件异常处理：ErrorHandler使用有怎样的限制？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring事件的同步与异步机制（00:00:00 - 00:07:14）</a><a href="#s39">ApplicationEventModicCuster（00:06:27 - 00:10:56）</a><a href="#s147">同步执行与事件处理（00:10:58 - 00:14:16）</a><a href="#s203">事件监听与注解实现同步异步切换（00:13:50 - 00:21:13）</a><a href="#s345">本节知识点总结</a><a href="#s365">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

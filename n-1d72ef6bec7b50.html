@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何在Spring MVC中自定义请求处理，包括类型转换、验证、文件上传及绑定结果的处理方法。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d72ef6bec7b50.html"><meta property="og:type" content="article"><meta property="og:title" content="如何定义处理方法（下） · MyCsNotes"><meta property="og:description" content="本节讲解了如何在Spring MVC中自定义请求处理，包括类型转换、验证、文件上传及绑定结果的处理方法。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d72ef6bec7b50.html"><title>如何定义处理方法（下） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1d72ef6bec7b50.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>如何定义处理方法（下）</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring MVC请求处理（00:00:00 - 00:05:45）</a><a href="#s59">金额转换与表单验证（00:05:13 - 00:12:04）</a><a href="#s92">处理绑定结果（00:11:30 - 00:12:27）</a><a href="#s115">Multipart上传（00:12:29 - 00:13:23）</a><a href="#s148">Postman操作示例（00:13:23 - 00:14:11）</a><a href="#s171">本节知识点总结</a><a href="#s186">来源</a></details>
+<div class="body"><p>本节讲解了如何在Spring MVC中自定义请求处理，包括类型转换、验证、文件上传及绑定结果的处理方法。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring MVC请求处理（00:00:00 - 00:05:45）</h3>
+<p>讲解Spring MVC中如何自定义请求处理，包括类型转换、验证和文件上传配置。</p>
+<ul>
+<li>定义自己的类型转换</li>
+<li>使用WebMVCConfigure接口实现自定义转换</li>
+<li>Spring Boot自动配置WebMVC Auto Configuration</li>
+<li>AddFormatas方法处理Converter、GenericConverter和Formatter</li>
+<li>使用validator进行绑定结果校验</li>
+<li>通过@Valid注解触发验证</li>
+<li>配置multipart resolver支持文件上传</li>
+<li>Spring Boot配置multipart properties设置文件大小限制</li>
+<li>通过Spring.Servlet.Multipart.MaxFileSize和MaxRequestSize设置文件大小</li>
+</ul>
+<h3 id="s59">金额转换与表单验证（00:05:13 - 00:12:04）</h3>
+<p>讲解了如何将文本格式的金额转换为Money类型，包括使用Apache common length包中的number utils创建BigDecimal，以及通过split处理带有货币单位的文本。同时演示了Spring MVC中的表单验证机制，包括非空校验和自定义类型转换。</p>
+<ul>
+<li>使用Apache common length包中的number utils创建BigDecimal</li>
+<li>通过split处理带有货币单位的文本，前部分作为货币单位，后部分作为金额</li>
+<li>表单验证中添加了非空校验注解，如not empty</li>
+<li>表单处理中使用request parameter绑定参数</li>
+<li>演示了Spring MVC的表单验证机制和自定义类型转换</li>
+</ul>
+<h3 id="s92">处理绑定结果（00:11:30 - 00:12:27）</h3>
+<p>讲解了如何自己处理请求绑定结果，而不是让Spring MVC处理，展示了当Name字段为空时的错误信息。</p>
+<ul>
+<li>自己处理绑定结果</li>
+<li>Name字段为空导致错误</li>
+<li>错误信息显示不能为空</li>
+</ul>
+<h3 id="s115">Multipart上传（00:12:29 - 00:13:23）</h3>
+<p>讲解了如何进行multipart文件上传，包括使用multipart/form-data类型，处理上传的文件内容。</p>
+<ul>
+<li>使用multipart/form-data类型</li>
+<li>处理上传的文件内容</li>
+<li>通过input stream读取文件内容</li>
+<li>按行分割处理数据</li>
+<li>关闭read流</li>
+</ul>
+<h3 id="s148">Postman操作示例（00:13:23 - 00:14:11）</h3>
+<p>通过Postman进行批量创建Coffee的请求操作，展示了如何设置form data和上传文件。</p>
+<ul>
+<li>设置form data类型</li>
+<li>选择文件上传</li>
+<li>执行请求并创建Coffee</li>
+</ul>
+<h2 id="s171">本节知识点总结</h2>
+<ul>
+<li>使用Apache common length包中的number utils创建BigDecimal处理金额转换</li>
+<li>Spring Boot自动配置WebMVC Auto Configuration，可通过AddFormatas方法处理Converter、GenericConverter和Formatter</li>
+</ul>
+<h2 id="s186">来源</h2>
+<p>玩转Spring全家桶 · 第 043 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-820c6cbb15eeb9.html">← 上一篇<b>如何定义处理方法（上）</b></a><a href="n-1a67c2fff9e211.html">下一篇 →<b>SpringMVC中的视图解析机制（上）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring MVC请求处理（00:00:00 - 00:05:45）</a><a href="#s59">金额转换与表单验证（00:05:13 - 00:12:04）</a><a href="#s92">处理绑定结果（00:11:30 - 00:12:27）</a><a href="#s115">Multipart上传（00:12:29 - 00:13:23）</a><a href="#s148">Postman操作示例（00:13:23 - 00:14:11）</a><a href="#s171">本节知识点总结</a><a href="#s186">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

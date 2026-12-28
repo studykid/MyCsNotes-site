@@ -1,0 +1,235 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring Bean实例化过程中是否通过Java反射创建实例，并涉及实例化策略、构造器注入、依赖注入条件及相关实现细节。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d5bc7b85e38ab.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean实例化阶段：Bean实例是通过Java反射创建吗？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring Bean实例化过程中是否通过Java反射创建实例，并涉及实例化策略、构造器注入、依赖注入条件及相关实现细节。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d5bc7b85e38ab.html"><title>SpringBean实例化阶段：Bean实例是通过Java反射创建吗？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1d5bc7b85e38ab.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean实例化阶段：Bean实例是通过Java反射创建吗？</h1>
+<div class="info">约 10 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">SpringBean实力化方法（00:00:00 - 00:05:50）</a><a href="#s84">实例化策略（00:05:28 - 00:08:21）</a><a href="#s132">条件判断与无效代码（00:08:21 - 00:08:27）</a><a href="#s150">接口与扩展（00:08:43 - 00:09:02）</a><a href="#s168">API版本与功能（00:09:21 - 00:09:24）</a><a href="#s186">Bean类型与构造器选择（00:09:32 - 00:09:50）</a><a href="#s204">条件判断与对象创建（00:09:54 - 00:10:08）</a><a href="#s222">outwiling模式（00:10:20 - 00:10:28）</a><a href="#s245">BeanDefinition模式（00:10:35 - 00:10:40）</a><a href="#s263">依赖注入条件判断（00:10:46 - 00:13:53）</a><a href="#s316">构造器参数（00:11:02 - 00:11:03）</a><a href="#s334">BeanDefinition 处理（00:13:53 - 00:17:01）</a><a href="#s377">构造器注入（00:16:35 - 00:20:46）</a><a href="#s410">依赖注入与构造器参数（00:20:46 - 00:24:20）</a><a href="#s443">Spring Bean定义与注入（00:24:00 - 00:26:54）</a><a href="#s546">构造器注入与参数匹配（00:26:54 - 00:30:17）</a><a href="#s629">参数注入与类型选择（00:29:51 - 00:32:51）</a><a href="#s677">参数名称和类型获取（00:32:51 - 00:35:58）</a><a href="#s710">依赖处理（00:35:32 - 00:40:48）</a><a href="#s813">本节知识点总结</a><a href="#s833">来源</a></details>
+<div class="body"><p>本节探讨了Spring Bean实例化过程中是否通过Java反射创建实例，并涉及实例化策略、构造器注入、依赖注入条件及相关实现细节。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">SpringBean实力化方法（00:00:00 - 00:05:50）</h3>
+<p>介绍了SpringBean中的传统实力化方法和构造器注入方式，以及相关实现策略。</p>
+<ul>
+<li>传统实力化方法通过默认构造器创建实例</li>
+<li>构造器注入方式通过构造器参数注入依赖对象</li>
+<li>传统方式采用Installation Stage策略</li>
+<li>在before installation阶段返回空对象</li>
+<li>Do Clicked Bean阶段创建Bean实例</li>
+<li>Bean的创建方式包括无参构造器和有参构造器</li>
+<li>参数通常通过依赖查找传递</li>
+<li>Bean Vapor是实力的包装对象</li>
+<li>判断Bean是否为单例并进行相应操作</li>
+<li>通过resolve方法处理class对象</li>
+<li>Spring5版本后使用lambda语法和函数式接口</li>
+<li>通过factory方法创建实例</li>
+<li>AutoWell Constructor表示构造器注入方式</li>
+<li>重复代码部分涉及构造器注入和instination方式</li>
+</ul>
+<h3 id="s84">实例化策略（00:05:28 - 00:08:21）</h3>
+<p>讲解了实例化策略的实现方式，包括通过get方法获取实例，以及使用sigelive框架进行字节码提升，生成动态子类。</p>
+<ul>
+<li>get方法中会有一个实例保存在字段中</li>
+<li>sigelive是一种字节码提升框架</li>
+<li>superclassing是子类策略</li>
+<li>CGLAB生成动态子类继承自目标类</li>
+<li>simple实现是构造器的实现</li>
+<li>构造器调用new instance方法</li>
+<li>instanted class方法调用构造器</li>
+<li>outwell注入是难以理解的部分</li>
+</ul>
+<h3 id="s132">条件判断与无效代码（00:08:21 - 00:08:27）</h3>
+<p>当条件不满足时，代码被视为无效，Visorve跳过该部分。</p>
+<ul>
+<li>条件不成立</li>
+<li>代码被视为无效</li>
+</ul>
+<h3 id="s150">接口与扩展（00:08:43 - 00:09:02）</h3>
+<p>讨论了smartinstignationavail并pospersisa接口，它是对instignationavail并pospersisa接口的扩展或继承。</p>
+<ul>
+<li>smartinstignationavail并pospersisa接口</li>
+<li>扩展或继承instignationavail并pospersisa接口</li>
+</ul>
+<h3 id="s168">API版本与功能（00:09:21 - 00:09:24）</h3>
+<p>提到从2.0.3版本开始提供的API，以及在Smin的小版本中提供的相关API。</p>
+<ul>
+<li>API从2.0.3版本提供</li>
+<li>Smin小版本提供相关API</li>
+</ul>
+<h3 id="s186">Bean类型与构造器选择（00:09:32 - 00:09:50）</h3>
+<p>讨论了Predicted Bean Type和Determined Candidate Contractor方法，用于决定构造器。</p>
+<ul>
+<li>Predicted Bean Type</li>
+<li>Determined Candidate Contractor方法</li>
+</ul>
+<h3 id="s204">条件判断与对象创建（00:09:54 - 00:10:08）</h3>
+<p>讨论了条件不满足导致对象创建失败的情况，以及未实现接口导致的空对象。</p>
+<ul>
+<li>条件不满足导致对象创建失败</li>
+<li>未实现接口导致空对象</li>
+</ul>
+<h3 id="s222">outwiling模式（00:10:20 - 00:10:28）</h3>
+<p>讨论了outwiling的几种模式，包括by name、by type和by constructor。</p>
+<ul>
+<li>outwiling模式包括by name</li>
+<li>outwiling模式包括by type</li>
+<li>outwiling模式包括by constructor</li>
+</ul>
+<h3 id="s245">BeanDefinition模式（00:10:35 - 00:10:40）</h3>
+<p>讨论了BeanDefinition of wallet的模式，以及模式等于0的情况。</p>
+<ul>
+<li>BeanDefinition of wallet的模式</li>
+<li>模式等于0</li>
+</ul>
+<h3 id="s263">依赖注入条件判断（00:10:46 - 00:13:53）</h3>
+<p>讲解了依赖注入条件判断的几种情况，包括自动保定、构造器参数、参数非空等条件是否满足</p>
+<ul>
+<li>不通过自动保定的方式</li>
+<li>不利用out-wiring方式</li>
+<li>没有构造器参数</li>
+<li>参数非空</li>
+<li>get方法无参数</li>
+<li>构造器注入方式条件是forced</li>
+<li>prepared方式是5.1新增</li>
+<li>instination这个Bean到方法</li>
+<li>getinstinationstrategy的instinate方法是重点</li>
+</ul>
+<h3 id="s316">构造器参数（00:11:02 - 00:11:03）</h3>
+<p>讨论了构造器参数的定义，以及未配置构造器参数的情况。</p>
+<ul>
+<li>构造器参数定义</li>
+<li>未配置构造器参数</li>
+</ul>
+<h3 id="s334">BeanDefinition 处理（00:13:53 - 00:17:01）</h3>
+<p>讲解了BeanDefinition在重复创建时的处理逻辑，包括是否进行重复判断以及如何复用已有的定义。</p>
+<ul>
+<li>BeanDefinition重复进来时条件会满足</li>
+<li>Visorve时会检查是否以前处理过</li>
+<li>Constructor or Factory Merset不会为空</li>
+<li>重复创建相同Bean时，不需要再判断构造器或偏好构造器</li>
+<li>直接通过已有的Bitrate数据来做操作</li>
+<li>这是一个快捷方式，用于性能优化或减少重复操作</li>
+<li>相同Bean定义时可以复用定义，不需要再判断构造器或偏好构造器</li>
+</ul>
+<h3 id="s377">构造器注入（00:16:35 - 00:20:46）</h3>
+<p>通过构造器进行依赖注入的实现方式</p>
+<ul>
+<li>通过构造器注入方式实现依赖注入</li>
+<li>构造器注入需要将依赖对象传递给构造器</li>
+<li>构造器注入可以传递多个参数</li>
+<li>构造器注入需要在配置文件中进行配置</li>
+<li>构造器注入可以使用out-wild模式进行配置</li>
+</ul>
+<h3 id="s410">依赖注入与构造器参数（00:20:46 - 00:24:20）</h3>
+<p>讲解了依赖注入中构造器参数的类型和名称对注入结果的影响，以及如何通过名称和类型进行依赖查找。</p>
+<ul>
+<li>构造器注入有两个细节：参数类型和参数名称</li>
+<li>参数名称是否能被读取</li>
+<li>按名称注入时取的是U的对象</li>
+<li>按类型注入时理论上取的是superU的对象</li>
+<li>superU是primary.2</li>
+</ul>
+<h3 id="s443">Spring Bean定义与注入（00:24:00 - 00:26:54）</h3>
+<p>讨论了RootBeanDefinition的定义，构造器注入的实现，以及配置文件生效的情况。</p>
+<ul>
+<li>OutWild的Model等于3</li>
+<li>枚举中定义了两个数据</li>
+<li>构造器注入的实现</li>
+<li>配置文件已生效，将3传入</li>
+<li>resolve过程中的条件判断</li>
+<li>determinant未实现smart indistination awile并present sensor</li>
+<li>条件不满足但第二个条件满足</li>
+<li>resolved outwired mode等于3</li>
+<li>判断条件相等后执行outwellcontractor</li>
+<li>构造器有一个新的类contractor resolve</li>
+<li>依赖全定进来并调用outwell constructed方法</li>
+<li>构造类型参数会注入superUder</li>
+<li>参数名称方式会注入普通Uder</li>
+<li>参数等于空时无需处理</li>
+<li>contract to use为空，无需管理</li>
+<li>agrements to resolve为空，条件判断跳过</li>
+<li>参数和contract都为空时开始循环</li>
+<li>循环中返回空的candidate</li>
+<li>Bean进行解析，Bean class是merge后的class类型</li>
+</ul>
+<h3 id="s546">构造器注入与参数匹配（00:26:54 - 00:30:17）</h3>
+<p>讨论了构造器注入的条件判断，包括参数匹配、访问权限、构造器数量及参数定义情况。</p>
+<ul>
+<li>Bean class必然是等于userholder</li>
+<li>判断merge后的BeanDefinition是否允许访问非public成员</li>
+<li>默认情况下访问的是public成员</li>
+<li>构造器有参数且只有一个</li>
+<li>参数长度为1</li>
+<li>未定义contract agreements</li>
+<li>参数不满足条件时跳过</li>
+<li>构造器选择为空</li>
+<li>当前模式是通过构造器方式注入</li>
+<li>条件判断成功</li>
+<li>参数为空</li>
+<li>构造器agreement values为空</li>
+<li>排序目的是排列优先处理情况</li>
+<li>只有一个candidate，无需排序</li>
+<li>参数数量只有一个</li>
+</ul>
+<h3 id="s629">参数注入与类型选择（00:29:51 - 00:32:51）</h3>
+<p>讲解了通过类型方式进行参数注入的情况，以及在参数数量和类型选择上的处理逻辑。</p>
+<ul>
+<li>通过类型方式进行注入</li>
+<li>参数类型是user对象</li>
+<li>参数名称的获取方式</li>
+<li>通过注解方式获取参数名称</li>
+<li>PrimaryName为空时的处理</li>
+<li>Spring的PrimaryNameDiscovered实现</li>
+<li>加瓦8与非加瓦8的实现差异</li>
+<li>编译时debug信息对参数名称获取的影响</li>
+</ul>
+<h3 id="s677">参数名称和类型获取（00:32:51 - 00:35:58）</h3>
+<p>讲解了如何通过构造器参数获取参数名称和类型，以及在不同情况下的处理方式。</p>
+<ul>
+<li>构造器参数名称可以取出来，但接口除外</li>
+<li>参数名称和类型都可以获取，但参数名称不一定能取到</li>
+<li>参数类型和参数名称的宿主下标数量相同，不会越界</li>
+<li>参数名称和类型都有了，但参数名称可能为空</li>
+<li>参数类型和名称的获取与构造器参数有关</li>
+</ul>
+<h3 id="s710">依赖处理（00:35:32 - 00:40:48）</h3>
+<p>讲解了依赖处理的过程，包括依赖注入和依赖查找，以及如何通过类型进行注入</p>
+<ul>
+<li>依赖处理是重要工作</li>
+<li>resolve dependency 这个代码之前分析过</li>
+<li>处理依赖的方式是去处理我们的依赖的一个方式</li>
+<li>参数类型是 dependency disfactor</li>
+<li>结果构造好之后再看这个病</li>
+<li>反过对象是 super user</li>
+<li>primary等于true和force不影响最后面病的创建</li>
+<li>primary等于true的定义是止读的</li>
+<li>合并后会变成根的方式</li>
+<li>primary信息还是存在的</li>
+<li>配置文件里面的信息会影响依赖查找</li>
+<li>创建的时候被拦截，返回特殊对象</li>
+<li>构造器注入会注入 super user</li>
+<li>super user 被特殊前置栏接创建</li>
+<li>依赖注入的对象是一个没有任何信息的对象</li>
+<li>构造器注入是按照类型注入的方式</li>
+<li>病的实力化有两种方式：传统方式和依赖注入方式</li>
+<li>依赖注入通过高度计注入的方式进行</li>
+<li>选择高度计注入通常是按照类型的方式进行</li>
+</ul>
+<h2 id="s813">本节知识点总结</h2>
+<ul>
+<li>实例化策略包括通过get方法保存实例和使用字节码提升框架生成动态子类</li>
+<li>构造器注入需要配置文件支持，并通过条件判断决定是否使用</li>
+<li>未实现接口或条件不满足可能导致对象创建失败或返回空对象</li>
+</ul>
+<h2 id="s833">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 094 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-683ad6cdeb0312.html">← 上一篇<b>SpringBean实例化前阶段：Bean的实例化能否被绕开？</b></a><a href="n-7e411914ef6f7f.html">下一篇 →<b>SpringBean实例化后阶段：Bean实例化后是否一定被是使用吗？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">SpringBean实力化方法（00:00:00 - 00:05:50）</a><a href="#s84">实例化策略（00:05:28 - 00:08:21）</a><a href="#s132">条件判断与无效代码（00:08:21 - 00:08:27）</a><a href="#s150">接口与扩展（00:08:43 - 00:09:02）</a><a href="#s168">API版本与功能（00:09:21 - 00:09:24）</a><a href="#s186">Bean类型与构造器选择（00:09:32 - 00:09:50）</a><a href="#s204">条件判断与对象创建（00:09:54 - 00:10:08）</a><a href="#s222">outwiling模式（00:10:20 - 00:10:28）</a><a href="#s245">BeanDefinition模式（00:10:35 - 00:10:40）</a><a href="#s263">依赖注入条件判断（00:10:46 - 00:13:53）</a><a href="#s316">构造器参数（00:11:02 - 00:11:03）</a><a href="#s334">BeanDefinition 处理（00:13:53 - 00:17:01）</a><a href="#s377">构造器注入（00:16:35 - 00:20:46）</a><a href="#s410">依赖注入与构造器参数（00:20:46 - 00:24:20）</a><a href="#s443">Spring Bean定义与注入（00:24:00 - 00:26:54）</a><a href="#s546">构造器注入与参数匹配（00:26:54 - 00:30:17）</a><a href="#s629">参数注入与类型选择（00:29:51 - 00:32:51）</a><a href="#s677">参数名称和类型获取（00:32:51 - 00:35:58）</a><a href="#s710">依赖处理（00:35:32 - 00:40:48）</a><a href="#s813">本节知识点总结</a><a href="#s833">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

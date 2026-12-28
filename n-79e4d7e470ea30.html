@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何通过Nacos实现配置中心功能，并介绍了Spring Cloud Config的配置刷新机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-79e4d7e470ea30.html"><meta property="og:type" content="article"><meta property="og:title" content="基于Nacos的配置中心 · MyCsNotes"><meta property="og:description" content="本节讲解了如何通过Nacos实现配置中心功能，并介绍了Spring Cloud Config的配置刷新机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-79e4d7e470ea30.html"><title>基于Nacos的配置中心 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-79e4d7e470ea30.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>基于Nacos的配置中心</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">使用Nacos作为服务配置中心（00:00:00 - 00:06:57）</a><a href="#s121">Spring Cloud Config 配置刷新机制（00:06:26 - 00:09:51）</a><a href="#s209">本节知识点总结</a><a href="#s229">来源</a></details>
+<div class="body"><p>本节讲解了如何通过Nacos实现配置中心功能，并介绍了Spring Cloud Config的配置刷新机制。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">使用Nacos作为服务配置中心（00:00:00 - 00:06:57）</h3>
+<p>介绍如何使用Spring Cloud Alibaba的Nacos作为服务配置中心，包括依赖引入、配置文件设置以及配置的动态刷新。</p>
+<ul>
+<li>引入Spring Cloud Starter Alibaba Nacos Configure依赖</li>
+<li>需要额外import Spring Cloud Alibaba dependencies</li>
+<li>使用0.9.0版本兼容Spring Cloud Greenwich SRE</li>
+<li>在bootstrap.properties中配置serverAddr和NacosConfigEnabled</li>
+<li>配置DataID、prefix、spring profile active等参数</li>
+<li>配置文件支持yml和properties格式</li>
+<li>通过Nacos Console添加配置并发布</li>
+<li>启动服务后通过Postman验证配置生效</li>
+<li>配置变更后自动刷新</li>
+<li>Nacos支持配置监听和查询</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>Spring Cloud Starter Alibaba Nacos Configure</p>
+<p><strong>代码</strong></p>
+<p><strong>代码</strong></p>
+<p>NacosConfigEnabled=true</p>
+<p><strong>代码</strong></p>
+<p>DataID=waiteservice.yml</p>
+<p><strong>代码</strong></p>
+<p>配置类型=yml</p>
+<p><strong>代码</strong></p>
+<p>order discount=75折</p>
+<p><strong>代码</strong></p>
+<p>waiter perfect=geektime很杠</p>
+<p><strong>配置</strong></p>
+<p>bootstrap.properties</p>
+<p><strong>配置</strong></p>
+<p>Dependency Management</p>
+<p><strong>配置</strong></p>
+<p>SpringCode的阿里巴巴dependencies</p>
+<h3 id="s121">Spring Cloud Config 配置刷新机制（00:06:26 - 00:09:51）</h3>
+<p>讲解了Spring Cloud Config中配置刷新的实现方式，包括Property Source Locator的注册、Refresher的作用、监听器的注册与事件发布机制。</p>
+<ul>
+<li>在boostrap中注册了一个property source locator</li>
+<li>auto configuration中有一个refresher用于刷新</li>
+<li>在application ready event收到后会进行注册</li>
+<li>registerNarco solicitors for applications</li>
+<li>注册动作会检查Data ID是否有Listener</li>
+<li>如果没有则添加Listener用于监听配置信息变化</li>
+<li>配置信息变化时会发布Refresh Event</li>
+<li>client worker中进行了add listener的动作</li>
+<li>client worker是一个线程式，用于执行监听和检查配置项等操作</li>
+<li>通过线程池进行配置监听并广播通知</li>
+<li>监听器会接收到DataID变化的通知并执行后续操作</li>
+<li>TryCatch中使用了1.printstacktrace，不符合编码风格</li>
+<li>希望阿里巴巴的同学调整此部分代码</li>
+<li>后续版本会进行扫描并修改</li>
+<li>Necros配置中心支持配置变更提示和监听信息</li>
+<li>建议将依赖升级到0.9.0版本以支持SpringCode Greenwich SRE</li>
+</ul>
+<h2 id="s209">本节知识点总结</h2>
+<ul>
+<li>使用Spring Cloud Starter Alibaba Nacos Configure依赖来引入Nacos配置中心</li>
+<li>配置文件需在bootstrap.properties中设置serverAddr和NacosConfigEnabled</li>
+<li>配置刷新依赖Property Source Locator和Refresher的协作机制</li>
+</ul>
+<h2 id="s229">来源</h2>
+<p>玩转Spring全家桶 · 第 112 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-98d355e2ce1774.html">← 上一篇<b>基于Consul的配置中心</b></a><a href="n-2d86a4f0a322b8.html">下一篇 →<b>SpringBucks实战项目进度小结</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">使用Nacos作为服务配置中心（00:00:00 - 00:06:57）</a><a href="#s121">Spring Cloud Config 配置刷新机制（00:06:26 - 00:09:51）</a><a href="#s209">本节知识点总结</a><a href="#s229">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

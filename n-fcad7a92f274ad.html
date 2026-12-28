@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了如何在非延迟初始化的Bean中实现延迟查找，涉及多种技术手段和接口的使用。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-fcad7a92f274ad.html"><meta property="og:type" content="article"><meta property="og:title" content="延迟依赖查找：非延迟初始化Bean也能实现延迟查找？ · MyCsNotes"><meta property="og:description" content="本节探讨了如何在非延迟初始化的Bean中实现延迟查找，涉及多种技术手段和接口的使用。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-fcad7a92f274ad.html"><title>延迟依赖查找：非延迟初始化Bean也能实现延迟查找？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-fcad7a92f274ad.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>延迟依赖查找：非延迟初始化Bean也能实现延迟查找？</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">延迟查找（00:00:00 - 00:03:04）</a><a href="#s94">默认值与操作（00:03:04 - 00:06:56）</a><a href="#s132">方法引用（00:06:33 - 00:06:48）</a><a href="#s155">Lambda表达式（00:06:48 - 00:07:06）</a><a href="#s178">Stream操作（00:07:06 - 00:08:32）</a><a href="#s206">类型安全查找（00:10:57 - 00:11:35）</a><a href="#s224">本节知识点总结</a><a href="#s244">来源</a></details>
+<div class="body"><p>本节探讨了如何在非延迟初始化的Bean中实现延迟查找，涉及多种技术手段和接口的使用。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">延迟查找（00:00:00 - 00:03:04）</h3>
+<p>延迟查找在IOC的概述部分有所讨论，接下来对细节进行深入讨论，涉及Object Factory和Object Provider接口的使用，以及对Java8的扩展。</p>
+<ul>
+<li>延迟查找接口</li>
+<li>Object Factory有get object方法</li>
+<li>Object Provider继承自Object Factory</li>
+<li>Spring5对Java8做了扩展</li>
+<li>Object Provider支持函数介绍（Supplier和Consumer）</li>
+<li>Object Provider支持Stream扩展（Stream和AuditStream）</li>
+<li>Object Provider接口在4.3版本支持</li>
+<li>在Spring Boot中用于延迟加载未完全加载的类</li>
+<li>与bingfactor延迟加载类似</li>
+<li>不需要定义lazy initialize为true</li>
+<li>get object方法重载，支持复写</li>
+<li>getPin方法有参数，与前面呼应</li>
+<li>继承object factor操作get方法</li>
+<li>提供安全方式get if available</li>
+<li>接口提供另一种实现，当当前对象不存在时访问空</li>
+<li>可从外部提供默认值</li>
+</ul>
+<h3 id="s94">默认值与操作（00:03:04 - 00:06:56）</h3>
+<p>讲解了如何利用默认值进行操作，包括初始化对象、处理不存在的情况以及使用consumer进行消费。</p>
+<ul>
+<li>提供默认值用于初始化对象</li>
+<li>当对象不存在时提供新的操作方式</li>
+<li>consumer可以进行消费操作</li>
+<li>consumer是Lamoda中的基础运用</li>
+<li>accept相当于对数据进行消化</li>
+<li>get if unicode是类型安全的</li>
+</ul>
+<h3 id="s132">方法引用（00:06:33 - 00:06:48）</h3>
+<p>通过方法引用进行操作，当对象不存在时调用静态方法，例如click the user方法。</p>
+<ul>
+<li>方法引用进行操作</li>
+<li>当对象不存在时调用静态方法</li>
+<li>调用click the user方法进行操作</li>
+</ul>
+<h3 id="s155">Lambda表达式（00:06:48 - 00:07:06）</h3>
+<p>使用Lambda表达式进行操作，需要对代码进行修改，并标记为primary以保证不会出错。</p>
+<ul>
+<li>使用Lambda表达式进行操作</li>
+<li>对代码进行修改</li>
+<li>标记为primary以保证不会出错</li>
+</ul>
+<h3 id="s178">Stream操作（00:07:06 - 00:08:32）</h3>
+<p>通过Stream操作进行查找，例如Lookup和BinanceStream操作，以及使用Iterator接口实现的Interatable API。</p>
+<ul>
+<li>通过Stream操作进行查找</li>
+<li>使用Lookup和BinanceStream操作</li>
+<li>使用Iterator接口实现的Interatable API</li>
+<li>利用Java6特性实现接口方法覆盖</li>
+</ul>
+<h3 id="s206">类型安全查找（00:10:57 - 00:11:35）</h3>
+<p>讨论类型安全的查找，与前面的几何查找和单一类型查找有密切关联。</p>
+<ul>
+<li>讨论类型安全的查找</li>
+<li>与几何查找和单一类型查找有密切关联</li>
+</ul>
+<h2 id="s224">本节知识点总结</h2>
+<ul>
+<li>延迟查找不仅限于延迟初始化Bean，也可通过Object Factory和Object Provider实现。</li>
+<li>Java8扩展支持Supplier和Consumer，增强了延迟查找的灵活性。</li>
+<li>类型安全查找与几何查找和单一类型查找有密切关联，需注意类型匹配问题。</li>
+</ul>
+<h2 id="s244">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 046 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-d0d05621f64106.html">← 上一篇<b>层次性依赖查找：依赖查找也有双亲委派？</b></a><a href="n-e6db4c1070663e.html">下一篇 →<b>安全依赖查找</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">延迟查找（00:00:00 - 00:03:04）</a><a href="#s94">默认值与操作（00:03:04 - 00:06:56）</a><a href="#s132">方法引用（00:06:33 - 00:06:48）</a><a href="#s155">Lambda表达式（00:06:48 - 00:07:06）</a><a href="#s178">Stream操作（00:07:06 - 00:08:32）</a><a href="#s206">类型安全查找（00:10:57 - 00:11:35）</a><a href="#s224">本节知识点总结</a><a href="#s244">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

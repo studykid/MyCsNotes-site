@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节指导如何创建一个基本的Spring MVC Controller，并通过注解处理HTTP请求。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-065d5b6524bf77.html"><meta property="og:type" content="article"><meta property="og:title" content="编写第一个SpringMVCController · MyCsNotes"><meta property="og:description" content="本节指导如何创建一个基本的Spring MVC Controller，并通过注解处理HTTP请求。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-065d5b6524bf77.html"><title>编写第一个SpringMVCController · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-065d5b6524bf77.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>编写第一个SpringMVCController</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring MVC（00:00:00 - 00:06:00）</a><a href="#s54">Controller定义与注解使用（00:05:33 - 00:06:06）</a><a href="#s116">请求参数绑定（00:07:07 - 00:07:34）</a><a href="#s156">缓存配置（00:08:18 - 00:08:32）</a><a href="#s191">Web调用方式（00:08:49 - 00:11:54）</a><a href="#s224">HTTP状态码（00:11:39 - 00:11:50）</a><a href="#s248">Spring MVC Controller定义（00:11:56 - 00:12:30）</a><a href="#s271">本节知识点总结</a><a href="#s291">来源</a></details>
+<div class="body"><p>本节指导如何创建一个基本的Spring MVC Controller，并通过注解处理HTTP请求。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring MVC（00:00:00 - 00:06:00）</h3>
+<p>介绍Spring MVC的基本概念和核心组件，包括Dispatcher Servlet、Controller、Resolver、Handler Mapping等，以及常用的注解如Controller、RestController、RequestMapping、GetMapping、PostMapping等。</p>
+<ul>
+<li>Spring MVC的核心是Dispatcher Servlet，它是所有请求的入口</li>
+<li>Dispatcher Servlet包含多个核心组件，如Controller、Resolver、Handler Mapping等</li>
+<li>Controller定义请求处理逻辑</li>
+<li>Resolver包括视图解析器、异常解析器、multipart解析器等</li>
+<li>Handler Mapping负责请求到Controller的映射</li>
+<li>常用注解包括Controller、RestController、RequestMapping、GetMapping、PostMapping、PutMapping、DeleteMapping、PatchMapping</li>
+<li>RequestBody和ResponseBody分别对应请求和响应的报文体</li>
+<li>ResponseStatus用于指定HTTP响应码</li>
+</ul>
+<h3 id="s54">Controller定义与注解使用（00:05:33 - 00:06:06）</h3>
+<p>讲解了如何在Spring MVC中定义Controller，包括使用@RequestMapping注解定义类和方法的映射，以及@RestController注解的使用。</p>
+<ul>
+<li>Controller的@RequestMapping可以定义在类和方法上</li>
+<li>类上的@RequestMapping定义了请求的前缀</li>
+<li>方法上的@RequestMapping定义了具体的请求路径</li>
+<li>使用@RestController可以合并@RequestMapping和@ResponseBody</li>
+<li>CoffeeController的getMapping映射路径为/coffee</li>
+<li>CopyOrderController的PostMapping映射路径为/order</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>@RequestMapping</p>
+<p><strong>代码</strong></p>
+<p>@RestController</p>
+<p><strong>代码</strong></p>
+<p>@GetMapping</p>
+<p><strong>代码</strong></p>
+<p>@PostMapping</p>
+<h3 id="s116">请求参数绑定（00:07:07 - 00:07:34）</h3>
+<p>讲解了如何通过请求体绑定参数，包括使用@RequestBody注解和自定义对象进行参数绑定。</p>
+<ul>
+<li>使用@RequestBody进行请求体绑定</li>
+<li>创建NewOrderRequest对象用于接收参数</li>
+<li>参数包括customer和coffeeNameList</li>
+<li>使用get set定义对象属性</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>@RequestBody</p>
+<p><strong>代码</strong></p>
+<p>NewOrderRequest</p>
+<h3 id="s156">缓存配置（00:08:18 - 00:08:32）</h3>
+<p>讲解了在Service层使用缓存的配置，包括@EnableCaching注解和缓存配置的指定。</p>
+<ul>
+<li>在Service层对Coffee进行缓存</li>
+<li>指定缓存配置为CoffeeCache</li>
+<li>需要添加@EnableCaching注解</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>@EnableCaching</p>
+<p><strong>配置</strong></p>
+<p>CoffeeCache</p>
+<h3 id="s191">Web调用方式（00:08:49 - 00:11:54）</h3>
+<p>讲解了多种Web调用方式，包括使用IDEA插件、CURL命令和Postman工具。</p>
+<ul>
+<li>使用IDEA的Rest Services插件发现URL</li>
+<li>使用CURL命令进行操作</li>
+<li>使用Postman工具处理HTTP请求</li>
+<li>Postman支持保存请求和参数</li>
+<li>Postman支持JSON和表单形式的请求</li>
+</ul>
+<h3 id="s224">HTTP状态码（00:11:39 - 00:11:50）</h3>
+<p>讲解了HTTP状态码201的使用，以及如何在代码中指定响应状态码。</p>
+<ul>
+<li>使用HttpStatus.CREATED指定201状态码</li>
+<li>响应状态码为201表示资源已创建</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>HttpStatus.CREATED</p>
+<h3 id="s248">Spring MVC Controller定义（00:11:56 - 00:12:30）</h3>
+<p>讲解了Spring MVC中如何定义一个简单的Controller以及使用注解的方法</p>
+<ul>
+<li>定义Controller</li>
+<li>使用注解</li>
+<li>处理HTTP请求的常用工具</li>
+</ul>
+<h2 id="s271">本节知识点总结</h2>
+<ul>
+<li>Controller通过注解如@RequestMapping定义请求处理逻辑，类和方法均可标注。</li>
+<li>使用@RestController可合并@RequestMapping和@ResponseBody，简化返回格式。</li>
+<li>HTTP状态码如201可用于表示资源创建成功，需在响应中显式指定。</li>
+</ul>
+<h2 id="s291">来源</h2>
+<p>玩转Spring全家桶 · 第 039 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-c5d1e20428fd91.html">← 上一篇<b>SpringBucks实战项目进度小结</b></a><a href="n-09d59cf9132c50.html">下一篇 →<b>理解Spring的应用上下文</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring MVC（00:00:00 - 00:06:00）</a><a href="#s54">Controller定义与注解使用（00:05:33 - 00:06:06）</a><a href="#s116">请求参数绑定（00:07:07 - 00:07:34）</a><a href="#s156">缓存配置（00:08:18 - 00:08:32）</a><a href="#s191">Web调用方式（00:08:49 - 00:11:54）</a><a href="#s224">HTTP状态码（00:11:39 - 00:11:50）</a><a href="#s248">Spring MVC Controller定义（00:11:56 - 00:12:30）</a><a href="#s271">本节知识点总结</a><a href="#s291">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

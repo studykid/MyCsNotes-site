@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了泛型擦除、Java 5类型接口及Visualable Type设计优势，旨在理解类型系统在运行时的表现与设计优化。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e1353050cbabb1.html"><meta property="og:type" content="article"><meta property="og:title" content="面试题精选 · MyCsNotes"><meta property="og:description" content="本节探讨了泛型擦除、Java 5类型接口及Visualable Type设计优势，旨在理解类型系统在运行时的表现与设计优化。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e1353050cbabb1.html"><title>面试题精选 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-e1353050cbabb1.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>面试题精选</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">泛型擦除（00:00:15 - 00:00:46）</a><a href="#s29">Java 5类型接口（00:00:49 - 00:02:23）</a><a href="#s72">Visualable Type的设计优势（00:02:26 - 00:02:59）</a><a href="#s105">本节知识点总结</a><a href="#s125">来源</a></details>
+<div class="body"><p>本节探讨了泛型擦除、Java 5类型接口及Visualable Type设计优势，旨在理解类型系统在运行时的表现与设计优化。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">泛型擦除（00:00:15 - 00:00:46）</h3>
+<p>泛型擦除发生在运行时，它不会增加运行时的负担，而是有意识地忽略一些信息，比如在运行时挪掉相关信息，从而提升性能。</p>
+<ul>
+<li>泛型擦除发生在运行时</li>
+<li>不会增加额外的原信息或数据</li>
+<li>提升性能</li>
+</ul>
+<h3 id="s29">Java 5类型接口（00:00:49 - 00:02:23）</h3>
+<p>介绍Java 5中Type接口的类型接口，包括class、genetic area type、参数化类型等，以及它们在不同框架中的扩展。</p>
+<ul>
+<li>class用于统一类型表达</li>
+<li>genetic area type是宿主类型的方式</li>
+<li>参数化类型是泛型参数类型的表达</li>
+<li>Parameterizer type与class是对等的</li>
+<li>类型变量用type Avariable进行表达</li>
+<li>类型变量有上限和下限操作</li>
+<li>用于表达collection中的元素或map中的key value</li>
+</ul>
+<h3 id="s72">Visualable Type的设计优势（00:02:26 - 00:02:59）</h3>
+<p>Visualable Type的设计优势包括简化JDK Type API开发、屏蔽复杂细节，以及采用不可变设计，类似Stream API的构建模式，支持链式编程。</p>
+<ul>
+<li>简化JDK Type API开发</li>
+<li>屏蔽复杂细节</li>
+<li>不可变设计</li>
+<li>构建模式，每个方法调用产生新对象</li>
+<li>支持链式或流式编程</li>
+</ul>
+<h2 id="s105">本节知识点总结</h2>
+<ul>
+<li>泛型擦除在运行时忽略信息以提升性能</li>
+<li>Java 5类型接口包含class、参数化类型等，支持类型变量的上限和下限操作</li>
+<li>Visualable Type通过不可变设计和链式编程简化类型API开发</li>
+</ul>
+<h2 id="s125">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 181 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-ef6612d7dcd82c.html">← 上一篇<b>ResolvableType的局限性：形式比人强？</b></a><a href="n-1859c44296c959.html">下一篇 →<b>Java事件-监听器编程模型：为什么Java中没有提供标准实现？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">泛型擦除（00:00:15 - 00:00:46）</a><a href="#s29">Java 5类型接口（00:00:49 - 00:02:23）</a><a href="#s72">Visualable Type的设计优势（00:02:26 - 00:02:59）</a><a href="#s105">本节知识点总结</a><a href="#s125">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

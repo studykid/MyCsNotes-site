@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何通过Spring Data JPA进行数据库操作，包括定义Repository接口、查询方法、分页排序、实体保存以及复杂查询的实现。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-27e526af4a5d88.html"><meta property="og:type" content="article"><meta property="og:title" content="通过SpringDataJPA操作数据库 · MyCsNotes"><meta property="og:description" content="本节介绍了如何通过Spring Data JPA进行数据库操作，包括定义Repository接口、查询方法、分页排序、实体保存以及复杂查询的实现。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-27e526af4a5d88.html"><title>通过SpringDataJPA操作数据库 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-27e526af4a5d88.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>通过SpringDataJPA操作数据库</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Data JPA操作数据库（00:00:00 - 00:07:01）</a><a href="#s34">JPA查询方法定义（00:01:02 - 00:02:16）</a><a href="#s77">分页和排序（00:02:26 - 00:02:52）</a><a href="#s105">实体保存操作（00:03:00 - 00:04:00）</a><a href="#s133">JPA Demo示例（00:04:04 - 00:06:26）</a><a href="#s161">查询操作（00:06:28 - 00:07:01）</a><a href="#s184">定义通用Repository（00:06:38 - 00:07:18）</a><a href="#s217">Repository使用示例（00:07:18 - 00:08:25）</a><a href="#s245">JPA Complex Demo（00:08:25 - 00:09:55）</a><a href="#s273">查询结果分析（00:09:55 - 00:12:04）</a><a href="#s301">本节知识点总结</a><a href="#s316">来源</a></details>
+<div class="body"><p>本节介绍了如何通过Spring Data JPA进行数据库操作，包括定义Repository接口、查询方法、分页排序、实体保存以及复杂查询的实现。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Data JPA操作数据库（00:00:00 - 00:07:01）</h3>
+<p>通过Spring Data JPA操作数据库，使用Repository接口定义，无需实现类，通过@EnableJPARepository注解自动发现接口扩展</p>
+<ul>
+<li>使用Repository接口定义操作</li>
+<li>无需定义实现类</li>
+<li>加上@EnableJPARepository注解后自动发现接口扩展</li>
+<li>在泛型中指定实体对象和ID类型</li>
+</ul>
+<h3 id="s34">JPA查询方法定义（00:01:02 - 00:02:16）</h3>
+<p>JPA提供了方便的查询方法定义方式，通过方法名定义查询逻辑，支持多种查询条件和排序方式</p>
+<ul>
+<li>通过方法名定义查询逻辑</li>
+<li>使用find、read、curry、get等关键字</li>
+<li>使用count定义计数查询</li>
+<li>使用order by定义排序</li>
+<li>使用and、all等关键字定义多个条件</li>
+<li>支持findTop3By、findFirst等限定结果数量</li>
+<li>支持distinct去重</li>
+</ul>
+<h3 id="s77">分页和排序（00:02:26 - 00:02:52）</h3>
+<p>使用Paging and Sorting Repository进行分页和排序操作，提供Sort和Pageable类</p>
+<ul>
+<li>使用Paging and Sorting Repository或其子接口</li>
+<li>提供Sort类用于排序</li>
+<li>提供Pageable类用于分页</li>
+<li>包含page等属性表示分页信息</li>
+</ul>
+<h3 id="s105">实体保存操作（00:03:00 - 00:04:00）</h3>
+<p>通过Repository的save方法保存实体，演示了Coffee实体的创建和保存过程</p>
+<ul>
+<li>通过coffee repository的save方法保存实体</li>
+<li>创建Coffee实体并指定属性值</li>
+<li>使用Builder模式创建Money类型</li>
+<li>保存订单时传入包含多个Coffee的列表</li>
+</ul>
+<h3 id="s133">JPA Demo示例（00:04:04 - 00:06:26）</h3>
+<p>演示了JPA的实体定义和操作，包括Coffee Order Repository的使用</p>
+<ul>
+<li>定义Coffee Order Repository作为CRIUD repository的子接口</li>
+<li>提供保存、查找、删除等基本方法</li>
+<li>保存实体后自动填充生成的ID和时间戳</li>
+<li>保存订单时关联多个Coffee实体</li>
+</ul>
+<h3 id="s161">查询操作（00:06:28 - 00:07:01）</h3>
+<p>演示了如何查询实体，包括通用Repository的定义和使用</p>
+<ul>
+<li>演示Fundby方法定义的用法</li>
+<li>定义BaseRepository接口并添加NoRepositoryBin注解</li>
+<li>定义FindTop3Buy方法</li>
+</ul>
+<h3 id="s184">定义通用Repository（00:06:38 - 00:07:18）</h3>
+<p>定义了一个BaseRepository接口，并加上了NoRepositoryBin注解，说明Spring不需要为该接口创建Bin。定义了Find a Top 3 Buy方法，其中包含Order by update time DESC和ID ASC的排序。</p>
+<ul>
+<li>定义BaseRepository接口</li>
+<li>加上NoRepositoryBin注解</li>
+<li>Find a Top 3 Buy方法</li>
+<li>Order by update time DESC</li>
+<li>ID ASC排序</li>
+</ul>
+<h3 id="s217">Repository使用示例（00:07:18 - 00:08:25）</h3>
+<p>展示了CoffeeOrderRepository的使用，包括获取Coffee对象、排序、查找特定订单和处理关联数据。强调了事务注解的重要性。</p>
+<ul>
+<li>CoffeeOrderRepository继承BaseRepository</li>
+<li>定义了按item名字查找的方法</li>
+<li>使用事务注解避免session问题</li>
+<li>查找所有拿铁的咖啡订单</li>
+</ul>
+<h3 id="s245">JPA Complex Demo（00:08:25 - 00:09:55）</h3>
+<p>演示了JPA的复杂查询示例，包括初始化订单信息、使用transational注解开启事务、执行find orders方法并展示查询结果。</p>
+<ul>
+<li>初始化订单信息</li>
+<li>使用transational注解开启事务</li>
+<li>执行find orders方法</li>
+<li>生成带有joined的id列表</li>
+</ul>
+<h3 id="s273">查询结果分析（00:09:55 - 00:12:04）</h3>
+<p>展示了查询结果的SQL语句和执行效果，包括排序、limit、关联查询等操作。</p>
+<ul>
+<li>select语句包含order by id降序</li>
+<li>find top3方法添加limit</li>
+<li>按customer查找并排序</li>
+<li>leftoutjoin关联查询</li>
+</ul>
+<h2 id="s301">本节知识点总结</h2>
+<ul>
+<li>通过方法名定义查询逻辑，支持多种查询条件和排序方式。</li>
+<li>保存实体后自动填充生成的ID和时间戳，支持关联多个实体进行保存。</li>
+</ul>
+<h2 id="s316">来源</h2>
+<p>玩转Spring全家桶 · 第 018 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-996a38bdcebe69.html">← 上一篇<b>开始我们的线上咖啡馆实战项目：SpringBucks</b></a><a href="n-5c919b2a580e5a.html">下一篇 →<b>SpringDataJPA的Repository是怎么从接口变成Bean的</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Data JPA操作数据库（00:00:00 - 00:07:01）</a><a href="#s34">JPA查询方法定义（00:01:02 - 00:02:16）</a><a href="#s77">分页和排序（00:02:26 - 00:02:52）</a><a href="#s105">实体保存操作（00:03:00 - 00:04:00）</a><a href="#s133">JPA Demo示例（00:04:04 - 00:06:26）</a><a href="#s161">查询操作（00:06:28 - 00:07:01）</a><a href="#s184">定义通用Repository（00:06:38 - 00:07:18）</a><a href="#s217">Repository使用示例（00:07:18 - 00:08:25）</a><a href="#s245">JPA Complex Demo（00:08:25 - 00:09:55）</a><a href="#s273">查询结果分析（00:09:55 - 00:12:04）</a><a href="#s301">本节知识点总结</a><a href="#s316">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

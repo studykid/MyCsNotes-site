@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了基于注解的Spring事件监听器@EventListener的潜在规则，包括事件处理方式、多事件处理及顺序控制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8c2b8d43e80ec3.html"><meta property="og:type" content="article"><meta property="og:title" content="基于注解的Spring事件监听器：@EventListener有哪些潜在规则？ · MyCsNotes"><meta property="og:description" content="本节探讨了基于注解的Spring事件监听器@EventListener的潜在规则，包括事件处理方式、多事件处理及顺序控制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8c2b8d43e80ec3.html"><title>基于注解的Spring事件监听器：@EventListener有哪些潜在规则？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-8c2b8d43e80ec3.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>基于注解的Spring事件监听器：@EventListener有哪些潜在规则？</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">基于注解的Spring事件处理（00:00:00 - 00:03:58）</a><a href="#s64">多事件处理（00:03:58 - 00:08:42）</a><a href="#s122">事件处理顺序控制（00:08:13 - 00:09:34）</a><a href="#s175">本节知识点总结</a><a href="#s195">来源</a></details>
+<div class="body"><p>本节探讨了基于注解的Spring事件监听器@EventListener的潜在规则，包括事件处理方式、多事件处理及顺序控制。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">基于注解的Spring事件处理（00:00:00 - 00:03:58）</h3>
+<p>讨论基于注解的Spring事件处理，涉及使用特定注解实现事件监听，并与基于接口的方式进行对比。</p>
+<ul>
+<li>使用名为EventLation的注解，与Java API接口同名但包名不同</li>
+<li>该注解从Spring 4.2开始支持</li>
+<li>支持在同一个listener类中处理多个application类型的事件</li>
+<li>注解应用于方法上，支持同步操作和范形世界</li>
+<li>支持顺序控制</li>
+<li>通过注解驱动的方式，使用注解的应用上下文</li>
+<li>将引导类作为configuration class</li>
+<li>通过注解标记方法，如onApplicationEvent</li>
+<li>对比基于接口和基于注解的实现方式</li>
+<li>运行后观察事件处理的交替操作，以及事件数量的变化</li>
+</ul>
+<h3 id="s64">多事件处理（00:03:58 - 00:08:42）</h3>
+<p>在同一个类中使用方法重载来处理多个事件</p>
+<ul>
+<li>事件之间没有层次关系</li>
+<li>通过方法重载操作</li>
+<li>将不同事件分开处理</li>
+<li>使用逆补执行</li>
+<li>通过增加方法验证逆补执行</li>
+<li>替换方法实现异步和同步切换</li>
+<li>异步操作需要激活</li>
+<li>同步操作会阻塞后续操作</li>
+<li>通过order方法定义事件顺序</li>
+<li>事件顺序与数据大小相关</li>
+</ul>
+<h3 id="s122">事件处理顺序控制（00:08:13 - 00:09:34）</h3>
+<p>通过order方法可以控制事件处理的顺序，因为Java反射API返回的数据顺序是不确定的，不同版本可能返回不同数据，因此不能依赖顺序性。</p>
+<ul>
+<li>可以通过order方法来进行控制</li>
+<li>Java反射API返回的数据顺序是不确定的</li>
+<li>不同版本可能返回不同数据</li>
+<li>没有保证顺序性</li>
+<li>数据返回的成员不会进行排序</li>
+<li>没有确定的顺序</li>
+<li>需要特别注意顺序控制</li>
+<li>通过Auto方法可以控制绝对的顺序</li>
+<li>前后关系需要小心控制</li>
+</ul>
+<h2 id="s175">本节知识点总结</h2>
+<ul>
+<li>使用@EventListener注解可实现基于注解的Spring事件监听，与基于接口的方式相比更简洁。</li>
+<li>同一个监听器类可处理多个事件，但事件之间无层次关系，需通过方法重载区分。</li>
+<li>事件处理顺序无法保证，需通过order方法进行控制，但需注意不同版本的Java反射API返回顺序可能不同。</li>
+</ul>
+<h2 id="s195">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 187 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-6d074a23e97700.html">← 上一篇<b>基于接口的Spring事件监听器：ApplicationListener为什么选择单事件监听模式？</b></a><a href="n-f44b47e4df43fc.html">下一篇 →<b>注册SpringApplicationListener：直接注册和间接注册有哪些差异？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">基于注解的Spring事件处理（00:00:00 - 00:03:58）</a><a href="#s64">多事件处理（00:03:58 - 00:08:42）</a><a href="#s122">事件处理顺序控制（00:08:13 - 00:09:34）</a><a href="#s175">本节知识点总结</a><a href="#s195">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

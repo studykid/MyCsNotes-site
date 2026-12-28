@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决如何在Spring Cloud中集成配置中心，实现配置的动态管理和服务间的配置共享。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5e1370e2282310.html"><meta property="og:type" content="article"><meta property="og:title" content="基于Git的配置中心（下） · MyCsNotes"><meta property="og:description" content="本节主要解决如何在Spring Cloud中集成配置中心，实现配置的动态管理和服务间的配置共享。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5e1370e2282310.html"><title>基于Git的配置中心（下） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5e1370e2282310.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>基于Git的配置中心（下）</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Config Client（00:00:00 - 00:06:25）</a><a href="#s113">订单金额计算（00:05:58 - 00:07:10）</a><a href="#s151">订单表结构（00:07:10 - 00:07:19）</a><a href="#s174">配置管理（00:07:41 - 00:08:08）</a><a href="#s198">订单创建与测试（00:08:22 - 00:08:55）</a><a href="#s221">配置刷新（00:09:49 - 00:10:45）</a><a href="#s239">Spring Cloud Config使用（00:11:15 - 00:11:26）</a><a href="#s262">本节知识点总结</a><a href="#s282">来源</a></details>
+<div class="body"><p>本节主要解决如何在Spring Cloud中集成配置中心，实现配置的动态管理和服务间的配置共享。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring Cloud Config Client（00:00:00 - 00:06:25）</h3>
+<p>讲解了如何在Spring Cloud中使用Config Client来获取配置，包括依赖引入、配置中心访问方式、服务发现配置以及配置刷新机制。</p>
+<ul>
+<li>引入Spring Cloud Starter Config依赖</li>
+<li>通过配置文件指定Config Server的URI</li>
+<li>使用FailFast参数实现快速失败</li>
+<li>使用Retry参数实现指数级增长的重试机制</li>
+<li>通过服务发现（如Eureka）获取Config Server地址</li>
+<li>配置Discovery.enable和Service ID来启用服务发现</li>
+<li>配置项写入bin并添加refresh scope注解实现配置刷新</li>
+<li>通过actuator的refresh端点触发配置刷新</li>
+<li>配置项被引用的组件会同步刷新并加载最新值</li>
+</ul>
+<p><strong>代码</strong></p>
+<p>Spring Cloud Starter Config</p>
+<p><strong>代码</strong></p>
+<p>Spring Cloud Config URI</p>
+<p><strong>代码</strong></p>
+<p>Discovery.enable</p>
+<p><strong>代码</strong></p>
+<p>Service ID</p>
+<p><strong>代码</strong></p>
+<p>refresh scope</p>
+<p><strong>代码</strong></p>
+<p>actuator refresh endpoint</p>
+<p><strong>配置</strong></p>
+<p>booststrap.properties</p>
+<p><strong>配置</strong></p>
+<p>application.properties</p>
+<p><strong>配置</strong></p>
+<p>Service ID: Config Server</p>
+<h3 id="s113">订单金额计算（00:05:58 - 00:07:10）</h3>
+<p>从order properties获取discount，记录coffee总金额，计算总金额时将所有Coffee的Price取出并转换为Money的List，然后进行总计，乘以Discount并除以100，最后进行四舍五入。</p>
+<ul>
+<li>从order properties获取discount</li>
+<li>记录coffee的总金额</li>
+<li>将所有Coffee的Price取出并转换为Money的List</li>
+<li>对Money的List进行总计</li>
+<li>总计后乘以Discount并除以100</li>
+<li>进行四舍五入</li>
+</ul>
+<h3 id="s151">订单表结构（00:07:10 - 00:07:19）</h3>
+<p>在表结构中增加了waiter、discount和total字段。</p>
+<ul>
+<li>表结构中增加了waiter字段</li>
+<li>表结构中增加了discount字段</li>
+<li>表结构中增加了total字段</li>
+</ul>
+<h3 id="s174">配置管理（00:07:41 - 00:08:08）</h3>
+<p>运行waiter service时使用spring.profiles.active配置以db的profile执行，并从config server获取配置。</p>
+<ul>
+<li>运行waiter service时使用spring.profiles.active配置以db的profile执行</li>
+<li>从config server获取配置</li>
+</ul>
+<p><strong>配置</strong></p>
+<p>spring.profiles.active=db</p>
+<h3 id="s198">订单创建与测试（00:08:22 - 00:08:55）</h3>
+<p>通过postman创建订单，测试订单金额计算和waiter信息生成。</p>
+<ul>
+<li>通过postman创建订单</li>
+<li>订单金额计算为20+30=50，打6折后为30</li>
+<li>waiter信息由UUID和prefix组成</li>
+</ul>
+<h3 id="s221">配置刷新（00:09:49 - 00:10:45）</h3>
+<p>修改配置后通过terminal提交，使wait service加载新的配置。</p>
+<ul>
+<li>修改配置后通过terminal提交</li>
+<li>wait service加载新的配置</li>
+</ul>
+<h3 id="s239">Spring Cloud Config使用（00:11:15 - 00:11:26）</h3>
+<p>演示了Spring Cloud Config Server和Config Client的使用，以及如何在启动时指定Profile。</p>
+<ul>
+<li>使用Spring Cloud Config Server</li>
+<li>使用Spring Cloud Config Client</li>
+<li>在启动时指定Profile</li>
+</ul>
+<h2 id="s262">本节知识点总结</h2>
+<ul>
+<li>使用Spring Cloud Config Client从Config Server获取配置，并通过服务发现动态获取地址</li>
+<li>配置刷新机制通过终端提交配置变更，使服务加载新配置</li>
+<li>订单金额计算涉及从order properties获取折扣，转换价格并进行四舍五入</li>
+</ul>
+<h2 id="s282">来源</h2>
+<p>玩转Spring全家桶 · 第 108 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-2d0a95434eec0f.html">← 上一篇<b>基于Git的配置中心（上）</b></a><a href="n-aad04d565a1af1.html">下一篇 →<b>基于Zookeeper的配置中心</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Config Client（00:00:00 - 00:06:25）</a><a href="#s113">订单金额计算（00:05:58 - 00:07:10）</a><a href="#s151">订单表结构（00:07:10 - 00:07:19）</a><a href="#s174">配置管理（00:07:41 - 00:08:08）</a><a href="#s198">订单创建与测试（00:08:22 - 00:08:55）</a><a href="#s221">配置刷新（00:09:49 - 00:10:45）</a><a href="#s239">Spring Cloud Config使用（00:11:15 - 00:11:26）</a><a href="#s262">本节知识点总结</a><a href="#s282">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决Spring Bean在注册阶段如何将BeanDefinition注册到系统中，并处理相关数据结构和线程安全问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c328bb20540cf2.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean注册阶段：BeanDefinition与单体Bean注册 · MyCsNotes"><meta property="og:description" content="本节主要解决Spring Bean在注册阶段如何将BeanDefinition注册到系统中，并处理相关数据结构和线程安全问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c328bb20540cf2.html"><title>SpringBean注册阶段：BeanDefinition与单体Bean注册 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c328bb20540cf2.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean注册阶段：BeanDefinition与单体Bean注册</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-25 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring-Bean注册阶段（00:00:00 - 00:06:17）</a><a href="#s89">线程安全与数据结构（00:05:54 - 00:06:08）</a><a href="#s132">BeanDefinition的实现（00:07:45 - 00:07:57）</a><a href="#s155">本节知识点总结</a><a href="#s175">来源</a></details>
+<div class="body"><p>本节主要解决Spring Bean在注册阶段如何将BeanDefinition注册到系统中，并处理相关数据结构和线程安全问题。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">Spring-Bean注册阶段（00:00:00 - 00:06:17）</h3>
+<p>介绍Spring-Bean的注册阶段，包括BeanDefinition的注册过程和相关实现</p>
+<ul>
+<li>注册阶段需要将BeanDefinition注册到系统中</li>
+<li>注册接口的实现包括接口、BeanDefinition Repository以及其唯一实现Default Listable BeanFactory</li>
+<li>Default Listable BeanFactory类是BeanDefinition的实现类</li>
+<li>注册方法接收Bean名称和BeanDefinition作为参数</li>
+<li>注册过程中会进行合法性校验和转换</li>
+<li>接口在5.5版本后有变化，部分方法被提升到BeanDefinition接口</li>
+<li>版本不匹配时需要注意兼容性</li>
+<li>Java是静态语言，方法不存在时会出问题</li>
+<li>注册时会判断Bean名称是否已存在</li>
+<li>Spring Boot 2.1后不允许重复定义，但后续版本默认允许覆盖</li>
+<li>重复注册同一类时会覆盖，但不同类时会输出debug级别的警告</li>
+<li>BeanDefinition Map使用ConcurrentMap数据结构</li>
+<li>该结构在读取和写入时不是完全线程安全的，但冲突问题不大</li>
+<li>注册过程中会检查是否已经开始创建，以避免并发问题</li>
+<li>新建Bean时需要加锁以确保线程安全</li>
+</ul>
+<h3 id="s89">线程安全与数据结构（00:05:54 - 00:06:08）</h3>
+<p>讨论了线程安全问题，特别是关于数据结构的线程安全性，以及在多线程环境下操作时需要注意的锁机制。</p>
+<ul>
+<li>线程不安全的数据结构如error list</li>
+<li>操作时通常需要在锁的方位内进行</li>
+<li>Concounter has map的数据结构是无序的，顺序不确定</li>
+<li>注册顺序性需要通过BeanDefinition length来维持</li>
+<li>Bean的名称是first in first out（先进先出）</li>
+<li>BeanDefinition的名称是一个列表，按注册顺序排列</li>
+<li>Key是Bean的名称，Value是BeanDefinition的内容</li>
+</ul>
+<h3 id="s132">BeanDefinition的实现（00:07:45 - 00:07:57）</h3>
+<p>讲解了BeanDefinition的实现，包括注册时的字段和操作。</p>
+<ul>
+<li>BeanDefinitionNames保存注册的顺序</li>
+<li>BeanDefinitionMap保存KValue形式的数据</li>
+<li>K是Bean的名称，Value是BeanDefinition的内容</li>
+</ul>
+<h2 id="s155">本节知识点总结</h2>
+<ul>
+<li>BeanDefinition的注册需要通过接口和实现类完成，且在5.5版本后接口有所变化。</li>
+<li>线程安全问题在操作数据结构时需注意锁机制，如error list等数据结构可能不安全。</li>
+<li>BeanDefinitionMap以KValue形式存储，Key为Bean名称，Value为BeanDefinition内容。</li>
+</ul>
+<h2 id="s175">来源</h2>
+<p>小马哥讲Spring核心编程思想 · 第 090 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<div class="adj"><a href="n-e02512eae54746.html">← 上一篇<b>SpringBean元信息解析阶段：BeanDefinition的解析</b></a><a href="n-0ed2d6f350a60d.html">下一篇 →<b>SpringBeanDefinition合并阶段：BeanDefinition合并过程是怎样出现的？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring-Bean注册阶段（00:00:00 - 00:06:17）</a><a href="#s89">线程安全与数据结构（00:05:54 - 00:06:08）</a><a href="#s132">BeanDefinition的实现（00:07:45 - 00:07:57）</a><a href="#s155">本节知识点总结</a><a href="#s175">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

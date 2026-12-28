@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何通过JPA注解定义实体对象及其映射关系，并介绍了提升开发效率的Landbook注解。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-41d6cdc1debd5c.html"><meta property="og:type" content="article"><meta property="og:title" content="定义JPA的实体对象 · MyCsNotes"><meta property="og:description" content="本节讲解了如何通过JPA注解定义实体对象及其映射关系，并介绍了提升开发效率的Landbook注解。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-41d6cdc1debd5c.html"><title>定义JPA的实体对象 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-41d6cdc1debd5c.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>定义JPA的实体对象</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">JPA实体定义（00:00:00 - 00:04:33）</a><a href="#s49">JPA映射注解（00:01:54 - 00:02:48）</a><a href="#s82">Landbook注解（00:02:50 - 00:04:19）</a><a href="#s125">本节知识点总结</a><a href="#s145">来源</a></details>
+<div class="body"><p>本节讲解了如何通过JPA注解定义实体对象及其映射关系，并介绍了提升开发效率的Landbook注解。</p>
+<h2 id="s3">核心技术概念</h2>
+<h3 id="s6">JPA实体定义（00:00:00 - 00:04:33）</h3>
+<p>讲解了如何使用JPA注解定义实体对象，包括Entity注解、MappedSuperclass、table注解、ID注解以及生成策略相关注解。</p>
+<ul>
+<li>使用Entity注解注明类为实体</li>
+<li>使用MappedSuperclass定义共享属性的父类</li>
+<li>使用table注解关联实体与表</li>
+<li>使用ID注解定义主键字段</li>
+<li>通过GeneratedValue注解指定主键生成策略</li>
+<li>使用sequence generator注解定义序列生成器</li>
+<li>未标注table注解时，类名即为表名</li>
+</ul>
+<h3 id="s49">JPA映射注解（00:01:54 - 00:02:48）</h3>
+<p>讲解了与映射相关的注解，包括column注解、join table和join column注解，以及一对一、一对多、多对一、多对多关系的注解。</p>
+<ul>
+<li>使用column注解定义属性与字段的映射关系</li>
+<li>通过column注解配置字段是否为空、长度等属性</li>
+<li>使用insertable和updatable注解控制字段的可更新性</li>
+<li>使用join table和join column注解处理关联关系</li>
+<li>使用one to one、one to many、many to one、many to many注解标识关系类型</li>
+</ul>
+<h3 id="s82">Landbook注解（00:02:50 - 00:04:19）</h3>
+<p>介绍了Landbook注解的作用，包括提升开发效率、省去繁琐代码、生成getter/setter、构造方法、builder方法等。</p>
+<ul>
+<li>Landbook注解可提升开发效率</li>
+<li>提供get和set注解避免编写getter/setter方法</li>
+<li>toolstream注解生成对象属性信息</li>
+<li>构造方法相关注解替代手动编写构造方法</li>
+<li>data注解包含get set和toolstream功能</li>
+<li>builder注解生成builder方法</li>
+<li>日志相关注解如slf4j用于定义日志对象</li>
+</ul>
+<h2 id="s125">本节知识点总结</h2>
+<ul>
+<li>使用Entity注解注明类为实体，使用MappedSuperclass定义共享属性的父类</li>
+<li>通过column注解配置字段是否为空、长度等属性，使用join table和join column注解处理关联关系</li>
+<li>Landbook注解可提升开发效率，提供get和set注解避免编写getter/setter方法</li>
+</ul>
+<h2 id="s145">来源</h2>
+<p>玩转Spring全家桶 · 第 016 节</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-1fc48e5cec0e2a.html">← 上一篇<b>认识SpringDataJPA</b></a><a href="n-996a38bdcebe69.html">下一篇 →<b>开始我们的线上咖啡馆实战项目：SpringBucks</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">JPA实体定义（00:00:00 - 00:04:33）</a><a href="#s49">JPA映射注解（00:01:54 - 00:02:48）</a><a href="#s82">Landbook注解（00:02:50 - 00:04:19）</a><a href="#s125">本节知识点总结</a><a href="#s145">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
