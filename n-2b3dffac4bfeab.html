@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s44">Java 21 使用要点</a><a href="#s50">来源</a></details>
 <div class="body"><ol>
 <li>
 <p><strong>临界区</strong>：可能引发线程不安全的局部代码块，需同时满足两个特征</p>
@@ -33,9 +33,15 @@
 <p><strong>解决方案</strong>：通过锁将并行操作转为串行（互斥性），确保每次只有一个客户端持有锁进行修改。伪代码示例显示...</p>
 </li>
 </ol>
+<h2 id="s44">Java 21 使用要点</h2>
+<p>两个临界区只有使用同一个监视器才能通过该监视器互斥。若每次进入都创建一个新的锁对象，其他线程就可能同时进入。</p>
+<h2 id="s50">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
 <div class="adj"><a href="n-8ceedcf641f0d9.html">← 上一篇<b>volatile</b></a><a href="n-4941f6cb49e702.html">下一篇 →<b>信号量</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s44">Java 21 使用要点</a><a href="#s50">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

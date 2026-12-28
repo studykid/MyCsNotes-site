@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">Java 21 使用要点</a><a href="#s33">来源</a></details>
 <div class="body"><p>【注解基础概念】
 注解（Annotation）是Java提供的一种元程序设计机制，用于在编译时向程序添加元数据。注解本身不会直接影响程序运行，但可通过注解处理器（Annotation Processor）实现特定功能。</p>
 <p>【注解生命周期】
@@ -22,9 +22,15 @@
 若需查看注解的实际动作，可在代码中全文搜索注解关键字，或通过抓包分析网络请求细节（如SSL握手过程）。</p>
 <p>【通用知识补充】
 注解处理器在编译阶段运行，可生成额外源文件或校验代码规范。常见注解如@Deprecated用于标记过时方法，@SuppressWarnings抑制特定警告信息。</p>
+<h2 id="s27">Java 21 使用要点</h2>
+<p>运行时反射需要读取自定义注解时，应将保留策略设为 RUNTIME。只保留到源码阶段的注解不会出现在编译后的类文件中。</p>
+<h2 id="s33">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/annotation/package-summary.html">Oracle Java 21 · lang.annotation</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-7f4cee4508c627.html">← 上一篇<b>泛型</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s27">Java 21 使用要点</a><a href="#s33">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

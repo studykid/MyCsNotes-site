@@ -5,10 +5,10 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>synchronized</h1>
-<div class="info">约 9 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 10 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a><a href="#s310">Java 21 使用要点</a><a href="#s316">来源</a></details>
 <div class="body"><h2 id="s0">一、synchronized 的两种作用范围</h2>
 <p><code>synchronized</code>可作用于<strong>方法</strong>和<strong>方法内局部代码块</strong>，核心是通过缩小加锁范围提升并发度，底层依赖寄生于对象的 Monitor 锁。</p>
 <ol>
@@ -130,9 +130,15 @@
 <p>原教程中 “新诞生的对象进入偏向锁状态” 为表述错误，正确结论是<strong>新对象初始为无锁状态</strong>，后续按需升级为偏向锁。</p>
 <h2 id="s304">五、锁状态转换整体逻辑</h2>
 <p>无锁状态→（单个线程获取）偏向锁→（其他线程请求）轻量级锁→（自旋失败）重量级锁；同时可通过 JIT 编译的锁消除、锁粗化，在源头减少无效锁操作，整体优化<code>synchronized</code>的执行性能。</p>
+<h2 id="s310">Java 21 使用要点</h2>
+<p>实例同步方法锁定接收对象，静态同步方法锁定声明类的 Class 对象。两者使用不同监视器，不能依靠它们互相排斥。</p>
+<h2 id="s316">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-8ceedcf641f0d9.html">volatile</a><a href="n-2b3dffac4bfeab.html">临界区</a></section>
 <div class="adj"><a href="n-4b9bebc410cc9a.html">← 上一篇<b>copyonwritearraylist</b></a><a href="n-8ceedcf641f0d9.html">下一篇 →<b>volatile</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a><a href="#s310">Java 21 使用要点</a><a href="#s316">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

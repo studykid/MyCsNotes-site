@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CopyOnWriteArrayList 核心要点</a><a href="#s3">实现原理</a><a href="#s9">内部结构</a><a href="#s15">适用场景</a><a href="#s21">性能特性</a><a href="#s27">注意事项</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CopyOnWriteArrayList 核心要点</a><a href="#s3">实现原理</a><a href="#s9">内部结构</a><a href="#s15">适用场景</a><a href="#s21">性能特性</a><a href="#s27">注意事项</a><a href="#s33">Java 21 使用要点</a><a href="#s39">来源</a></details>
 <div class="body"><h2 id="s0">CopyOnWriteArrayList 核心要点</h2>
 <h3 id="s3">实现原理</h3>
 <p>CopyOnWriteArrayList 是线程安全的 ArrayList 实现，其核心是写时复制（CopyOnWrite）策略。所有读操作均基于原数组无锁执行，写操作会将共享变量复制一份新数组，在新数组上进行修改后，再将引用指向新数组。</p>
@@ -20,9 +20,15 @@
 <p>在大量写操作场景（如 10 万次 add 操作）下，CopyOnWriteArrayList 的性能可能比同步 ArrayList 慢百倍以上。因此需根据实际读写比例选择合适容器。</p>
 <h3 id="s27">注意事项</h3>
 <p>使用时需注意两个主要问题：1. 写操作时的数组复制开销；2. 遍历时若发生写操作可能导致数据不一致。同时，CopyOnWrite 策略也广泛应用于 Linux 和 Redis 等系统中。</p>
+<h2 id="s33">Java 21 使用要点</h2>
+<p>迭代器保留创建时的数组快照。遍历过程中删除监听器，旧迭代器仍可能访问它。若业务需要立刻停止回调，还应单独检查监听器状态。</p>
+<h2 id="s39">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html">Oracle Java 21 · util.concurrent.CopyOnWriteArrayList</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a><a href="n-2b3dffac4bfeab.html">临界区</a></section>
 <div class="adj"><a href="n-445f4a3a824cbc.html">← 上一篇<b>Java 内存模型 (JMM) 与并发 (Concurrency)</b></a><a href="n-b65b4ff38a6fa8.html">下一篇 →<b>synchronized</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">CopyOnWriteArrayList 核心要点</a><a href="#s3">实现原理</a><a href="#s9">内部结构</a><a href="#s15">适用场景</a><a href="#s21">性能特性</a><a href="#s27">注意事项</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">CopyOnWriteArrayList 核心要点</a><a href="#s3">实现原理</a><a href="#s9">内部结构</a><a href="#s15">适用场景</a><a href="#s21">性能特性</a><a href="#s27">注意事项</a><a href="#s33">Java 21 使用要点</a><a href="#s39">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

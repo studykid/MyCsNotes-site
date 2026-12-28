@@ -8,7 +8,7 @@
 <div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s4">ThreadPoolExecutor 核心参数 &amp; 作用</a><a href="#s8">1. corePoolSize —— 核心线程数</a><a href="#s35">2. maximumPoolSize —— 最大线程数</a><a href="#s50">3. keepAliveTime —— 空闲线程存活时间</a><a href="#s60">4. unit —— 时间单位</a><a href="#s70">5. workQueue —— 任务队列</a><a href="#s93">6. threadFactory —— 线程工厂</a><a href="#s108">7. handler —— 拒绝策略</a><a href="#s137">一句话记住执行流程（非常重要）</a><a href="#s163">最简单记忆口诀</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s4">ThreadPoolExecutor 核心参数 &amp; 作用</a><a href="#s8">1. corePoolSize —— 核心线程数</a><a href="#s35">2. maximumPoolSize —— 最大线程数</a><a href="#s50">3. keepAliveTime —— 空闲线程存活时间</a><a href="#s60">4. unit —— 时间单位</a><a href="#s70">5. workQueue —— 任务队列</a><a href="#s93">6. threadFactory —— 线程工厂</a><a href="#s108">7. handler —— 拒绝策略</a><a href="#s137">一句话记住执行流程（非常重要）</a><a href="#s163">最简单记忆口诀</a><a href="#s170">Java 21 使用要点</a><a href="#s176">来源</a></details>
 <div class="body"><p>我给你用<strong>最清晰、最实用、面试必问</strong>的方式，总结 <strong>ThreadPoolExecutor 7 大参数 + 每个参数的作用</strong>。</p>
 <hr>
 <h1 id="s4">ThreadPoolExecutor 核心参数 &amp; 作用</h1>
@@ -79,9 +79,15 @@
 <h1 id="s163">最简单记忆口诀</h1>
 <p><strong>核心先上，队列再排，满了扩容，爆了拒绝。</strong></p>
 <hr>
+<h2 id="s170">Java 21 使用要点</h2>
+<p>任务到达时先看核心线程数，再尝试入队。队列无法接收任务时才尝试扩展到最大线程数。因此使用无界队列时，提高最大线程数通常不会提升并发度。</p>
+<h2 id="s176">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html">Oracle Java 21 · util.concurrent.ThreadPoolExecutor</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
 <div class="adj"><a href="n-2f23c70b74b17a.html">← 上一篇<b>线程池</b></a><a href="n-6e9368d205a7d7.html">下一篇 →<b>读写锁</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s4">ThreadPoolExecutor 核心参数 &amp; 作用</a><a href="#s8">1. corePoolSize —— 核心线程数</a><a href="#s35">2. maximumPoolSize —— 最大线程数</a><a href="#s50">3. keepAliveTime —— 空闲线程存活时间</a><a href="#s60">4. unit —— 时间单位</a><a href="#s70">5. workQueue —— 任务队列</a><a href="#s93">6. threadFactory —— 线程工厂</a><a href="#s108">7. handler —— 拒绝策略</a><a href="#s137">一句话记住执行流程（非常重要）</a><a href="#s163">最简单记忆口诀</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s4">ThreadPoolExecutor 核心参数 &amp; 作用</a><a href="#s8">1. corePoolSize —— 核心线程数</a><a href="#s35">2. maximumPoolSize —— 最大线程数</a><a href="#s50">3. keepAliveTime —— 空闲线程存活时间</a><a href="#s60">4. unit —— 时间单位</a><a href="#s70">5. workQueue —— 任务队列</a><a href="#s93">6. threadFactory —— 线程工厂</a><a href="#s108">7. handler —— 拒绝策略</a><a href="#s137">一句话记住执行流程（非常重要）</a><a href="#s163">最简单记忆口诀</a><a href="#s170">Java 21 使用要点</a><a href="#s176">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

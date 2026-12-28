@@ -8,7 +8,7 @@
 <div class="info">约 4 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">二、核心类：Executor、ExecutorService、Executors</a><a href="#s87">三、获取线程运行结果的两种方式</a><a href="#s90">方式 1：共享变量</a><a href="#s96">方式 2：Callable+Future+ExecutorService</a><a href="#s119">四、课后思考题与答疑</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">二、核心类：Executor、ExecutorService、Executors</a><a href="#s87">三、获取线程运行结果的两种方式</a><a href="#s90">方式 1：共享变量</a><a href="#s96">方式 2：Callable+Future+ExecutorService</a><a href="#s119">四、课后思考题与答疑</a><a href="#s134">Java 21 使用要点</a><a href="#s140">来源</a></details>
 <div class="body"><p>封装线程创建、关闭、执行、管理等逻辑，实现<strong>业务逻辑与非业务逻辑解耦</strong>，同时提升代码复用性，开发者无需重复编写线程基础操作代码。ThreadPoolExecutor、Executors 均属于该框架。</p>
 <h2 id="s3">二、核心类：Executor、ExecutorService、Executors</h2>
 <ol>
@@ -69,9 +69,15 @@
 <li><strong>思考题</strong>：实现一个支持串行执行任务的 SerialExecutor 执行器（实现 Executor 接口）。</li>
 <li><strong>答疑思路</strong>：创建核心线程数和最大线程数均为 1 的 ThreadPoolExecutor，搭配 LinkedBlockingQueue，所有任务进入队列等待唯一核心线程串行执行，可通过<code>invokeAll()</code>提交多个任务，遍历 Future 获取结果。</li>
 </ol>
+<h2 id="s134">Java 21 使用要点</h2>
+<p>Executor 将任务提交与执行方式分开。execute 可以由调用线程直接执行任务，也可以交给其他线程，调用者不能仅凭接口断言任务一定异步执行。</p>
+<h2 id="s140">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executor.html">Oracle Java 21 · util.concurrent.Executor</a></li>
+</ul>
 </div>
 
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">二、核心类：Executor、ExecutorService、Executors</a><a href="#s87">三、获取线程运行结果的两种方式</a><a href="#s90">方式 1：共享变量</a><a href="#s96">方式 2：Callable+Future+ExecutorService</a><a href="#s119">四、课后思考题与答疑</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">二、核心类：Executor、ExecutorService、Executors</a><a href="#s87">三、获取线程运行结果的两种方式</a><a href="#s90">方式 1：共享变量</a><a href="#s96">方式 2：Callable+Future+ExecutorService</a><a href="#s119">四、课后思考题与答疑</a><a href="#s134">Java 21 使用要点</a><a href="#s140">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

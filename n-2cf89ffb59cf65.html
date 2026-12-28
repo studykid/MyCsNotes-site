@@ -5,10 +5,10 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>反射</h1>
-<div class="info">约 4 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s18">Java 21 使用要点</a><a href="#s24">来源</a></details>
 <div class="body"><p>【课程证据补充内容】</p>
 <p>07 | JVM 是如何实现反射的？
 郑雨迪 · 深入拆解 Java 虚拟机
@@ -45,9 +45,15 @@ public static void target2(int i) { }
 <p>总结与实践
 今天我介绍了 Java 里的反射机制。
 在默认情况下，方法的反射调用为委派实现，委派给本地实现来进行方法调用。在调用超过 15 次之后，委派实现便会将委派对象切换至动态实现。这个动态实现的字节码是自动生成的，它将直接使用 invoke 指令来调用目标方法。</p>
+<h2 id="s18">Java 21 使用要点</h2>
+<p>反射中的 Field、Method 和 Constructor 分别描述字段、方法和构造器。先按成员种类定位，再检查访问条件，避免把找到成员等同于有权调用它。</p>
+<h2 id="s24">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/package-summary.html">Oracle Java 21 · lang.reflect</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-efb98517468614.html">← 上一篇<b>动态代理</b></a><a href="n-c14d5a4c6651c4.html">下一篇 →<b>异常</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s18">Java 21 使用要点</a><a href="#s24">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

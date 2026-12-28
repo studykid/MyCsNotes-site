@@ -8,7 +8,7 @@
 <div class="info">约 4 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s1">为什么 `a &gt; b` 会变成 true？</a><a href="#s67">核心知识点拆解</a><a href="#s83">如何观察到这个现象？</a><a href="#s106">总结</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s1">为什么 `a &gt; b` 会变成 true？</a><a href="#s67">核心知识点拆解</a><a href="#s83">如何观察到这个现象？</a><a href="#s106">总结</a><a href="#s112">Java 21 使用要点</a><a href="#s118">来源</a></details>
 <div class="body"><pre><code>@Slf4j
 public class Interesting {
 
@@ -94,9 +94,15 @@ public class Interesting {
 </ol>
 <h3 id="s106">总结</h3>
 <p>在并发编程中，<strong>“先检查再执行” (Check-Then-Act)</strong> 如果没有同步锁（synchronized）或显式的原子类（AtomicInteger）保护，其状态在检查完的一瞬间就可能已经失效了。</p>
+<h2 id="s112">Java 21 使用要点</h2>
+<p>同一 volatile 字段的写入先行发生于后续读取。计数器的自增包含读、计算和写回，多线程仍可能基于同一个旧值计算。</p>
+<h2 id="s118">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-2b3dffac4bfeab.html">临界区</a></section>
 <div class="adj"><a href="n-b65b4ff38a6fa8.html">← 上一篇<b>synchronized</b></a><a href="n-2b3dffac4bfeab.html">下一篇 →<b>临界区</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s1">为什么 `a &gt; b` 会变成 true？</a><a href="#s67">核心知识点拆解</a><a href="#s83">如何观察到这个现象？</a><a href="#s106">总结</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s1">为什么 `a &gt; b` 会变成 true？</a><a href="#s67">核心知识点拆解</a><a href="#s83">如何观察到这个现象？</a><a href="#s106">总结</a><a href="#s112">Java 21 使用要点</a><a href="#s118">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

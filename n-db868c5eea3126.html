@@ -8,15 +8,21 @@
 <div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s15">Java 21 使用要点</a><a href="#s21">来源</a></details>
 <div class="body"><p>内部类编译后生成独立 class 文件，分为普通内部类、静态内部类、匿名内部类，核心区别如下：</p>
 <ul>
 <li><strong>静态内部类 vs 普通内部类</strong>：① 静态内部类仅能访问外部类静态成员，普通内部类可访问外部类所有成员；② JDK16 前普通内部类不能包含静态成员，静态内部类可以；③ 静态内部类可独立创建对象，普通内部类需先创建外部类对象。</li>
 <li><strong>匿名内部类</strong>：多用于仅一次使用的场景（如多线程 Runnable 实现）；访问权限与外部函数一致，仅能访问外部函数的<strong>final 局部变量</strong>（避免数据一致性问题，Java 值传递导致副本修改不影响原变量）。</li>
 </ul>
+<h2 id="s15">Java 21 使用要点</h2>
+<p>非静态成员内部类的实例关联一个外围实例，而静态嵌套类不依赖外围实例。选择结构时先判断是否确实需要访问外围对象的状态。</p>
+<h2 id="s21">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html">Java 语言规范第 8 章</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-819628f7a4837d.html">← 上一篇<b>Java的序列化</b></a><a href="n-52afa263c5a30f.html">下一篇 →<b>函数式编程</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s15">Java 21 使用要点</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

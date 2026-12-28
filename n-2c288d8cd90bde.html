@@ -8,7 +8,7 @@
 <div class="info">约 6 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、线程安全累加的三种基础实现方式</a><a href="#s23">二、LongAdder 累加器的核心优势与基本用法</a><a href="#s48">三、LongAdder 高性能的底层优化手段</a><a href="#s54">1. 数据分片</a><a href="#s96">2. 哈希优化</a><a href="#s116">3. 去伪共享</a><a href="#s131">4. 非准确求和</a><a href="#s146">四、相关同类工具类</a><a href="#s169">五、课后思考题及解答</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、线程安全累加的三种基础实现方式</a><a href="#s23">二、LongAdder 累加器的核心优势与基本用法</a><a href="#s48">三、LongAdder 高性能的底层优化手段</a><a href="#s54">1. 数据分片</a><a href="#s96">2. 哈希优化</a><a href="#s116">3. 去伪共享</a><a href="#s131">4. 非准确求和</a><a href="#s146">四、相关同类工具类</a><a href="#s169">五、课后思考题及解答</a><a href="#s184">Java 21 使用要点</a><a href="#s190">来源</a></details>
 <div class="body"><h2 id="s0">一、线程安全累加的三种基础实现方式</h2>
 <p>针对基础的非线程安全 Counter 累加类，提供三种线程安全改造方案，各有优劣：</p>
 <ol>
@@ -71,9 +71,15 @@
 <li><strong>问题</strong>：如何改造 LongAdder 使 sum () 能返回准确、一致的累加和，改造对性能有什么影响？</li>
 <li><strong>核心解答</strong>：为 sum () 函数和 add () 函数添加<strong>同一个锁</strong>（如类锁、synchronized 锁），使两个方法无法同时执行，保证求和时无累加操作干扰；但该改造会导致频繁调用 sum () 时，线程产生严重竞争，LongAdder 的高性能优势消失，程序整体性能大幅下降。</li>
 </ol>
+<h2 id="s184">Java 21 使用要点</h2>
+<p>LongAdder 适合高并发统计。sum() 遍历各分量时仍可能有更新，所以不应把这个读数当作精确的并发配额判定。</p>
+<h2 id="s190">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html">Oracle Java 21 · util.concurrent.atomic.LongAdder</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a></section>
 <div class="adj"><a href="n-60c773eb9bfa78.html">← 上一篇<b>原子类</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、线程安全累加的三种基础实现方式</a><a href="#s23">二、LongAdder 累加器的核心优势与基本用法</a><a href="#s48">三、LongAdder 高性能的底层优化手段</a><a href="#s54">1. 数据分片</a><a href="#s96">2. 哈希优化</a><a href="#s116">3. 去伪共享</a><a href="#s131">4. 非准确求和</a><a href="#s146">四、相关同类工具类</a><a href="#s169">五、课后思考题及解答</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、线程安全累加的三种基础实现方式</a><a href="#s23">二、LongAdder 累加器的核心优势与基本用法</a><a href="#s48">三、LongAdder 高性能的底层优化手段</a><a href="#s54">1. 数据分片</a><a href="#s96">2. 哈希优化</a><a href="#s116">3. 去伪共享</a><a href="#s131">4. 非准确求和</a><a href="#s146">四、相关同类工具类</a><a href="#s169">五、课后思考题及解答</a><a href="#s184">Java 21 使用要点</a><a href="#s190">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

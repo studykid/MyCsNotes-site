@@ -8,7 +8,7 @@
 <div class="info">约 1 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">Java 21 使用要点</a><a href="#s33">来源</a></details>
 <div class="body"><ul>
 <li>可修饰<strong>类、方法、变量</strong>，核心特性为 “不可变”，但不同修饰对象的规则不同。</li>
 <li>修饰类：类不可被继承，是设计<strong>不可变类</strong>的基础（如 String）。</li>
@@ -16,9 +16,15 @@
 <li>修饰变量：仅能赋值一次，分成员变量（声明时 / 构造函数中赋值）、局部变量（声明时 / 使用前赋值）、函数参数；修饰引用类型变量时，仅引用不可变，对象属性 / 数组元素可变。</li>
 <li>核心应用：设计<strong>不可变类</strong>，需满足 3 点 —— 类设为 final、属性设为 final、返回引用类型属性时返回副本。</li>
 </ul>
+<h2 id="s27">Java 21 使用要点</h2>
+<p>final 方法不能被子类重写，final 类不能被继承。final 字段若保存可变对象的引用，限制的是引用再次赋值，对象内容仍可能变化。</p>
+<h2 id="s33">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html">Java 语言规范第 8 章</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a><a href="n-db868c5eea3126.html">内部类</a></section>
 <div class="adj"><span></span><a href="n-cb66f1cc033447.html">下一篇 →<b>Java-static关键字</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s27">Java 21 使用要点</a><a href="#s33">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

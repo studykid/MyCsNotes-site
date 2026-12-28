@@ -5,10 +5,10 @@
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　IO</div><h1>Java-IO</h1>
-<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 3 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">Java IO体系结构</a><a href="#s32">异步I/O实现原理</a><a href="#s75">IO性能调优实践</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">Java IO体系结构</a><a href="#s32">异步I/O实现原理</a><a href="#s75">IO性能调优实践</a><a href="#s107">Java 21 使用要点</a><a href="#s113">来源</a></details>
 <div class="body"><h2 id="s0">Java IO体系结构</h2>
 <p>根据《设计模式之美》课程证据[2]，Java IO基于四个父类扩展出多种子类：</p>
 <ul>
@@ -48,9 +48,15 @@ BufferedInputStream bis = new BufferedInputStream(is);
     // ... 
 }
 </code></pre>
+<h2 id="s107">Java 21 使用要点</h2>
+<p>字节流负责传输原始字节，字符流负责处理文本。用 InputStreamReader 连接两者时，明确指定文件实际使用的字符集，避免同一份数据在不同环境中解码出不同结果。</p>
+<h2 id="s113">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/package-summary.html">Oracle Java 21 · io</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-668de08a0a4557.html">Java-NIO</a><a href="n-7612cbb291aacf.html">Java-高速IO</a></section>
 <div class="adj"><span></span><a href="n-668de08a0a4557.html">下一篇 →<b>Java-NIO</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">Java IO体系结构</a><a href="#s32">异步I/O实现原理</a><a href="#s75">IO性能调优实践</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">Java IO体系结构</a><a href="#s32">异步I/O实现原理</a><a href="#s75">IO性能调优实践</a><a href="#s107">Java 21 使用要点</a><a href="#s113">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">Java NIO 核心组件</a><a href="#s12">异步 I/O 模型</a><a href="#s18">性能优化</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">Java NIO 核心组件</a><a href="#s12">异步 I/O 模型</a><a href="#s18">性能优化</a><a href="#s24">Java 21 使用要点</a><a href="#s30">来源</a></details>
 <div class="body"><p>【课程证据补充内容】</p>
 <h3 id="s3">Java NIO 核心组件</h3>
 <p>Java NIO 编程有三个关键组件：Channel、Buffer 和 Selector。Channel 表示一个连接，可以理解为一个 Socket，通过它可以读取和写入数据，但是并不能直接操作数据，需要通过 Buffer 来中转 。</p>
@@ -17,9 +17,15 @@
 <p>NIO 和 NIO.2 最大的区别是，一个是同步一个是异步。异步最大的特点是，应用程序不需要自己去触发数据从内核空间到用户空间的拷贝。Windows 的 IOCP 和 Linux 内核 2.6 的 AIO 都提供了异步 I/O 的支持，Java 的 NIO.2 API 就是对操作系统异步 I/O API 的封装 。</p>
 <h3 id="s18">性能优化</h3>
 <p>DirectBuffer 是通过 unsafe.allocateMemory(size) 方法分配内存，也就是基于本地类 Unsafe 类调用 native 方法进行内存分配，这种直接内存访问可以减少用户空间和内核空间的拷贝开销 。</p>
+<h2 id="s24">Java 21 使用要点</h2>
+<p>缓冲区写入后调用 flip()，会把上限设为原来的位置，再把位置移回零。此时读取的是刚写入的范围，不能用容量推断有效字节数。</p>
+<h2 id="s30">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/package-summary.html">Oracle Java 21 · nio</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-8b8b32f39525b3.html">Java-IO</a><a href="n-7612cbb291aacf.html">Java-高速IO</a></section>
 <div class="adj"><a href="n-8b8b32f39525b3.html">← 上一篇<b>Java-IO</b></a><a href="n-7612cbb291aacf.html">下一篇 →<b>Java-高速IO</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">Java NIO 核心组件</a><a href="#s12">异步 I/O 模型</a><a href="#s18">性能优化</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">Java NIO 核心组件</a><a href="#s12">异步 I/O 模型</a><a href="#s18">性能优化</a><a href="#s24">Java 21 使用要点</a><a href="#s30">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -8,7 +8,7 @@
 <div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 <p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">补充内容：</a><a href="#s30">JMM设计背景</a><a href="#s36">类型非原子性说明</a><a href="#s42">volatile实际应用</a><a href="#s48">内存屏障机制</a><a href="#s54">happens-before规则</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">补充内容：</a><a href="#s30">JMM设计背景</a><a href="#s36">类型非原子性说明</a><a href="#s42">volatile实际应用</a><a href="#s48">内存屏障机制</a><a href="#s54">happens-before规则</a><a href="#s60">Java 21 使用要点</a><a href="#s66">来源</a></details>
 <div class="body"><p>这是在多核 CPU 时代编写高性能、线程安全代码的基石。</p>
 <ul>
 <li><strong>元知识点：</strong> <strong>原子性、可见性、有序性</strong>。</li>
@@ -30,9 +30,15 @@
 <p>Java内存模型通过内存屏障禁止重排序，限制即时编译器和处理器的优化范围。内存屏障会导致缓存刷新操作，解决数据竞争问题 。</p>
 <h3 id="s54">happens-before规则</h3>
 <p>锁操作具备happens-before关系（解锁-&gt;加锁），volatile字段读写也形成happens-before顺序。正确使用该规则可避免可见性问题 。</p>
+<h2 id="s60">Java 21 使用要点</h2>
+<p>判定写入是否对读取可见时，可沿程序顺序、同一监视器的解锁与后续加锁、线程启动及终止等关系，逐段构造先行发生链。</p>
+<h2 id="s66">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a><a href="n-2b3dffac4bfeab.html">临界区</a></section>
 <div class="adj"><a href="n-22716b885e5bbc.html">← 上一篇<b>CAS</b></a><a href="n-4b9bebc410cc9a.html">下一篇 →<b>copyonwritearraylist</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s27">补充内容：</a><a href="#s30">JMM设计背景</a><a href="#s36">类型非原子性说明</a><a href="#s42">volatile实际应用</a><a href="#s48">内存屏障机制</a><a href="#s54">happens-before规则</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s27">补充内容：</a><a href="#s30">JMM设计背景</a><a href="#s36">类型非原子性说明</a><a href="#s42">volatile实际应用</a><a href="#s48">内存屏障机制</a><a href="#s54">happens-before规则</a><a href="#s60">Java 21 使用要点</a><a href="#s66">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

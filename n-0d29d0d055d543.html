@@ -8,7 +8,7 @@
 <div class="info">约 5 分钟阅读 <button id="save">☆ 收藏</button></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、阻塞并发队列核心特性</a><a href="#s20">二、基于 ReentrantLock+Condition 实现的阻塞队列</a><a href="#s26">1. ArrayBlockingQueue</a><a href="#s56">2. 其余同类队列差异</a><a href="#s76">三、特殊阻塞并发队列实现与用法</a><a href="#s79">1. DelayQueue</a><a href="#s109">2. SynchronousQueue</a><a href="#s124">3. LinkedTransferQueue</a><a href="#s139">四、核心拓展与思考题</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、阻塞并发队列核心特性</a><a href="#s20">二、基于 ReentrantLock+Condition 实现的阻塞队列</a><a href="#s26">1. ArrayBlockingQueue</a><a href="#s56">2. 其余同类队列差异</a><a href="#s76">三、特殊阻塞并发队列实现与用法</a><a href="#s79">1. DelayQueue</a><a href="#s109">2. SynchronousQueue</a><a href="#s124">3. LinkedTransferQueue</a><a href="#s139">四、核心拓展与思考题</a><a href="#s154">Java 21 使用要点</a><a href="#s160">来源</a></details>
 <div class="body"><h2 id="s0">一、阻塞并发队列核心特性</h2>
 <ol>
 <li>具备<strong>线程安全</strong>和<strong>阻塞读写</strong>两大核心特点，读阻塞为队列空时读操作阻塞至有新数据，写阻塞为队列满时写操作阻塞至有空闲位置；</li>
@@ -55,9 +55,15 @@
 <li>实现思路迁移：利用<strong>锁 + 条件变量</strong>的组合，可实现各类阻塞并发容器（如阻塞并发栈、阻塞并发哈希表）；</li>
 <li>课后思考题：借鉴阻塞并发队列的实现方式，编写阻塞并发栈和阻塞并发哈希表的代码。</li>
 </ol>
+<h2 id="s154">Java 21 使用要点</h2>
+<p>以满队列为例，add 抛出异常，offer 返回 false，put 等待空位，带超时的 offer 最多等待指定时长。选择方法时先明确调用方能接受的等待上限。</p>
+<h2 id="s160">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html">Oracle Java 21 · util.concurrent.BlockingQueue</a></li>
+</ul>
 </div>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><a href="n-ee083f90e93379.html">← 上一篇<b>DelayQueue</b></a><a href="n-ad28af201238f1.html">下一篇 →<b>LinkedBlockingDeque</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、阻塞并发队列核心特性</a><a href="#s20">二、基于 ReentrantLock+Condition 实现的阻塞队列</a><a href="#s26">1. ArrayBlockingQueue</a><a href="#s56">2. 其余同类队列差异</a><a href="#s76">三、特殊阻塞并发队列实现与用法</a><a href="#s79">1. DelayQueue</a><a href="#s109">2. SynchronousQueue</a><a href="#s124">3. LinkedTransferQueue</a><a href="#s139">四、核心拓展与思考题</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、阻塞并发队列核心特性</a><a href="#s20">二、基于 ReentrantLock+Condition 实现的阻塞队列</a><a href="#s26">1. ArrayBlockingQueue</a><a href="#s56">2. 其余同类队列差异</a><a href="#s76">三、特殊阻塞并发队列实现与用法</a><a href="#s79">1. DelayQueue</a><a href="#s109">2. SynchronousQueue</a><a href="#s124">3. LinkedTransferQueue</a><a href="#s139">四、核心拓展与思考题</a><a href="#s154">Java 21 使用要点</a><a href="#s160">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
