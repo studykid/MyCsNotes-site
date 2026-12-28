@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>连接超时 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6446ac98dc365b.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　微服务与分布式　/　服务治理与容错</div><h1>连接超时</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">用 Python 观察连接过程</a><a href="#s10">为什么部署后容易出现连接超时</a><a href="#s19">来源</a></details>
+<div class="body"><p>连接超时限制客户端建立网络连接时可以等待的时间。服务刚启动或连接池中没有可复用连接时，客户端需要先连接下游。如果下游主机不可达，没有时间限制的等待会一直占用调用方的线程和连接资源。</p>
+<h2 id="s3">用 Python 观察连接过程</h2>
+<pre><code class="language-python">import socket
+
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+    server.bind((&quot;127.0.0.1&quot;, 0))
+    server.listen(1)
+    address = server.getsockname()
+    with socket.create_connection(address, timeout=1.0) as client:
+        assert client.getpeername() == address
+</code></pre>
+<p><code>create_connection</code> 的 <code>timeout</code> 会用于连接尝试。实际使用 HTTP 客户端时，还要查清它的超时设置是否包含 DNS 解析和 TLS 握手，不同客户端对这些阶段的划分并不相同。</p>
+<h2 id="s10">为什么部署后容易出现连接超时</h2>
+<p>假设一个服务平时复用长连接，请求只需几毫秒。发布新实例后，第一个请求需要建立新的安全连接，耗时可能明显增加。如果超时值只根据复用连接时的延迟来设置，就会误判正常请求。可以在实例接收流量前预先建立连接，并分别统计新建连接和复用连接的延迟。</p>
+<p>连接建立后，等待服务端返回结果的时间由<a href="n-f8f77fe83553a9.html">请求超时</a>控制。</p>
+<h2 id="s19">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS：超时、重试与带抖动的退避</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-f8f77fe83553a9.html">请求超时</a></div></div><div><h3>文中引用</h3><div><a href="n-f8f77fe83553a9.html">请求超时</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-de7c2371fdd17b.html">指数退避</a><a href="n-7e2a368a088c54.html">幂等键</a><a href="n-9ae466cdc452fe.html">令牌桶</a><a href="n-0df61bc2453b05.html">断路器</a><a href="n-a88ac321411b12.html">服务治理与容错 (Resilience &amp; Governance)</a></section>
+<div class="adj"><a href="n-f8f77fe83553a9.html">← 上一篇<b>请求超时</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">用 Python 观察连接过程</a><a href="#s10">为什么部署后容易出现连接超时</a><a href="#s19">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

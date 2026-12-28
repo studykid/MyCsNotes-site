@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>读写分离 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-33fa85414135e2.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　sql</div><h1>读写分离</h1>
+<div class="info">约 2 分钟阅读 <button id="save">☆ 收藏</button></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">处理写后读问题</a><a href="#s29">副本上的查询冲突</a><a href="#s38">来源</a></details>
+<div class="body"><p>读写分离把写请求发送到主数据库，把适合的读请求分配到副本，从而分担读取负载。副本是否立即包含最新写入，取决于复制方式。</p>
+<h2 id="s3">处理写后读问题</h2>
+<p>假设用户修改了收货地址，页面随后从异步副本读取地址，可能仍然看到旧值。可以按以下方式处理：</p>
+<ol>
+<li>对必须读取最新结果的请求，直接查询主库。</li>
+<li>记录写入对应的日志位置，等副本回放到该位置后再从副本读取。</li>
+<li>对报表、历史统计等允许短暂延迟的查询，使用副本。</li>
+</ol>
+<p>PostgreSQL 的热备库允许在恢复期间执行只读查询。异步复制下，备库可能落后于主库。</p>
+<h2 id="s29">副本上的查询冲突</h2>
+<p>PostgreSQL 备库回放主库变更时，可能与正在执行的只读查询发生冲突。备库可以等待查询结束，也可以取消查询，具体行为受 <code>max_standby_streaming_delay</code> 等设置影响。</p>
+<p>因此，读写分离需要监控复制延迟和副本查询取消次数。增加副本只能提高部分读取场景的吞吐量，写入仍集中在主库。涉及事务内连续读写时，应先确认整个事务使用的连接和一致性要求，可参考<a href="n-f8b75b5a690cc3.html">不可重复读</a>。</p>
+<h2 id="s38">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://www.postgresql.org/docs/current/hot-standby.html">PostgreSQL：Hot Standby</a></li>
+<li><a rel="noreferrer" href="https://www.postgresql.org/docs/current/warm-standby.html">PostgreSQL：Log-Shipping Standby Servers</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-f8b75b5a690cc3.html">不可重复读</a></div></div><div><h3>文中引用</h3><div><a href="n-f8b75b5a690cc3.html">不可重复读</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-822c9d69f02c49.html">幻读</a><a href="n-7a925b2173353a.html">脏读</a></section>
+<div class="adj"><a href="n-7a925b2173353a.html">← 上一篇<b>脏读</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">处理写后读问题</a><a href="#s29">副本上的查询冲突</a><a href="#s38">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
