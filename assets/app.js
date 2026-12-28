@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
-const {catalog:notes,tree,routes}=window.catalog
+const {catalog:notes,tree,routes,graph,stats}=window.catalog
 const map=new Map(notes.map(n=>[n.id,n])),id=document.body.dataset.id,home=id==='index.html'
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 const set=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}}
@@ -40,8 +40,8 @@ const input=$('#query')
 addEventListener('keydown',ev=>{if(ev.key==='Escape')menu(false);if(ev.key==='/'&&ev.target!==input){ev.preventDefault();input.focus()}})
 function params(){return new URLSearchParams(location.search)}
 function view(k){return 'index.html?v='+encodeURIComponent(k)}
-const titles={home:'知识首页',paths:'学习路线',course:'课程笔记',interview:'面试题',saved:'我的收藏',recent:'最近阅读',all:'全部专题'}
-const icons={home:'⌂',paths:'⇢',course:'▤',interview:'◎',saved:'☆',recent:'◷',all:'▥'}
+const titles={home:'知识首页',paths:'学习路线',graph:'知识图谱',course:'课程笔记',interview:'面试题',review:'复习计划',wrong:'错题收藏',updates:'内容更新',saved:'我的收藏',recent:'最近阅读',all:'全部专题'}
+const icons={home:'⌂',paths:'⇢',graph:'✧',course:'▤',interview:'◎',review:'↻',wrong:'!',updates:'↗',saved:'☆',recent:'◷',all:'▥'}
 for(const k of Object.keys(titles)){
  const a=link(view(k),titles[k]);a.prepend(el('i',icons[k]));a.dataset.key=k;$('#links').append(a)
 }
@@ -63,6 +63,14 @@ if(!home){
  const btn=$('#save')
  function flag(){btn.textContent=saved.has(id)?'★ 已收藏':'☆ 收藏';btn.setAttribute('aria-pressed',saved.has(id))}
  btn.onclick=()=>{if(saved.has(id))saved.delete(id);else saved.add(id);set('cs-fav',[...saved]);flag()};flag()
+ const reviewBtn=$('#review'),wrongBtn=$('#wrong')
+ function flags(){
+  if(reviewBtn){const on=window.CSProgress?.inReview(id);reviewBtn.textContent=on?'已在复习':'加入复习';reviewBtn.setAttribute('aria-pressed',!!on)}
+  if(wrongBtn){const on=window.CSProgress?.inWrong(id);wrongBtn.textContent=on?'已记错题':'记为错题';wrongBtn.setAttribute('aria-pressed',!!on)}
+ }
+ if(reviewBtn)reviewBtn.onclick=()=>{window.CSProgress?.toggleReview(id);flags()}
+ if(wrongBtn)wrongBtn.onclick=()=>{window.CSProgress?.toggleWrong(id);flags()}
+ flags()
  try{const last=sessionStorage.getItem('cs-last');if(last&&/^index\.html\?/.test(last))$('#back').href=last}catch{}
  for(const pre of all('.body pre')){
   const copy=el('button','复制代码','copy')
@@ -96,7 +104,7 @@ if(!home){
  const section=el('section','','routes')
  routes.forEach((r,i)=>{
  const a=link('index.html?route='+i,'','route')
- a.append(el('small','0'+(i+1)+'　/　'+r.ids.length+' 篇'),el('b',r.title),el('span',r.desc),el('i','↗'));section.append(a)
+ a.append(el('small',String(i+1).padStart(2,'0')+'　/　'+r.ids.length+' 篇'),el('b',r.title),el('span',r.desc),el('i','↗'));section.append(a)
  });return section
  }
  function mark(text,terms){
@@ -104,6 +112,117 @@ if(!home){
  if(!terms.length){frag.append(text);return frag}
  const re=new RegExp('('+terms.map(t=>t.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('|')+')','ig')
  text.split(re).forEach((v,i)=>frag.append(i%2?el('mark',v):v));return frag
+ }
+ function neighbors(id){
+ const node=graph?.[id]||{}
+ return [...new Set([...(node.requires||[]),...(node.next||[]),...(node.links||[]),...(node.backlinks||[]),...(node.topics||[]),...(node.quizzes||[])])].filter(key=>map.has(key)&&key!==id)
+ }
+ function row(x,seen,terms=[]){
+ const a=link(x.id,'','row'),body=el('div'),h=el('h3'),desc=el('p')
+ h.append(mark(x.title,terms))
+ const raw=x.plain||x.summary||''
+ const start=terms.map(t=>raw.toLowerCase().indexOf(t.toLowerCase())).find(i=>i>=0)??0
+ desc.append(mark((start>26?'…':'')+raw.slice(Math.max(0,start-26),start+118),terms))
+ body.append(el('small',[x.cat,x.topic!==x.cat?x.topic:''].filter(Boolean).join(' / ')),h,desc)
+ a.append(body,el('span',seen.has(x.id)?'已读 '+Math.round(seen.get(x.id))+'%':(x.updated||x.minutes+' 分钟')));list.append(a)
+ }
+ function drawGraph(focus){
+ const cats=['全部',...new Set(notes.map(x=>x.cat))]
+ const chips=el('div','','chips')
+ let cat=params().get('cat')||'全部'
+ for(const name of cats){
+  const b=el('button',name,name===cat?'on':'')
+  b.onclick=()=>{history.replaceState(null,'','?v=graph'+(name==='全部'?'':'&cat='+encodeURIComponent(name))+(focus?'&n='+encodeURIComponent(focus):''));draw()}
+  chips.append(b)
+ }
+ intro.append(el('h2','知识图谱'),el('p','按路线、正文引用和面试题关联查看知识点。选择一篇笔记查看它的邻近节点。','search-notice'),chips)
+ const pool=notes.filter(x=>cat==='全部'||x.cat===cat).slice().sort((a,b)=>neighbors(b.id).length-neighbors(a.id).length||a.title.localeCompare(b.title,'zh'))
+ const current=map.get(focus)||pool.find(x=>!x.interview&&x.cat!=='课程笔记'&&!x.title.endsWith(' · 目录')&&neighbors(x.id).length>=2)||pool[0]
+ const board=el('div','','graph')
+ const side=el('div')
+ for(const x of pool.slice(0,40)){
+  const a=link('index.html?v=graph&n='+encodeURIComponent(x.id)+(cat==='全部'?'':'&cat='+encodeURIComponent(cat)),x.title+(neighbors(x.id).length?' · '+neighbors(x.id).length+' 个关联':''),'row')
+  if(current&&x.id===current.id)a.classList.add('active')
+  side.append(a)
+ }
+ if(current){
+  const near=neighbors(current.id).slice(0,6)
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 420 280')
+  svg.setAttribute('role','img')
+  svg.setAttribute('aria-label',current.title+' 的知识关联')
+  const cx=210,cy=140
+  near.forEach((id,i)=>{
+   const ang=(Math.PI*2*i)/Math.max(near.length,1)-Math.PI/2
+   const x=cx+Math.cos(ang)*120,y=cy+Math.sin(ang)*90
+   const line=document.createElementNS(svg.namespaceURI,'line')
+   line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',x);line.setAttribute('y2',y)
+   svg.append(line)
+   const c=document.createElementNS(svg.namespaceURI,'circle')
+   c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',8)
+   svg.append(c)
+   const t=document.createElementNS(svg.namespaceURI,'text')
+   t.setAttribute('x',x);t.setAttribute('y',y+22);t.setAttribute('text-anchor','middle')
+   t.textContent=(map.get(id)?.title||'').slice(0,8)
+   svg.append(t)
+  })
+  const mid=document.createElementNS(svg.namespaceURI,'circle')
+  mid.setAttribute('cx',cx);mid.setAttribute('cy',cy);mid.setAttribute('r',16)
+  svg.append(mid)
+  const label=document.createElementNS(svg.namespaceURI,'text')
+  label.setAttribute('x',cx);label.setAttribute('y',cy+36);label.setAttribute('text-anchor','middle')
+  label.textContent=current.title.slice(0,12)
+  svg.append(label)
+  const detail=el('div')
+  detail.append(svg,link(current.id,'打开 · '+current.title,'cta'))
+  const rel=el('div','','related')
+  rel.append(el('h2','邻近笔记'))
+  if(!near.length)rel.append(el('p','这篇笔记暂时没有可公开的关联。'))
+  for(const id of near)rel.append(link(id,map.get(id).title))
+  detail.append(rel)
+  board.append(detail)
+ }
+ board.append(side)
+ list.append(board)
+ }
+ function drawReview(seen){
+ const items=(window.CSProgress?.reviews()||[]).map(item=>({...item,note:map.get(item.id)})).filter(x=>x.note)
+ const due=items.filter(x=>x.due<=Date.now())
+ intro.append(el('h2','复习计划'),el('p','复习安排只保存在当前浏览器。打开笔记后可加入复习，完成后按 1、3、7、14 天再次提醒。','search-notice'))
+ const bar=el('div','','bar');bar.append(el('h2','待复习 · '+due.length));list.append(bar)
+ if(!due.length)list.append(el('p',items.length?'今天没有到期的复习。':'打开文章，点击“加入复习”即可建立本机计划。'))
+ for(const item of due){
+  row(item.note,seen)
+  const actions=el('div','','review-actions')
+  const done=el('button','完成本次复习')
+  done.onclick=()=>{window.CSProgress.markReviewed(item.id);draw()}
+  const drop=el('button','移出计划')
+  drop.onclick=()=>{window.CSProgress.toggleReview(item.id);draw()}
+  actions.append(done,drop);list.append(actions)
+ }
+ if(items.length>due.length){
+  const later=el('div','','bar');later.append(el('h2','尚未到期 · '+(items.length-due.length)));list.append(later)
+  for(const item of items.filter(x=>x.due>Date.now()))row(item.note,seen)
+ }
+ }
+ function drawWrong(seen){
+ const items=(window.CSProgress?.wrongs()||[]).map(item=>map.get(item.id)).filter(Boolean)
+ intro.append(el('h2','错题收藏'),el('p','错题记录只保存在当前浏览器。面试题页面可以标记或取消。','search-notice'))
+ const bar=el('div','','bar');bar.append(el('h2','错题 · '+items.length));list.append(bar)
+ if(!items.length)list.append(el('p','打开面试题，点击“记为错题”即可保存在本机。'))
+ for(const x of items)row(x,seen)
+ }
+ function drawUpdates(seen){
+ const box=el('section','','stats')
+ for(const [label,value] of [['公开笔记',stats?.notes||notes.length],['已关联',stats?.connected||0],['学习路线',stats?.routes||routes.length],['最近更新',stats?.updated||'—']]){
+  const card=el('div');card.append(el('b',String(value)),el('span',label));box.append(card)
+ }
+ intro.append(el('h2','内容更新'),el('p','统计只覆盖已审核公开的笔记。日期来自对应文件的最近提交。','search-notice'),box)
+ const data=notes.filter(x=>x.updated).slice().sort((a,b)=>b.updated.localeCompare(a.updated)||a.title.localeCompare(b.title,'zh'))
+ const bar=el('div','','bar');bar.append(el('h2','近期更新 · '+data.length));list.append(bar)
+ const limit=Math.max(20,Number(params().get('limit'))||20)
+ for(const x of data.slice(0,limit))row(x,seen)
+ if(limit<data.length){const b=el('button','加载更多 ↓','more');b.onclick=()=>{const p=params();p.set('limit',limit+30);history.replaceState(null,'','?'+p);draw()};list.append(b)}
  }
  async function draw(){
  const n=++rev,p=params(),v=p.get('v')||'home',q=p.get('q')||'',r=routes[p.get('route')],isHome=v==='home'&&!q&&!r
@@ -119,6 +238,10 @@ if(!home){
  }
  if((isHome||v==='paths')&&!q&&!r)intro.append(el('h2','学习路线'),routeCards())
  if(v==='paths'&&!q&&!r)return
+ if(!q&&!r&&v==='graph'){drawGraph(p.get('n'));return}
+ if(!q&&!r&&v==='review'){drawReview(seen);return}
+ if(!q&&!r&&v==='wrong'){drawWrong(seen);return}
+ if(!q&&!r&&v==='updates'){drawUpdates(seen);return}
  let terms=[],heading=isHome?'精选专题':titles[v]
  if(q){
  list.append(el('p','正在检索全文…'))

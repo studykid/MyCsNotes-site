@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://studykid.github.io/MyCsNotes-site/sitemap.xml

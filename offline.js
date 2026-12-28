@@ -1,4 +1,4 @@
-const prefix='mycsnotes-site-',version=prefix+'v2.11',base=self.registration.scope
+const prefix='mycsnotes-site-',version=prefix+'v2.12',base=self.registration.scope
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(['index.html','assets/theme.css','assets/app.js','assets/icon.svg','assets/books.svg','assets/catalog.js','assets/progress.js','assets/search.js'])
@@ -34,7 +34,7 @@ self.addEventListener('fetch',e=>{
  if(r.method!=='GET'||!u.href.startsWith(base))return
  if(PRIVATE_QUERY.test(u.search)||headerValue(r.headers,'authorization')||/no-store/i.test(headerValue(r.headers,'cache-control')))return
  const path=u.pathname.slice(new URL(base).pathname.length)||'index.html'
- if(!/^(index\.html|n-[a-f0-9]{14}\.html|assets\/[\w./-]+\.(css|js|svg|png|woff2?)|manifest\.webmanifest)$/.test(path))return
+ if(!/^(index\.html|n-[a-f0-9]{14}\.html|assets\/[\w./-]+\.(css|js|svg|png|woff2?)|manifest\.webmanifest|robots\.txt|sitemap\.xml)$/.test(path))return
  e.respondWith((async()=>{
  const c=await caches.open(version),key=base+path
  try{

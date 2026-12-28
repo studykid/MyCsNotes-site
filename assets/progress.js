@@ -297,9 +297,69 @@
     return readRecent();
   }
 
+  var REVIEW_KEY = 'cs-review:v1';
+  var WRONG_KEY = 'cs-wrong:v1';
+  var DAY = 86400000;
+
+  function readList(key) {
+    var list = readJson(key, []);
+    return Array.isArray(list) ? list.filter(function (item) { return item && item.id; }) : [];
+  }
+
+  function reviews() {
+    return readList(REVIEW_KEY).sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
+  }
+
+  function wrongs() {
+    return readList(WRONG_KEY).sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
+  }
+
+  function has(list, id) {
+    id = String(id);
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === id) return true;
+    return false;
+  }
+
+  function toggleReview(id) {
+    id = String(id);
+    var list = reviews();
+    if (has(list, id)) list = list.filter(function (item) { return String(item.id) !== id; });
+    else list.push({ id: id, due: now(), added: now(), step: 0 });
+    writeJson(REVIEW_KEY, list);
+    return has(list, id);
+  }
+
+  function markReviewed(id) {
+    id = String(id);
+    var gaps = [1, 3, 7, 14];
+    var list = reviews().map(function (item) {
+      if (String(item.id) !== id) return item;
+      var step = Number(item.step) || 0;
+      var wait = gaps[Math.min(step, gaps.length - 1)];
+      return { id: id, due: now() + wait * DAY, added: item.added || now(), step: step + 1 };
+    });
+    writeJson(REVIEW_KEY, list);
+  }
+
+  function toggleWrong(id) {
+    id = String(id);
+    var list = wrongs();
+    if (has(list, id)) list = list.filter(function (item) { return String(item.id) !== id; });
+    else list.unshift({ id: id, time: now() });
+    writeJson(WRONG_KEY, list);
+    return has(list, id);
+  }
+
   var CSProgress = {
     mount: mount,
-    recent: recent
+    recent: recent,
+    reviews: reviews,
+    wrongs: wrongs,
+    toggleReview: toggleReview,
+    markReviewed: markReviewed,
+    toggleWrong: toggleWrong,
+    inReview: function (id) { return has(reviews(), id); },
+    inWrong: function (id) { return has(wrongs(), id); }
   };
 
   global.CSProgress = CSProgress;

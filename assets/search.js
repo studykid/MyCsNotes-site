@@ -84,7 +84,15 @@
     ['tokenizer', 'tokenization', '分词'],
     ['consistency', '一致性'],
     ['availability', '可用性'],
-    ['cap', 'cap theorem', 'cap定理']
+    ['cap', 'cap theorem', 'cap定理'],
+    ['circuit breaker', '断路器'],
+    ['bulkhead', '舱壁隔离', '舱壁'],
+    ['token bucket', '令牌桶'],
+    ['read replica', '读写分离'],
+    ['exponential backoff', '指数退避'],
+    ['idempotency', 'idempotent', '幂等', '幂等键'],
+    ['connect timeout', '连接超时'],
+    ['request timeout', '请求超时']
   ];
 
   var ALIAS_INDEX = buildAliasIndex(ALIAS_GROUPS);

@@ -1,11 +1,11 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><title>线程池 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本文围绕Java业务开发中线程池的使用展开，通过多个生产事故案例，剖析了线程池使用的常见错误，同时给出了核心配置、管理及复用的最佳实践，核心强调线程池需根据业务场景手动定制、确保复用、按需隔离，且做好监控排查。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2f23c70b74b17a.html"><meta property="og:type" content="article"><meta property="og:title" content="线程池 · MyCsNotes"><meta property="og:description" content="本文围绕Java业务开发中线程池的使用展开，通过多个生产事故案例，剖析了线程池使用的常见错误，同时给出了核心配置、管理及复用的最佳实践，核心强调线程池需根据业务场景手动定制、确保复用、按需隔离，且做好监控排查。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2f23c70b74b17a.html"><title>线程池 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-2f23c70b74b17a.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>线程池</h1>
-<div class="info">约 9 分钟阅读 <button id="save">☆ 收藏</button></div>
+<div class="info">约 9 分钟阅读 · 更新于 2026-12-24 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一、线程池声明：禁用快捷方法，手动定制是关键</a><a href="#s35">二、线程池管理策略：理解默认行为，按需调整</a><a href="#s89">三、线程池复用：避免重复创建，确认实例化方式</a><a href="#s109">四、线程池使用：拒绝盲目混用，按任务性质隔离</a><a href="#s146">五、核心总结与最佳实践</a><a href="#s171">六、思考与讨论核心结论</a></details>
@@ -155,7 +155,7 @@
 </li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-17574e41ad2dd6.html">AQS</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-17574e41ad2dd6.html">AQS</a></div></div><div><h3>相关面试题</h3><div><a href="n-fafd093a841dee.html">面试题 · 线程池的参数和作用</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-cc6cfdeaaadc12.html">线程安全</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></section>
 <div class="adj"><a href="n-cc6cfdeaaadc12.html">← 上一篇<b>线程安全</b></a><a href="n-c70fbcbcc0f9d3.html">下一篇 →<b>线程池的参数和作用</b></a></div></article>
 <aside><div class="cap">本文目录</div><a href="#s3">一、线程池声明：禁用快捷方法，手动定制是关键</a><a href="#s35">二、线程池管理策略：理解默认行为，按需调整</a><a href="#s89">三、线程池复用：避免重复创建，确认实例化方式</a><a href="#s109">四、线程池使用：拒绝盲目混用，按任务性质隔离</a><a href="#s146">五、核心总结与最佳实践</a><a href="#s171">六、思考与讨论核心结论</a><a href="#">↑ 回到顶部</a></aside>
