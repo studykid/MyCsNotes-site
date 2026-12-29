@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="使用模板技术抽象类型，写出类型无关的数据结构（数据容器）"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-7f4cee4508c627.html"><meta property="og:type" content="article"><meta property="og:title" content="泛型 · MyCsNotes"><meta property="og:description" content="使用模板技术抽象类型，写出类型无关的数据结构（数据容器）"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-7f4cee4508c627.html"><title>泛型 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="为什么 List&lt;Integer&gt; 不能赋给 List&lt;Number&gt;？如果可以，接收方就能向本应只装整数的列表写入 2.5。Java 的参数化类型默认不随类型实参一起变化。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-7f4cee4508c627.html"><meta property="og:type" content="article"><meta property="og:title" content="泛型 · MyCsNotes"><meta property="og:description" content="为什么 List&lt;Integer&gt; 不能赋给 List&lt;Number&gt;？如果可以，接收方就能向本应只装整数的列表写入 2.5。Java 的参数化类型默认不随类型实参一起变化。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-7f4cee4508c627.html"><title>泛型 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-7f4cee4508c627.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,62 +6,50 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>泛型</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-19 <a id="explore" href="index.html?v=graph&amp;n=n-7f4cee4508c627.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-7f4cee4508c627.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">泛型编程核心要素</a><a href="#s3">数据容器的泛型</a><a href="#s18">算法泛型实现</a><a href="#s33">C++泛型解决方案</a><a href="#s53">泛型编程关键技术</a><a href="#s78">类型系统重要性</a><a href="#s93">C++泛型示例 - Search函数</a></details>
-<div class="body"><h2 id="s0">泛型编程核心要素</h2>
-<h3 id="s3">数据容器的泛型</h3>
-<ol>
-<li>使用模板技术抽象类型，写出类型无关的数据结构（数据容器）</li>
-<li>使用迭代器遍历或操作数据结构内元素</li>
-</ol>
-<h3 id="s18">算法泛型实现</h3>
-<ol>
-<li>任何算法/程序无法做到真正泛型</li>
-<li>返回值问题：顺序型结构可用索引下标，非顺序结构（如hash table）需返回指针地址</li>
-</ol>
-<h3 id="s33">C++泛型解决方案</h3>
-<ol>
-<li>类方式统一用户自定义类型与内置类型</li>
-<li>模板实现类型与算法妥协，取代C宏定义问题</li>
-<li>虚函数+RTTI支持抽象接口泛型</li>
-</ol>
-<h3 id="s53">泛型编程关键技术</h3>
-<ol>
-<li>构造/析构函数管理内存分配释放</li>
-<li>重载操作符实现比较逻辑（&gt;、==、!=）</li>
-<li>模板特化在编译期生成专属代码</li>
-<li>虚拟类型绑定避免类型转换问题</li>
-</ol>
-<h3 id="s78">类型系统重要性</h3>
-<ol>
-<li>避免类型错误导致程序崩溃</li>
-<li>JDK5泛型源自C++泛型思想</li>
-</ol>
-<h3 id="s93">C++泛型示例 - Search函数</h3>
-<pre><code class="language-cpp">int search(void* a, size_t size, void* target, ...)
-{
-  for(int i=0; i&lt;size; i++) {
-    if (cmpFn(a + elem_size*i, target) == 0) {
-      return i;
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">从方法的读写需求推导签名</a><a href="#s9">JDK 17 实验</a><a href="#s20">擦除没有抹掉编译检查</a><a href="#s29">来源</a></details>
+<div class="body"><p>为什么 List&lt;Integer&gt; 不能赋给 List&lt;Number&gt;？如果可以，接收方就能向本应只装整数的列表写入 2.5。Java 的参数化类型默认不随类型实参一起变化。</p>
+<h2 id="s3">从方法的读写需求推导签名</h2>
+<p>复制订单编号时，来源只需要产出 T，使用 ? extends T。目标要能接受 T，使用 ? super T。方法类型参数把两端约束在一起。extends 不保证列表不可变，super 也不保证读出的值一定是 T。</p>
+<h2 id="s9">JDK 17 实验</h2>
+<p>保存为 <code>Generics.java</code>，在文件所在目录执行 <code>java -Dfile.encoding=UTF-8 Generics.java</code>。</p>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+public class Generics {
+    static &lt;T&gt; void copy(List&lt;? extends T&gt; src, List&lt;? super T&gt; dst) {
+        for (T item : src) dst.add(item);
     }
-  }
-  return -1;
-}
-</code></pre>
-<pre><code class="language-cpp">template&lt;typename T, typename Iter&gt;
-Iter search(Iter pStart, Iter pEnd, T target) 
-{
-  for(Iter p = pStart; p != pEnd; p++) {
-    // ... 
-  }
-}
-</code></pre>
-</div>
 
+    public static void main(String[] args) {
+        List&lt;Integer&gt; ids = List.of(7, 9);
+        List&lt;Number&gt; values = new ArrayList&lt;&gt;();
+        copy(ids, values);
+        values.add(2.5);
+        System.out.println(values);
+        System.out.println(new ArrayList&lt;String&gt;().getClass()
+                == new ArrayList&lt;Integer&gt;().getClass());
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">[7, 9, 2.5]
+true
+</code></pre>
+<h2 id="s20">擦除没有抹掉编译检查</h2>
+<p>两种 ArrayList 的运行时类相同，但编译器依然会检查添加的元素。声明处的部分泛型签名可由 <a href="n-2cf89ffb59cf65.html">反射</a> 读取，不能据此推断某个任意列表实例的元素类型。Java 17 泛型实参不能直接写 int，见 <a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a>。</p>
+<p>练习：把目标换成 List&lt;Double&gt;，源仍是 List&lt;Integer&gt;，能通过编译吗？不能，因为不存在同时满足两端约束的 T。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li>《程序员内功修炼》课程主题：Java 泛型（文件 22）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html">Java SE 17 · 类型、通配符与擦除</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>文中引用</h3><div><a href="n-2cf89ffb59cf65.html">反射</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-46193858d755d9.html">← 上一篇<b>异常的优雅处理方式</b></a><a href="n-ded643a97fe6af.html">下一篇 →<b>注解</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">泛型编程核心要素</a><a href="#s3">数据容器的泛型</a><a href="#s18">算法泛型实现</a><a href="#s33">C++泛型解决方案</a><a href="#s53">泛型编程关键技术</a><a href="#s78">类型系统重要性</a><a href="#s93">C++泛型示例 - Search函数</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">从方法的读写需求推导签名</a><a href="#s9">JDK 17 实验</a><a href="#s20">擦除没有抹掉编译检查</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

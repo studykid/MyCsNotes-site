@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="CopyOnWriteArrayList 是线程安全的 ArrayList 实现，其核心是写时复制（CopyOnWrite）策略。所有读操作均基于原数组无锁执行，写操作会将共享变量复制一份新数组，在新数组上进行修改后，再将引用指向新数组。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4b9bebc410cc9a.html"><meta property="og:type" content="article"><meta property="og:title" content="copyonwritearraylist · MyCsNotes"><meta property="og:description" content="CopyOnWriteArrayList 是线程安全的 ArrayList 实现，其核心是写时复制（CopyOnWrite）策略。所有读操作均基于原数组无锁执行，写操作会将共享变量复制一份新数组，在新数组上进行修改后，再将引用指向新数组。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4b9bebc410cc9a.html"><title>copyonwritearraylist · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="CopyOnWriteArrayList 解释迭代快照。本篇从选型角度看它什么时候过于昂贵。一个有一万个监听器的列表，每秒新增一百个不同监听器，每次单独追加一次，复制的工作量有多大？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4b9bebc410cc9a.html"><meta property="og:type" content="article"><meta property="og:title" content="copyonwritearraylist · MyCsNotes"><meta property="og:description" content="CopyOnWriteArrayList 解释迭代快照。本篇从选型角度看它什么时候过于昂贵。一个有一万个监听器的列表，每秒新增一百个不同监听器，每次单独追加一次，复制的工作量有多大？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4b9bebc410cc9a.html"><title>copyonwritearraylist · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-4b9bebc410cc9a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,31 +6,24 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>copyonwritearraylist</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-4b9bebc410cc9a.html">在图谱中探索 ↗</a></div>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-4b9bebc410cc9a.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">CopyOnWriteArrayList 核心要点</a><a href="#s3">实现原理</a><a href="#s9">内部结构</a><a href="#s15">适用场景</a><a href="#s21">性能特性</a><a href="#s27">注意事项</a><a href="#s33">Java 21 使用要点</a><a href="#s39">来源</a></details>
-<div class="body"><h2 id="s0">CopyOnWriteArrayList 核心要点</h2>
-<h3 id="s3">实现原理</h3>
-<p>CopyOnWriteArrayList 是线程安全的 ArrayList 实现，其核心是写时复制（CopyOnWrite）策略。所有读操作均基于原数组无锁执行，写操作会将共享变量复制一份新数组，在新数组上进行修改后，再将引用指向新数组。</p>
-<h3 id="s9">内部结构</h3>
-<p>内部维护一个数组成员变量 array，读操作（如迭代器遍历）始终基于原 array 执行。当发生写操作时，会创建新数组副本并在其上执行修改操作，完成后将 array 指向新数组，实现读写分离。</p>
-<h3 id="s15">适用场景</h3>
-<p>适用于读多写少或需要无锁读的场景。例如黑名单管理等写入不实时获取的业务场景，可固定在业务空闲时段更新数据。但频繁写入时性能会显著下降。</p>
-<h3 id="s21">性能特性</h3>
-<p>在大量写操作场景（如 10 万次 add 操作）下，CopyOnWriteArrayList 的性能可能比同步 ArrayList 慢百倍以上。因此需根据实际读写比例选择合适容器。</p>
-<h3 id="s27">注意事项</h3>
-<p>使用时需注意两个主要问题：1. 写操作时的数组复制开销；2. 遍历时若发生写操作可能导致数据不一致。同时，CopyOnWrite 策略也广泛应用于 Linux 和 Redis 等系统中。</p>
-<h2 id="s33">Java 21 使用要点</h2>
-<p>迭代器保留创建时的数组快照。遍历过程中删除监听器，旧迭代器仍可能访问它。若业务需要立刻停止回调，还应单独检查监听器状态。</p>
-<h2 id="s39">来源</h2>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">写时复制的容量账</a><a href="#s6">分开计算复制和保留</a><a href="#s15">来源</a></details>
+<div class="body"><h2 id="s0">写时复制的容量账</h2>
+<p><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a> 解释迭代快照。本篇从选型角度看它什么时候过于昂贵。一个有一万个监听器的列表，每秒新增一百个不同监听器，每次单独追加一次，复制的工作量有多大？</p>
+<h2 id="s6">分开计算复制和保留</h2>
+<p>若每次追加都拷贝原数组，第一轮拷贝 10000 个引用，最后一轮为 10099 个，共 1004950 个旧引用。这里只计引用槽位，没有复制一百万个监听器对象。若业务允许批量发布，用一次 addAll 可以减少反复复制，但会改变新增监听器的可见时点。</p>
+<p>旧迭代器仍可能持有旧数组及其引用。长时间保留快照会增加存活对象数量。对比不同方案时，同步记录更新频率、列表长度、迭代器存活时间和 <a href="n-06bb246f0b604d.html">平均延迟与 P99</a>。若操作主要是按键更新并查询，可评估 <a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a>，同时重新确认迭代语义。</p>
+<h2 id="s15">来源</h2>
 <ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html">Oracle Java 21 · util.concurrent.CopyOnWriteArrayList</a></li>
+<li>《程序员内功修炼》课程主题：写时复制并发容器（文件 47）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html">Java SE 17 · CopyOnWriteArrayList</a></li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a><a href="n-06bb246f0b604d.html">平均延迟与 P99</a><a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a></div></div><div><h3>引用本文</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a><a href="n-2b3dffac4bfeab.html">临界区</a></section>
 <div class="adj"><a href="n-445f4a3a824cbc.html">← 上一篇<b>Java 内存模型 (JMM) 与并发 (Concurrency)</b></a><a href="n-b65b4ff38a6fa8.html">下一篇 →<b>synchronized</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">CopyOnWriteArrayList 核心要点</a><a href="#s3">实现原理</a><a href="#s9">内部结构</a><a href="#s15">适用场景</a><a href="#s21">性能特性</a><a href="#s27">注意事项</a><a href="#s33">Java 21 使用要点</a><a href="#s39">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">写时复制的容量账</a><a href="#s6">分开计算复制和保留</a><a href="#s15">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

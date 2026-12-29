@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="jstat命令可用来打印目标Java进程的性能数据。它包括多条子命令："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b9ca7647642b48.html"><meta property="og:type" content="article"><meta property="og:title" content="jstack · MyCsNotes"><meta property="og:description" content="jstat命令可用来打印目标Java进程的性能数据。它包括多条子命令："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b9ca7647642b48.html"><title>jstack · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单请求变慢时，jstack 可以查看线程当时正在执行或等待的位置。它不能直接给出每个线程的 CPU 消耗，也不能用一次快照证明死锁。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b9ca7647642b48.html"><meta property="og:type" content="article"><meta property="og:title" content="jstack · MyCsNotes"><meta property="og:description" content="订单请求变慢时，jstack 可以查看线程当时正在执行或等待的位置。它不能直接给出每个线程的 CPU 消耗，也不能用一次快照证明死锁。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b9ca7647642b48.html"><title>jstack · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-b9ca7647642b48.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,37 +6,49 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　监控Java的工具</div><h1>jstack</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-b9ca7647642b48.html">在图谱中探索 ↗</a></div>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-b9ca7647642b48.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a><a href="#s35">Java 21 使用要点</a><a href="#s41">来源</a></details>
-<div class="body"><h3 id="s0">jstat命令</h3>
-<p>jstat命令可用来打印目标Java进程的性能数据。它包括多条子命令：</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">在自己的测试进程采样</a><a href="#s13">三组模拟证据</a><a href="#s57">来源</a></details>
+<div class="body"><p>订单请求变慢时，jstack 可以查看线程当时正在执行或等待的位置。它不能直接给出每个线程的 CPU 消耗，也不能用一次快照证明死锁。</p>
+<h2 id="s3">在自己的测试进程采样</h2>
+<p>以下假设 4288 为当前用户有权诊断的 Java 进程，实际使用时替换为目标 PID。线程转储可能包含业务信息，只在本机检查。工具附加可能影响目标进程，先在测试环境练习。</p>
+<pre><code class="language-bash">jstack -l 4288
+</code></pre>
+<p>间隔几秒重复采样，比较同一线程的名字、状态、栈顶、等待对象和已持有的锁。-l 会补充可拥有同步器等锁信息。找不到目标时先确认 JDK 和进程所在的命名空间。</p>
+<h2 id="s13">三组模拟证据</h2>
+<table>
+<thead>
+<tr>
+<th>连续观察</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多个线程 BLOCKED，等待同一个监视器</td>
+<td>查持有者是否长时间未离开 <a href="n-2b3dffac4bfeab.html">临界区</a>，不要直接断言 <a href="n-6c5d72cf162bbc.html">死锁</a></td>
+</tr>
+<tr>
+<td>多个空闲工作线程 WAITING，任务队列为空</td>
+<td>很可能是正常等待，核对请求是否到达</td>
+</tr>
+<tr>
+<td>某线程 RUNNABLE，栈顶反复落在同一计算函数</td>
+<td>对照 <a href="n-2fd4c23efc9dfd.html">调度延迟与热点线程</a> 的每线程 CPU，排除仅在本地调用中等待</td>
+</tr>
+</tbody>
+</table>
+<p>在 Linux HotSpot 的常见平台线程转储中，nid 通常是十六进制的系统线程号。模拟 nid=0x10d8 对应十进制 4312，可据此对齐采样窗口。jstat 用于观察 JVM 统计趋势，jmap 关注内存信息，它们不能替代线程栈。</p>
+<h2 id="s57">来源</h2>
 <ul>
-<li>-class：打印类加载相关数据</li>
-<li>-compiler：打印即时编译相关数据</li>
-<li>-gc：打印垃圾回收相关数据（包含eden/survivor/old区等）
-示例：$ jstat -gc 18331 1000 5</li>
-</ul>
-<h3 id="s23">jmap内存统计</h3>
-<p>jmap可显示Java进程的内存对象统计信息，例如：
-4: 339394 11429680 [Lorg.python.core.PyObject;
-5: 308637 11194264 [Ljava.lang.Object; (java.base@11)
-...（完整输出略）</p>
-<h3 id="s29">jps进程查询</h3>
-<p>使用jps -mlv可列出所有Java进程及其参数，例如：
-18331 org.example.Foo Hello World
-18332 jdk.jcmd/sun.tools.jps.Jps -mlv ...</p>
-<h2 id="s35">Java 21 使用要点</h2>
-<p>线程转储只反映采样时刻。连续采样并比较同一线程的栈帧和锁等待信息，有助于区分短暂等待和持续阻塞。</p>
-<h2 id="s41">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/jstack.html">Oracle Java 21 · jstack 使用要点依据</a></li>
+<li>《程序员内功修炼》课程主题：线程状态与 JVM 问题定位（文件 50、63）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/specs/man/jstack.html">Java SE 17 · jstack 命令</a></li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-06bb246f0b604d.html">平均延迟与 P99</a></div></div><div><h3>路线下一篇</h3><div><a href="n-d984263382b660.html">GC 日志判读</a></div></div><div><h3>文中引用</h3><div><a href="n-2b3dffac4bfeab.html">临界区</a><a href="n-6c5d72cf162bbc.html">死锁</a><a href="n-2fd4c23efc9dfd.html">调度延迟与热点线程</a></div></div><div><h3>引用本文</h3><div><a href="n-06bb246f0b604d.html">平均延迟与 P99</a></div></div></section>
 
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">jstat命令</a><a href="#s23">jmap内存统计</a><a href="#s29">jps进程查询</a><a href="#s35">Java 21 使用要点</a><a href="#s41">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">在自己的测试进程采样</a><a href="#s13">三组模拟证据</a><a href="#s57">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

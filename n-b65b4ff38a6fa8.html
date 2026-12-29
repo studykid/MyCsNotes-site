@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="synchronized可作用于方法和方法内局部代码块，核心是通过缩小加锁范围提升并发度，底层依赖寄生于对象的 Monitor 锁。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b65b4ff38a6fa8.html"><meta property="og:type" content="article"><meta property="og:title" content="synchronized · MyCsNotes"><meta property="og:description" content="synchronized可作用于方法和方法内局部代码块，核心是通过缩小加锁范围提升并发度，底层依赖寄生于对象的 Monitor 锁。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b65b4ff38a6fa8.html"><title>synchronized · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="版本提示 HotSpot 从 JDK 15 起默认禁用偏向锁。下面的历史优化路径不代表所有 JVM 必经的步骤。 Oracle 迁移指南"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b65b4ff38a6fa8.html"><meta property="og:type" content="article"><meta property="og:title" content="synchronized · MyCsNotes"><meta property="og:description" content="版本提示 HotSpot 从 JDK 15 起默认禁用偏向锁。下面的历史优化路径不代表所有 JVM 必经的步骤。 Oracle 迁移指南"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b65b4ff38a6fa8.html"><title>synchronized · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-b65b4ff38a6fa8.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -9,26 +9,29 @@
 <div class="info">约 10 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-b65b4ff38a6fa8.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a><a href="#s310">Java 21 使用要点</a><a href="#s316">来源</a></details>
-<div class="body"><h2 id="s0">一、synchronized 的两种作用范围</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">一、synchronized 的两种作用范围</a><a href="#s23">二、对象锁和类锁</a><a href="#s41">三、synchronized 对应的字节码实现</a><a href="#s59">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s109">五、关键补充与思考题</a><a href="#s124">一、优化背景</a><a href="#s130">二、核心优化手段</a><a href="#s133">（一）偏向锁</a><a href="#s170">（二）轻量级锁</a><a href="#s224">（三）锁消除</a><a href="#s239">（四）锁粗化</a><a href="#s254">三、锁状态核心规则</a><a href="#s274">四、课后思考题与答疑</a><a href="#s277">（一）核心问题</a><a href="#s283">（二）核心解答</a><a href="#s303">（三）教程勘误</a><a href="#s309">五、锁状态转换整体逻辑</a><a href="#s315">Java 21 使用要点</a><a href="#s321">来源</a></details>
+<div class="body"><blockquote>
+<p><strong>版本提示</strong> HotSpot 从 JDK 15 起默认禁用偏向锁。下面的历史优化路径不代表所有 JVM 必经的步骤。 <a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/15/migrate/index.html">Oracle 迁移指南</a></p>
+</blockquote>
+<h2 id="s5">一、synchronized 的两种作用范围</h2>
 <p><code>synchronized</code>可作用于<strong>方法</strong>和<strong>方法内局部代码块</strong>，核心是通过缩小加锁范围提升并发度，底层依赖寄生于对象的 Monitor 锁。</p>
 <ol>
 <li><strong>作用于方法</strong>：在方法声明处添加关键字，隐式使用当前对象（this）的 Monitor 锁，整个方法为同步区域，多线程下该类的同步方法间无法并发执行。</li>
 <li><strong>作用于局部代码块</strong>：通过<code>synchronized (锁对象)</code>指定锁，仅代码块为同步区域，可精准锁定临界区；若多个临界区无共享资源，可使用不同锁对象，让各代码块实现并发执行。</li>
 </ol>
-<h2 id="s18">二、对象锁和类锁</h2>
+<h2 id="s23">二、对象锁和类锁</h2>
 <p><code>synchronized</code>的锁分为对象锁和类锁，均基于 Monitor 锁实现，只是锁的载体不同。</p>
 <ol>
 <li><strong>对象锁</strong>：锁载体为普通对象，每个对象对应一个 Monitor 锁，<code>synchronized</code>修饰普通方法、指定普通对象为锁时，使用的是对象锁，仅限制同一对象的同步操作并发执行。</li>
 <li><strong>类锁</strong>：锁载体为类的 Class 对象（每个类在 JVM 中仅有一个），通过<code>synchronized (类名.class)</code>显式使用，或修饰<strong>静态方法</strong>隐式使用；可限制该类<strong>所有对象</strong>的同步操作并发执行，适用于多对象共享资源的同步场景（如钱包转账）。</li>
 </ol>
-<h2 id="s36">三、synchronized 对应的字节码实现</h2>
+<h2 id="s41">三、synchronized 对应的字节码实现</h2>
 <p>编译器对<code>synchronized</code>的两种使用方式，会生成不同的字节码，是底层实现的基础表现。</p>
 <ol>
 <li><strong>作用于方法</strong>：仅在方法的 flags 中添加<code>ACC_SYNCHRONIZED</code>标记，无额外字节码指令，JVM 通过该标记识别同步方法。</li>
 <li><strong>作用于局部代码块</strong>：通过<code>monitorenter</code>（加锁）和<code>monitorexit</code>（解锁）标记同步代码块范围；包含两个<code>monitorexit</code>，确保代码抛出异常时仍能解锁；锁对象由<code>monitorenter</code>前的字节码指定。</li>
 </ol>
-<h2 id="s54">四、重量级锁（Monitor 锁）的底层实现原理</h2>
+<h2 id="s59">四、重量级锁（Monitor 锁）的底层实现原理</h2>
 <p><code>synchronized</code>在 JDK1.6 后有多种锁优化，本节核心讲解<strong>重量级锁</strong>（即 Monitor 锁），其在 Hotspot JVM 中由 C++ 的<code>ObjectMonitor</code>类实现，核心解决锁的竞争、排队、释放通知、线程阻塞与唤醒问题。</p>
 <ol>
 <li>
@@ -48,16 +51,16 @@
 </ul>
 </li>
 </ol>
-<h2 id="s104">五、关键补充与思考题</h2>
+<h2 id="s109">五、关键补充与思考题</h2>
 <ol>
 <li><strong>Java 线程模型</strong>：Java1.3 之后采用 1:1 的本地线程模型，一个 Java 线程对应一个内核线程。</li>
 <li><strong>课后思考题解答</strong>：Java 不直接使用操作系统的现成锁实现<code>synchronized</code>，核心原因是<strong>减少用户态与内核态的切换开销</strong>（系统调用耗时），同时<strong>实现跨操作系统的兼容</strong>（不同系统底层锁实现不同），仅将线程阻塞 / 唤醒的核心操作委托给操作系统系统调用。
 <code>synchronized</code>的性能优化手段，详细讲解了偏向锁、轻量级锁、锁消除、锁粗化的实现原理、使用场景及锁状态转换，同时解答了学习过程中的常见疑问，核心是通过分层锁机制和编译优化减少重量级锁的使用，降低用户态与内核态切换的性能损耗。</li>
 </ol>
-<h2 id="s119">一、优化背景</h2>
+<h2 id="s124">一、优化背景</h2>
 <p>原始<code>synchronized</code>依赖重量级锁实现，需维护等待队列并调用操作系统系统调用，涉及用户态和内核态切换，加锁、解锁耗时，因此 JDK1.6 引入多种优化手段，基于<strong>大部分场景下锁仅被单个线程使用，多线程竞争概率低</strong>的推断设计。</p>
-<h2 id="s125">二、核心优化手段</h2>
-<h3 id="s128">（一）偏向锁</h3>
+<h2 id="s130">二、核心优化手段</h2>
+<h3 id="s133">（一）偏向锁</h3>
 <ol>
 <li>
 <p><strong>适用场景</strong>：锁仅被<strong>单个线程</strong>重复使用，是性能最优的锁状态。</p>
@@ -76,7 +79,7 @@
 </ul>
 </li>
 </ol>
-<h3 id="s165">（二）轻量级锁</h3>
+<h3 id="s170">（二）轻量级锁</h3>
 <ol>
 <li>
 <p><strong>适用场景</strong>：多个线程<strong>交叉使用</strong>锁（无同时竞争），无需线程排队等待。</p>
@@ -102,45 +105,45 @@
 </ul>
 </li>
 </ol>
-<h3 id="s219">（三）锁消除</h3>
+<h3 id="s224">（三）锁消除</h3>
 <ol>
 <li><strong>实现原理</strong>：JIT 编译时通过<strong>逃逸分析</strong>，判断锁对象是否被多线程共享，若为线程私有，则消除不必要的锁。</li>
 <li><strong>示例</strong>：局部变量<code>StringBuffer</code>的<code>append()</code>方法自带锁，但因变量仅当前线程使用，编译时会移除该锁。</li>
 </ol>
-<h3 id="s234">（四）锁粗化</h3>
+<h3 id="s239">（四）锁粗化</h3>
 <ol>
 <li><strong>实现原理</strong>：针对多次连续的小范围加锁 / 解锁操作，JIT 编译时扩大加锁范围，将多次操作合并为一次加锁 / 解锁，减少锁操作开销。</li>
 <li><strong>示例</strong>：循环中多次调用<code>StringBuffer.append()</code>（每次均加锁），编译器会将锁移到循环外，仅执行一次加锁和解锁。</li>
 </ol>
-<h2 id="s249">三、锁状态核心规则</h2>
+<h2 id="s254">三、锁状态核心规则</h2>
 <ol>
 <li><strong>只能升级，不能降级</strong>：偏向锁→轻量级锁→重量级锁，一旦升级为更严格的锁，无法回退，保证锁机制的稳定性。</li>
 <li><strong>各锁解锁特性不同</strong>：偏向锁不主动解锁，轻量级锁解锁后恢复无锁，重量级锁通过 Monitor 机制管理解锁。</li>
 <li><strong>Mark Word 的作用</strong>：作为对象头的可变字段，根据锁标志位存储不同信息（threadID、Lock Record 指针、Monitor 指针等），节省内存空间。</li>
 </ol>
-<h2 id="s269">四、课后思考题与答疑</h2>
-<h3 id="s272">（一）核心问题</h3>
+<h2 id="s274">四、课后思考题与答疑</h2>
+<h3 id="s277">（一）核心问题</h3>
 <p>Mark Word 处于偏向锁 / 轻量级锁 / 重量级锁状态时，无法记录 hashCode、cms_free、GC age 等信息，如何解决？</p>
-<h3 id="s278">（二）核心解答</h3>
+<h3 id="s283">（二）核心解答</h3>
 <ol>
 <li>hashCode：对象自身的<code>hashCode()</code>方法可独立获取，若同步块前调用该方法，锁不会使用偏向锁；若同步块中调用，偏向锁直接升级为重量级锁；</li>
 <li>cms_free、GC age：轻量级锁可存储在 Lock Record 中，重量级锁可存储在 Monitor 对象中；</li>
 <li>Mark Word 的 hashCode 为<strong>延迟加载</strong>，仅当调用<code>hashCode()</code>时才会存储。</li>
 </ol>
-<h3 id="s298">（三）教程勘误</h3>
+<h3 id="s303">（三）教程勘误</h3>
 <p>原教程中 “新诞生的对象进入偏向锁状态” 为表述错误，正确结论是<strong>新对象初始为无锁状态</strong>，后续按需升级为偏向锁。</p>
-<h2 id="s304">五、锁状态转换整体逻辑</h2>
+<h2 id="s309">五、锁状态转换整体逻辑</h2>
 <p>无锁状态→（单个线程获取）偏向锁→（其他线程请求）轻量级锁→（自旋失败）重量级锁；同时可通过 JIT 编译的锁消除、锁粗化，在源头减少无效锁操作，整体优化<code>synchronized</code>的执行性能。</p>
-<h2 id="s310">Java 21 使用要点</h2>
+<h2 id="s315">Java 21 使用要点</h2>
 <p>实例同步方法锁定接收对象，静态同步方法锁定声明类的 Class 对象。两者使用不同监视器，不能依靠它们互相排斥。</p>
-<h2 id="s316">来源</h2>
+<h2 id="s321">来源</h2>
 <ul>
 <li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-8ceedcf641f0d9.html">volatile</a></div></div><div><h3>路线下一篇</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-8ceedcf641f0d9.html">volatile</a><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div><div><h3>路线下一篇</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-2b3dffac4bfeab.html">临界区</a></section>
 <div class="adj"><a href="n-4b9bebc410cc9a.html">← 上一篇<b>copyonwritearraylist</b></a><a href="n-8ceedcf641f0d9.html">下一篇 →<b>volatile</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、synchronized 的两种作用范围</a><a href="#s18">二、对象锁和类锁</a><a href="#s36">三、synchronized 对应的字节码实现</a><a href="#s54">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s104">五、关键补充与思考题</a><a href="#s119">一、优化背景</a><a href="#s125">二、核心优化手段</a><a href="#s128">（一）偏向锁</a><a href="#s165">（二）轻量级锁</a><a href="#s219">（三）锁消除</a><a href="#s234">（四）锁粗化</a><a href="#s249">三、锁状态核心规则</a><a href="#s269">四、课后思考题与答疑</a><a href="#s272">（一）核心问题</a><a href="#s278">（二）核心解答</a><a href="#s298">（三）教程勘误</a><a href="#s304">五、锁状态转换整体逻辑</a><a href="#s310">Java 21 使用要点</a><a href="#s316">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s5">一、synchronized 的两种作用范围</a><a href="#s23">二、对象锁和类锁</a><a href="#s41">三、synchronized 对应的字节码实现</a><a href="#s59">四、重量级锁（Monitor 锁）的底层实现原理</a><a href="#s109">五、关键补充与思考题</a><a href="#s124">一、优化背景</a><a href="#s130">二、核心优化手段</a><a href="#s133">（一）偏向锁</a><a href="#s170">（二）轻量级锁</a><a href="#s224">（三）锁消除</a><a href="#s239">（四）锁粗化</a><a href="#s254">三、锁状态核心规则</a><a href="#s274">四、课后思考题与答疑</a><a href="#s277">（一）核心问题</a><a href="#s283">（二）核心解答</a><a href="#s303">（三）教程勘误</a><a href="#s309">五、锁状态转换整体逻辑</a><a href="#s315">Java 21 使用要点</a><a href="#s321">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

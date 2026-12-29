@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="按功能分为 3 类，覆盖 GC 统计、日志分析、内存快照分析全流程，是排查 JVM 问题的基础工具："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-21e16cb0266b6f.html"><meta property="og:type" content="article"><meta property="og:title" content="JVM问题 · MyCsNotes"><meta property="og:description" content="按功能分为 3 类，覆盖 GC 统计、日志分析、内存快照分析全流程，是排查 JVM 问题的基础工具："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-21e16cb0266b6f.html"><title>JVM问题 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="版本提示 CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 GC 日志判读。 Oracle 迁移指南"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-21e16cb0266b6f.html"><meta property="og:type" content="article"><meta property="og:title" content="JVM问题 · MyCsNotes"><meta property="og:description" content="版本提示 CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 GC 日志判读。 Oracle 迁移指南"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-21e16cb0266b6f.html"><title>JVM问题 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-21e16cb0266b6f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -9,22 +9,25 @@
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-24 <a id="explore" href="index.html?v=graph&amp;n=n-21e16cb0266b6f.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、JVM 性能监控和分析工具</a><a href="#s23">二、常见 JVM 问题及排查解决方法</a><a href="#s26">（一）OOM（内存溢出）</a><a href="#s46">（二）频繁 GC</a><a href="#s81">（三）GC 时间过长</a><a href="#s104">三、补充要点</a></details>
-<div class="body"><h2 id="s0">一、JVM 性能监控和分析工具</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">一、JVM 性能监控和分析工具</a><a href="#s28">二、常见 JVM 问题及排查解决方法</a><a href="#s31">（一）OOM（内存溢出）</a><a href="#s51">（二）频繁 GC</a><a href="#s86">（三）GC 时间过长</a><a href="#s109">三、补充要点</a></details>
+<div class="body"><blockquote>
+<p><strong>版本提示</strong> CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 <a href="n-d984263382b660.html">GC 日志判读</a>。 <a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/15/migrate/index.html">Oracle 迁移指南</a></p>
+</blockquote>
+<h2 id="s5">一、JVM 性能监控和分析工具</h2>
 <p>按功能分为 3 类，覆盖 GC 统计、日志分析、内存快照分析全流程，是排查 JVM 问题的基础工具：</p>
 <ol>
 <li><strong>GC 统计信息监控</strong>：jstat（命令行，核心）、JConsole/VisualVM（可视化，可监控 CPU、线程等）；jstat 通过<code>jstat -gcutil [vmid] [time-interval]</code>执行，输出 S0/S1/E/O/M 使用率、YGC/FGC 次数及耗时等核心指标，可判断 GC 整体状态。</li>
 <li><strong>GC 详细日志分析</strong>：通过 JVM 参数<code>-XX:+PrintGCDetails</code>（打印日志）+<code>-Xloggc:./logs/gc.log</code>（指定存储路径）获取日志；日志分 ParNew（年轻代）和 CMS（老年代）两类，可解读 GC 触发原因、内存变化、各阶段耗时等细节。</li>
 <li><strong>JVM 内存快照获取和分析</strong>：快照生成有两种方式，一是通过<code>-XX:+HeapDumpBeforeFullGC</code>/<code>-XX:+HeapDumpOnOutOfMemoryError</code>等 JVM 参数自动生成，二是通过<code>jmap -dump:format=b,file=文件名 [pid]</code>命令手动生成；快照为二进制文件，需借助 MAT、jhat 等工具分析堆内对象占用情况。</li>
 </ol>
-<h2 id="s23">二、常见 JVM 问题及排查解决方法</h2>
-<h3 id="s26">（一）OOM（内存溢出）</h3>
+<h2 id="s28">二、常见 JVM 问题及排查解决方法</h2>
+<h3 id="s31">（一）OOM（内存溢出）</h3>
 <ol>
 <li><strong>定义</strong>：应用申请内存不足，且 GC 无法释放足够空间时，抛出<code>java.lang.OutOfMemoryError</code>，分元空间和堆内存溢出两类。</li>
 <li><strong>常见成因</strong>：堆 / 元空间设置过小；一次性创建过多对象（如 SQL 全表查询）；<strong>内存泄露</strong>（使用完的对象未释放引用，无法被 GC 回收）。</li>
 <li><strong>排查解决</strong>：查看日志确认 OOM 类型；通过 jmap 或 JVM 参数获取堆内存快照；用 MAT 分析快照，定位大量占用内存的对象 / 代码；针对成因解决，如修复内存泄露代码、调大堆内存、优化 SQL 分页等。</li>
 </ol>
-<h3 id="s46">（二）频繁 GC</h3>
+<h3 id="s51">（二）频繁 GC</h3>
 <p>分为频繁 YoungGC 和频繁 FullGC，后者危害更大，常出现在 OOM 之前：</p>
 <ol>
 <li>
@@ -39,23 +42,23 @@
 </ul>
 </li>
 </ol>
-<h3 id="s81">（三）GC 时间过长</h3>
+<h3 id="s86">（三）GC 时间过长</h3>
 <p>核心影响应用执行效率，常见成因及解决方法：</p>
 <ol>
 <li><strong>堆内存过大</strong>：老年代采用标记 - 整理 / 清除算法，空间过大导致存活对象增多，FullGC 耗时增加；可选用 G1 垃圾回收器，或一台物理机部署多个 JVM 减小单个堆内存。</li>
 <li><strong>Concurrent Mode Failure</strong>：CMS 回收器并发执行时，预留堆内存不足，触发 Serial Old 回收器（STW 时间更长）；需减小<code>-XX:CMSInitialOccupancyFraction</code>值，调大预留内存。</li>
 <li><strong>操作系统 swap</strong>：JVM 堆内存超过物理内存，或物理内存被争用，触发磁盘与物理内存的数据交换，增加 GC 耗时；需保证 JVM 堆内存不超物理内存，并为系统和其他软件预留充足物理内存。</li>
 </ol>
-<h2 id="s104">三、补充要点</h2>
+<h2 id="s109">三、补充要点</h2>
 <ol>
 <li>内存泄露示例：自定义 Stack 类的 pop 方法未删除数组与对象的引用，导致对象无法回收，修复需手动将引用置为 null。</li>
 <li>额外答疑：Xms 和 Xmx 设置不合理（如 Xms 过小、二者差值大），也可能引发频繁 FullGC。</li>
 <li>课后思考：除频繁 FullGC 外，需探究其他导致应用变慢或 CPU 飙升的原因。</li>
 </ol>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-12eeee997d4179.html">性能优化</a></section>
-<div class="adj"><span></span><a href="n-12eeee997d4179.html">下一篇 →<b>性能优化</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、JVM 性能监控和分析工具</a><a href="#s23">二、常见 JVM 问题及排查解决方法</a><a href="#s26">（一）OOM（内存溢出）</a><a href="#s46">（二）频繁 GC</a><a href="#s81">（三）GC 时间过长</a><a href="#s104">三、补充要点</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d984263382b660.html">GC 日志判读</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-712acb091985ec.html">堆内存增长排查</a><a href="n-12eeee997d4179.html">性能优化</a></section>
+<div class="adj"><a href="n-d984263382b660.html">← 上一篇<b>GC 日志判读</b></a><a href="n-712acb091985ec.html">下一篇 →<b>堆内存增长排查</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s5">一、JVM 性能监控和分析工具</a><a href="#s28">二、常见 JVM 问题及排查解决方法</a><a href="#s31">（一）OOM（内存溢出）</a><a href="#s51">（二）频繁 GC</a><a href="#s86">（三）GC 时间过长</a><a href="#s109">三、补充要点</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

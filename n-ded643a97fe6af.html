@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="注解（Annotation）是Java提供的一种元程序设计机制，用于在编译时向程序添加元数据。注解本身不会直接影响程序运行，但可通过注解处理器（Annotation Processor）实现特定功能。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ded643a97fe6af.html"><meta property="og:type" content="article"><meta property="og:title" content="注解 · MyCsNotes"><meta property="og:description" content="注解（Annotation）是Java提供的一种元程序设计机制，用于在编译时向程序添加元数据。注解本身不会直接影响程序运行，但可通过注解处理器（Annotation Processor）实现特定功能。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ded643a97fe6af.html"><title>注解 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="给订单方法加上自定义标记，为什么运行时扫描却读不到？注解提供元数据，读取和执行策略需要另外的代码。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ded643a97fe6af.html"><meta property="og:type" content="article"><meta property="og:title" content="注解 · MyCsNotes"><meta property="og:description" content="给订单方法加上自定义标记，为什么运行时扫描却读不到？注解提供元数据，读取和执行策略需要另外的代码。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ded643a97fe6af.html"><title>注解 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-ded643a97fe6af.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,33 +6,50 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>注解</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-ded643a97fe6af.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-ded643a97fe6af.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">Java 21 使用要点</a><a href="#s33">来源</a></details>
-<div class="body"><p>【注解基础概念】
-注解（Annotation）是Java提供的一种元程序设计机制，用于在编译时向程序添加元数据。注解本身不会直接影响程序运行，但可通过注解处理器（Annotation Processor）实现特定功能。</p>
-<p>【注解生命周期】
-注解共有三种不同的生命周期：SOURCE、CLASS或RUNTIME，分别表示注解只出现在源代码中，只出现在源代码和字节码中，以及出现在源代码、字节码和运行过程中。例如@Override注解仅对Java编译器有用，其生命周期被限定在源代码中 。</p>
-<p>【注解定义与处理器】</p>
-<ol>
-<li>定义注解时需指定生命周期，如@CheckGetter注解可标注类或字段，并通过edSourceVersion声明支持的Java版本 。</li>
-<li>注解处理器实现需遍历被标注类中的实例字段，检查对应getter方法是否存在 。</li>
-</ol>
-<p>【注解调试方法】
-若需查看注解的实际动作，可在代码中全文搜索注解关键字，或通过抓包分析网络请求细节（如SSL握手过程）。</p>
-<p>【通用知识补充】
-注解处理器在编译阶段运行，可生成额外源文件或校验代码规范。常见注解如@Deprecated用于标记过时方法，@SuppressWarnings抑制特定警告信息。</p>
-<h2 id="s27">Java 21 使用要点</h2>
-<p>运行时反射需要读取自定义注解时，应将保留策略设为 RUNTIME。只保留到源码阶段的注解不会出现在编译后的类文件中。</p>
-<h2 id="s33">来源</h2>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">按消费时点选择保留策略</a><a href="#s59">排查顺序</a><a href="#s65">来源</a></details>
+<div class="body"><p>给订单方法加上自定义标记，为什么运行时扫描却读不到？注解提供元数据，读取和执行策略需要另外的代码。</p>
+<h2 id="s3">按消费时点选择保留策略</h2>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>数据保留位置</th>
+<th>典型消费者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOURCE</td>
+<td>编译阶段后丢弃</td>
+<td>编译期检查工具</td>
+</tr>
+<tr>
+<td>CLASS</td>
+<td>通常写入类文件，不保证运行时反射可见</td>
+<td>字节码分析工具</td>
+</tr>
+<tr>
+<td>RUNTIME</td>
+<td>运行时可通过反射读取</td>
+<td>运行时框架</td>
+</tr>
+</tbody>
+</table>
+<p>没有显式指定 Retention 时默认是 CLASS。Target 则限制能标注的位置，它不决定运行时可见性。</p>
+<h2 id="s59">排查顺序</h2>
+<p>假设框架从接口方法读取注解，标记却只写在实现类的同名方法上。即使用 RUNTIME，也要确认 <a href="n-2cf89ffb59cf65.html">反射</a> 拿到的是哪个 Method，不能指望方法的标记自动跨声明传播。若使用 <a href="n-efb98517468614.html">动态代理</a>，进一步核对调用路径是否真的经过处理器。</p>
+<h2 id="s65">来源</h2>
 <ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/annotation/package-summary.html">Oracle Java 21 · lang.annotation</a></li>
+<li>《程序员内功修炼》课程主题：注解与反射（文件 23、24）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/annotation/RetentionPolicy.html">Java SE 17 · RetentionPolicy</a></li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-2cf89ffb59cf65.html">反射</a></div></div><div><h3>路线下一篇</h3><div><a href="n-efb98517468614.html">动态代理</a></div></div><div><h3>文中引用</h3><div><a href="n-2cf89ffb59cf65.html">反射</a><a href="n-efb98517468614.html">动态代理</a></div></div><div><h3>引用本文</h3><div><a href="n-efb98517468614.html">动态代理</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
-<div class="adj"><a href="n-7f4cee4508c627.html">← 上一篇<b>泛型</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s27">Java 21 使用要点</a><a href="#s33">来源</a><a href="#">↑ 回到顶部</a></aside>
+<div class="adj"><a href="n-7f4cee4508c627.html">← 上一篇<b>泛型</b></a><a href="n-52291ac887debd.html">下一篇 →<b>资源关闭与异常链</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">按消费时点选择保留策略</a><a href="#s59">排查顺序</a><a href="#s65">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

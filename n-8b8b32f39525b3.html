@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="根据《设计模式之美》课程证据[2]，Java IO基于四个父类扩展出多种子类："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8b8b32f39525b3.html"><meta property="og:type" content="article"><meta property="og:title" content="Java-IO · MyCsNotes"><meta property="og:description" content="根据《设计模式之美》课程证据[2]，Java IO基于四个父类扩展出多种子类："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8b8b32f39525b3.html"><title>Java-IO · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="一行订单记录是按字符理解的，网络和文件却传递字节。InputStream 适合读取原始字节，Reader 把解码的结果交给上层。处理文本要明确字符集，并让同一个解码器跨批次保留状态。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8b8b32f39525b3.html"><meta property="og:type" content="article"><meta property="og:title" content="Java-IO · MyCsNotes"><meta property="og:description" content="一行订单记录是按字符理解的，网络和文件却传递字节。InputStream 适合读取原始字节，Reader 把解码的结果交给上层。处理文本要明确字符集，并让同一个解码器跨批次保留状态。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8b8b32f39525b3.html"><title>Java-IO · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-8b8b32f39525b3.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,59 +6,25 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　IO</div><h1>Java-IO</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-8b8b32f39525b3.html">在图谱中探索 ↗</a></div>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-8b8b32f39525b3.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">Java IO体系结构</a><a href="#s32">异步I/O实现原理</a><a href="#s75">IO性能调优实践</a><a href="#s107">Java 21 使用要点</a><a href="#s113">来源</a></details>
-<div class="body"><h2 id="s0">Java IO体系结构</h2>
-<p>根据《设计模式之美》课程证据[2]，Java IO基于四个父类扩展出多种子类：</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一次读取能得到多少</a><a href="#s9">跨批次的字符</a><a href="#s18">来源</a></details>
+<div class="body"><p>一行订单记录是按字符理解的，网络和文件却传递字节。InputStream 适合读取原始字节，Reader 把解码的结果交给上层。处理文本要明确字符集，并让同一个解码器跨批次保留状态。</p>
+<h2 id="s3">一次读取能得到多少</h2>
+<p>对长度大于零的缓冲区，read 返回这次实际读到的字节数，正常到达末尾时返回 -1。假设缓冲区为 8 字节，连续返回 8、3、-1，最终只有 11 字节。第二批只能消费前三个字节，尾部仍可能留着上一批数据。available 不能用来预估整个文件长度。</p>
+<h2 id="s9">跨批次的字符</h2>
+<p>若一个 UTF-8 汉字的前两个字节在第一批，最后一个字节在第二批，分别创建字符串可能得到替换字符。用持续读取的 InputStreamReader 明确指定 UTF-8，或在 <a href="n-668de08a0a4557.html">Java-NIO</a> 中保留未消费字节。再用 <a href="n-42d2963758b7cc.html">Unicode 与字符串长度</a> 区分码点和字节。</p>
+<p>资源由创建并管理其生命周期的调用方关闭。写入缓冲区、flush 与崩溃后持久化是不同的保证，见 <a href="n-085ccb4718a759.html">脏页回写与持久化</a> 和 <a href="n-52291ac887debd.html">资源关闭与异常链</a>。</p>
+<h2 id="s18">来源</h2>
 <ul>
-<li>InputStream/OutputStream（字节流）</li>
-<li>Reader/Writer（字符流）</li>
-<li>FileInputStream/BufferedInputStream（文件流）</li>
-<li>DataInputStream/BufferedReader（带数据类型转换的流）</li>
-</ul>
-<p>典型使用示例：</p>
-<pre><code class="language-java">InputStream is = new FileInputStream(&quot;test.txt&quot;);
-BufferedInputStream bis = new BufferedInputStream(is);
-</code></pre>
-<h2 id="s32">异步I/O实现原理</h2>
-<p>根据《深入拆解Tomcat&amp;Jetty》课程证据[3]，Java通过NIO.2封装操作系统异步I/O：</p>
-<ul>
-<li>Windows IOCP模型</li>
-<li>Linux AIO（内核2.6+）</li>
-<li>Tomcat Nio2Endpoint组件通过Selector实现非阻塞通信</li>
-</ul>
-<p>关键特性：</p>
-<ol>
-<li>应用程序无需等待I/O完成</li>
-<li>内核处理数据传输</li>
-<li>通过回调机制通知应用结果</li>
-</ol>
-<h2 id="s75">IO性能调优实践</h2>
-<p>根据《Java性能调优实战》课程证据[5]，IO操作需注意：</p>
-<ol>
-<li>使用缓冲流减少系统调用次数</li>
-<li>合理设置线程池参数（核心线程数=CPU核心数*2）</li>
-<li>避免频繁创建/销毁流对象</li>
-<li>采用异步IO处理高并发场景</li>
-</ol>
-<p>性能测试示例：</p>
-<pre><code class="language-java">public class IOTypeTest(Vector&lt;Long&gt; runTimeList, Vector&lt;Long&gt; wholeTimeList) {
-    long initStartTime = System.currentTimeMillis();
-    // ... 
-}
-</code></pre>
-<h2 id="s107">Java 21 使用要点</h2>
-<p>字节流负责传输原始字节，字符流负责处理文本。用 InputStreamReader 连接两者时，明确指定文件实际使用的字符集，避免同一份数据在不同环境中解码出不同结果。</p>
-<h2 id="s113">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/package-summary.html">Oracle Java 21 · io</a></li>
+<li>《程序员内功修炼》课程主题：字节流与字符流（文件 18）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/InputStream.html">Java SE 17 · InputStream.read</a></li>
 </ul>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-668de08a0a4557.html">Java-NIO</a><a href="n-7612cbb291aacf.html">Java-高速IO</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-52291ac887debd.html">资源关闭与异常链</a></div></div><div><h3>路线下一篇</h3><div><a href="n-668de08a0a4557.html">Java-NIO</a></div></div><div><h3>文中引用</h3><div><a href="n-668de08a0a4557.html">Java-NIO</a><a href="n-42d2963758b7cc.html">Unicode 与字符串长度</a><a href="n-085ccb4718a759.html">脏页回写与持久化</a><a href="n-52291ac887debd.html">资源关闭与异常链</a></div></div><div><h3>引用本文</h3><div><a href="n-668de08a0a4557.html">Java-NIO</a><a href="n-52291ac887debd.html">资源关闭与异常链</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7612cbb291aacf.html">Java-高速IO</a></section>
 <div class="adj"><span></span><a href="n-668de08a0a4557.html">下一篇 →<b>Java-NIO</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">Java IO体系结构</a><a href="#s32">异步I/O实现原理</a><a href="#s75">IO性能调优实践</a><a href="#s107">Java 21 使用要点</a><a href="#s113">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">一次读取能得到多少</a><a href="#s9">跨批次的字符</a><a href="#s18">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

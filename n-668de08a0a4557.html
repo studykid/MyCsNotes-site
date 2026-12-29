@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Java NIO 编程有三个关键组件：Channel、Buffer 和 Selector。Channel 表示一个连接，可以理解为一个 Socket，通过它可以读取和写入数据，但是并不能直接操作数据，需要通过 Buffer 来中转 。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-668de08a0a4557.html"><meta property="og:type" content="article"><meta property="og:title" content="Java-NIO · MyCsNotes"><meta property="og:description" content="Java NIO 编程有三个关键组件：Channel、Buffer 和 Selector。Channel 表示一个连接，可以理解为一个 Socket，通过它可以读取和写入数据，但是并不能直接操作数据，需要通过 Buffer 来中转 。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-668de08a0a4557.html"><title>Java-NIO · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="一条四字节整数被拆成两批送达。第一次只有两个字节，直接 getInt 会下溢，直接 clear 又会让后续写入覆盖已经收到的前缀。怎样保留它们？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-668de08a0a4557.html"><meta property="og:type" content="article"><meta property="og:title" content="Java-NIO · MyCsNotes"><meta property="og:description" content="一条四字节整数被拆成两批送达。第一次只有两个字节，直接 getInt 会下溢，直接 clear 又会让后续写入覆盖已经收到的前缀。怎样保留它们？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-668de08a0a4557.html"><title>Java-NIO · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-668de08a0a4557.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,28 +6,54 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　IO</div><h1>Java-NIO</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-668de08a0a4557.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-668de08a0a4557.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">Java NIO 核心组件</a><a href="#s12">异步 I/O 模型</a><a href="#s18">性能优化</a><a href="#s24">Java 21 使用要点</a><a href="#s30">来源</a></details>
-<div class="body"><p>【课程证据补充内容】</p>
-<h3 id="s3">Java NIO 核心组件</h3>
-<p>Java NIO 编程有三个关键组件：Channel、Buffer 和 Selector。Channel 表示一个连接，可以理解为一个 Socket，通过它可以读取和写入数据，但是并不能直接操作数据，需要通过 Buffer 来中转 。</p>
-<p>Selector 可以用来检测 Channel 上的 I/O 事件，比如读就绪、写就绪、连接就绪，一个 Selector 可以同时处理多个 Channel，因此单个线程可以监听多个 Channel，这样会大量减少线程上下文切换的开销 。</p>
-<h3 id="s12">异步 I/O 模型</h3>
-<p>NIO 和 NIO.2 最大的区别是，一个是同步一个是异步。异步最大的特点是，应用程序不需要自己去触发数据从内核空间到用户空间的拷贝。Windows 的 IOCP 和 Linux 内核 2.6 的 AIO 都提供了异步 I/O 的支持，Java 的 NIO.2 API 就是对操作系统异步 I/O API 的封装 。</p>
-<h3 id="s18">性能优化</h3>
-<p>DirectBuffer 是通过 unsafe.allocateMemory(size) 方法分配内存，也就是基于本地类 Unsafe 类调用 native 方法进行内存分配，这种直接内存访问可以减少用户空间和内核空间的拷贝开销 。</p>
-<h2 id="s24">Java 21 使用要点</h2>
-<p>缓冲区写入后调用 flip()，会把上限设为原来的位置，再把位置移回零。此时读取的是刚写入的范围，不能用容量推断有效字节数。</p>
-<h2 id="s30">来源</h2>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">三个位置</a><a href="#s9">JDK 17 实验</a><a href="#s20">从模拟走到网络</a><a href="#s29">来源</a></details>
+<div class="body"><p>一条四字节整数被拆成两批送达。第一次只有两个字节，直接 getInt 会下溢，直接 clear 又会让后续写入覆盖已经收到的前缀。怎样保留它们？</p>
+<h2 id="s3">三个位置</h2>
+<p>position 是下一次读写的位置，limit 是当前操作的边界，capacity 是总容量。flip 令 limit 等于原 position，再把 position 归零。compact 将未读取的数据移至开头，把 position 放到保留数据之后，恢复写入空间。</p>
+<h2 id="s9">JDK 17 实验</h2>
+<p>保存为 <code>PartialFrame.java</code>，在文件所在目录执行 <code>java -Dfile.encoding=UTF-8 PartialFrame.java</code>。</p>
+<pre><code class="language-java">import java.nio.ByteBuffer;
+
+public class PartialFrame {
+    public static void main(String[] args) {
+        ByteBuffer b = ByteBuffer.allocate(4);
+        for (byte[] chunk : new byte[][] {{0, 0}, {0, 42}}) {
+            b.put(chunk);
+            b.flip();
+            System.out.println(&quot;available=&quot; + b.remaining());
+            if (b.remaining() &gt;= Integer.BYTES) {
+                System.out.println(&quot;value=&quot; + b.getInt());
+            }
+            b.compact();
+            System.out.println(&quot;kept=&quot; + b.position());
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">available=2
+kept=2
+available=4
+value=42
+kept=0
+</code></pre>
+<h2 id="s20">从模拟走到网络</h2>
+<p>默认大端顺序下，00 00 00 2A 解码为 42。第一次 compact 留下两字节，第二次读完整数后保留量变为零。真实连接可能一次送达多帧，要循环处理完整帧并保留末尾残片。</p>
+<p>Channel 也可以面向文件。只有支持选择的通道才能以非阻塞方式注册到 Selector。就绪通知不保证已经读完一个应用消息。对照 <a href="n-8b8b32f39525b3.html">Java-IO</a> 和 <a href="n-d9229620c8c94e.html">Linux Socket 队列</a> 看清协议边界。</p>
+<h2 id="s29">来源</h2>
 <ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/package-summary.html">Oracle Java 21 · nio</a></li>
+<li>《程序员内功修炼》课程主题：NIO 缓冲区和通道（文件 19）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/ByteBuffer.html">Java SE 17 · ByteBuffer</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/channels/SelectableChannel.html">Java SE 17 · SelectableChannel</a></li>
+<li>《Java性能调优实战》第 08 讲第 6 页。</li>
 </ul>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-8b8b32f39525b3.html">Java-IO</a><a href="n-7612cbb291aacf.html">Java-高速IO</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a></div></div><div><h3>路线下一篇</h3><div><a href="n-819628f7a4837d.html">Java的序列化</a></div></div><div><h3>文中引用</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a><a href="n-d9229620c8c94e.html">Linux Socket 队列</a></div></div><div><h3>引用本文</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7612cbb291aacf.html">Java-高速IO</a></section>
 <div class="adj"><a href="n-8b8b32f39525b3.html">← 上一篇<b>Java-IO</b></a><a href="n-7612cbb291aacf.html">下一篇 →<b>Java-高速IO</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">Java NIO 核心组件</a><a href="#s12">异步 I/O 模型</a><a href="#s18">性能优化</a><a href="#s24">Java 21 使用要点</a><a href="#s30">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">三个位置</a><a href="#s9">JDK 17 实验</a><a href="#s20">从模拟走到网络</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

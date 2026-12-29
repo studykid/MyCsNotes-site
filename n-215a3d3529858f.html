@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="共享变量是线程安全问题的核心原因之一，ThreadLocal 作为无锁编程方案，其作用域介于类的成员变量和函数内局部变量之间：线程私有且支持多函数共享，既避免线程安全问题，又解决函数间变量频繁参数传递的耦合问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-215a3d3529858f.html"><meta property="og:type" content="article"><meta property="og:title" content="ThreadLocal · MyCsNotes"><meta property="og:description" content="共享变量是线程安全问题的核心原因之一，ThreadLocal 作为无锁编程方案，其作用域介于类的成员变量和函数内局部变量之间：线程私有且支持多函数共享，既避免线程安全问题，又解决函数间变量频繁参数传递的耦合问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-215a3d3529858f.html"><title>ThreadLocal · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单 A 在工作线程上设置了请求上下文，随后抛出异常。订单 B 使用同一个线程时，会不会看到 A 的值？关键在于值跟随线程，而线程可以比请求活得更久。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-215a3d3529858f.html"><meta property="og:type" content="article"><meta property="og:title" content="ThreadLocal · MyCsNotes"><meta property="og:description" content="订单 A 在工作线程上设置了请求上下文，随后抛出异常。订单 B 使用同一个线程时，会不会看到 A 的值？关键在于值跟随线程，而线程可以比请求活得更久。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-215a3d3529858f.html"><title>ThreadLocal · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-215a3d3529858f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,74 +6,62 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>ThreadLocal</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-215a3d3529858f.html">在图谱中探索 ↗</a></div>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-215a3d3529858f.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明</a><a href="#s136">Java 21 使用要点</a><a href="#s142">来源</a></details>
-<div class="body"><h2 id="s0">一、ThreadLocal 的核心定位</h2>
-<p>共享变量是线程安全问题的核心原因之一，ThreadLocal 作为无锁编程方案，其作用域介于类的成员变量和函数内局部变量之间：<strong>线程私有且支持多函数共享</strong>，既避免线程安全问题，又解决函数间变量频繁参数传递的耦合问题。</p>
-<h2 id="s6">二、基本用法</h2>
-<ol>
-<li><strong>核心方法</strong>：ThreadLocal 提供<code>set()</code>（存值）、<code>get()</code>（取值）、<code>remove()</code>（删值）方法，<code>initialValue()</code>为受保护方法，可子类重写提供变量初始值。</li>
-<li><strong>应用示例</strong>：以后端三层架构的<strong>调用链追踪</strong>为例，对比了传统局部变量通过参数传递 traceId 的耦合问题，以及使用 ThreadLocal 封装 Context 类实现 traceId 跨函数共享的优雅方案，消除了非业务代码与业务代码的耦合。</li>
-</ol>
-<h2 id="s21">三、底层实现原理</h2>
-<ol>
-<li>
-<p><strong>数据存储位置</strong>：ThreadLocal 本身不存储数据，数据实际存放在<strong>当前 Thread 对象的 threadLocals 成员变量</strong>中，该变量类型为 ThreadLocal 内部类<code>ThreadLocalMap</code>。</p>
-</li>
-<li>
-<p><strong>ThreadLocalMap</strong>：类似 HashMap，键为 ThreadLocal 变量，值为 ThreadLocal 设置的变量值，实现一个 ThreadLocal 对应多线程的独立数据存储。</p>
-</li>
-<li>
-<p>**核心方法实现`</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先固定线程复用条件</a><a href="#s9">JDK 17 实验</a><a href="#s20">清理发生在哪里</a><a href="#s29">来源</a></details>
+<div class="body"><p>订单 A 在工作线程上设置了请求上下文，随后抛出异常。订单 B 使用同一个线程时，会不会看到 A 的值？关键在于值跟随线程，而线程可以比请求活得更久。</p>
+<h2 id="s3">先固定线程复用条件</h2>
+<p>本实验使用单线程执行器。第一个任务通过 submit 提交，异常由 Future 报告。等待它结束后才提交第二个任务，避免用 sleep 猜测时序。外层 finally 负责关闭线程池，内层 finally 负责清理当前线程的值。</p>
+<h2 id="s9">JDK 17 实验</h2>
+<p>保存为 <code>TaskContext.java</code>，在文件所在目录执行 <code>java -Dfile.encoding=UTF-8 TaskContext.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+
+public class TaskContext {
+    static final ThreadLocal&lt;String&gt; TL = new ThreadLocal&lt;&gt;();
+
+    public static void main(String[] args) throws Exception {
+        ExecutorService es = Executors.newSingleThreadExecutor();
+        try {
+            Future&lt;?&gt; first = es.submit(() -&gt; {
+                TL.set(&quot;order-A&quot;);
+                try {
+                    throw new IllegalStateException(&quot;cancelled&quot;);
+                } finally {
+                    TL.remove();
+                }
+            });
+            try {
+                first.get(5, TimeUnit.SECONDS);
+            } catch (ExecutionException e) {
+                System.out.println(e.getCause().getMessage());
+            }
+            Future&lt;String&gt; second = es.submit(() -&gt;
+                TL.get() == null ? &quot;clean&quot; : TL.get());
+            System.out.println(second.get(5, TimeUnit.SECONDS));
+        } finally {
+            es.shutdownNow();
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">cancelled
+clean
+</code></pre>
+<h2 id="s20">清理发生在哪里</h2>
+<p>本例没有旧上下文，因此调用 remove。临时删掉 remove 再运行，第二个任务将看到 order-A。若改成主线程中调用 remove，它也只能清掉主线程自己的值。嵌套调用还应定义如何恢复原有上下文。</p>
+<p>常见 OpenJDK 实现中的弱引用键不保证条目值随请求结束及时消失。也不要把可变共享对象放进不同线程后就假设对象本身安全。结合 <a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a>、<a href="n-29fee15f4255ff.html">等待超时与任务取消</a> 区分任务生命周期与线程生命周期。</p>
+<h2 id="s29">来源</h2>
 <ul>
-<li><code>set()</code>：获取当前线程→获取线程的 ThreadLocalMap→非空则存入键值对，空则创建 Map 后存入。</li>
-<li><code>get()</code>：获取当前线程的 ThreadLocalMap→非空则查找对应值，无值 / Map 为空则调用<code>initialValue()</code>初始化，再创建 Map 并存入初始值后返回。</li>
-<li><code>remove()</code>：获取当前线程的 ThreadLocalMap，非空则删除当前 ThreadLocal 对应的键值对。</li>
-</ul>
-</li>
-</ol>
-<h2 id="s58">四、内存泄露问题</h2>
-<ol>
-<li><strong>泄露原因</strong>：ThreadLocal 使用完毕若未显式调用<code>remove()</code>，长期运行的线程会持续持有其数据，导致数据无法被垃圾回收。</li>
-<li><strong>典型场景</strong>：Tomcat 部署应用时，若使用<strong>应用共享线程池</strong>，线程池生命周期与 Tomcat 一致，应用热部署 / 热更新不会销毁线程池，未删除的 ThreadLocal 数据会不断累积，最终可能导致 Tomcat 的 JVM PermGen OOM。</li>
-<li><strong>解决方案</strong>：线程使用完 ThreadLocal 对象后，<strong>主动调用 remove ()</strong> 从 ThreadLocalMap 中删除对应数据。</li>
-</ol>
-<h2 id="s78">五、典型应用场景</h2>
-<p>以<code>ReentrantReadWriteLock</code>的底层实现为例：AQS 的 state 变量高 16 位存储读锁总获取次数，无法记录<strong>单个线程的读锁重入次数</strong>，通过 ThreadLocal 存储每个线程的读锁重入次数（HoldCounter），实现线程私有的重入次数统计，保证读锁重入逻辑的正确性。</p>
-<h2 id="s84">六、课后思考题与答疑</h2>
-<ol>
-<li>
-<p><strong>问题</strong>：将 traceId 生成方式改为静态变量 id 自增实现，代码是否线程安全？</p>
-</li>
-<li>
-<p><strong>结论</strong>：<strong>非线程安全</strong>，原因是静态变量 id 为所有线程共享，<code>id++</code>非原子操作，多线程同时执行<code>initialValue()</code>会生成重复 traceId。</p>
-</li>
-<li>
-<p>**解决方案`</p>
-<ul>
-<li>给<code>initialValue()</code>方法添加<code>synchronized</code>关键字，保证同一时间只有一个线程执行。</li>
-<li>使用<code>AtomicInteger</code>替代普通 int，通过其原子自增方法<code>incrementAndGet()</code>实现安全的 id 自增。</li>
-</ul>
-</li>
-</ol>
-<h2 id="s116">七、内存泄漏补充说明</h2>
-<ol>
-<li><strong>Entry 弱引用机制</strong>：ThreadLocalMap 的 Entry 使用弱引用（WeakReference）指向 ThreadLocal 对象，但 Value 值是强引用。当线程结束时，弱引用的 ThreadLocal 会被回收，但其对应的强引用 Value 仍会留在内存中，导致内存泄漏。</li>
-<li><strong>事故案例</strong>：在高频接口中使用 ThreadLocal 缓存用户信息时，未及时调用 remove() 导致老年代内存持续增长，需重启才能释放。</li>
-<li><strong>Tomcat 线程池复用问题 </strong>：线程池中的线程被复用时，若前一个请求未清理 ThreadLocal 数据，后续请求可能获取到之前的数据。因此必须在业务逻辑结束时显式调用 remove() 清理数据。</li>
-</ol>
-<h2 id="s136">Java 21 使用要点</h2>
-<p>线程池复用工作线程。请求结束时在 <code>finally</code> 中调用 <code>remove()</code>，可避免下一个请求读到上一个请求留在同一线程里的值。</p>
-<h2 id="s142">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html">Oracle Java 21 · ThreadLocal 使用要点依据</a></li>
+<li>《程序员内功修炼》课程主题：线程本地变量（文件 42）及线程池（文件 52、53）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ThreadLocal.html">Java SE 17 · ThreadLocal.remove</a></li>
+<li>《Java并发编程实战》第 30 讲第 7 页，《Java业务开发常见错误100例》第 01 讲第 2 页。</li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>文中引用</h3><div><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>引用本文</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-60c773eb9bfa78.html">原子类</a></section>
 <div class="adj"><a href="n-2a59313cb295c5.html">← 上一篇<b>LOCK</b></a><a href="n-60c773eb9bfa78.html">下一篇 →<b>原子类</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、ThreadLocal 的核心定位</a><a href="#s6">二、基本用法</a><a href="#s21">三、底层实现原理</a><a href="#s58">四、内存泄露问题</a><a href="#s78">五、典型应用场景</a><a href="#s84">六、课后思考题与答疑</a><a href="#s116">七、内存泄漏补充说明</a><a href="#s136">Java 21 使用要点</a><a href="#s142">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">先固定线程复用条件</a><a href="#s9">JDK 17 实验</a><a href="#s20">清理发生在哪里</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

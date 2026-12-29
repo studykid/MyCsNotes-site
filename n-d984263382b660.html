@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="一次请求卡顿，恰好看到 Young GC。要判断是否有关，先把暂停的时刻、时长、回收前后占用与请求时间线放在一起。实验使用 HotSpot JDK 17，显式选择 G1，不依赖当前环境的默认收集器。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d984263382b660.html"><meta property="og:type" content="article"><meta property="og:title" content="GC 日志判读 · MyCsNotes"><meta property="og:description" content="一次请求卡顿，恰好看到 Young GC。要判断是否有关，先把暂停的时刻、时长、回收前后占用与请求时间线放在一起。实验使用 HotSpot JDK 17，显式选择 G1，不依赖当前环境的默认收集器。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d984263382b660.html"><title>GC 日志判读 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d984263382b660.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　JVM实战</div><h1>GC 日志判读</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-d984263382b660.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">让虚拟机记录本次运行</a><a href="#s25">三个容易混淆的量</a><a href="#s48">来源</a></details>
+<div class="body"><p>一次请求卡顿，恰好看到 Young GC。要判断是否有关，先把暂停的时刻、时长、回收前后占用与请求时间线放在一起。实验使用 HotSpot JDK 17，显式选择 G1，不依赖当前环境的默认收集器。</p>
+<h2 id="s3">JDK 17 实验</h2>
+<p>保存为 <code>GcWindow.java</code>，在文件所在目录执行 <code>java -Dfile.encoding=UTF-8 GcWindow.java</code>。</p>
+<pre><code class="language-java">public class GcWindow {
+    static volatile byte[] latest;
+    public static void main(String[] args) {
+        for (int i = 0; i &lt; 1024; i++) {
+            latest = new byte[65536];
+            latest[0] = (byte) i;
+        }
+        System.out.println(latest.length);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">65536
+</code></pre>
+<h2 id="s14">让虚拟机记录本次运行</h2>
+<p>在新的练习目录中保存代码，编译后再运行。gc.log 记录本次实验，不要复用生产日志路径。</p>
+<pre><code class="language-bash">javac -encoding UTF-8 GcWindow.java
+java -Xms32m -Xmx32m -XX:+UseG1GC -Xlog:gc:file=gc.log GcWindow
+</code></pre>
+<p>这里是一次本机 JDK 17 实测的节选。你的启动时间、次数、堆占用和时长可能不同。</p>
+<pre><code class="language-text">[0.004s][info][gc] Using G1
+[0.018s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 14M-&gt;1M(32M) 0.257ms
+</code></pre>
+<h2 id="s25">三个容易混淆的量</h2>
+<ol>
+<li>程序累计创建 1024 个 64 KiB 数组，净载荷累计 64 MiB。字段只保留最近一个数组，早期对象在失去强引用后可以被回收。累计分配可以超过堆上限。</li>
+<li>14M 到 1M 是该事件前后的堆使用量，32M 是这里显示的堆容量。二者之差是近似净变化，不能直接认作某种对象的精确大小。</li>
+<li>0.257 ms 是这次暂停的时长，0.018 s 是日志相对 JVM 启动的时间。一次不足一毫秒的暂停不足以单独解释 300 ms 的延迟。继续检查同窗口的其他停顿、排队和 <a href="n-06bb246f0b604d.html">平均延迟与 P99</a>。</li>
+</ol>
+<p>旧资料中的 CMS 在 HotSpot JDK 14 已移除。可以读 <a href="n-9053d08a88bb96.html">CMS 和 G1 并发垃圾回收实现解析</a> 理解历史设计，但不要将旧参数直接带入本实验。若回收后水位持续上升，转到 <a href="n-712acb091985ec.html">堆内存增长排查</a>。</p>
+<h2 id="s48">来源</h2>
+<ul>
+<li>《程序员内功修炼》课程主题：回收器、并发回收与调优（文件 59–62）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html">Java SE 17 · 类初始化与执行环境</a></li>
+<li>《Java性能调优实战》第 23 讲第 1 页。<a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html">Java 17 日志选项</a> · <a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/15/migrate/index.html">Oracle 迁移指南</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-b9ca7647642b48.html">jstack</a></div></div><div><h3>路线下一篇</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div><div><h3>文中引用</h3><div><a href="n-06bb246f0b604d.html">平均延迟与 P99</a><a href="n-9053d08a88bb96.html">CMS 和 G1 并发垃圾回收实现解析</a><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div><div><h3>引用本文</h3><div><a href="n-21e16cb0266b6f.html">JVM问题</a><a href="n-712acb091985ec.html">堆内存增长排查</a><a href="n-12eeee997d4179.html">性能优化</a><a href="n-a5b1281e2b87b5.html">Java 垃圾回收算法知识点总结</a><a href="n-9053d08a88bb96.html">CMS 和 G1 并发垃圾回收实现解析</a><a href="n-620651be197829.html">Java 垃圾回收器学习总结</a></div></div></section>
+
+<div class="adj"><span></span><a href="n-21e16cb0266b6f.html">下一篇 →<b>JVM问题</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">让虚拟机记录本次运行</a><a href="#s25">三个容易混淆的量</a><a href="#s48">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="应用层直接关注GC 频率和GC 时间，其由 JVM 内部 4 个关键指标综合决定："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-12eeee997d4179.html"><meta property="og:type" content="article"><meta property="og:title" content="性能优化 · MyCsNotes"><meta property="og:description" content="应用层直接关注GC 频率和GC 时间，其由 JVM 内部 4 个关键指标综合决定："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-12eeee997d4179.html"><title>性能优化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="版本提示 CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 GC 日志判读。 Oracle 迁移指南"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-12eeee997d4179.html"><meta property="og:type" content="article"><meta property="og:title" content="性能优化 · MyCsNotes"><meta property="og:description" content="版本提示 CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 GC 日志判读。 Oracle 迁移指南"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-12eeee997d4179.html"><title>性能优化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-12eeee997d4179.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -9,8 +9,11 @@
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-24 <a id="explore" href="index.html?v=graph&amp;n=n-12eeee997d4179.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、JVM 性能核心评估指标</a><a href="#s28">二、常用 JVM 参数设置</a><a href="#s66">三、JVM 性能预估方法</a><a href="#s99">四、JVM 性能调优核心思路</a><a href="#s129">五、相关问题解决案例（课程答疑区）</a></details>
-<div class="body"><h2 id="s0">一、JVM 性能核心评估指标</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">一、JVM 性能核心评估指标</a><a href="#s33">二、常用 JVM 参数设置</a><a href="#s71">三、JVM 性能预估方法</a><a href="#s104">四、JVM 性能调优核心思路</a><a href="#s134">五、相关问题解决案例（课程答疑区）</a></details>
+<div class="body"><blockquote>
+<p><strong>版本提示</strong> CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 <a href="n-d984263382b660.html">GC 日志判读</a>。 <a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/15/migrate/index.html">Oracle 迁移指南</a></p>
+</blockquote>
+<h2 id="s5">一、JVM 性能核心评估指标</h2>
 <p>应用层直接关注<strong>GC 频率</strong>和<strong>GC 时间</strong>，其由 JVM 内部 4 个关键指标综合决定：</p>
 <ol>
 <li>年轻代中对象的增长速率</li>
@@ -18,7 +21,7 @@
 <li>每次 YoungGC 后进入老年代的对象大小</li>
 <li>老年代对象的增长速率</li>
 </ol>
-<h2 id="s28">二、常用 JVM 参数设置</h2>
+<h2 id="s33">二、常用 JVM 参数设置</h2>
 <p>JVM 参数分标准参数（- 开头）、X 参数（-X 开头）、XX 参数（-XX 开头），稳定性依次降低，多数参数默认值即可满足需求，常用参数集中在内存分配和垃圾回收器设置，核心如下：</p>
 <ol>
 <li><strong>堆大小</strong>：-Xms（初始）、-Xmx（最大），通常设为相同值避免性能损耗</li>
@@ -28,7 +31,7 @@
 <li><strong>线程栈</strong>：-Xss 设置大小，默认 512KB/1MB，非必要不调整</li>
 <li><strong>垃圾回收器</strong>：-XX:+UseSerialGC/UseParallelGC/UseConcMarkSweepGC/UseG1GC 分别对应串行、并行、CMS、G1 收集器</li>
 </ol>
-<h2 id="s66">三、JVM 性能预估方法</h2>
+<h2 id="s71">三、JVM 性能预估方法</h2>
 <p>可通过业务场景预估内存使用，结合期望的 GC 频率 / 时间设置初始参数，核心步骤为：</p>
 <ol>
 <li>分析核心接口，得到单次请求创建对象的平均大小</li>
@@ -37,7 +40,7 @@
 <li>依据每次 YoungGC 进入老年代的对象大小，预估老年代大小和 FullGC 频率</li>
 <li>结合系统特性选择垃圾回收器，搭配上述参数得到初始配置（文中以 3G 堆、1.2G 年轻代、CMS 收集器为例给出配置示例）</li>
 </ol>
-<h2 id="s99">四、JVM 性能调优核心思路</h2>
+<h2 id="s104">四、JVM 性能调优核心思路</h2>
 <ol>
 <li><strong>调优目标</strong>：减少 GC 频率和时间，重点降低 FullGC 的频率和耗时（YoungGC 耗时短，轻微频繁影响可忽略）</li>
 <li><strong>核心手段</strong>：增大年轻代、Survivor 区大小，让对象尽量在年轻代回收，减少老年代对象增长速率；增大老年代可降低 FullGC 频率，但会增加单次耗时</li>
@@ -45,7 +48,7 @@
 <li><strong>合理标准</strong>：无统一答案，离线系统对 STW 时间不敏感，FullGC 稍频繁 / 耗时久可接受；接口服务等响应敏感系统，FullGC 时间超 1 秒不可接受</li>
 <li><strong>调优时机</strong>：仅当监控发现 GC 频率 / 时间严重影响系统性能时才调优，初始经验值可满足大部分系统需求</li>
 </ol>
-<h2 id="s129">五、相关问题解决案例（课程答疑区）</h2>
+<h2 id="s134">五、相关问题解决案例（课程答疑区）</h2>
 <p>留言区分享了 GC 频繁、OOM 的常见场景及解决方法，核心案例如下：</p>
 <ol>
 <li><strong>Excel 导出易引发 OOM / 频繁 GC</strong>：可通过限制单次导出数量、引入导出队列、服务端流式响应由前端导出解决，也可使用 poi 流式方案处理海量导出</li>
@@ -53,9 +56,9 @@
 <li><strong>OOM 分析方法</strong>：生成内存快照，用 MAT 工具分析是否有内存泄漏、哪种类型对象数量异常，结合日志推断根因</li>
 </ol>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-21e16cb0266b6f.html">JVM问题</a></section>
-<div class="adj"><a href="n-21e16cb0266b6f.html">← 上一篇<b>JVM问题</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、JVM 性能核心评估指标</a><a href="#s28">二、常用 JVM 参数设置</a><a href="#s66">三、JVM 性能预估方法</a><a href="#s99">四、JVM 性能调优核心思路</a><a href="#s129">五、相关问题解决案例（课程答疑区）</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d984263382b660.html">GC 日志判读</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-21e16cb0266b6f.html">JVM问题</a><a href="n-712acb091985ec.html">堆内存增长排查</a></section>
+<div class="adj"><a href="n-712acb091985ec.html">← 上一篇<b>堆内存增长排查</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s5">一、JVM 性能核心评估指标</a><a href="#s33">二、常用 JVM 参数设置</a><a href="#s71">三、JVM 性能预估方法</a><a href="#s104">四、JVM 性能调优核心思路</a><a href="#s134">五、相关问题解决案例（课程答疑区）</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

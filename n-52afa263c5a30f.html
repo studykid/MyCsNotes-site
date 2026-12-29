@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="函数式编程（Functional Programming）是一种编程范式，其理论基础源于数学中的代数系统。它由Alonzo Church和Stephen Cole Kleene在20世纪30年代提出，通过函数定义、应用和递归的形式系统研究计"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-52afa263c5a30f.html"><meta property="og:type" content="article"><meta property="og:title" content="函数式编程 · MyCsNotes"><meta property="og:description" content="函数式编程（Functional Programming）是一种编程范式，其理论基础源于数学中的代数系统。它由Alonzo Church和Stephen Cole Kleene在20世纪30年代提出，通过函数定义、应用和递归的形式系统研究计"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-52afa263c5a30f.html"><title>函数式编程 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单列表要保留已支付记录，再把金额换成分并求和。将“是否保留”和“如何转换”写成两个无副作用的函数，通常比在循环里同时修改多个外部变量更容易验证。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-52afa263c5a30f.html"><meta property="og:type" content="article"><meta property="og:title" content="函数式编程 · MyCsNotes"><meta property="og:description" content="订单列表要保留已支付记录，再把金额换成分并求和。将“是否保留”和“如何转换”写成两个无副作用的函数，通常比在循环里同时修改多个外部变量更容易验证。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-52afa263c5a30f.html"><title>函数式编程 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-52afa263c5a30f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,68 +6,25 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>函数式编程</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-52afa263c5a30f.html">在图谱中探索 ↗</a></div>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-52afa263c5a30f.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">函数式编程核心概念</a><a href="#s122">Java 21 使用要点</a><a href="#s128">来源</a></details>
-<div class="body"><h3 id="s0">函数式编程核心概念</h3>
-<p>函数式编程（Functional Programming）是一种编程范式，其理论基础源于数学中的代数系统。它由Alonzo Church和Stephen Cole Kleene在20世纪30年代提出，通过函数定义、应用和递归的形式系统研究计算过程 。</p>
-<h4 id="s6">核心特征</h4>
-<ol>
-<li><strong>无状态函数</strong>：函数内部仅使用局部变量，执行结果完全取决于入参，与外部变量无关。相同参数始终返回相同结果，符合数学函数特性 。</li>
-<li><strong>不可变数据</strong>：避免共享可变状态，通过纯函数处理数据转换 。</li>
-<li><strong>表达式优先</strong>：将计算过程描述为数学表达式组合，如f(x)=5x²+4x+3的抽象表示 。</li>
-</ol>
-<h4 id="s26">Java实现机制</h4>
-<p>Java通过以下语法支持函数式编程：</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">一次消费的流水线</a><a href="#s9">练习</a><a href="#s18">来源</a></details>
+<div class="body"><p>订单列表要保留已支付记录，再把金额换成分并求和。将“是否保留”和“如何转换”写成两个无副作用的函数，通常比在循环里同时修改多个外部变量更容易验证。</p>
+<h2 id="s3">一次消费的流水线</h2>
+<p>Stream 的 filter 和 map 等中间操作通常是惰性的，由终止操作驱动。计算完成后不能把同一个流拿来再执行一次终止操作。要重复查询，应从原集合重新创建流。不要依赖中间操作的副作用，某些阶段可能被优化掉。</p>
+<h2 id="s9">练习</h2>
+<p>三笔订单分别为已支付 120 分、未支付 900 分、已支付 80 分。先筛选再映射，用 long 累加得到 200 分。输入为空时，以 0 作为求和单位元。若把累加改为写入共享变量，并行执行可能产生 <a href="n-1a040f6a8890f7.html">可见性与丢失更新</a>。</p>
+<p>合并操作应满足结合律。整数减法不满足这一条件，(8 - 3) - 2 与 8 - (3 - 2) 的结果不同。金额还要检查 <a href="n-3719b0e202ed76.html">整数溢出与金额计算</a>。</p>
+<h2 id="s18">来源</h2>
 <ul>
-<li>Stream API：处理集合数据的链式操作</li>
-<li>Lambda表达式：简化函数定义（如x-&gt;x*2）</li>
-<li>函数接口：如Function&lt;T,R&gt;、Supplier&lt;T&gt;等 。</li>
-</ul>
-<h4 id="s49">应用场景对比</h4>
-<table>
-<thead>
-<tr>
-<th>场景</th>
-<th>适用性</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>科学计算</td>
-<td>高效</td>
-<td>数学表达式天然契合，代码量减少60%以上</td>
-</tr>
-<tr>
-<td>数据处理</td>
-<td>高效</td>
-<td>Stream API简化集合操作，如filter/map/reduce链式调用</td>
-</tr>
-<tr>
-<td>业务系统</td>
-<td>有限</td>
-<td>强业务逻辑难以抽象为数学表达式，面向对象更易维护</td>
-</tr>
-</tbody>
-</table>
-<h4 id="s102">编程范式对比</h4>
-<ul>
-<li>面向过程：函数作为代码单元，数据与方法分离</li>
-<li>面向对象：类/对象为核心，封装数据和行为</li>
-<li>函数式：以纯函数为单元，强调表达式组合 。</li>
-</ul>
-<h2 id="s122">Java 21 使用要点</h2>
-<p>筛选元素时用 Predicate 的 test 判断是否保留，转换元素时用 Function 的 apply 返回新值。若只需执行动作而无返回值，可使用 Consumer。</p>
-<h2 id="s128">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html">Oracle Java 21 · util.function</a></li>
+<li>《程序员内功修炼》课程主题：函数式编程（文件 26）。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Stream.html">Java SE 17 · Stream</a></li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-793c2fc43da323.html">坑满地的List列表操作</a></div></div><div><h3>文中引用</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a><a href="n-3719b0e202ed76.html">整数溢出与金额计算</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-db868c5eea3126.html">← 上一篇<b>内部类</b></a><a href="n-efb98517468614.html">下一篇 →<b>动态代理</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">函数式编程核心概念</a><a href="#s122">Java 21 使用要点</a><a href="#s128">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">一次消费的流水线</a><a href="#s9">练习</a><a href="#s18">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
