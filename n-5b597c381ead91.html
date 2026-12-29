@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="给定盘面 E/M/B/数字/X 与一次 click，返回翻开后的盘面；点 M 变 X，否则八邻 BFS，邻雷数为数字并止扩，零邻雷为 B 并继续扩。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5b597c381ead91.html"><meta property="og:type" content="article"><meta property="og:title" content="529. 扫雷游戏 · Q28_12 · MyCsNotes"><meta property="og:description" content="给定盘面 E/M/B/数字/X 与一次 click，返回翻开后的盘面；点 M 变 X，否则八邻 BFS，邻雷数为数字并止扩，零邻雷为 B 并继续扩。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5b597c381ead91.html"><title>529. 扫雷游戏 · Q28_12 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5b597c381ead91.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法　/　Java 题解</div><h1>529. 扫雷游戏 · Q28_12</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-5b597c381ead91.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">解题方法</a><a href="#s9">手算与边界</a><a href="#s18">复杂度</a><a href="#s24">关联知识</a></details>
+<div class="body"><p>给定盘面 E/M/B/数字/X 与一次 click，返回翻开后的盘面；点 M 变 X，否则八邻 BFS，邻雷数为数字并止扩，零邻雷为 B 并继续扩。</p>
+<h2 id="s3">解题方法</h2>
+<p>若点击为 M 直接改 X。否则从 click 入队同时将格标 B 作入队标记。出队统计八邻 M 数：大于 0 写数字且不入邻；等于 0 则对每个仍为 E 的八邻标 B 并入队。不变量：队列内均为已标 B、待判定扩展或定格的格。</p>
+<h2 id="s9">手算与边界</h2>
+<p>2×2 盘 [E,M;E,E]，点 (0,0)：非 M，入队 (0,0)；邻雷 1→写 '1' 停。最终 首行 1、M，次行 E、E。点 (0,1) 则得 X。</p>
+<p>只对 E 入队标记，别把已翻 B/数字再入队；先标 B 再扩，避免同格重复入队；八方向含斜角；点 M 时不做 BFS。</p>
+<h2 id="s18">复杂度</h2>
+<p>时间 O(mn)，每格最多入队一次且八邻常数扫描；空间 O(mn) 队列与原地改盘。</p>
+<h2 id="s24">关联知识</h2>
+<p><a href="n-c524cd139246ed.html">岛屿计数与连通分量</a> · <a href="n-f38fb048497119.html">拓扑排序与先修依赖</a> · <a href="n-95352284f3d93a.html">练习 28 · 连通性与分层搜索</a></p>
+<p><a rel="noreferrer" href="https://leetcode-cn.com/problems/minesweeper/">查看原题</a> · 题单仅提供题名与链接，采用上面的输入输出约定</p>
+</div><section class="java-run" data-key="Q28_12" data-steps="[{&quot;line&quot;:23,&quot;group&quot;:0,&quot;action&quot;:&quot;起点入队并标B&quot;,&quot;values&quot;:[&quot;2&quot;,&quot;0&quot;,[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;起点入队并标B\&quot;, r, c, (Object) board);&quot;},{&quot;line&quot;:41,&quot;group&quot;:0,&quot;action&quot;:&quot;八邻E入队标B&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;0&quot;,[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;八邻E入队标B\&quot;, nx, ny, (Object) board);&quot;},{&quot;line&quot;:41,&quot;group&quot;:0,&quot;action&quot;:&quot;八邻E入队标B&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;1&quot;,[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;八邻E入队标B\&quot;, nx, ny, (Object) board);&quot;},{&quot;line&quot;:41,&quot;group&quot;:0,&quot;action&quot;:&quot;八邻E入队标B&quot;,&quot;values&quot;:[&quot;2&quot;,&quot;1&quot;,[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;八邻E入队标B\&quot;, nx, ny, (Object) board);&quot;},{&quot;line&quot;:34,&quot;group&quot;:0,&quot;action&quot;:&quot;邻雷数定格数字止扩&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;0&quot;,&quot;1&quot;,[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;邻雷数定格数字止扩\&quot;, x, y, mines, (Object) board);&quot;},{&quot;line&quot;:34,&quot;group&quot;:0,&quot;action&quot;:&quot;邻雷数定格数字止扩&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;1&quot;,&quot;1&quot;,[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;邻雷数定格数字止扩\&quot;, x, y, mines, (Object) board);&quot;}]" aria-label="Java 算法推演">
+ <div class="jr-head"><strong>执行过程</strong><small>Java 17 · 4 项断言通过</small></div>
+ <div class="jr-status" aria-live="polite"></div>
+ <div class="jr-state"></div>
+ <div class="jr-current"><small></small><code></code></div>
+ <input type="range" min="0" max="5" value="0" aria-label="选择执行步骤">
+ <div class="jr-buttons"><button type="button">上一步</button><button type="button">播放</button><button type="button">下一步</button><button type="button">重置</button>
+ <output>1 / 6</output></div>
+ <p class="jr-hint">演示选取测试中的操作片段，最长 60 步。色块标出相邻记录的变化。拖动进度条可回看，用下方源码核对每次记录的位置。</p>
+ <details class="jr-source"><summary>Java 源码 · Q28_12.java</summary><pre><code><span data-ln="1">import java.util.*;</span>
+<span data-ln="2">import java.math.*;</span>
+<span data-ln="3"></span>
+<span data-ln="4">// 目标：给定盘面 E/M/B/数字/X 与一次 click，返回翻开后的盘面；点 M 变 X，否则八邻 BFS，邻雷数为数字并止扩，零邻雷为 B 并继续扩。</span>
+<span data-ln="5">// 思路：若点击为 M 直接改 X。否则从 click 入队同时将格标 B 作入队标记。出队统计八邻 M 数：大于 0 写数字且不入邻；等于 0 则对每个仍为 E 的八邻标 B 并入队。不变量：队列内均为已标 B、待判定扩展或定格的格。</span>
+<span data-ln="6">// 推演：2×2 盘 [E,M;E,E]，点 (0,0)：非 M，入队 (0,0)；邻雷 1→写 '1' 停。最终 首行 1、M，次行 E、E。点 (0,1) 则得 X。</span>
+<span data-ln="7">// 易错：只对 E 入队标记，别把已翻 B/数字再入队；先标 B 再扩，避免同格重复入队；八方向含斜角；点 M 时不做 BFS。</span>
+<span data-ln="8">// 代价：时间 O(mn)，每格最多入队一次且八邻常数扫描；空间 O(mn) 队列与原地改盘。</span>
+<span data-ln="9">public class Q28_12 extends Trace {</span>
+<span data-ln="10">    static final int[][] DIR = {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}};</span>
+<span data-ln="11"></span>
+<span data-ln="12">    public static char[][] updateBoard(char[][] board, int[] click) {</span>
+<span data-ln="13">        int r = click[0], c = click[1];</span>
+<span data-ln="14">        if (board[r][c] == 'M') {</span>
+<span data-ln="15">            board[r][c] = 'X';</span>
+<span data-ln="16">            step(&quot;踩雷定格为X&quot;, r, c, 'X');</span>
+<span data-ln="17">            return board;</span>
+<span data-ln="18">        }</span>
+<span data-ln="19">        int m = board.length, n = board[0].length;</span>
+<span data-ln="20">        ArrayDeque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();</span>
+<span data-ln="21">        board[r][c] = 'B';</span>
+<span data-ln="22">        q.addLast(new int[]{r, c});</span>
+<span data-ln="23">        step(&quot;起点入队并标B&quot;, r, c, (Object) board);</span>
+<span data-ln="24">        while (!q.isEmpty()) {</span>
+<span data-ln="25">            int[] cur = q.removeFirst();</span>
+<span data-ln="26">            int x = cur[0], y = cur[1];</span>
+<span data-ln="27">            int mines = 0;</span>
+<span data-ln="28">            for (int[] d : DIR) {</span>
+<span data-ln="29">                int nx = x + d[0], ny = y + d[1];</span>
+<span data-ln="30">                if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; board[nx][ny] == 'M') mines++;</span>
+<span data-ln="31">            }</span>
+<span data-ln="32">            if (mines &gt; 0) {</span>
+<span data-ln="33">                board[x][y] = (char) ('0' + mines);</span>
+<span data-ln="34">                step(&quot;邻雷数定格数字止扩&quot;, x, y, mines, (Object) board);</span>
+<span data-ln="35">            } else {</span>
+<span data-ln="36">                for (int[] d : DIR) {</span>
+<span data-ln="37">                    int nx = x + d[0], ny = y + d[1];</span>
+<span data-ln="38">                    if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; board[nx][ny] == 'E') {</span>
+<span data-ln="39">                        board[nx][ny] = 'B';</span>
+<span data-ln="40">                        q.addLast(new int[]{nx, ny});</span>
+<span data-ln="41">                        step(&quot;八邻E入队标B&quot;, nx, ny, (Object) board);</span>
+<span data-ln="42">                    }</span>
+<span data-ln="43">                }</span>
+<span data-ln="44">            }</span>
+<span data-ln="45">        }</span>
+<span data-ln="46">        return board;</span>
+<span data-ln="47">    }</span>
+<span data-ln="48"></span>
+<span data-ln="49">    static char[][] gb(String[] rows) {</span>
+<span data-ln="50">        char[][] b = new char[rows.length][rows[0].length()];</span>
+<span data-ln="51">        for (int i = 0; i &lt; rows.length; i++) b[i] = rows[i].toCharArray();</span>
+<span data-ln="52">        return b;</span>
+<span data-ln="53">    }</span>
+<span data-ln="54"></span>
+<span data-ln="55">    static boolean same(char[][] a, char[][] b) {</span>
+<span data-ln="56">        if (a.length != b.length) return false;</span>
+<span data-ln="57">        for (int i = 0; i &lt; a.length; i++) if (!Arrays.equals(a[i], b[i])) return false;</span>
+<span data-ln="58">        return true;</span>
+<span data-ln="59">    }</span>
+<span data-ln="60"></span>
+<span data-ln="61">    public static void test() {</span>
+<span data-ln="62">        // 演示：小盘点空白，追踪 BFS 扩开</span>
+<span data-ln="63">        char[][] b1 = gb(new String[]{&quot;EM&quot;, &quot;EE&quot;, &quot;EE&quot;});</span>
+<span data-ln="64">        updateBoard(b1, new int[]{2, 0});</span>
+<span data-ln="65">        check(b1[2][0] == 'B' &amp;&amp; b1[1][0] == '1' &amp;&amp; b1[2][1] == 'B');</span>
+<span data-ln="66"></span>
+<span data-ln="67">        // 点雷 → X</span>
+<span data-ln="68">        char[][] b2 = gb(new String[]{&quot;EM&quot;});</span>
+<span data-ln="69">        updateBoard(b2, new int[]{0, 1});</span>
+<span data-ln="70">        check(b2[0][1] == 'X');</span>
+<span data-ln="71"></span>
+<span data-ln="72">        // 仅一格邻一雷 → 数字 1</span>
+<span data-ln="73">        char[][] b3 = gb(new String[]{&quot;EM&quot;, &quot;EE&quot;});</span>
+<span data-ln="74">        updateBoard(b3, new int[]{1, 0});</span>
+<span data-ln="75">        check(b3[1][0] == '1' &amp;&amp; b3[0][0] == 'E' &amp;&amp; b3[1][1] == 'E');</span>
+<span data-ln="76"></span>
+<span data-ln="77">        // 孤立空格全连通为 B</span>
+<span data-ln="78">        char[][] b4 = gb(new String[]{&quot;EEE&quot;, &quot;EEE&quot;, &quot;EEE&quot;});</span>
+<span data-ln="79">        char[][] want = gb(new String[]{&quot;BBB&quot;, &quot;BBB&quot;, &quot;BBB&quot;});</span>
+<span data-ln="80">        updateBoard(b4, new int[]{1, 1});</span>
+<span data-ln="81">        check(same(b4, want));</span>
+<span data-ln="82">    }</span>
+<span data-ln="83">}</span>
+<span data-ln="84"></span></code></pre></details>
+ <details><summary>运行方法与 Trace.java</summary><p>将两个同名文件放在同一目录，用 JDK 17 编译。启动 JShell 调用静态测试，任一断言不符都会抛出错误。</p>
+ <pre><code>javac -encoding UTF-8 Trace.java Q28_12.java
+jshell --class-path .
+Class.forName("Q28_12").getMethod("test").invoke(null)</code></pre>
+ <pre><code>import java.util.*;
+import java.lang.reflect.Array;
+
+/** 题解只提供算法状态。这里做快照，防止后续原地修改改变已经记录的步骤。 */
+public abstract class Trace {
+    static final List&lt;String&gt; frames = new ArrayList&lt;&gt;();
+    static int checks;
+    private static int lastCheck;
+    private static boolean stopped;
+    static void reset() {
+        frames.clear();
+        checks = lastCheck = 0;
+        stopped = false;
+    }
+    public static void check(boolean ok) {
+        if (!ok) throw new AssertionError(&quot;断言 &quot; + (checks + 1));
+        checks++;
+    }
+    static String quote(String value) {
+        StringBuilder b = new StringBuilder(&quot;\&quot;&quot;);
+        for (int i = 0; i &lt; value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '&quot;' || c == '\\') b.append('\\').append(c);
+            else if (c &lt; 32 || Character.isSurrogate(c)) b.append(String.format(&quot;\\u%04x&quot;, (int)c));
+            else b.append(c);
+        }
+        return b.append('&quot;').toString();
+    }
+    static String snapshot(Object value, int depth) {
+        if (value == null) return &quot;\&quot;null\&quot;&quot;;
+        if (depth &gt;= 3) return &quot;\&quot;…\&quot;&quot;;
+        if (value.getClass().isArray() || value instanceof Iterable&lt;?&gt;) {
+            List&lt;String&gt; parts = new ArrayList&lt;&gt;();
+            if (value instanceof Iterable&lt;?&gt; list) {
+                for (Object v : list) {
+                    if (parts.size() == 24) { parts.add(&quot;\&quot;…\&quot;&quot;); break; }
+                    parts.add(snapshot(v,depth+1));
+                }
+            } else {
+                int len = Array.getLength(value);
+                for (int i=0; i&lt;Math.min(len,24); i++) parts.add(snapshot(Array.get(value,i),depth+1));
+                if (len &gt; 24) parts.add(&quot;\&quot;…\&quot;&quot;);
+            }
+            return &quot;[&quot; + String.join(&quot;,&quot;,parts) + &quot;]&quot;;
+        }
+        if (value instanceof Map&lt;?,?&gt; map) {
+            List&lt;String&gt; pairs = new ArrayList&lt;&gt;();
+            for (var e : map.entrySet()) pairs.add(snapshot(e.getKey(),depth+1)+&quot; → &quot;+snapshot(e.getValue(),depth+1));
+            Collections.sort(pairs);
+            return &quot;[&quot;+String.join(&quot;,&quot;,pairs.stream().limit(24).map(Trace::quote).toList())+&quot;]&quot;;
+        }
+        String s = String.valueOf(value).replaceAll(&quot;[A-Za-z_.$0-9]+@[0-9a-fA-F]{4,}&quot;, &quot;节点&quot;);
+        return quote(s.length()&gt;100 ? s.substring(0,100)+&quot;…&quot; : s);
+    }
+    public static boolean recording() { return !stopped; }
+    public static void step(String action, Object... state) {
+        if (stopped) return;
+        // 只展示首段完整操作或连续断言的短示例，避免把几组独立输入混成一次执行。
+        if (frames.size()&gt;=60 || (lastCheck!=checks &amp;&amp; frames.size()&gt;=5)) {stopped=true;return;}
+        int line = new Throwable().getStackTrace()[1].getLineNumber();
+        String frame = &quot;[&quot; + line + &quot;,&quot; + checks + &quot;,&quot; + quote(action) + &quot;,&quot; +
+                (state==null ? &quot;[\&quot;null\&quot;]&quot; : snapshot(state,0)) + &quot;]&quot;;
+        frames.add(frame);
+        lastCheck=checks;
+    }
+}
+</code></pre></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c524cd139246ed.html">岛屿计数与连通分量</a><a href="n-f38fb048497119.html">拓扑排序与先修依赖</a><a href="n-95352284f3d93a.html">练习 28 · 连通性与分层搜索</a></div></div><div><h3>引用本文</h3><div><a href="n-95352284f3d93a.html">练习 28 · 连通性与分层搜索</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-696ea731ec9b01.html">1. 两数之和 · Q16_01</a><a href="n-4cf1ab610a2ecd.html">101. 对称二叉树 · Q24_16</a><a href="n-8a31513e214df9.html">102. 二叉树的层序遍历 · Q24_07</a><a href="n-493905f5ded5db.html">104. 二叉树的最大深度 · Q24_11</a><a href="n-a0745eb1cd4901.html">1047. 删除字符串中的所有相邻重复项 · Q19_09</a></section>
+<div class="adj"><a href="n-91198122902ea9.html">← 上一篇<b>5273. BST的插入和查找 · Q09_02</b></a><a href="n-d9b5640d74b71d.html">下一篇 →<b>53. 最大子序和 · Q32_01</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">解题方法</a><a href="#s9">手算与边界</a><a href="#s18">复杂度</a><a href="#s24">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

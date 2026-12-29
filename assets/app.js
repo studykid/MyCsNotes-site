@@ -313,3 +313,146 @@ for(const panel of document.querySelectorAll('.algo-trace')){
  next.onclick=()=>show(at+1)
  reset.onclick=()=>show(0)
 }
+
+for(const lab of document.querySelectorAll('.java-run')){
+ const steps=JSON.parse(lab.dataset.steps)
+ const find=sel=>lab.querySelector(sel)
+ const [prev,play,next,reset]=lab.querySelectorAll('button')
+ const range=find('input'),state=find('.jr-state'),source=find('.jr-source')
+ let at=0,timer,active
+ function pause(){
+  clearInterval(timer)
+  timer=null
+  play.textContent='播放'
+ }
+ function highlight(){
+  active?.classList.remove('jr-active')
+  active=find('[data-ln="'+steps[at].line+'"]')
+  active.classList.add('jr-active')
+  if(source.open){
+   const box=source.querySelector('pre')
+   box.scrollTop=active.offsetTop-box.clientHeight/2
+  }
+ }
+ function draw(i){
+  at=Math.max(0,Math.min(i,steps.length-1))
+  const {line,action,values,statement,group}=steps[at]
+  const before=steps[at-1]
+  find('.jr-status').textContent=action
+  state.replaceChildren()
+  function row(parts,prior,target){
+   parts.forEach((value,n)=>{
+    const cell=document.createElement('span')
+    if(Array.isArray(value)){
+     cell.className='jr-series'
+     row(value,prior?.[n],cell)
+     if(!value.length)cell.textContent='∅'
+    }else{
+     cell.textContent=value===''?'""':value
+     cell.className='jr-cell'
+     if(!prior||prior[n]!==value)cell.classList.add('jr-delta')
+    }
+    target.append(cell)
+   })
+  }
+  const labels={
+   Q19_12:['柱高','右界','左界','栈顶 → 栈底'],
+   Q19_11:['温度','今天','已结算','等待天数','栈顶 → 栈底'],
+   Q18_06:['已反转 · 从新头开始','未处理 · 从当前节点开始'],
+   Q22_01:['有序数组','左界','右界','中点','目标'],
+   Q28_06:['课程入度','就绪队列'],
+   Q28_04:['网格 · 1 为待访问陆地','行','列','岛屿数']
+  }[lab.dataset.key]
+  const key=lab.dataset.key
+  const change=before?.group===group?before.values:null
+  const numeric=(v)=>Array.isArray(v)&&v.length>1&&v.length<=16&&v.every(x=>typeof x==='string'&&/^-?\d+$/.test(x))
+  function make(cls,text=''){
+   const node=document.createElement('span')
+   node.className=cls
+   node.textContent=text
+   return node
+  }
+  function block(name){
+   const out=make('jr-field')
+   if(name)out.append(make('jr-name',name))
+   state.append(out)
+   return out
+  }
+  values.forEach((v,j)=>{
+   const old=change?.[j]
+   const name=labels?.[j]
+   const pool=Array.isArray(v)
+   if(pool&&key==='Q18_06'){
+    const line=make('jr-chain')
+    v.forEach((x,k)=>line.append(make('jr-node'+(k===0?' jr-first':''),x),make('jr-arrow','→')))
+    line.append(make('jr-end','∅'))
+    block(name).append(line)
+   }else if(numeric(v)&&['Q19_12','Q19_11','Q22_01','Q06_01','Q06_02','Q06_03','Q06_04','Q06_05','Q10_02','Q01_02','Q21_07'].includes(key)&&
+      (j===0||key==='Q10_02'||key==='Q01_02'||key==='Q19_11'&&j===3)){
+    const chart=make('jr-chart')
+    const limit=Math.max(...v.map(Number)), min=Math.min(...v.map(Number))
+    v.forEach((x,k)=>{
+     const col=make('jr-col')
+     if(key==='Q22_01'&&(k<+values[1]||k>+values[2]))col.classList.add('jr-out')
+     const bar=make('jr-bar')
+     const pct=limit===min?50:(Number(x)-min)/(limit-min)*80+8
+     bar.style.height=pct+'%'
+     if(!old||old[k]!==x)bar.classList.add('jr-changed')
+     const pointers=[]
+     if(key==='Q22_01'){
+      if(k===+values[1])pointers.push('L')
+      if(k===+values[2])pointers.push('R')
+      if(k===+values[3])pointers.push('M')
+     }else if(j===0&&(key==='Q19_12'||key==='Q19_11')){
+      if(k===+values[1])pointers.push('i')
+      if(k===+values[2])pointers.push('↟')
+     }
+     if(pointers.length)col.classList.add('jr-pointer')
+     col.append(make('jr-num',x),bar,make('jr-pos',pointers.join('')||String(k)))
+     chart.append(col)
+    })
+    block((name||'数组')+' · 下方为下标或指针').append(chart)
+   }else if(pool&&v.length&&v.every(Array.isArray)){
+    const grid=make('jr-grid')
+    for(const [r,line] of v.entries()){
+     const group=make('jr-line')
+     for(const [c,num] of line.entries()){
+      const cell=make('jr-cell',num)
+      if(!old||old[r]?.[c]!==num)cell.classList.add('jr-delta')
+      if(key==='Q28_04'&&r===+values[1]&&c===+values[2])cell.classList.add('jr-visit')
+      group.append(cell)
+     }
+     grid.append(group)
+    }
+    block(name).append(grid)
+   }else{
+    const box=block(name)
+    if(!pool&&['Q19_12','Q19_11','Q22_01'].includes(key)&&v==='-1')box.append(make('jr-cell','—'))
+    else row([v],[old],box)
+   }
+  })
+
+  if(!values.length)state.textContent='此步只记录操作'
+  find('.jr-current small').textContent='第 '+line+' 行 · 已完成 '+group+' 项断言'
+  find('.jr-current code').textContent=statement
+  find('output').textContent=(at+1)+' / '+steps.length
+  range.value=at
+  prev.disabled=at===0
+  next.disabled=at===steps.length-1
+  if(next.disabled)pause()
+  highlight()
+ }
+ source.ontoggle=highlight
+ prev.onclick=()=>{pause();draw(at-1)}
+ next.onclick=()=>{pause();draw(at+1)}
+ reset.onclick=()=>{pause();draw(0)}
+ range.oninput=()=>{pause();draw(Number(range.value))}
+ play.onclick=()=>{
+  if(timer){pause();return}
+  if(next.disabled)draw(0)
+  play.textContent='暂停'
+  timer=setInterval(()=>draw(at+1),1100)
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ draw(0)
+}

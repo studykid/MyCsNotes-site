@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="非递减有序单链表，删除重复结点使每个值仅出现一次，返回头；不新建结点只改指针。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-7ac52a0cc47c2e.html"><meta property="og:type" content="article"><meta property="og:title" content="83. 删除排序链表中的重复元素 · Q18_03 · MyCsNotes"><meta property="og:description" content="非递减有序单链表，删除重复结点使每个值仅出现一次，返回头；不新建结点只改指针。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-7ac52a0cc47c2e.html"><title>83. 删除排序链表中的重复元素 · Q18_03 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-7ac52a0cc47c2e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法　/　Java 题解</div><h1>83. 删除排序链表中的重复元素 · Q18_03</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-7ac52a0cc47c2e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">解题方法</a><a href="#s9">手算与边界</a><a href="#s18">复杂度</a><a href="#s24">关联知识</a></details>
+<div class="body"><p>非递减有序单链表，删除重复结点使每个值仅出现一次，返回头；不新建结点只改指针。</p>
+<h2 id="s3">解题方法</h2>
+<p>指针 cur 从头走。若 cur.val 等于 cur.next.val 则 cur.next 指向其后继并记录链表；否则 cur 后移。不变量：cur 之前已无相邻重复，前缀满足题意。</p>
+<h2 id="s9">手算与边界</h2>
+<p>1→1→2。cur 在首 1，删后继 1 得 1→2；cur 到 2 无重复。结果 1→2。</p>
+<p>末尾重复簇删后勿漏移 cur；对空链或单结点应直接返回 head。</p>
+<h2 id="s18">复杂度</h2>
+<p>时间 O(n) 每结点常数次；空间 O(1)。</p>
+<h2 id="s24">关联知识</h2>
+<p><a href="n-eafc644d61e9d6.html">链表判环与入口</a> · <a href="n-1e5459f9d6d57b.html">回文链表与结构恢复</a> · <a href="n-a5bc058e704e1c.html">练习 18 · 链表指针专题</a></p>
+<p><a rel="noreferrer" href="https://leetcode-cn.com/problems/remove-duplicates-from-sorted-list/">查看原题</a> · 题单仅提供题名与链接，采用上面的输入输出约定</p>
+</div><section class="java-run" data-key="Q18_03" data-steps="[{&quot;line&quot;:36,&quot;group&quot;:0,&quot;action&quot;:&quot;起点&quot;,&quot;values&quot;:[[&quot;1&quot;,&quot;1&quot;,&quot;2&quot;]],&quot;statement&quot;:&quot;if (cur != null) step(\&quot;起点\&quot;, toArr(head));&quot;},{&quot;line&quot;:40,&quot;group&quot;:0,&quot;action&quot;:&quot;cur=1 去重后&quot;,&quot;values&quot;:[[&quot;1&quot;,&quot;2&quot;]],&quot;statement&quot;:&quot;step(\&quot;cur=\&quot; + cur.val + \&quot; 去重后\&quot;, toArr(head));&quot;},{&quot;line&quot;:36,&quot;group&quot;:1,&quot;action&quot;:&quot;起点&quot;,&quot;values&quot;:[[&quot;1&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;3&quot;]],&quot;statement&quot;:&quot;if (cur != null) step(\&quot;起点\&quot;, toArr(head));&quot;},{&quot;line&quot;:40,&quot;group&quot;:1,&quot;action&quot;:&quot;cur=1 去重后&quot;,&quot;values&quot;:[[&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;3&quot;]],&quot;statement&quot;:&quot;step(\&quot;cur=\&quot; + cur.val + \&quot; 去重后\&quot;, toArr(head));&quot;},{&quot;line&quot;:40,&quot;group&quot;:1,&quot;action&quot;:&quot;cur=3 去重后&quot;,&quot;values&quot;:[[&quot;1&quot;,&quot;2&quot;,&quot;3&quot;]],&quot;statement&quot;:&quot;step(\&quot;cur=\&quot; + cur.val + \&quot; 去重后\&quot;, toArr(head));&quot;}]" aria-label="Java 算法推演">
+ <div class="jr-head"><strong>执行过程</strong><small>Java 17 · 4 项断言通过</small></div>
+ <div class="jr-status" aria-live="polite"></div>
+ <div class="jr-state"></div>
+ <div class="jr-current"><small></small><code></code></div>
+ <input type="range" min="0" max="4" value="0" aria-label="选择执行步骤">
+ <div class="jr-buttons"><button type="button">上一步</button><button type="button">播放</button><button type="button">下一步</button><button type="button">重置</button>
+ <output>1 / 5</output></div>
+ <p class="jr-hint">演示选取测试中的操作片段，最长 60 步。色块标出相邻记录的变化。拖动进度条可回看，用下方源码核对每次记录的位置。</p>
+ <details class="jr-source"><summary>Java 源码 · Q18_03.java</summary><pre><code><span data-ln="1">import java.util.*;</span>
+<span data-ln="2">import java.math.*;</span>
+<span data-ln="3"></span>
+<span data-ln="4">// 目标：非递减有序单链表，删除重复结点使每个值仅出现一次，返回头；不新建结点只改指针。</span>
+<span data-ln="5">// 思路：指针 cur 从头走。若 cur.val 等于 cur.next.val 则 cur.next 指向其后继并记录链表；否则 cur 后移。不变量：cur 之前已无相邻重复，前缀满足题意。</span>
+<span data-ln="6">// 推演：1→1→2。cur 在首 1，删后继 1 得 1→2；cur 到 2 无重复。结果 1→2。</span>
+<span data-ln="7">// 易错：末尾重复簇删后勿漏移 cur；对空链或单结点应直接返回 head。</span>
+<span data-ln="8">// 代价：时间 O(n) 每结点常数次；空间 O(1)。</span>
+<span data-ln="9">public class Q18_03 extends Trace {</span>
+<span data-ln="10">    static class ListNode {</span>
+<span data-ln="11">        int val;</span>
+<span data-ln="12">        ListNode next;</span>
+<span data-ln="13">        ListNode(int v) { val = v; }</span>
+<span data-ln="14">    }</span>
+<span data-ln="15"></span>
+<span data-ln="16">    static int[] toArr(ListNode h) {</span>
+<span data-ln="17">        java.util.ArrayList&lt;Integer&gt; buf = new java.util.ArrayList&lt;&gt;();</span>
+<span data-ln="18">        for (ListNode p = h; p != null; p = p.next) buf.add(p.val);</span>
+<span data-ln="19">        int[] a = new int[buf.size()];</span>
+<span data-ln="20">        for (int i = 0; i &lt; buf.size(); i++) a[i] = buf.get(i);</span>
+<span data-ln="21">        return a;</span>
+<span data-ln="22">    }</span>
+<span data-ln="23"></span>
+<span data-ln="24">    static ListNode build(int... vals) {</span>
+<span data-ln="25">        ListNode dummy = new ListNode(0);</span>
+<span data-ln="26">        ListNode tail = dummy;</span>
+<span data-ln="27">        for (int v : vals) {</span>
+<span data-ln="28">            tail.next = new ListNode(v);</span>
+<span data-ln="29">            tail = tail.next;</span>
+<span data-ln="30">        }</span>
+<span data-ln="31">        return dummy.next;</span>
+<span data-ln="32">    }</span>
+<span data-ln="33"></span>
+<span data-ln="34">    public static ListNode deleteDuplicates(ListNode head) {</span>
+<span data-ln="35">        ListNode cur = head;</span>
+<span data-ln="36">        if (cur != null) step(&quot;起点&quot;, toArr(head));</span>
+<span data-ln="37">        while (cur != null &amp;&amp; cur.next != null) {</span>
+<span data-ln="38">            if (cur.val == cur.next.val) {</span>
+<span data-ln="39">                cur.next = cur.next.next;</span>
+<span data-ln="40">                step(&quot;cur=&quot; + cur.val + &quot; 去重后&quot;, toArr(head));</span>
+<span data-ln="41">            } else {</span>
+<span data-ln="42">                cur = cur.next;</span>
+<span data-ln="43">            }</span>
+<span data-ln="44">        }</span>
+<span data-ln="45">        return head;</span>
+<span data-ln="46">    }</span>
+<span data-ln="47"></span>
+<span data-ln="48">    public static void test() {</span>
+<span data-ln="49">        check(java.util.Arrays.equals(toArr(deleteDuplicates(build(1, 1, 2))), new int[]{1, 2}));</span>
+<span data-ln="50">        check(java.util.Arrays.equals(toArr(deleteDuplicates(build(1, 1, 2, 3, 3))), new int[]{1, 2, 3}));</span>
+<span data-ln="51">        check(java.util.Arrays.equals(toArr(deleteDuplicates(build(1))), new int[]{1}));</span>
+<span data-ln="52">        check(deleteDuplicates(null) == null);</span>
+<span data-ln="53">    }</span>
+<span data-ln="54">}</span>
+<span data-ln="55"></span></code></pre></details>
+ <details><summary>运行方法与 Trace.java</summary><p>将两个同名文件放在同一目录，用 JDK 17 编译。启动 JShell 调用静态测试，任一断言不符都会抛出错误。</p>
+ <pre><code>javac -encoding UTF-8 Trace.java Q18_03.java
+jshell --class-path .
+Class.forName("Q18_03").getMethod("test").invoke(null)</code></pre>
+ <pre><code>import java.util.*;
+import java.lang.reflect.Array;
+
+/** 题解只提供算法状态。这里做快照，防止后续原地修改改变已经记录的步骤。 */
+public abstract class Trace {
+    static final List&lt;String&gt; frames = new ArrayList&lt;&gt;();
+    static int checks;
+    private static int lastCheck;
+    private static boolean stopped;
+    static void reset() {
+        frames.clear();
+        checks = lastCheck = 0;
+        stopped = false;
+    }
+    public static void check(boolean ok) {
+        if (!ok) throw new AssertionError(&quot;断言 &quot; + (checks + 1));
+        checks++;
+    }
+    static String quote(String value) {
+        StringBuilder b = new StringBuilder(&quot;\&quot;&quot;);
+        for (int i = 0; i &lt; value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '&quot;' || c == '\\') b.append('\\').append(c);
+            else if (c &lt; 32 || Character.isSurrogate(c)) b.append(String.format(&quot;\\u%04x&quot;, (int)c));
+            else b.append(c);
+        }
+        return b.append('&quot;').toString();
+    }
+    static String snapshot(Object value, int depth) {
+        if (value == null) return &quot;\&quot;null\&quot;&quot;;
+        if (depth &gt;= 3) return &quot;\&quot;…\&quot;&quot;;
+        if (value.getClass().isArray() || value instanceof Iterable&lt;?&gt;) {
+            List&lt;String&gt; parts = new ArrayList&lt;&gt;();
+            if (value instanceof Iterable&lt;?&gt; list) {
+                for (Object v : list) {
+                    if (parts.size() == 24) { parts.add(&quot;\&quot;…\&quot;&quot;); break; }
+                    parts.add(snapshot(v,depth+1));
+                }
+            } else {
+                int len = Array.getLength(value);
+                for (int i=0; i&lt;Math.min(len,24); i++) parts.add(snapshot(Array.get(value,i),depth+1));
+                if (len &gt; 24) parts.add(&quot;\&quot;…\&quot;&quot;);
+            }
+            return &quot;[&quot; + String.join(&quot;,&quot;,parts) + &quot;]&quot;;
+        }
+        if (value instanceof Map&lt;?,?&gt; map) {
+            List&lt;String&gt; pairs = new ArrayList&lt;&gt;();
+            for (var e : map.entrySet()) pairs.add(snapshot(e.getKey(),depth+1)+&quot; → &quot;+snapshot(e.getValue(),depth+1));
+            Collections.sort(pairs);
+            return &quot;[&quot;+String.join(&quot;,&quot;,pairs.stream().limit(24).map(Trace::quote).toList())+&quot;]&quot;;
+        }
+        String s = String.valueOf(value).replaceAll(&quot;[A-Za-z_.$0-9]+@[0-9a-fA-F]{4,}&quot;, &quot;节点&quot;);
+        return quote(s.length()&gt;100 ? s.substring(0,100)+&quot;…&quot; : s);
+    }
+    public static boolean recording() { return !stopped; }
+    public static void step(String action, Object... state) {
+        if (stopped) return;
+        // 只展示首段完整操作或连续断言的短示例，避免把几组独立输入混成一次执行。
+        if (frames.size()&gt;=60 || (lastCheck!=checks &amp;&amp; frames.size()&gt;=5)) {stopped=true;return;}
+        int line = new Throwable().getStackTrace()[1].getLineNumber();
+        String frame = &quot;[&quot; + line + &quot;,&quot; + checks + &quot;,&quot; + quote(action) + &quot;,&quot; +
+                (state==null ? &quot;[\&quot;null\&quot;]&quot; : snapshot(state,0)) + &quot;]&quot;;
+        frames.add(frame);
+        lastCheck=checks;
+    }
+}
+</code></pre></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-eafc644d61e9d6.html">链表判环与入口</a><a href="n-1e5459f9d6d57b.html">回文链表与结构恢复</a><a href="n-a5bc058e704e1c.html">练习 18 · 链表指针专题</a></div></div><div><h3>引用本文</h3><div><a href="n-a5bc058e704e1c.html">练习 18 · 链表指针专题</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-696ea731ec9b01.html">1. 两数之和 · Q16_01</a><a href="n-4cf1ab610a2ecd.html">101. 对称二叉树 · Q24_16</a><a href="n-8a31513e214df9.html">102. 二叉树的层序遍历 · Q24_07</a><a href="n-493905f5ded5db.html">104. 二叉树的最大深度 · Q24_11</a><a href="n-a0745eb1cd4901.html">1047. 删除字符串中的所有相邻重复项 · Q19_09</a></section>
+<div class="adj"><a href="n-153391cf5faca5.html">← 上一篇<b>81. 搜索旋转排序数组 II · Q22_16</b></a><a href="n-5c7e1e7082cc62.html">下一篇 →<b>84. 柱状图中最大的矩形 · Q19_13</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">解题方法</a><a href="#s9">手算与边界</a><a href="#s18">复杂度</a><a href="#s24">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

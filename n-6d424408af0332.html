@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="eat、tea、tan、ate、nat 和 bat 应该分成几组？如果只保存字母集合会怎样？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6d424408af0332.html"><meta property="og:type" content="article"><meta property="og:title" content="字母异位词分组 · MyCsNotes"><meta property="og:description" content="eat、tea、tan、ate、nat 和 bat 应该分成几组？如果只保存字母集合会怎样？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6d424408af0332.html"><title>字母异位词分组 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6d424408af0332.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>字母异位词分组</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-6d424408af0332.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">让同一组拥有相同的键</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a></details>
+<div class="body"><p>eat、tea、tan、ate、nat 和 bat 应该分成几组？如果只保存字母集合会怎样？</p>
+<h2 id="s3">让同一组拥有相同的键</h2>
+<p>排序后，前三个同组词 eat、tea、ate 都对应 aet。也可以为每个小写字母保留一个计数，把 26 个计数组成不可变元组作为字典键。</p>
+<p>eat、tea、ate 放入同一个桶，tan 与 nat 放入另一个桶，bat 单独成组。桶内保留原词和重复次数，输出桶的顺序不影响分组。</p>
+<h2 id="s12">边界与代价</h2>
+<p>aab 和 abb 的字母集合相同，计数不同。固定字母表时，n 个词共 L 个字符，计数法平均 O(L+26n)。排序键也可作为独立对照。</p>
+<h2 id="s18">换个输入</h2>
+<p>空字符串重复出现两次，应输出几个词？</p>
+<blockquote>
+<p><strong>核对</strong>　两次都放入全零计数的桶，保留两个词。</p>
+</blockquote>
+<h2 id="s29">关联阅读</h2>
+<p><a href="n-57fd6aa151e012.html">哈希表与两数之和</a> · <a href="n-055e76da81f2d2.html">前缀树</a> · <a href="n-1ec5079338f229.html">49. 字母异位词分组 · Q23_10</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-dfc0adf6d4906a.html">双栈表达式求值</a></div></div><div><h3>路线下一篇</h3><div><a href="n-77f73735623887.html">练习 03 · 栈的表示与约束</a></div></div><div><h3>文中引用</h3><div><a href="n-57fd6aa151e012.html">哈希表与两数之和</a><a href="n-055e76da81f2d2.html">前缀树</a><a href="n-1ec5079338f229.html">49. 字母异位词分组 · Q23_10</a></div></div><div><h3>引用本文</h3><div><a href="n-586b17915051a8.html">1122. 数组的相对排序 · Q23_13</a><a href="n-5b3b8a837c287b.html">136. 只出现一次的数字 · Q23_11</a><a href="n-81a2cc89885e93.html">146. LRU 缓存机制 · Q23_15</a><a href="n-6092a3cea6f369.html">15. 三数之和 · Q23_02</a><a href="n-dbdef1e36e97e0.html">349. 两个数组的交集 · Q23_12</a><a href="n-1ec5079338f229.html">49. 字母异位词分组 · Q23_10</a><a href="n-af7b6d5a124408.html">706. 设计哈希映射 · Q23_14</a><a href="n-6bdc7669130939.html">剑指 Offer 03. 数组中重复的数字 · Q23_08</a><a href="n-619dc25db88e40.html">练习 23 · 散列与频数</a><a href="n-1e5951a2d163ed.html">面试题 01.02. 判定是否互为字符重排 · Q23_07</a><a href="n-73319fa6473136.html">面试题 02.01. 移除重复节点 · Q23_05</a><a href="n-e0336b2fa8f5e6.html">面试题 16.02. 单词频率 · Q23_06</a><a href="n-2f1512ee636246.html">面试题 16.21. 交换和 · Q23_16</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-01f6dd28888f0d.html">二叉树层序遍历</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a></section>
+<div class="adj"><a href="n-fa9e6553821438.html">← 上一篇<b>复杂度分析（The Scale of Efficiency）</b></a><a href="n-d9d19785991d8a.html">下一篇 →<b>小顶堆与 Top K</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">让同一组拥有相同的键</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

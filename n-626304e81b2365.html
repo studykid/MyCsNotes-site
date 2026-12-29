@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="画出左右子树的区间或返回值，只在父节点合并左右信息。重建前先问遍历组合是否足以唯一确定形状。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-626304e81b2365.html"><meta property="og:type" content="article"><meta property="og:title" content="练习 25 · 树的重建与路径 · MyCsNotes"><meta property="og:description" content="画出左右子树的区间或返回值，只在父节点合并左右信息。重建前先问遍历组合是否足以唯一确定形状。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-626304e81b2365.html"><title>练习 25 · 树的重建与路径 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-626304e81b2365.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法　/　Java 题解</div><h1>练习 25 · 树的重建与路径</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-626304e81b2365.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先确定边界</a><a href="#s9">先修知识</a><a href="#s15">逐题练习</a></details>
+<div class="body"><p>画出左右子树的区间或返回值，只在父节点合并左右信息。重建前先问遍历组合是否足以唯一确定形状。</p>
+<h2 id="s3">先确定边界</h2>
+<p>从单侧向上延伸的路径与经过当前根的完整路径不同。前者只能选一边，后者有机会同时利用左右两侧。</p>
+<h2 id="s9">先修知识</h2>
+<p><a href="n-4ec76c5102cc74.html">最近公共祖先</a> · <a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a></p>
+<h2 id="s15">逐题练习</h2>
+<ul>
+<li><a href="n-2e171d0c98251e.html">236. 二叉树的最近公共祖先 · Q25_01</a></li>
+<li><a href="n-6fda2c237e0d1e.html">剑指 Offer 68 - I. 二叉搜索树的最近公共祖先 · Q25_02</a></li>
+<li><a href="n-306c00dd487138.html">114. 二叉树展开为链表 · Q25_03</a></li>
+<li><a href="n-4bac751944dd58.html">面试题 17.12. BiNode · Q25_04</a></li>
+<li><a href="n-e06161a68c9232.html">剑指 Offer 36. 二叉搜索树与双向链表 · Q25_05</a></li>
+<li><a href="n-520c71ef75ca6a.html">面试题 04.03. 特定深度节点链表 · Q25_06</a></li>
+<li><a href="n-21a7f63e9e59c5.html">105. 从前序与中序遍历序列构造二叉树 · Q25_07</a></li>
+<li><a href="n-b44d27fe5b31ea.html">889. 根据前序和后序遍历构造二叉树 · Q25_08</a></li>
+<li><a href="n-4fc6662a411d67.html">106. 从中序与后序遍历序列构造二叉树 · Q25_09</a></li>
+<li><a href="n-629e633d573b33.html">剑指 Offer 33. 二叉搜索树的后序遍历序列 · Q25_10</a></li>
+<li><a href="n-c17867faeeb55a.html">543. 二叉树的直径 · Q25_11</a></li>
+<li><a href="n-81acec1b520ff8.html">剑指 Offer 34. 二叉树中和为某一值的路径 · Q25_12</a></li>
+<li><a href="n-673b3ecb58329e.html">124. 二叉树中的最大路径和 · Q25_13</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-0901162ed38961.html">练习 24 · 二叉树的递归契约</a></div></div><div><h3>文中引用</h3><div><a href="n-4ec76c5102cc74.html">最近公共祖先</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-2e171d0c98251e.html">236. 二叉树的最近公共祖先 · Q25_01</a><a href="n-6fda2c237e0d1e.html">剑指 Offer 68 - I. 二叉搜索树的最近公共祖先 · Q25_02</a><a href="n-306c00dd487138.html">114. 二叉树展开为链表 · Q25_03</a><a href="n-4bac751944dd58.html">面试题 17.12. BiNode · Q25_04</a><a href="n-e06161a68c9232.html">剑指 Offer 36. 二叉搜索树与双向链表 · Q25_05</a><a href="n-520c71ef75ca6a.html">面试题 04.03. 特定深度节点链表 · Q25_06</a><a href="n-21a7f63e9e59c5.html">105. 从前序与中序遍历序列构造二叉树 · Q25_07</a><a href="n-b44d27fe5b31ea.html">889. 根据前序和后序遍历构造二叉树 · Q25_08</a><a href="n-4fc6662a411d67.html">106. 从中序与后序遍历序列构造二叉树 · Q25_09</a><a href="n-629e633d573b33.html">剑指 Offer 33. 二叉搜索树的后序遍历序列 · Q25_10</a><a href="n-c17867faeeb55a.html">543. 二叉树的直径 · Q25_11</a><a href="n-81acec1b520ff8.html">剑指 Offer 34. 二叉树中和为某一值的路径 · Q25_12</a><a href="n-673b3ecb58329e.html">124. 二叉树中的最大路径和 · Q25_13</a></div></div><div><h3>引用本文</h3><div><a href="n-21a7f63e9e59c5.html">105. 从前序与中序遍历序列构造二叉树 · Q25_07</a><a href="n-4fc6662a411d67.html">106. 从中序与后序遍历序列构造二叉树 · Q25_09</a><a href="n-306c00dd487138.html">114. 二叉树展开为链表 · Q25_03</a><a href="n-673b3ecb58329e.html">124. 二叉树中的最大路径和 · Q25_13</a><a href="n-2e171d0c98251e.html">236. 二叉树的最近公共祖先 · Q25_01</a><a href="n-c17867faeeb55a.html">543. 二叉树的直径 · Q25_11</a><a href="n-b44d27fe5b31ea.html">889. 根据前序和后序遍历构造二叉树 · Q25_08</a><a href="n-629e633d573b33.html">剑指 Offer 33. 二叉搜索树的后序遍历序列 · Q25_10</a><a href="n-81acec1b520ff8.html">剑指 Offer 34. 二叉树中和为某一值的路径 · Q25_12</a><a href="n-e06161a68c9232.html">剑指 Offer 36. 二叉搜索树与双向链表 · Q25_05</a><a href="n-6fda2c237e0d1e.html">剑指 Offer 68 - I. 二叉搜索树的最近公共祖先 · Q25_02</a><a href="n-520c71ef75ca6a.html">面试题 04.03. 特定深度节点链表 · Q25_06</a><a href="n-4bac751944dd58.html">面试题 17.12. BiNode · Q25_04</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-696ea731ec9b01.html">1. 两数之和 · Q16_01</a><a href="n-4cf1ab610a2ecd.html">101. 对称二叉树 · Q24_16</a><a href="n-8a31513e214df9.html">102. 二叉树的层序遍历 · Q24_07</a><a href="n-493905f5ded5db.html">104. 二叉树的最大深度 · Q24_11</a><a href="n-a0745eb1cd4901.html">1047. 删除字符串中的所有相邻重复项 · Q19_09</a></section>
+<div class="adj"><a href="n-0901162ed38961.html">← 上一篇<b>练习 24 · 二叉树的递归契约</b></a><a href="n-9342d57427d97d.html">下一篇 →<b>练习 26 · 堆与多关键词检索</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先确定边界</a><a href="#s9">先修知识</a><a href="#s15">逐题练习</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

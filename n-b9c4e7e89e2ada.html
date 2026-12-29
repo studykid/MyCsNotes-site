@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="4、1、3、5、2 中求第二大。是否必须把所有项排好序？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b9c4e7e89e2ada.html"><meta property="og:type" content="article"><meta property="og:title" content="快速选择与第 k 大 · MyCsNotes"><meta property="og:description" content="4、1、3、5、2 中求第二大。是否必须把所有项排好序？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b9c4e7e89e2ada.html"><title>快速选择与第 k 大 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b9c4e7e89e2ada.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>快速选择与第 k 大</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-b9c4e7e89e2ada.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先把名次换算成零起始下标</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a></details>
+<div class="body"><p>4、1、3、5、2 中求第二大。是否必须把所有项排好序？</p>
+<h2 id="s3">先把名次换算成零起始下标</h2>
+<p>含重复值时按出现次数计名次。升序排列中的目标位置是 n−k，也就是 3。以最后一个元素作基准分区后，只要比较基准下标与目标下标。</p>
+<p>第一轮得到 1、2、3、5、4，基准 2 位于下标 1，只保留右边。以 4 再分区，得到 3、4、5，基准恰好位于全局下标 3，答案为 4。</p>
+<h2 id="s12">边界与代价</h2>
+<p>每次只进入一侧。随机排列上平均 O(n)，末项固定作基准时，已排序输入可能退化为 O(n²)。数据只能顺序读一次时，更适合用容量 k 的小顶堆。</p>
+<h2 id="s18">换个输入</h2>
+<p>9、9、4 中第二大与第二个不同的大值相同吗？</p>
+<blockquote>
+<p><strong>核对</strong>　第二大是 9，第二个不同的大值为 4，需要先明确是否去重。</p>
+</blockquote>
+<h2 id="s29">关联阅读</h2>
+<p><a href="n-ca674081069862.html">快速排序与分区</a> · <a href="n-d9d19785991d8a.html">小顶堆与 Top K</a> · <a href="n-c805a9df2ae65f.html">215. 数组中的第K个最大元素 · Q21_10</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a></div></div><div><h3>路线下一篇</h3><div><a href="n-843afe35625ce2.html">练习 10 · 优先队列与次序统计</a></div></div><div><h3>文中引用</h3><div><a href="n-ca674081069862.html">快速排序与分区</a><a href="n-d9d19785991d8a.html">小顶堆与 Top K</a><a href="n-c805a9df2ae65f.html">215. 数组中的第K个最大元素 · Q21_10</a></div></div><div><h3>引用本文</h3><div><a href="n-bd46a0b7e8cdee.html">147. 对链表进行插入排序 · Q21_08</a><a href="n-23cc531cc34edb.html">148. 排序链表 · Q21_09</a><a href="n-7769dcceb15eee.html">1502. 判断能否形成等差数列 · Q21_03</a><a href="n-c805a9df2ae65f.html">215. 数组中的第K个最大元素 · Q21_10</a><a href="n-ed8b5cba41b42d.html">242. 有效的字母异位词 · Q21_02</a><a href="n-ad86246808fe90.html">252. 会议室 · Q21_04</a><a href="n-aa7c38a39cb6b5.html">56. 合并区间 · Q21_05</a><a href="n-dcc8712c059594.html">75. 颜色分类 · Q21_07</a><a href="n-b2c76976146f94.html">剑指 Offer 21. 调整数组顺序使奇数位于偶数前面 · Q21_06</a><a href="n-5b27f239834693.html">剑指 Offer 51. 数组中的逆序对 · Q21_12</a><a href="n-b3c4af3a5456e0.html">练习 21 · 排序与区间应用</a><a href="n-73dd1fffb3ab48.html">面试题 10.01. 合并排序的数组 · Q21_01</a><a href="n-9dd2696552613e.html">面试题 17.14. 最小K个数 · Q21_11</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-01f6dd28888f0d.html">二叉树层序遍历</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a></section>
+<div class="adj"><a href="n-ca674081069862.html">← 上一篇<b>快速排序与分区</b></a><a href="n-f38fb048497119.html">下一篇 →<b>拓扑排序与先修依赖</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先把名次换算成零起始下标</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="在 1、4、7、6、2 中找峰顶，不知道目标值也能做二分吗？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d74fa90e20bcd9.html"><meta property="og:type" content="article"><meta property="og:title" content="山脉数组找峰顶 · MyCsNotes"><meta property="og:description" content="在 1、4、7、6、2 中找峰顶，不知道目标值也能做二分吗？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d74fa90e20bcd9.html"><title>山脉数组找峰顶 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d74fa90e20bcd9.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>山脉数组找峰顶</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-d74fa90e20bcd9.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">把值比较换成斜率判断</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a></details>
+<div class="body"><p>在 1、4、7、6、2 中找峰顶，不知道目标值也能做二分吗？</p>
+<h2 id="s3">把值比较换成斜率判断</h2>
+<p>要求数组严格先增后减，且两侧都非空。维护闭区间，左右端不相等时取向下舍入的中点。比较中点与它右边一项，若还在上坡，峰顶一定在右边，否则保留中点和左边。</p>
+<p>初始左右端为 0 和 4。下标 2 的 7 大于 6，右界收为 2。下标 1 的 4 小于 7，左界变为 2，峰顶下标确定。</p>
+<h2 id="s12">边界与代价</h2>
+<p>下坡时若把右界改成中点减一，第一步就丢了峰顶。搜索为 O(log n)，若输入未保证严格山脉，单独验证前提需要 O(n)。</p>
+<h2 id="s18">换个输入</h2>
+<p>只剩相邻两个候选时，为什么中点加一不会越界？</p>
+<blockquote>
+<p><strong>核对</strong>　左端小于右端，向下舍入得到的中点严格小于右端。</p>
+</blockquote>
+<h2 id="s29">关联阅读</h2>
+<p><a href="n-c09a1be3ec128a.html">二分查找</a> · <a href="n-54b3d25cfadd42.html">旋转数组搜索</a> · <a href="n-533ad8429374bb.html">852. 山脉数组的峰顶索引 · Q22_09</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-ca674081069862.html">快速排序与分区</a></div></div><div><h3>路线下一篇</h3><div><a href="n-6c5521e7ad3909.html">有序矩阵的坐标二分</a></div></div><div><h3>文中引用</h3><div><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-54b3d25cfadd42.html">旋转数组搜索</a><a href="n-533ad8429374bb.html">852. 山脉数组的峰顶索引 · Q22_09</a></div></div><div><h3>引用本文</h3><div><a href="n-4c454664dd16b7.html">153. 寻找旋转排序数组中的最小值 · Q22_08</a><a href="n-3c03497aaec33b.html">154. 寻找旋转排序数组中的最小值 II · Q22_17</a><a href="n-bd0d9403cab384.html">162. 寻找峰值 · Q22_10</a><a href="n-f88eed5bf6ad99.html">33. 搜索旋转排序数组 · Q22_07</a><a href="n-139fc88ffe401e.html">34. 在排序数组中查找元素的第一个和最后一个位置 · Q22_05</a><a href="n-a01d52fa5757f9.html">35. 搜索插入位置 · Q22_04</a><a href="n-0291e6ce7d97ec.html">367. 有效的完全平方数 · Q22_11</a><a href="n-83ceee07debf41.html">374. 猜数字大小 · Q22_02</a><a href="n-760146015a9433.html">4. 寻找两个正序数组的中位数 · Q22_18</a><a href="n-25ec6f10a77854.html">658. 找到 K 个最接近的元素 · Q22_14</a><a href="n-f33426019fc088.html">69. x 的平方根 · Q22_12</a><a href="n-87017daceca5e9.html">704. 二分查找 · Q22_01</a><a href="n-8adcf20be6cc50.html">74. 搜索二维矩阵 · Q22_13</a><a href="n-2aa9cdeabbb1da.html">744. 寻找比目标字母大的最小字母 · Q22_03</a><a href="n-153391cf5faca5.html">81. 搜索旋转排序数组 II · Q22_16</a><a href="n-533ad8429374bb.html">852. 山脉数组的峰顶索引 · Q22_09</a><a href="n-4335132cd2e850.html">875. 爱吃香蕉的珂珂 · Q22_15</a><a href="n-a5328d991e5513.html">练习 22 · 二分答案与边界</a><a href="n-12ad55ca21fb66.html">面试题 10.05. 稀疏数组搜索 · Q22_06</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-01f6dd28888f0d.html">二叉树层序遍历</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a><a href="n-055e76da81f2d2.html">前缀树</a></section>
+<div class="adj"><a href="n-d9d19785991d8a.html">← 上一篇<b>小顶堆与 Top K</b></a><a href="n-c524cd139246ed.html">下一篇 →<b>岛屿计数与连通分量</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">把值比较换成斜率判断</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

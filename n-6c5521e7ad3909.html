@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="两行分别为 1、3、5 与 7、9、11，如何不复制元素就在矩阵中查找 9？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6c5521e7ad3909.html"><meta property="og:type" content="article"><meta property="og:title" content="有序矩阵的坐标二分 · MyCsNotes"><meta property="og:description" content="两行分别为 1、3、5 与 7、9、11，如何不复制元素就在矩阵中查找 9？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6c5521e7ad3909.html"><title>有序矩阵的坐标二分 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6c5521e7ad3909.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>有序矩阵的坐标二分</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-6c5521e7ad3909.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">把访问位置换算为行和列</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a></details>
+<div class="body"><p>两行分别为 1、3、5 与 7、9、11，如何不复制元素就在矩阵中查找 9？</p>
+<h2 id="s3">把访问位置换算为行和列</h2>
+<p>每行升序且下一行第一项大于上一行末项，按行读就是一条有序序列。列数为 n 时，虚拟下标除以 n 的商是行号，余数是列号。</p>
+<p>下标 4 对应第 1 行第 1 列，读到 9。搜索只保存边界和中点，访问时即时换算。空矩阵或零列要在做除法前处理。</p>
+<h2 id="s12">边界与代价</h2>
+<p>两行若为 1、4 与 2、5，虽然每行每列都有序，但一维序列在 4 到 2 处下降，不能套用同一算法。给定前提下，时间 O(log(mn))，额外空间 O(1)。</p>
+<h2 id="s18">换个输入</h2>
+<p>三行四列矩阵的虚拟下标 7 对应哪里？</p>
+<blockquote>
+<p><strong>核对</strong>　从零开始数，第 1 行第 3 列。除数始终是列数。</p>
+</blockquote>
+<h2 id="s29">关联阅读</h2>
+<p><a href="n-c09a1be3ec128a.html">二分查找</a> · <a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a> · <a href="n-8adcf20be6cc50.html">74. 搜索二维矩阵 · Q22_13</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-d74fa90e20bcd9.html">山脉数组找峰顶</a></div></div><div><h3>路线下一篇</h3><div><a href="n-aaacc9fdb6c501.html">练习 06 · 比较排序</a></div></div><div><h3>文中引用</h3><div><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a><a href="n-8adcf20be6cc50.html">74. 搜索二维矩阵 · Q22_13</a></div></div><div><h3>引用本文</h3><div><a href="n-fe7c110d4e0c3a.html">240. 搜索二维矩阵 II · Q17_10</a><a href="n-859b9228405be9.html">48. 旋转图像 · Q17_08</a><a href="n-1388df1589ac47.html">54. 螺旋矩阵 · Q17_09</a><a href="n-667bfafa3fe1da.html">55. 跳跃游戏 · Q17_07</a><a href="n-8adcf20be6cc50.html">74. 搜索二维矩阵 · Q22_13</a><a href="n-4eb08868fcd916.html">剑指 Offer 61. 扑克牌中的顺子 · Q17_02</a><a href="n-6d950bd8719755.html">练习 17 · 矩阵与边界规律</a><a href="n-395ae2cd2cb1c5.html">面试题 01.05. 一次编辑 · Q17_04</a><a href="n-17d24e584d28d6.html">面试题 01.08. 零矩阵 · Q17_01</a><a href="n-b32332d92dcfa4.html">面试题 16.04. 井字游戏 · Q17_06</a><a href="n-1e16888da6b662.html">面试题 16.11. 跳水板 · Q17_03</a><a href="n-d540526c039b3e.html">面试题 16.15. 珠玑妙算 · Q17_05</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-01f6dd28888f0d.html">二叉树层序遍历</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-055e76da81f2d2.html">前缀树</a><a href="n-4322eda3b625e2.html">单调栈</a></section>
+<div class="adj"><a href="n-4ec76c5102cc74.html">← 上一篇<b>最近公共祖先</b></a><a href="n-ba2ca5009b0830.html">下一篇 →<b>树形动态规划</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">把访问位置换算为行和列</a><a href="#s12">边界与代价</a><a href="#s18">换个输入</a><a href="#s29">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
