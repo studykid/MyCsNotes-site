@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本地开发能看到订单，部署到 /mall/ 后只剩空白。先在网络面板看 HTML 引用的第一份脚本。如果脚本请求去了站点根路径，组件可能一次都没执行。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9289caa2ce25f4.html"><meta property="og:type" content="article"><meta property="og:title" content="Vite 构建 · MyCsNotes"><meta property="og:description" content="本地开发能看到订单，部署到 /mall/ 后只剩空白。先在网络面板看 HTML 引用的第一份脚本。如果脚本请求去了站点根路径，组件可能一次都没执行。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9289caa2ce25f4.html"><title>Vite 构建 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9289caa2ce25f4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　前端技术栈　/　前端框架</div><h1>Vite 构建</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-9289caa2ce25f4.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">从空目录复现实验</a><a href="#s65">检查三次路径</a><a href="#s85">两种容易混淆的故障</a><a href="#s94">来源</a></details>
+<div class="body"><p>本地开发能看到订单，部署到 /mall/ 后只剩空白。先在网络面板看 HTML 引用的第一份脚本。如果脚本请求去了站点根路径，组件可能一次都没执行。</p>
+<h2 id="s3">从空目录复现实验</h2>
+<p>准备 Node.js 24，在两个独立空目录中各建一份示例。下面使用本次验证的版本。选择一个目录，创建 index.html。</p>
+<pre><code class="language-html">&lt;!doctype html&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;div id=&quot;app&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;/main.jsx&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p>分别从<a href="n-4f71568a533286.html">Vue 3 组合式 API</a>或<a href="n-b1080a8910dfbb.html">React Hooks</a>复制组件和入口代码到同一目录，文件名要与入口中的 import 一致。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>组件</th>
+<th>入口</th>
+<th>安装命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vue</td>
+<td>Order.vue</td>
+<td>main.jsx</td>
+<td><code>npm install vite@8.4.6 vue@3.5.48 @vitejs/plugin-vue@6.1.2</code></td>
+</tr>
+<tr>
+<td>React</td>
+<td>Order.jsx</td>
+<td>main.jsx</td>
+<td><code>npm install vite@8.4.6 react@19.3.1 react-dom@19.3.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>仅 Vue 目录需要为单文件组件增加 vite.config.mjs。React 例子显式导入 React，基本 JSX 转换由 Vite 处理。</p>
+<pre><code class="language-js">import vue from '@vitejs/plugin-vue'
+export default { plugins: [vue()] }
+</code></pre>
+<h2 id="s65">检查三次路径</h2>
+<ol>
+<li>执行 <code>npx vite</code>，从终端提示的地址打开页面。开发服务器从 HTML 引用的入口出发，按需转换请求的模块。Vue 插件处理 .vue 文件中的模板和脚本。</li>
+<li>停止开发服务，执行 <code>npx vite build --base=/mall/</code>。打开 dist/index.html，找到构建后指向 /mall/assets/ 的脚本。文件名可能随内容变化，不要写死哈希。</li>
+<li>执行 <code>npx vite preview --base=/mall/</code>，访问终端提示的 /mall/ 地址。预览用于检查构建产物。上线时需要把 dist 内的内容实际部署在这个子路径。</li>
+</ol>
+<h2 id="s85">两种容易混淆的故障</h2>
+<p>若脚本返回 404，先比较 HTML 中的资源前缀和实际部署位置。若脚本返回 200 却是 text/html，检查服务器是否把缺失的脚本重写到了首页。页面路由回退和静态资源路径需要分别处理。</p>
+<p>base 影响构建后的资源地址。手写的 <code>fetch('/order')</code> 仍然指向源站根目录，不会被自动改成 /mall/order。若脚本已加载而接口失败，继续检查<a href="n-3b523569a1c04d.html">请求状态与错误处理</a>与<a href="n-011c510b9ff372.html">跨域资源共享</a>。最后用<a href="n-0ca4755f92085a.html">组件测试</a>确认两个版本都能操作。</p>
+<h2 id="s94">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://vite.dev/guide/build.html">Vite · 生产构建与公共基础路径</a></li>
+<li><a rel="noreferrer" href="https://vite.dev/guide/">Vite · HTML 入口和开发服务器</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4f71568a533286.html">Vue 3 组合式 API</a><a href="n-b1080a8910dfbb.html">React Hooks</a><a href="n-3b523569a1c04d.html">请求状态与错误处理</a><a href="n-011c510b9ff372.html">跨域资源共享</a><a href="n-0ca4755f92085a.html">组件测试</a></div></div><div><h3>引用本文</h3><div><a href="n-b1080a8910dfbb.html">React Hooks</a><a href="n-4f71568a533286.html">Vue 3 组合式 API</a><a href="n-0ca4755f92085a.html">组件测试</a></div></div></section>
+
+<div class="adj"><span></span><a href="n-0ca4755f92085a.html">下一篇 →<b>组件测试</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">从空目录复现实验</a><a href="#s65">检查三次路径</a><a href="#s85">两种容易混淆的故障</a><a href="#s94">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
