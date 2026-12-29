@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单接口返回 HTTP 200，金额却从数字 300 变成了字符串 &quot;300&quot;。即使给响应写上 as Order，浏览器也不会因此检查金额。怎样在展示前发现变化？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-41390376fd2786.html"><meta property="og:type" content="article"><meta property="og:title" content="TypeScript 类型收窄 · MyCsNotes"><meta property="og:description" content="订单接口返回 HTTP 200，金额却从数字 300 变成了字符串 &quot;300&quot;。即使给响应写上 as Order，浏览器也不会因此检查金额。怎样在展示前发现变化？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-41390376fd2786.html"><title>TypeScript 类型收窄 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-41390376fd2786.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　前端技术栈　/　前端基础　/　JavaScript</div><h1>TypeScript 类型收窄</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-41390376fd2786.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先分清两个边界</a><a href="#s13">跟踪三个输入</a><a href="#s69">给状态机增加一种状态</a><a href="#s78">来源</a></details>
+<div class="body"><p>订单接口返回 HTTP 200，金额却从数字 300 变成了字符串 &quot;300&quot;。即使给响应写上 <code>as Order</code>，浏览器也不会因此检查金额。怎样在展示前发现变化？</p>
+<h2 id="s3">先分清两个边界</h2>
+<p>沿用<a href="n-3b523569a1c04d.html">请求状态与错误处理</a>里的取数过程。把 JSON 解析结果交给 unknown 类型的参数。它可以接收任意值，但在检查之前，代码不能直接读取它的金额。接下来用运行时条件排除不合格的值，让编译器逐步缩小候选类型。</p>
+<p>假定待付款订单只有编号和状态，已付款订单必有以分为单位的非负整数金额。用 status 区分联合类型，比把 amount 写成所有状态下都可选更能体现业务规则。</p>
+<pre><code class="language-typescript">type Order =
+  | { id: number; status: &quot;pending&quot; }
+  | { id: number; status: &quot;paid&quot;; amount: number };
+
+function posSafe(n: unknown): n is number {
+  return typeof n === &quot;number&quot; &amp;&amp; Number.isSafeInteger(n) &amp;&amp; n &gt; 0;
+}
+
+function centsSafe(n: unknown): n is number {
+  return typeof n === &quot;number&quot; &amp;&amp; Number.isSafeInteger(n) &amp;&amp; n &gt;= 0;
+}
+
+function parseOrder(value: unknown): Order {
+  if (typeof value !== &quot;object&quot; || value === null || Array.isArray(value)) throw new TypeError();
+  if (!(&quot;id&quot; in value) || !(&quot;status&quot; in value)) throw new TypeError();
+  const { id, status } = value;
+  if (!posSafe(id) || status !== &quot;pending&quot; &amp;&amp; status !== &quot;paid&quot;) throw new TypeError();
+  if (status === &quot;pending&quot;) return { id, status: &quot;pending&quot; };
+  if (!(&quot;amount&quot; in value)) throw new TypeError();
+  const { amount } = value;
+  if (!centsSafe(amount)) throw new TypeError();
+  return { id, status: &quot;paid&quot;, amount };
+}
+
+function label(order: Order): string {
+  switch (order.status) {
+    case &quot;pending&quot;:
+      return &quot;待支付&quot;;
+    case &quot;paid&quot;:
+      return `已付 ${order.amount} 分`;
+    default: {
+      const x: never = order;
+      return x;
+    }
+  }
+}
+</code></pre>
+<h2 id="s13">跟踪三个输入</h2>
+<table>
+<thead>
+<tr>
+<th>传入 parseOrder 的值</th>
+<th>结果</th>
+<th>决定结果的检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{id:7,status:&quot;pending&quot;}</code></td>
+<td>待支付</td>
+<td>先返回待支付分支，无需金额</td>
+</tr>
+<tr>
+<td><code>{id:7,status:&quot;paid&quot;,amount:0}</code></td>
+<td>已付 0 分</td>
+<td>零是合法金额，不能用真假值排除</td>
+</tr>
+<tr>
+<td><code>{id:7,status:&quot;paid&quot;,amount:&quot;300&quot;}</code></td>
+<td>抛出 TypeError</td>
+<td>typeof 排除了字符串</td>
+</tr>
+</tbody>
+</table>
+<p>把示例保存为 order.ts，在末尾追加 <code>console.log(label(parseOrder({id:7,status:&quot;paid&quot;,amount:300})))</code>。用 TypeScript 6 执行 <code>npx tsc --ignoreConfig --strict --target es2022 order.ts</code>，再运行 <code>node order.js</code>。预期得到已付 300 分。</p>
+<h2 id="s69">给状态机增加一种状态</h2>
+<p>在 Order 的定义中加上 <code>| { id: number; status: &quot;refunded&quot; }</code>，保留原来的 switch。default 分支里现在还可能出现退款订单，无法赋值给 never。补上退款分支后，还需更新 parseOrder，让新响应能进入系统。前一个遗漏会被编译器指出，后一个需要输入测试才能发现。</p>
+<p>本例面向 JSON 数据，只检查业务用到的字段。自定义类型谓词的实现也要测试，例如把编号条件改成大于等于零，编译器不会知道这个变化违反了订单规则。</p>
+<h2 id="s78">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook · Narrowing</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-3b523569a1c04d.html">请求状态与错误处理</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-acdd45669f99ce.html">DOM 事件委托</a><a href="n-ef7355fb3d4422.html">JavaScript</a><a href="n-94cbda67362595.html">JavaScript作用域</a><a href="n-b9cf69cfc428a1.html">上下文 作用域 闭包</a><a href="n-1f9c744a5d7ebe.html">事件循环与微任务</a></section>
+<div class="adj"><a href="n-94cbda67362595.html">← 上一篇<b>JavaScript作用域</b></a><a href="n-b9cf69cfc428a1.html">下一篇 →<b>上下文 作用域 闭包</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先分清两个边界</a><a href="#s13">跟踪三个输入</a><a href="#s69">给状态机增加一种状态</a><a href="#s78">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
