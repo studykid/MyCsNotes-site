@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单客户端要连接 order.cloudji.example。域名解析到了预期地址，服务器也发来一张在有效期内的证书。还差什么？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-58831081f14504.html"><meta property="og:type" content="article"><meta property="og:title" content="TLS 证书验证 · MyCsNotes"><meta property="og:description" content="订单客户端要连接 order.cloudji.example。域名解析到了预期地址，服务器也发来一张在有效期内的证书。还差什么？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-58831081f14504.html"><title>TLS 证书验证 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-58831081f14504.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络</div><h1>TLS 证书验证</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-58831081f14504.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先确定客户端原本要找谁</a><a href="#s26">三个只改变一项的案例</a><a href="#s85">来源</a></details>
+<div class="body"><p>订单客户端要连接 order.cloudji.example。域名解析到了预期地址，服务器也发来一张在有效期内的证书。还差什么？</p>
+<h2 id="s3">先确定客户端原本要找谁</h2>
+<p>从可信配置或请求 URL 确定预期主机名，交给平台的标准 TLS 客户端验证。在 TLS 握手期间，客户端既要验证证书路径，也要核对服务身份。<a href="n-710b0ea7076f57.html">DNS 解析</a> 给出的地址不能替代这两项检查。</p>
+<ul>
+<li><strong>信任路径</strong>。服务端通常提供叶证书和必要的中间证书。客户端需要构建到本地信任锚的有效路径，检查签名、约束、用途及有效时间等。服务端传来的根证书不会因此自动受信任。</li>
+<li><strong>服务名称</strong>。对于 DNS 名称，核对叶证书 subjectAltName 中的 dNSName。按 RFC 9525，不依赖旧的 Common Name 回退。以 IP 地址作为目标时应匹配相应的 iPAddress 标识。</li>
+<li><strong>时间和环境</strong>。不同设备的信任库、中间证书缓存和系统时间可能不同。排障时记录目标名称、错误类型和验证时间，保留默认校验。</li>
+</ul>
+<h2 id="s26">三个只改变一项的案例</h2>
+<p>设教学证书仅含 order.cloudji.example，2025 年全年有效。基线客户端在 2025 年 6 月可建立可信路径，其他检查通过。</p>
+<table>
+<thead>
+<tr>
+<th>改变条件</th>
+<th>结果</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>请求 api.cloudji.example</td>
+<td>失败</td>
+<td>名称不同，即使指向同一 IP</td>
+</tr>
+<tr>
+<td>唯一中间证书缺失且客户端无其他获取途径</td>
+<td>失败</td>
+<td>无法建立可信路径</td>
+</tr>
+<tr>
+<td>客户端时间为 2027 年 1 月</td>
+<td>失败</td>
+<td>已超过证书有效期</td>
+</tr>
+</tbody>
+</table>
+<p>同一证书即便包含两个域名，浏览器仍会分别按协议、主机、端口判断 <a href="n-a5c7fca4eeac8f.html">同源策略</a>。服务身份验证通过后，用户能否读取某笔订单由 <a href="n-dc4a9116cf8dd2.html">身份认证与授权</a> 决定。</p>
+<h2 id="s85">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9525.html">RFC 9525 服务身份验证</a></li>
+<li><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc5280.html">RFC 5280 证书路径验证</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-710b0ea7076f57.html">DNS 解析</a><a href="n-a5c7fca4eeac8f.html">同源策略</a><a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-fe313ebc4b193e.html">HTTP 报文</a><a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a><a href="n-3e3fcdca9d339f.html">协议栈的代价</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></section>
+<div class="adj"><a href="n-fe313ebc4b193e.html">← 上一篇<b>HTTP 报文</b></a><a href="n-bc54ceaf724db9.html">下一篇 →<b>传输层的“承诺” (TCP vs UDP)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先确定客户端原本要找谁</a><a href="#s26">三个只改变一项的案例</a><a href="#s85">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
