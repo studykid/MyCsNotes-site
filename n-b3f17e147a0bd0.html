@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="客服输入 00007，接口把它解析成整数 7。虽然索引下推的实验表恰好只返回一行，这个接口已经丢失了原始编号的格式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b3f17e147a0bd0.html"><meta property="og:type" content="article"><meta property="og:title" content="隐式类型转换与索引 · MyCsNotes"><meta property="og:description" content="客服输入 00007，接口把它解析成整数 7。虽然索引下推的实验表恰好只返回一行，这个接口已经丢失了原始编号的格式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b3f17e147a0bd0.html"><title>隐式类型转换与索引 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b3f17e147a0bd0.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　MySQL</div><h1>隐式类型转换与索引</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先证明两种比较不同</a><a href="#s10">为什么 key 里还有索引名</a><a href="#s19">从接口修复</a><a href="#s28">来源</a></details>
+<div class="body"><p>客服输入 00007，接口把它解析成整数 7。虽然<a href="n-747cf4084dc5fb.html">索引下推</a>的实验表恰好只返回一行，这个接口已经丢失了原始编号的格式。</p>
+<h2 id="s3">先证明两种比较不同</h2>
+<pre><code class="language-sql">SELECT '00007' = 7 AS numeric_equal,
+       '00007' = '7' AS text_equal;
+EXPLAIN SELECT remark FROM orders WHERE tenant_id=7 AND order_no=7;
+EXPLAIN SELECT remark FROM orders WHERE tenant_id=7 AND order_no='00007';
+</code></pre>
+<p>第一列为 1，第二列为 0。字符串与数字比较时，多个字符串可能对应同一个数值。若后来允许 7 和 00007 同时存在，数字条件可能返回两条订单。</p>
+<h2 id="s10">为什么 key 里还有索引名</h2>
+<p>ix_no 的第一列是 tenant_id。哪怕第二列需要做数值比较，第一列仍可能参与定位。所以只看到 key 为 ix_no 就断言查找足够精确，会漏掉这个问题。实验表只有一个租户，第一列几乎没有过滤效果。</p>
+<p>对照 <code>EXPLAIN FORMAT=JSON</code> 的 used_key_parts、扫描估算和附加条件，确认 order_no 是否用于精确定位。若优化器直接选了全表扫描，先比较两条语句的候选范围，再考虑成本。</p>
+<h2 id="s19">从接口修复</h2>
+<p>定义订单号为五位 ASCII 数字字符串，从请求、参数绑定到数据库保持一致。用字符串绑定 00007。若业务允许短输入，先明确补零规则和长度上限，再在接口层规范化。给列套上 CAST 会保留数值比较的歧义，也增加了按原始字符串索引定位的困难。</p>
+<p>回归用例至少包括 00007、7、空串、超长编号和混入字母的编号。先断言返回的订单身份，再核对访问路径。只测响应时间可能放过查错订单的故障。</p>
+<h2 id="s28">来源</h2>
+<ul>
+<li>《MySQL 实战 45 讲》第 18 讲《为什么这些 SQL 语句逻辑相同，性能却差异巨大？》，PDF 第 3–5、10–13 页。</li>
+<li><a rel="noreferrer" href="https://dev.mysql.com/doc/refman/8.4/en/type-conversion.html">MySQL 8.4 参考手册 · Type Conversion</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-74a7ebb3ab42f9.html">排序与联合索引</a></div></div><div><h3>文中引用</h3><div><a href="n-747cf4084dc5fb.html">索引下推</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f1e4583697a93b.html">字符串前缀索引</a><a href="n-44519a0d86613c.html">索引选择与扫描行数</a><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-4c2d5273b8d5d0.html">回表</a><a href="n-9f65ff2d14b8ec.html">存储引擎与存储层（Persistence）</a></section>
+<div class="adj"><a href="n-a490036b0bb481.html">← 上一篇<b>覆盖索引</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先证明两种比较不同</a><a href="#s10">为什么 key 里还有索引名</a><a href="#s19">从接口修复</a><a href="#s28">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

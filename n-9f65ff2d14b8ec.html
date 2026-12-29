@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="元知识点： 随机读写 vs 顺序读写。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9f65ff2d14b8ec.html"><meta property="og:type" content="article"><meta property="og:title" content="存储引擎与存储层（Persistence） · MyCsNotes"><meta property="og:description" content="元知识点： 随机读写 vs 顺序读写。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9f65ff2d14b8ec.html"><title>存储引擎与存储层（Persistence） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
-<body data-id="n-9f65ff2d14b8ec.html"><header><button id="menu" aria-label="打开目录">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<body data-id="n-9f65ff2d14b8ec.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
-<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="知识目录"><button id="close">关闭 ×</button><div id="links"></div><div class="cap">知识目录</div><div id="tree"></div></nav>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
 <main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　MySQL</div><h1>存储引擎与存储层（Persistence）</h1>
 <div class="info">约 1 分钟阅读 · 更新于 2026-12-19 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
 
@@ -29,8 +29,8 @@
 <p>注：补充内容基于《深入浅出计算机组成原理》课程中关于存储器层次结构的说明</p>
 </div>
 
-<section class="related"><h2>关联阅读</h2><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-4c2d5273b8d5d0.html">回表</a><a href="n-f617c968a42516.html">并发控制（Locking &amp; MVCC）</a><a href="n-ab5417c4229270.html">最左前缀</a><a href="n-ee665778e64316.html">索引与检索逻辑（How to Find）</a></section>
-<div class="adj"><a href="n-4c2d5273b8d5d0.html">← 上一篇<b>回表</b></a><a href="n-f617c968a42516.html">下一篇 →<b>并发控制（Locking &amp; MVCC）</b></a></div></article>
+<section class="related"><h2>关联阅读</h2><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-4c2d5273b8d5d0.html">回表</a><a href="n-f1e4583697a93b.html">字符串前缀索引</a><a href="n-f617c968a42516.html">并发控制（Locking &amp; MVCC）</a><a href="n-74a7ebb3ab42f9.html">排序与联合索引</a></section>
+<div class="adj"><a href="n-f1e4583697a93b.html">← 上一篇<b>字符串前缀索引</b></a><a href="n-f617c968a42516.html">下一篇 →<b>并发控制（Locking &amp; MVCC）</b></a></div></article>
 <aside><div class="cap">本文目录</div><a href="#s27">补充内容：</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

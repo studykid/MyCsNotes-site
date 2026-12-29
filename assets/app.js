@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
-const {catalog:notes,tree,routes,graph,stats}=window.catalog
+const {catalog:notes,routes,graph,stats}=window.catalog
 const map=new Map(notes.map(n=>[n.id,n])),id=document.body.dataset.id,home=id==='index.html'
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 const set=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}}
@@ -34,30 +34,34 @@ const saved=new Set(read('cs-fav',[]))
 function theme(dark){document.documentElement.dataset.mode=dark?'dark':'light';$('#theme').textContent=dark?'☀':'◐'}
 theme(read('cs-v2-dark',matchMedia('(prefers-color-scheme: dark)').matches))
 $('#theme').onclick=()=>{const dark=document.documentElement.dataset.mode!=='dark';theme(dark);set('cs-v2-dark',dark)}
-function menu(on){$('#nav').classList.toggle('open',on);$('#shade').hidden=!on;$('#menu').setAttribute('aria-expanded',on)}
+function menu(on){
+ $('#nav').classList.toggle('open',on)
+ $('#shade').hidden=!on
+ $('#menu').setAttribute('aria-expanded',String(on))
+ document.body.style.overflow=on&&matchMedia('(max-width:900px)').matches?'hidden':''
+ if(on)$('#close').focus()
+ else if($('#menu').offsetParent)$('#menu').focus()
+}
 $('#menu').onclick=()=>menu(true);$('#close').onclick=$('#shade').onclick=()=>menu(false)
+$('#nav').addEventListener('click',ev=>{if(ev.target.closest('a')&&matchMedia('(max-width:900px)').matches)menu(false)})
 const input=$('#query')
-addEventListener('keydown',ev=>{if(ev.key==='Escape')menu(false);if(ev.key==='/'&&ev.target!==input){ev.preventDefault();input.focus()}})
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#nav').classList.contains('open'))menu(false);if(ev.key==='/'&&ev.target!==input){ev.preventDefault();input.focus()}})
 function params(){return new URLSearchParams(location.search)}
 function view(k){return 'index.html?v='+encodeURIComponent(k)}
 const titles={home:'知识首页',paths:'学习路线',graph:'知识图谱',course:'课程笔记',interview:'面试题',review:'复习计划',wrong:'错题收藏',updates:'内容更新',saved:'我的收藏',recent:'最近阅读',all:'全部专题'}
 const icons={home:'⌂',paths:'⇢',graph:'✧',course:'▤',interview:'◎',review:'↻',wrong:'!',updates:'↗',saved:'☆',recent:'◷',all:'▥'}
-for(const k of Object.keys(titles)){
- const a=link(view(k),titles[k]);a.prepend(el('i',icons[k]));a.dataset.key=k;$('#links').append(a)
-}
-function branch(obj,container){
- for(const [name,b] of Object.entries(obj)){
-  const d=el('details'),s=el('summary',name)
-  d.append(s);container.append(d)
-  branch(b.children,d)
-  for(const key of b.items){let n=map.get(key);const a=link(key,n.title);if(key===id)a.className='active';d.append(a)}
-  s.append(el('small',d.querySelectorAll('a').length))
-  if(d.querySelector('.active'))d.open=true
+const groups=[['浏览',['home','paths','graph','all']],['资料',['course','interview']],['学习',['review','wrong','saved','recent']],['动态',['updates']]]
+for(const [label,keys] of groups){
+ const box=el('div','','nav-group')
+ box.setAttribute('role','group')
+ box.setAttribute('aria-label',label)
+ box.append(el('div',label,'nav-label'))
+ for(const k of keys){
+  const a=link(view(k),titles[k]);a.prepend(el('i',icons[k]));a.dataset.key=k;box.append(a)
  }
+ $('#links').append(box)
 }
-branch(tree,$('#tree'))
 if(!home){
- const here=$('#tree .active');if(here)$('#nav').scrollTop=Math.max(0,here.offsetTop-250)
  const siblings=topicLinks(map.get(id),true)
  if(siblings)$('article h1').after(siblings)
  const btn=$('#save')
@@ -285,7 +289,7 @@ if(!home){
  async function draw(){
  const n=++rev,p=params(),v=p.get('v')||'home',q=p.get('q')||'',r=routes[p.get('route')],isHome=v==='home'&&!q&&!r
  input.value=q;intro.replaceChildren();list.replaceChildren()
- all('#links a').forEach(a=>a.classList.toggle('active',a.dataset.key===(r?'paths':q?'':v)))
+ all('#links a').forEach(a=>{const on=a.dataset.key===(r?'paths':q?'':v);a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
  const recent=window.CSProgress?.recent()||[],seen=new Map(recent.map(x=>[x.id,x.percent]))
  let data=notes.filter(x=>!['课程笔记','面试题'].includes(x.cat))
  if(isHome){

@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="只保存订单号前两位，查 01230 会发生什么？沿用索引下推的实验表，先测分布，再决定是否值得节省那三个字符。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f1e4583697a93b.html"><meta property="og:type" content="article"><meta property="og:title" content="字符串前缀索引 · MyCsNotes"><meta property="og:description" content="只保存订单号前两位，查 01230 会发生什么？沿用索引下推的实验表，先测分布，再决定是否值得节省那三个字符。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f1e4583697a93b.html"><title>字符串前缀索引 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f1e4583697a93b.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">系统原理　/　数据库　/　MySQL</div><h1>字符串前缀索引</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">平均值会掩盖热点</a><a href="#s10">把查询固定下来</a><a href="#s17">什么时候重新考虑</a><a href="#s26">来源</a></details>
+<div class="body"><p>只保存订单号前两位，查 01230 会发生什么？沿用<a href="n-747cf4084dc5fb.html">索引下推</a>的实验表，先测分布，再决定是否值得节省那三个字符。</p>
+<h2 id="s3">平均值会掩盖热点</h2>
+<pre><code class="language-sql">SELECT COUNT(*) AS total,
+       COUNT(DISTINCT LEFT(order_no,2)) AS p2,
+       COUNT(DISTINCT LEFT(order_no,4)) AS p4,
+       COUNT(DISTINCT order_no) AS whole
+FROM orders WHERE tenant_id=7;
+
+SELECT LEFT(order_no,2) AS bucket, COUNT(*) AS n
+FROM orders WHERE tenant_id=7
+GROUP BY bucket ORDER BY n DESC, bucket;
+</code></pre>
+<p>10,000 个编号有 11 个两位前缀、1,001 个四位前缀。00 有 999 行，01 至 09 各有 1,000 行，10 只有一行。查 10000 得到的体验几乎无法预测查 01230 的代价。</p>
+<h2 id="s10">把查询固定下来</h2>
+<pre><code class="language-sql">CREATE INDEX ix_short ON orders(tenant_id, order_no(2));
+EXPLAIN SELECT id FROM orders FORCE INDEX (ix_short)
+WHERE tenant_id=7 AND order_no='01230';
+</code></pre>
+<p>只看 01 时，01230 与 01999 无法区分。候选有 1,000 条，还要核对完整编号。若改存四位，0123 对应 01230 到 01239，仍有十条。换用 ix_no，完整编号只匹配一条。即使只取 id，短前缀也无法独立证明完整编号相等。</p>
+<h2 id="s17">什么时候重新考虑</h2>
+<p>本例字段很短，优先保留完整编号。若改成很长的外部流水号，先按真实租户统计常查前缀的候选数，再比较索引大小、读取代价和写入成本。若共同前缀是固定的日期，增长几位可能完全没有改善。</p>
+<p>自测一下，若业务要求同一租户内编号唯一，对两位前缀建唯一索引会拒绝哪些合法订单？试着同时放入 01230 和 01999，就能看到约束过强的问题。</p>
+<h2 id="s26">来源</h2>
+<ul>
+<li>《MySQL 实战 45 讲》第 11 讲《怎么给字符串字段加索引？》，PDF 第 4–7 页。</li>
+<li><a rel="noreferrer" href="https://dev.mysql.com/doc/refman/8.4/en/column-indexes.html">MySQL 8.4 参考手册 · Column Indexes</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-747cf4084dc5fb.html">索引下推</a></div></div><div><h3>路线下一篇</h3><div><a href="n-44519a0d86613c.html">索引选择与扫描行数</a></div></div><div><h3>文中引用</h3><div><a href="n-747cf4084dc5fb.html">索引下推</a></div></div><div><h3>引用本文</h3><div><a href="n-747cf4084dc5fb.html">索引下推</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-74a7ebb3ab42f9.html">排序与联合索引</a><a href="n-b3f17e147a0bd0.html">隐式类型转换与索引</a><a href="n-7d225c01e0af7c.html">事务与一致性（ACID）</a><a href="n-4c2d5273b8d5d0.html">回表</a><a href="n-9f65ff2d14b8ec.html">存储引擎与存储层（Persistence）</a></section>
+<div class="adj"><a href="n-4c2d5273b8d5d0.html">← 上一篇<b>回表</b></a><a href="n-9f65ff2d14b8ec.html">下一篇 →<b>存储引擎与存储层（Persistence）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">平均值会掩盖热点</a><a href="#s10">把查询固定下来</a><a href="#s17">什么时候重新考虑</a><a href="#s26">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
