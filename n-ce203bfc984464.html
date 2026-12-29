@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="消费者一次拿到同一分区的 40、41、42。三个任务并行执行，42 最先完成。若直接提交 43，而 41 随后失败，正常恢复会从 43 开始，留下一个无法靠这次恢复补上的缺口。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ce203bfc984464.html"><meta property="og:type" content="article"><meta property="og:title" content="并行消费与位移提交 · MyCsNotes"><meta property="og:description" content="消费者一次拿到同一分区的 40、41、42。三个任务并行执行，42 最先完成。若直接提交 43，而 41 随后失败，正常恢复会从 43 开始，留下一个无法靠这次恢复补上的缺口。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ce203bfc984464.html"><title>并行消费与位移提交 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ce203bfc984464.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　Kafka</div><h1>并行消费与位移提交</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">进度看最早未完成项</a><a href="#s62">用 Python 计算下一位置</a><a href="#s69">重平衡时怎么办</a><a href="#s78">来源</a></details>
+<div class="body"><p>消费者一次拿到同一分区的 40、41、42。三个任务并行执行，42 最先完成。若直接提交 43，而 41 随后失败，正常恢复会从 43 开始，留下一个无法靠这次恢复补上的缺口。</p>
+<h2 id="s3">进度看最早未完成项</h2>
+<p>假设本批之前的记录都已处理成功，且没有其他在途批次。这里的完成表示业务结果已经持久化。</p>
+<table>
+<thead>
+<tr>
+<th>已完成的位移</th>
+<th style="text-align:right">可以提交的下一位置</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42</td>
+<td style="text-align:right">40</td>
+<td>40 仍在执行</td>
+</tr>
+<tr>
+<td>40、42</td>
+<td style="text-align:right">41</td>
+<td>不能跨过 41</td>
+</tr>
+<tr>
+<td>40、41、42</td>
+<td style="text-align:right">43</td>
+<td>本批全部完成</td>
+</tr>
+</tbody>
+</table>
+<p>提交 41 后崩溃，42 有可能再执行。用<a href="n-22dc303e032b01.html">消费重放与业务幂等</a>里的事件 ID 处理重放。若业务要求严格按序生效，跟踪位移只能保障恢复位置，还需要同一业务键串行执行或校验版本。</p>
+<h2 id="s62">用 Python 计算下一位置</h2>
+<pre><code class="language-python">def frontier(delivered, done):
+    for offset in delivered:
+        if offset not in done:
+            return offset
+    return delivered[-1] + 1 if delivered else None
+
+assert frontier([40, 41, 42], {40, 42}) == 41
+assert frontier([40, 41, 42], {40, 41, 42}) == 43
+assert frontier([40, 43], {40}) == 43
+</code></pre>
+<p>最后一例说明位移数字可能有间隔。前提是 delivered 按顺序包含这个分区所有已交付且尚待跟踪的记录。跨多个 poll 批次时必须保留旧批次未完成项。分区之间分别计算，不能混用。</p>
+<h2 id="s69">重平衡时怎么办</h2>
+<p>由消费线程维护分区归属和完成队列，工作线程只报告结果。异步处理时关闭自动提交，显式提交各分区安全位置。分区被撤销时停止派发，在仍有权提交的阶段处理已完成进度。丢失所有权后丢弃旧分配的迟到回报，外部业务写入仍需防重。</p>
+<p>如果提交失败，先检查处理批次的最长耗时和两次 poll 的实际间隔。无条件重试旧位置，可能把过期的进度写回。下一步看<a href="n-59fa5e504e9e5d.html">消费积压与处理延迟</a>。</p>
+<h2 id="s78">来源</h2>
+<ul>
+<li>《Kafka核心技术与实战》第 18 讲，PDF 第 2–8 页。</li>
+<li>《Kafka核心技术与实战》第 19 讲，PDF 第 2–6 页。</li>
+<li>《Kafka核心技术与实战》第 20 讲，PDF 第 3–7 页。</li>
+<li><a rel="noreferrer" href="https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">Kafka 4.1 · KafkaConsumer</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-22dc303e032b01.html">消费重放与业务幂等</a></div></div><div><h3>路线下一篇</h3><div><a href="n-59fa5e504e9e5d.html">消费积压与处理延迟</a></div></div><div><h3>文中引用</h3><div><a href="n-22dc303e032b01.html">消费重放与业务幂等</a><a href="n-59fa5e504e9e5d.html">消费积压与处理延迟</a></div></div><div><h3>引用本文</h3><div><a href="n-22dc303e032b01.html">消费重放与业务幂等</a></div></div><div><h3>相关面试题</h3><div><a href="n-edbd2f75a53cae.html">kafka的配置</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-250dba23e8d07b.html">存储引擎模型 (Storage Engine Models)</a><a href="n-53f7cb28d95b34.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-63608181b87c4c.html">高可用与分片 (Sharding &amp; High Availability)</a><a href="n-1838e64178a9f7.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
+<div class="adj"><a href="n-250dba23e8d07b.html">← 上一篇<b>存储引擎模型 (Storage Engine Models)</b></a><a href="n-59fa5e504e9e5d.html">下一篇 →<b>消费积压与处理延迟</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">进度看最早未完成项</a><a href="#s62">用 Python 计算下一位置</a><a href="#s69">重平衡时怎么办</a><a href="#s78">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

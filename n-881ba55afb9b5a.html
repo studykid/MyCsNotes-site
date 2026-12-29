@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单后台每晚导出历史记录。导出期间 Redis 没有宕机，在线查询却大量回源。要区分两种情况，过期时间到了，或者容量压力把仍有用的键挤了出去。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-881ba55afb9b5a.html"><meta property="og:type" content="article"><meta property="og:title" content="缓存污染与淘汰策略 · MyCsNotes"><meta property="og:description" content="订单后台每晚导出历史记录。导出期间 Redis 没有宕机，在线查询却大量回源。要区分两种情况，过期时间到了，或者容量压力把仍有用的键挤了出去。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-881ba55afb9b5a.html"><title>缓存污染与淘汰策略 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-881ba55afb9b5a.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　Redis</div><h1>缓存污染与淘汰策略</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">用三个位置画出污染过程</a><a href="#s84">对照实验怎么做</a><a href="#s96">来源</a></details>
+<div class="body"><p>订单后台每晚导出历史记录。导出期间 Redis 没有宕机，在线查询却大量回源。要区分两种情况，过期时间到了，或者容量压力把仍有用的键挤了出去。</p>
+<h2 id="s3">用三个位置画出污染过程</h2>
+<p>假设缓存能放三个等大的键，采用严格 LRU，以下按最久未使用到最近使用排列。A、B、C 是在线订单，X、Y、Z 是只读一次的历史订单。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>操作后的顺序</th>
+<th>被移除</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>A B C</td>
+<td>无</td>
+</tr>
+<tr>
+<td>读 A</td>
+<td>B C A</td>
+<td>无</td>
+</tr>
+<tr>
+<td>读 X</td>
+<td>C A X</td>
+<td>B</td>
+</tr>
+<tr>
+<td>读 Y</td>
+<td>A X Y</td>
+<td>C</td>
+</tr>
+<tr>
+<td>读 Z</td>
+<td>X Y Z</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+<p>刚访问过的 A 也没能留下。接下来重读 A、B、C 全部未命中。这个例子使用等大键、严格顺序，真实 Redis 使用近似策略，不能据此预测具体会淘汰哪个键。</p>
+<h2 id="s84">对照实验怎么做</h2>
+<p>用相同的在线请求分别测试不导出、导出且回填、导出但绕过缓存。每轮预热后记录相同时间窗口内 INFO stats 的 keyspace_hits、keyspace_misses、evicted_keys、expired_keys 增量。命中率用命中增量除以命中与未命中增量之和，分母为零的窗口跳过。实例级计数还要与应用侧在线请求的延迟、回源量对照。</p>
+<p>如果只在导出并回填时出现大量淘汰，先让一次性批量读取绕过缓存，同时限制它对数据库的压力。频繁复用的热点与一次性扫描长期混杂时，再比较 LFU。频率估计有衰减，热点突然变化时也要看新热点建立需要多久。</p>
+<p>自测一下，如果 evicted_keys 没有增长，expired_keys 突增，下一步更应该检查导出任务还是集中设置的 TTL？</p>
+<h2 id="s96">来源</h2>
+<ul>
+<li>《Redis核心技术与实战》第 24 讲，PDF 第 5–10 页。</li>
+<li>《Redis核心技术与实战》第 27 讲，PDF 第 2–9 页。</li>
+<li><a rel="noreferrer" href="https://redis.io/docs/latest/develop/reference/eviction/">Redis 官方文档 · Key eviction</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-6bb1da30dcbe65.html">热点失效与请求合并</a></div></div><div><h3>引用本文</h3><div><a href="n-6bb1da30dcbe65.html">热点失效与请求合并</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e1536ab6530c8b.html">旁路缓存与旧值回填</a><a href="n-5b519a94be39e6.html">Redis 如何使用 CopyOnWrite</a><a href="n-5a809dc07ef4cd.html">存储引擎模型 (Storage Engine Models)</a><a href="n-835d360da45375.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-300c2710426d1b.html">高可用与分片 (Sharding &amp; High Availability)</a></section>
+<div class="adj"><a href="n-835d360da45375.html">← 上一篇<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a><a href="n-300c2710426d1b.html">下一篇 →<b>高可用与分片 (Sharding &amp; High Availability)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">用三个位置画出污染过程</a><a href="#s84">对照实验怎么做</a><a href="#s96">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

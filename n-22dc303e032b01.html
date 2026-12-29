@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="支付成功事件 paid-7 要扣一件库存。消费者读到分区 0 的位移 40，库存从 10 变为 9。此时进程崩溃，重启后库存变成了 8。问题可能发生在两次提交之间。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-22dc303e032b01.html"><meta property="og:type" content="article"><meta property="og:title" content="消费重放与业务幂等 · MyCsNotes"><meta property="og:description" content="支付成功事件 paid-7 要扣一件库存。消费者读到分区 0 的位移 40，库存从 10 变为 9。此时进程崩溃，重启后库存变成了 8。问题可能发生在两次提交之间。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-22dc303e032b01.html"><title>消费重放与业务幂等 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-22dc303e032b01.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　中间件　/　Kafka</div><h1>消费重放与业务幂等</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">只交换顺序，故障也会换位置</a><a href="#s48">让第二次投递无害</a><a href="#s58">留一道故障题</a><a href="#s64">来源</a></details>
+<div class="body"><p>支付成功事件 paid-7 要扣一件库存。消费者读到分区 0 的位移 40，库存从 10 变为 9。此时进程崩溃，重启后库存变成了 8。问题可能发生在两次提交之间。</p>
+<h2 id="s3">只交换顺序，故障也会换位置</h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>在两步之间崩溃</th>
+<th>恢复结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先提交下一位移 41，再扣库存</td>
+<td>消费进度已推进</td>
+<td>该组正常恢复会跳过这次扣减</td>
+</tr>
+<tr>
+<td>先提交库存事务，再提交 41</td>
+<td>进度仍停在 40</td>
+<td>可能重放并再次扣减</td>
+</tr>
+</tbody>
+</table>
+<p>即便生产者重试只产生了一条 Kafka 记录，消费者依然可能两次处理它。Kafka 内部事务可以协调 Kafka 输出和消费位移，外部库存数据库需要自己的原子边界。</p>
+<h2 id="s48">让第二次投递无害</h2>
+<p>用稳定的业务事件 ID 标识一次扣减。同一订单若允许多次独立扣减，单独拿订单号去重就会误伤。下面的 Python 代码只依赖标准库，故意把 paid-7 投递两次。</p>
+<pre><code class="language-python">import sqlite3
+db = sqlite3.connect(&quot;:memory:&quot;)
+db.execute(&quot;CREATE TABLE seen(event TEXT PRIMARY KEY)&quot;)
+db.execute(&quot;CREATE TABLE stock(qty INTEGER)&quot;)
+db.execute(&quot;INSERT INTO stock VALUES (10)&quot;)
+db.commit()
+for event in (&quot;paid-7&quot;, &quot;paid-7&quot;, &quot;paid-8&quot;):
+    with db:
+        inserted = db.execute(
+            &quot;INSERT INTO seen VALUES (?) ON CONFLICT(event) DO NOTHING&quot;,
+            (event,)
+        ).rowcount
+        if inserted:
+            db.execute(&quot;UPDATE stock SET qty=qty-1&quot;)
+    print(db.execute(&quot;SELECT qty FROM stock&quot;).fetchone()[0])
+</code></pre>
+<p>输出依次为 9、9、8。唯一约束负责识别重放，去重记录和扣库存必须在同一事务里。若库存更新失败，应回滚去重记录。真实订单还要按商品定位、检查库存和受影响行数。外部短信等无法随数据库回滚的操作需另行设计。</p>
+<h2 id="s58">留一道故障题</h2>
+<p>若把去重记录提前一天清掉，而消费者可以回放七天前的事件，原来的保证还成立吗？若同一批消息并行执行，还要判断<a href="n-ce203bfc984464.html">并行消费与位移提交</a>的安全边界。</p>
+<h2 id="s64">来源</h2>
+<ul>
+<li>《Kafka核心技术与实战》第 11 讲，PDF 第 3–6 页。</li>
+<li>《Kafka核心技术与实战》第 14 讲，PDF 第 2–5 页。</li>
+<li>《Kafka核心技术与实战》第 18 讲，PDF 第 2–5 页。</li>
+<li><a rel="noreferrer" href="https://kafka.apache.org/41/design/design/">Apache Kafka · Delivery Semantics</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-ce203bfc984464.html">并行消费与位移提交</a></div></div><div><h3>文中引用</h3><div><a href="n-ce203bfc984464.html">并行消费与位移提交</a></div></div><div><h3>引用本文</h3><div><a href="n-ce203bfc984464.html">并行消费与位移提交</a></div></div><div><h3>相关面试题</h3><div><a href="n-edbd2f75a53cae.html">kafka的配置</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-59fa5e504e9e5d.html">消费积压与处理延迟</a><a href="n-250dba23e8d07b.html">存储引擎模型 (Storage Engine Models)</a><a href="n-53f7cb28d95b34.html">缓冲与解耦 (Buffering &amp; Decoupling)</a><a href="n-63608181b87c4c.html">高可用与分片 (Sharding &amp; High Availability)</a><a href="n-1838e64178a9f7.html">高性能网络通信 (Networking &amp; Protocol)</a></section>
+<div class="adj"><a href="n-59fa5e504e9e5d.html">← 上一篇<b>消费积压与处理延迟</b></a><a href="n-53f7cb28d95b34.html">下一篇 →<b>缓冲与解耦 (Buffering &amp; Decoupling)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">只交换顺序，故障也会换位置</a><a href="#s48">让第二次投递无害</a><a href="#s58">留一道故障题</a><a href="#s64">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
