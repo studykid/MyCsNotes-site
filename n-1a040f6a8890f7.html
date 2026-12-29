@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="两个线程各处理一笔付款，监控却只记录一笔。共享字段已经声明 volatile。先把问题拆成两个要求，读线程能否看到已发布的数据，以及两次更新能否都保留下来。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1a040f6a8890f7.html"><meta property="og:type" content="article"><meta property="og:title" content="可见性与丢失更新 · MyCsNotes"><meta property="og:description" content="两个线程各处理一笔付款，监控却只记录一笔。共享字段已经声明 volatile。先把问题拆成两个要求，读线程能否看到已发布的数据，以及两次更新能否都保留下来。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1a040f6a8890f7.html"><title>可见性与丢失更新 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1a040f6a8890f7.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM</div><h1>可见性与丢失更新</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">什么时候可以推断看到了新值</a><a href="#s13">为什么仍然会少算一笔</a><a href="#s98">选择保护范围</a><a href="#s104">完整实验代码</a><a href="#s111">来源</a></details>
+<div class="body"><p>两个线程各处理一笔付款，监控却只记录一笔。共享字段已经声明 volatile。先把问题拆成两个要求，读线程能否看到已发布的数据，以及两次更新能否都保留下来。</p>
+<h2 id="s3">什么时候可以推断看到了新值</h2>
+<p>假设只有一个发布者，ready 初始为 false，发布后没有线程再改 amount。</p>
+<pre><code class="language-java">// 共享字段
+int amount;
+volatile boolean ready;
+
+// 发布线程
+amount = 99;
+ready = true;
+
+// 读取线程
+if (ready) use(amount);
+</code></pre>
+<p>如果读线程读到这次写入的 true，写 amount 在程序顺序上先于写 ready。对 ready 的 volatile 写与后续读建立同步关系，读 ready 又先于读取 amount。通过 happens-before 的传递性，这次读取能看到 99。若先写 ready 再写 amount，推理就少了一环。</p>
+<h2 id="s13">为什么仍然会少算一笔</h2>
+<p>对 volatile 计数器执行加一，需要读旧值、计算、写回。把它展开后，存在下列合法顺序。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>线程 A</th>
+<th>线程 B</th>
+<th style="text-align:right">共享值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>读到 0</td>
+<td></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td>读到 0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>写入 1</td>
+<td></td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td>写入 1</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table>
+<p>两个线程在读取时都拿到了当时的最新值。丢失发生在各自持有同一个旧值之后。实验用 CyclicBarrier 固定这个交错，另用 AtomicInteger 作为对照。连续三次运行均为 volatile=1, atomic=2。这个实验展示一种允许出现的时序，不能推算自然运行的复现概率。</p>
+<h2 id="s98">选择保护范围</h2>
+<p>独立计数可用原子递增。若库存检查与库存扣减需要共同满足约束，分别给两个操作加原子性仍会留出竞争窗口。单进程可以对完整临界区加锁。跨实例库存则要靠共享存储原子条件更新，并检查受影响行数。重复投递另见<a href="n-22dc303e032b01.html">消费重放与业务幂等</a>。</p>
+<h2 id="s104">完整实验代码</h2>
+<p>保存为 VisibilityProbe.java，使用 JDK 17 执行 <code>java VisibilityProbe.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class VisibilityProbe {
+    static volatile int paid;
+    static final AtomicInteger atomic = new AtomicInteger();
+
+    public static void main(String[] args) throws Exception {
+        CyclicBarrier bothRead = new CyclicBarrier(2);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        Callable&lt;Integer&gt; update = () -&gt; {
+            int before = paid;
+            bothRead.await(5, TimeUnit.SECONDS);
+            paid = before + 1;
+            return atomic.incrementAndGet();
+        };
+        try {
+            Future&lt;Integer&gt; a = pool.submit(update);
+            Future&lt;Integer&gt; b = pool.submit(update);
+            a.get(10, TimeUnit.SECONDS);
+            b.get(10, TimeUnit.SECONDS);
+            System.out.println(&quot;volatile=&quot; + paid + &quot;, atomic=&quot; + atomic.get());
+            if (paid != 1 || atomic.get() != 2) throw new AssertionError();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}
+</code></pre>
+<h2 id="s111">来源</h2>
+<ul>
+<li>《Java并发编程实战》第 2 讲，PDF 第 2–7 页。</li>
+<li>《深入拆解Java虚拟机》第 13 讲，PDF 第 3–8 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html">Java 语言规范第 17 章 · Threads and Locks</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>文中引用</h3><div><a href="n-22dc303e032b01.html">消费重放与业务幂等</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-8ceedcf641f0d9.html">volatile</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></section>
+<div class="adj"><span></span><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">什么时候可以推断看到了新值</a><a href="#s13">为什么仍然会少算一笔</a><a href="#s98">选择保护范围</a><a href="#s104">完整实验代码</a><a href="#s111">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

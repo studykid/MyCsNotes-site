@@ -1,4 +1,4 @@
-const prefix='mycsnotes-site-',version=prefix+'v2.17',base=self.registration.scope
+const prefix='mycsnotes-site-',version=prefix+'v2.18',base=self.registration.scope
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(['index.html','assets/theme.css','assets/app.js','assets/icon.svg','assets/books.svg','assets/catalog.js','assets/progress.js','assets/search.js'])

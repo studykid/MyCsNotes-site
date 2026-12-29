@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="库存扣减失败后，服务捕获异常并返回失败提示。前面写入的订单会一起回滚吗？从Spring 事务代理与内部调用的第三、第四组开始追踪。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b77d8e71813c56.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring 回滚与异常边界 · MyCsNotes"><meta property="og:description" content="库存扣减失败后，服务捕获异常并返回失败提示。前面写入的订单会一起回滚吗？从Spring 事务代理与内部调用的第三、第四组开始追踪。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b77d8e71813c56.html"><title>Spring 回滚与异常边界 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b77d8e71813c56.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
+<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">应用技术　/　后端技术栈　/　Spring生态　/　Spring</div><h1>Spring 回滚与异常边界</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">只移动捕获位置</a><a href="#s22">为什么有时捕获了异常仍无法提交</a><a href="#s28">修复时先确认业务意图</a><a href="#s37">来源</a></details>
+<div class="body"><p>库存扣减失败后，服务捕获异常并返回失败提示。前面写入的订单会一起回滚吗？从<a href="n-c1ba9893ed03fd.html">Spring 事务代理与内部调用</a>的第三、第四组开始追踪。</p>
+<h2 id="s3">只移动捕获位置</h2>
+<pre><code class="language-java">@Transactional
+public void outer() {
+    abortAfterInsert();
+}
+
+@Transactional
+public void caught() {
+    try {
+        abortAfterInsert();
+    } catch (IllegalStateException ex) {
+        if (!&quot;abort&quot;.equals(ex.getMessage())) throw ex;
+    }
+}
+</code></pre>
+<p>两个方法都从外部通过代理进入，内部直接调用同一个方法。插入成功后由业务代码主动抛出异常，数据库没有报错。</p>
+<ul>
+<li>outer 让运行时异常越过事务边界，代理执行回滚。测试在外面捕获它，表中为 0 行。</li>
+<li>caught 在事务内部捕获异常并正常返回。没有独立的内层拦截器，也没有人把事务标为只回滚。代理按正常路径提交，表中为 1 行。</li>
+</ul>
+<h2 id="s22">为什么有时捕获了异常仍无法提交</h2>
+<p>把内部写入换成另一个代理组件，默认 REQUIRED 会加入已有事务。运行时异常越过内层代理时，参与的事务可能已被标记为只回滚。外层捕获后继续返回，最终提交时可能收到 UnexpectedRollbackException。这个变体用于分析边界，前面的四组实验没有运行这个变体。</p>
+<h2 id="s28">修复时先确认业务意图</h2>
+<p>整笔业务要一起失败时，让异常越过事务边界，再在外部转换成响应。若签名必须抛出受检业务异常，要核对当前回滚规则。Spring 默认对 RuntimeException 和 Error 回滚，一般受检异常可按业务类型明确指定 rollbackFor。已被方法内部吞掉的异常不会仅因配置了 rollbackFor 而被代理看见。</p>
+<p>回归测试应在调用结束后另行查询持久化结果。若测试方法自身已开启事务，可能遮住原来的入口差异。再问一步，事务若已回滚，方法中发出去的 HTTP 请求也会自动撤销吗？</p>
+<h2 id="s37">来源</h2>
+<ul>
+<li>《Java业务开发常见错误100例》第 6 讲，PDF 第 8–13 页。</li>
+<li><a rel="noreferrer" href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html">Spring Framework · Rolling Back a Declarative Transaction</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-c1ba9893ed03fd.html">Spring 事务代理与内部调用</a></div></div><div><h3>文中引用</h3><div><a href="n-c1ba9893ed03fd.html">Spring 事务代理与内部调用</a></div></div><div><h3>引用本文</h3><div><a href="n-c1ba9893ed03fd.html">Spring 事务代理与内部调用</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f358dd4b108e19.html">什么是Spring的事务抽象（上）</a><a href="n-367ce8da600f09.html">什么是Spring的事务抽象（下）</a><a href="n-092f3a1e835953.html">Bean 的生命周期 (Bean Lifecycle)</a><a href="n-9f0a295b2a5529.html">Spring事务</a><a href="n-74bbb6a5e8e193.html">Spring的容器</a></section>
+<div class="adj"><a href="n-c1ba9893ed03fd.html">← 上一篇<b>Spring 事务代理与内部调用</b></a><a href="n-9f0a295b2a5529.html">下一篇 →<b>Spring事务</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">只移动捕获位置</a><a href="#s22">为什么有时捕获了异常仍无法提交</a><a href="#s28">修复时先确认业务意图</a><a href="#s37">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
