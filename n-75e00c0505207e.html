@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="用 OverlayFS 理解为什么同一个镜像启动的两个容器，看见的配置可以不同。假设它们共享只读 lower 层，各有自己的 upper 可写层。merged 是合并视图，workdir 是文件系统内部工作目录。这里讨论典型 Overlay"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-75e00c0505207e.html"><meta property="og:type" content="article"><meta property="og:title" content="容器文件系统分层 · MyCsNotes"><meta property="og:description" content="用 OverlayFS 理解为什么同一个镜像启动的两个容器，看见的配置可以不同。假设它们共享只读 lower 层，各有自己的 upper 可写层。merged 是合并视图，workdir 是文件系统内部工作目录。这里讨论典型 Overlay"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-75e00c0505207e.html"><title>容器文件系统分层 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-75e00c0505207e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　文件系统与 IO 栈</div><h1>容器文件系统分层</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-75e00c0505207e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s9">只读观察</a><a href="#s13">订单服务练习（模拟）</a><a href="#s19">怎样判断</a><a href="#s28">来源</a></details>
+<div class="body"><p>用 OverlayFS 理解为什么同一个镜像启动的两个容器，看见的配置可以不同。假设它们共享只读 lower 层，各有自己的 upper 可写层。merged 是合并视图，workdir 是文件系统内部工作目录。这里讨论典型 OverlayFS 布局，其他存储驱动可能不同。</p>
+<p>打开下层普通文件做数据修改时，文件系统通常先把它复制到上层，再修改上层副本。这个过程称为 copy_up。删除下层文件时，上层可通过 whiteout 隐藏同名对象。原镜像中的文件依然存在。</p>
+<p>在目标容器内检查具体路径的挂载来源。示例假设 /cache、/data 均已存在。</p>
+<h2 id="s9">只读观察</h2>
+<pre><code class="language-bash">findmnt -T / -o TARGET,FSTYPE
+findmnt -T /cache -o TARGET,FSTYPE
+findmnt -T /data -o TARGET,FSTYPE
+df -h /cache /data
+</code></pre>
+<h2 id="s13">订单服务练习（模拟）</h2>
+<p>镜像只读层合计 420 MiB，运行时为可写层设置了 512 MiB 限额，目前已用 498 MiB。/cache 在可写层上，/data 是独立挂载卷。删除来自镜像的 8 MiB 日志后，能再写 30 MiB 新缓存到 /cache 吗？</p>
+<h2 id="s19">怎样判断</h2>
+<p>忽略元数据开销也只剩 14 MiB，至少还差 16 MiB。删除只读层文件只改变合并视图，不能释放上层的 8 MiB。独立卷有空闲空间也不会自动增加上层配额。df 可能展示整个后端文件系统容量，需从运行时确认实际限额。</p>
+<p>若热数据会频繁改写，先确认哪些目录可以随容器重建丢弃，哪些需要独立持久卷。卷挂载在非空目录上还会遮住原路径内容。对照 <a href="n-3085d592611f44.html">Docker 镜像构建</a>，区分镜像构建缓存与运行期 copy_up。</p>
+<h2 id="s28">来源</h2>
+<ul>
+<li>张磊《深入剖析Kubernetes》第 07 讲第 15 页，容器可读写层。</li>
+<li><a rel="noreferrer" href="https://docs.kernel.org/filesystems/overlayfs.html">Linux OverlayFS</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-3085d592611f44.html">Docker 镜像构建</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0287ce9e332fdc.html">Linux 如何使用 CopyOnWrite</a><a href="n-d836e9cc6ec29e.html">文件系统与 IO 栈</a><a href="n-085ccb4718a759.html">脏页回写与持久化</a></section>
+<div class="adj"><a href="n-0287ce9e332fdc.html">← 上一篇<b>Linux 如何使用 CopyOnWrite</b></a><a href="n-d836e9cc6ec29e.html">下一篇 →<b>文件系统与 IO 栈</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s9">只读观察</a><a href="#s13">订单服务练习（模拟）</a><a href="#s19">怎样判断</a><a href="#s28">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="映射文件只建立地址范围，不代表每页已经读入。首次访问可能只需建立页表映射，也可能需要从存储取页。minor fault 通常无需为取页发起磁盘读取，包括部分写时复制场景。major fault 涉及 I/O，文件映射冷读也能触发。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1c03d242f65fbb.html"><meta property="og:type" content="article"><meta property="og:title" content="缺页与内存回收 · MyCsNotes"><meta property="og:description" content="映射文件只建立地址范围，不代表每页已经读入。首次访问可能只需建立页表映射，也可能需要从存储取页。minor fault 通常无需为取页发起磁盘读取，包括部分写时复制场景。major fault 涉及 I/O，文件映射冷读也能触发。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1c03d242f65fbb.html"><title>缺页与内存回收 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1c03d242f65fbb.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　虚拟内存管理</div><h1>缺页与内存回收</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-1c03d242f65fbb.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">只读观察</a><a href="#s10">订单服务练习（模拟）</a><a href="#s16">怎样判断</a><a href="#s25">来源</a></details>
+<div class="body"><p>映射文件只建立地址范围，不代表每页已经读入。首次访问可能只需建立页表映射，也可能需要从存储取页。minor fault 通常无需为取页发起磁盘读取，包括部分写时复制场景。major fault 涉及 I/O，文件映射冷读也能触发。</p>
+<p>内存紧张时，内核可以回收干净的文件缓存，脏页可能需要回写，匿名页则可能换出。后台回收跟不上时，申请内存的线程也可能直接参与回收。用 sysstat 的 pidstat 按进程比较，在另一终端同窗运行 vmstat，跳过首行速率。</p>
+<h2 id="s6">只读观察</h2>
+<pre><code class="language-bash">pidstat -r -p ALL 1 30
+vmstat 1 31
+grep -E '^(MemAvailable|SwapFree|Dirty|Writeback):' /proc/meminfo
+</code></pre>
+<h2 id="s10">订单服务练习（模拟）</h2>
+<p>订单服务 order-svc 的单进程 RSS 约 512 MiB，其中 mmap 只读商品目录 380 MiB（/var/lib/catalog.idx），堆与栈约 132 MiB。14:00 流量从 200 QPS 提到 2000 QPS，同事怀疑“内存不够要加机器”。当时 free 显示 MemAvailable 约 1.8 GiB，但系统 iowait 升到 18%。pidstat -r -p ALL 1 30 采样 30 秒，order-svc 的 minflt/s 均值 48000、majflt/s 均值 12，同机另一 Java 进程的 majflt/s 约 850；该时段 vmstat 1 显示 si/so 几乎为 0。练习：用这些数字判断瓶颈更像文件映射冷读还是换页耗尽，并给出是否应立即水平扩容的结论。</p>
+<h2 id="s16">怎样判断</h2>
+<p>按平均速率估计，30 秒内订单进程约 360 次主缺页，另一进程约 25500 次。订单进程的轻微缺页（minor fault）约有 144 万次，不能直接换算成磁盘读取字节数。现有样本更值得追查另一进程的文件读取，尚不能归因于订单进程或断定必须扩容。</p>
+<p>对比相同请求的冷、热两轮，若映射文件变热后主缺页与设备读取同步下降，支持冷读假设。检查是否配置了交换区，并结合 <a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a> 核对组内限制。si 和 so 接近零仍无法排除直接回收。</p>
+<h2 id="s25">来源</h2>
+<ul>
+<li>倪朋飞《Linux性能优化实战》第 15 讲第 3 页，缺页异常。</li>
+<li><a rel="noreferrer" href="https://man7.org/linux/man-pages/man1/pidstat.1.html">pidstat(1)</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-927832b17d6669.html">虚拟内存管理</a></section>
+<div class="adj"><a href="n-82d21b5770953f.html">← 上一篇<b>Linux 内存压力与 OOM</b></a><a href="n-927832b17d6669.html">下一篇 →<b>虚拟内存管理</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s6">只读观察</a><a href="#s10">订单服务练习（模拟）</a><a href="#s16">怎样判断</a><a href="#s25">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

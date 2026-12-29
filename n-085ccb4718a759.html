@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单导出文件已经能被另一个进程读到，断电后还能找到同一份内容吗？在普通本地文件系统的缓冲写路径上，write 成功通常只说明相应字节已被内核接收。页缓存中已改动、尚待写出的页是脏页。内核可以后台回写，写入者也可能被限速。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-085ccb4718a759.html"><meta property="og:type" content="article"><meta property="og:title" content="脏页回写与持久化 · MyCsNotes"><meta property="og:description" content="订单导出文件已经能被另一个进程读到，断电后还能找到同一份内容吗？在普通本地文件系统的缓冲写路径上，write 成功通常只说明相应字节已被内核接收。页缓存中已改动、尚待写出的页是脏页。内核可以后台回写，写入者也可能被限速。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-085ccb4718a759.html"><title>脏页回写与持久化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-085ccb4718a759.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　文件系统与 IO 栈</div><h1>脏页回写与持久化</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-085ccb4718a759.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">只读观察</a><a href="#s10">订单服务练习（模拟）</a><a href="#s16">怎样判断</a><a href="#s22">同目录替换的四步</a><a href="#s53">来源</a></details>
+<div class="body"><p>订单导出文件已经能被另一个进程读到，断电后还能找到同一份内容吗？在普通本地文件系统的缓冲写路径上，write 成功通常只说明相应字节已被内核接收。页缓存中已改动、尚待写出的页是脏页。内核可以后台回写，写入者也可能被限速。</p>
+<p>Dirty 与 Writeback 分别反映待写回和正在写回的数据量。两者是全机快照，不能据此判定某个订单文件已经持久化。</p>
+<h2 id="s6">只读观察</h2>
+<pre><code class="language-bash">grep -E '^(Dirty|Writeback):' /proc/meminfo
+sleep 2
+grep -E '^(Dirty|Writeback):' /proc/meminfo
+iostat -xz -y 1 3
+</code></pre>
+<h2 id="s10">订单服务练习（模拟）</h2>
+<p>每秒生成 200 个 4 KiB 的独立订单文件，数据盘顺序写带宽为 100 MiB/s。单个文件同步的 P99 为 8 ms，父目录同步的 P99 为 3 ms。可以据此承诺 11 ms 内安全发布 99% 的文件吗？</p>
+<h2 id="s16">怎样判断</h2>
+<p>每秒净载荷只有 800 KiB，约 0.78 MiB/s。但小文件同步、元数据和设备排队会增加延迟。两个阶段的 P99 不能直接相加得到总 P99，应按每笔记录端到端耗时，结合 <a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a> 判断。</p>
+<h2 id="s22">同目录替换的四步</h2>
+<p>在支持目录同步、正确实现刷盘语义的文件系统上，采用如下顺序：</p>
+<ol>
+<li>在目标目录创建唯一临时文件，循环处理短写，检查错误。</li>
+<li>对临时文件执行 fsync，确认成功并检查关闭结果。</li>
+<li>用 rename 原子替换同目录目标，读者打开路径时看到完整旧版或新版。</li>
+<li>对父目录执行 fsync，确保持久化名称变化。</li>
+</ol>
+<p>若第 2 步失败，不发布临时文件。若第 4 步失败，新名字可能已经可见，崩溃后的状态仍不确定。记录为待核对，按 <a href="n-7e2a368a088c54.html">幂等键</a> 防止重复提交。</p>
+<h2 id="s53">来源</h2>
+<ul>
+<li>刘超《趣谈Linux操作系统》第 30 讲第 7、10 页，脏页与回写。</li>
+<li><a rel="noreferrer" href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a><a href="n-7e2a368a088c54.html">幂等键</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0287ce9e332fdc.html">Linux 如何使用 CopyOnWrite</a><a href="n-75e00c0505207e.html">容器文件系统分层</a><a href="n-d836e9cc6ec29e.html">文件系统与 IO 栈</a></section>
+<div class="adj"><a href="n-d836e9cc6ec29e.html">← 上一篇<b>文件系统与 IO 栈</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s6">只读观察</a><a href="#s10">订单服务练习（模拟）</a><a href="#s16">怎样判断</a><a href="#s22">同目录替换的四步</a><a href="#s53">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
