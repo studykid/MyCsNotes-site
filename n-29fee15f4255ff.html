@@ -1,11 +1,12 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="支付接口只愿意等 200 毫秒。报出 TimeoutException 后，上游立即重试。第一笔扣款究竟有没有执行？单凭这个异常无法判断。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-29fee15f4255ff.html"><meta property="og:type" content="article"><meta property="og:title" content="等待超时与任务取消 · MyCsNotes"><meta property="og:description" content="支付接口只愿意等 200 毫秒。报出 TimeoutException 后，上游立即重试。第一笔扣款究竟有没有执行？单凭这个异常无法判断。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-29fee15f4255ff.html"><title>等待超时与任务取消 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
-<body data-id="n-29fee15f4255ff.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<body data-id="n-29fee15f4255ff.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
-<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
-<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
-<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>等待超时与任务取消</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>等待超时与任务取消</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-29fee15f4255ff.html">在图谱中探索 ↗</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先分清三个事件</a><a href="#s59">复现实验</a><a href="#s68">给整个请求一份时间预算</a><a href="#s77">来源</a></details>

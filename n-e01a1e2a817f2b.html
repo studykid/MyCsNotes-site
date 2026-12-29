@@ -1,11 +1,12 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="JIT 编译是 Java 编译执行过程中的关键环节，虚拟机检测到热点代码后会触发 JIT 编译，将字节码编译为高效机器码，替代原本的解释执行，从而提升代码运行速度；性能测试中循环执行代码速度变快，正是 JIT 编译与优化的结果。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e01a1e2a817f2b.html"><meta property="og:type" content="article"><meta property="og:title" content="JIT 编译器 · MyCsNotes"><meta property="og:description" content="JIT 编译是 Java 编译执行过程中的关键环节，虚拟机检测到热点代码后会触发 JIT 编译，将字节码编译为高效机器码，替代原本的解释执行，从而提升代码运行速度；性能测试中循环执行代码速度变快，正是 JIT 编译与优化的结果。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e01a1e2a817f2b.html"><title>JIT 编译器 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
-<body data-id="n-e01a1e2a817f2b.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<body data-id="n-e01a1e2a817f2b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
-<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
-<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
-<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　编译执行</div><h1>JIT 编译器</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-03-12 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　编译执行</div><h1>JIT 编译器</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-03-12 <a id="explore" href="index.html?v=graph&amp;n=n-e01a1e2a817f2b.html">在图谱中探索 ↗</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、JIT 编译的核心作用</a><a href="#s6">二、JIT 编译器类型</a><a href="#s31">三、分层编译</a><a href="#s51">四、热点探测</a><a href="#s54">1. 热点代码类型</a><a href="#s60">2. 探测方式</a><a href="#s78">3. 阈值规则</a><a href="#s93">4. 热度衰减机制</a><a href="#s99">五、JIT 编译优化</a><a href="#s105">1. 函数内联</a><a href="#s125">2. 逃逸分析</a><a href="#s148">六、课后思考题与学员答疑</a><a href="#s151">1. 思考题</a><a href="#s157">2. 核心答疑</a></details>

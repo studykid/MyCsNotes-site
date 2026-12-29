@@ -1,11 +1,12 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="这是 Java 实现“动态性”和“隔离性”的核心。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-469fa7e7c1aedc.html"><meta property="og:type" content="article"><meta property="og:title" content="类加载机制 (Class Loading) · MyCsNotes"><meta property="og:description" content="这是 Java 实现“动态性”和“隔离性”的核心。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-469fa7e7c1aedc.html"><title>类加载机制 (Class Loading) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
-<body data-id="n-469fa7e7c1aedc.html"><header><button id="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<body data-id="n-469fa7e7c1aedc.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
-<a class="wide" href="index.html?v=saved">我的收藏</a><button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
-<div id="shade" hidden></div><div class="layout"><nav id="nav" aria-label="站点导航"><button id="close" aria-label="关闭导航">关闭 ×</button><div id="links"></div></nav>
-<main class="reading"><article><a id="back" href="index.html">← 返回目录</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　编译执行</div><h1>类加载机制 (Class Loading)</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-03-12 <span class="actions"><button id="save">☆ 收藏</button><button id="review">加入复习</button></span></div>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　编译执行</div><h1>类加载机制 (Class Loading)</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-03-12 <a id="explore" href="index.html?v=graph&amp;n=n-469fa7e7c1aedc.html">在图谱中探索 ↗</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s27">一、类加载过程</a><a href="#s55">二、类加载机制（核心：双亲委派机制）</a><a href="#s58">1. 内置类加载器及职责</a><a href="#s81">2. 双亲委派机制的设计初衷</a><a href="#s87">3. 类加载器的父子关系</a><a href="#s93">4. 双亲委派的加载流程</a><a href="#s118">5. 机制的核心作用</a><a href="#s124">三、自定义类加载器</a><a href="#s127">1. 适用场景</a><a href="#s133">2. 实现方式</a><a href="#s153">3. 核心实现逻辑</a><a href="#s159">4. 加载规则</a><a href="#s165">四、课后思考题及答疑</a><a href="#s168">思考题</a><a href="#s183">核心答疑</a></details>
