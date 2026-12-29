@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="企业知识库一份三页的政策附件常被按固定字数切成若干段，检索时第一段只含条款编号、第二段才出现结论，工程师按“是否允许远程办公”提问时，系统返回的是编号说明而非可执行结论，根因是切分点落在句内或段落粘合处，破坏了命题的完整语义单元。语义边界切"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8105417d7d8f30.html"><meta property="og:type" content="article"><meta property="og:title" content="语义边界切分 · MyCsNotes"><meta property="og:description" content="企业知识库一份三页的政策附件常被按固定字数切成若干段，检索时第一段只含条款编号、第二段才出现结论，工程师按“是否允许远程办公”提问时，系统返回的是编号说明而非可执行结论，根因是切分点落在句内或段落粘合处，破坏了命题的完整语义单元。语义边界切"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8105417d7d8f30.html"><title>语义边界切分 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-8105417d7d8f30.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>语义边界切分</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-8105417d7d8f30.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>企业知识库一份三页的政策附件常被按固定字数切成若干段，检索时第一段只含条款编号、第二段才出现结论，工程师按“是否允许远程办公”提问时，系统返回的是编号说明而非可执行结论，根因是切分点落在句内或段落粘合处，破坏了命题的完整语义单元。语义边界切分要求每个块在向量空间里对应一个可独立被判真伪的最小陈述闭包，其因果在于嵌入模型对上下文窗口内共现统计敏感，跨块的信息依赖会使相似度分数把“相关片段”误判为“可回答片段”。工程上应优先在标题层级、空行、枚举项结束和句号后的话语边界落刀，并对过短块与过长块设置合并或二次切分的阈值，使块长分布与平均句长、领域术语密度相匹配。</p>
+<h2 id="s3">过程推演</h2>
+<p>某规章原文连续两句为“适用对象为在编在岗人员。出差期间原则上不得申请调休。”若按每二十字硬切，前块止于“在编在岗”，后块以“人员。出差”开头，查询嵌入与块嵌入的余弦相似度可能因“人员”“出差”共现而偏高，但块内无从推出调休规则。改在句号后切分则得两块完整命题，查询向量与第二块对齐时相似度约零点七二、与第一块约零点四一，重排后正确答案稳定落在第二块。自测可取十篇内部制度 PDF，人工标出每段应含的完整谓词，用同一嵌入模型对硬切与边界切两种结果各算 top3 命中率，硬切常见误中率超过三成，边界切后误中率应降至一成以内；若误中仍高，检查是否在“包括但不限于”等未完结列举处断句。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是在流水线里只复用通用分词器的最大长度截断，或把 Markdown 标题与正文粘在同一块导致标题向量稀释正文语义；代价是线上表现为答非所问、引用条目标题却无正文依据，审计证据链断裂。另一错误是为凑块长把互不相关的邮件签名与正文合并，召回时噪声块长期占据 topK。自测脚本应对每块计算句号比例、首尾是否为残缺从句，并抽样让标注员判断“单块能否单独支撑一道封闭式是非题”；不合格块比例超过百分之五即应回退切分策略。正确预期是每块可映射到单一文档锚点，问答链路中的引用偏移能唯一对应原文字符区间而非跨块拼接。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a> · <a href="n-5739b889c1af56.html">父子块召回</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a><a href="n-5739b889c1af56.html">父子块召回</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a><a href="n-5739b889c1af56.html">父子块召回</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a></section>
+<div class="adj"><a href="n-5739b889c1af56.html">← 上一篇<b>父子块召回</b></a><a href="n-50edac2c8c9321.html">下一篇 →<b>重排序与候选预算</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

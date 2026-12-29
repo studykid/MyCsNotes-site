@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="采购系统在合同金额超过五十万元时，不能仅凭大模型一句“建议通过”就关闭工单，否则审计会认定责任链断裂。审批与自动验收的本质，是把 Agent 每一步高风险结论拆成可复核的证据包，并挂到既有组织权限模型上：谁可发起、谁必须二次确认、机器验收只"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f787d384a1fc69.html"><meta property="og:type" content="article"><meta property="og:title" content="审批与自动验收 · MyCsNotes"><meta property="og:description" content="采购系统在合同金额超过五十万元时，不能仅凭大模型一句“建议通过”就关闭工单，否则审计会认定责任链断裂。审批与自动验收的本质，是把 Agent 每一步高风险结论拆成可复核的证据包，并挂到既有组织权限模型上：谁可发起、谁必须二次确认、机器验收只"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f787d384a1fc69.html"><title>审批与自动验收 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f787d384a1fc69.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>审批与自动验收</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f787d384a1fc69.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>采购系统在合同金额超过五十万元时，不能仅凭大模型一句“建议通过”就关闭工单，否则审计会认定责任链断裂。审批与自动验收的本质，是把 Agent 每一步高风险结论拆成可复核的证据包，并挂到既有组织权限模型上：谁可发起、谁必须二次确认、机器验收只验证可计算谓词而不替代签字。因果上，缺少显式验收门会导致状态机误把“推理完成”当成“业务生效”；把验收写成幂等断言，则中断重启后不会重复入账或重复通知。</p>
+<h2 id="s3">过程推演</h2>
+<p>某次外包立项，流程实例标识为 PI-8821，当前状态为待法务复核。Agent 在第二轮整理出三项结构化字段：供应商资质到期日为二零二七年三月一日，报价总额五十二万三千元，付款条款含预付款百分之三十。策略引擎规则 R-17 规定总额大于五十万且含预付款则必须经财务总监审批。系统构造验收任务 AT-03，输入为上述字段哈希与规则版本号四，执行谓词求值得结论为需升级审批，中间记录写入只读事件流。权限服务校验操作者角色包含 legal_reviewer 方可将 PI-8821 转为待总监审批；自动验收通过仅表示谓词为真，不表示审批已通过。若总监在三日内未操作，定时器将实例挂起并告警，而不是自动通过。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把模型输出的自然语言摘要直接映射为审批结果，重启后同一步可能被重复提交到外部系统，造成重复下单。工程上应为每次自动验收分配唯一验收标识，与业务幂等键绑定，失败时保留可读的谓词快照而非整段聊天。自测可构造两条用例：总额四十九万九千且规则不变，预期验收结论为无需升级、状态保持原岗位；总额五十万零一且条款相同，预期结论为需升级、且非财务总监账号尝试推进时必须被拒绝并留下审计记录。另测断电恢复：验收写库成功但状态未推进时重放，应识别已完成验收而不二次触发外部接口。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-98951fbeac5710.html">工具幂等与重试</a> · <a href="n-df720c14f7d42c.html">循环预算与取消</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-df720c14f7d42c.html">循环预算与取消</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-df720c14f7d42c.html">循环预算与取消</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a></section>
+<div class="adj"><a href="n-f740d242a65c65.html">← 上一篇<b>多智能体分工</b></a><a href="n-98951fbeac5710.html">下一篇 →<b>工具幂等与重试</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

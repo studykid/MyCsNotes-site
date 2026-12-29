@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="客服知识库要把用户问题「上个月账单为什么多了流量费」送进检索与排序，第一步必须把字符序列切成模型与词表能识别的单元，否则后续向量维度和缓存键都会对不上。Token 是分词后得到的最小符号串，可能对应完整词、子词片段或单字，取决于词表构建策略"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-89bd0e83e0f5b6.html"><meta property="og:type" content="article"><meta property="og:title" content="Token 与分词 · MyCsNotes"><meta property="og:description" content="客服知识库要把用户问题「上个月账单为什么多了流量费」送进检索与排序，第一步必须把字符序列切成模型与词表能识别的单元，否则后续向量维度和缓存键都会对不上。Token 是分词后得到的最小符号串，可能对应完整词、子词片段或单字，取决于词表构建策略"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-89bd0e83e0f5b6.html"><title>Token 与分词 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-89bd0e83e0f5b6.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A01 模型与数学基础</div><h1>Token 与分词</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-89bd0e83e0f5b6.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>客服知识库要把用户问题「上个月账单为什么多了流量费」送进检索与排序，第一步必须把字符序列切成模型与词表能识别的单元，否则后续向量维度和缓存键都会对不上。Token 是分词后得到的最小符号串，可能对应完整词、子词片段或单字，取决于词表构建策略。因果链条是：原始文本长度与 charset 不直接决定算力，真正决定序列长度和显存占用的是 token 个数；分词器还与训练语料一致，训练用某种子词切法、线上换了切法，同一句话的 id 序列会变，相似度与生成质量会断崖式偏移。</p>
+<h2 id="s3">过程推演</h2>
+<p>以简化为仅数字与小写英文的词表为例，句子经规范化去掉多余空格后为「bill dec up」。若采用按空格切词，则三个 token，id 可记为 101、205、88。若采用子词，词表含「bill」「##dec」「##up」等条目，「December」可能被切成「dec」与「##ember」两段，token 数变为四，id 序列变长。再假设每条请求上限 512 个 token，则「bill dec up」仅占三个位置，剩余为特殊符与填充；批处理时应用 attention mask 标记真实 token 位置，避免填充位参与加权。工程上还要统计 p95 长度：若业务日志平均 80 token、长尾 400 token，批大小与超时必须按长尾留裕量。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是直接把用户原文当 UTF-8 字节喂模型，或按 Java 的 char 数估显存，忽略多字节字符与表情占多个 token。另一反例是升级模型却沿用旧分词器文件，导致未见符号一律映射成同一未知 id，检索命中率虚假下降。代价是线上 OOM、超时激增与 A/B 指标不可解释。自测应准备固定句子集，记录分词器版本 hash，对每句断言 token 列表与 id 列表不变；对含「流量费」「12月」等中英文混排样例，检查未知 token 比例低于约定阈值，并在防御侧拒绝超长输入与非法控制字符，正向验证合法话术可被完整切分且长度在配额内。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-fbc1ea8a043fbd.html">神经网络前向计算</a> · <a href="n-6d691cb9a78191.html">词嵌入与上下文向量</a> · <a href="n-f352d6aaf420db.html">概率基础</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0106">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0106.java</summary><p>将源码保存为 A0106.java，在文件所在目录用 JDK 17 执行 java A0106.java。</p><pre><code>import java.util.*;
+
+public class A0106 {
+    public static void main(String[] args) {
+        String text = &quot;我爱学习AI&quot;;
+        println(&quot;读入&quot;, &quot;原文&quot;, &quot;我爱学习AI&quot;, &quot;演示字符级分词与编号&quot;);
+        List&lt;String&gt; tokens = new ArrayList&lt;&gt;();
+        Map&lt;String, Integer&gt; vocab = new LinkedHashMap&lt;&gt;();
+        StringBuilder cur = new StringBuilder();
+        for (int i = 0; i &lt; text.length(); i++) {
+            String ch = String.valueOf(text.charAt(i));
+            tokens.add(ch);
+            cur.append(ch);
+            vocab.putIfAbsent(ch, vocab.size());
+            println(&quot;切分&quot;, &quot;Token&quot;, ch, &quot;单字作为一个词元追加&quot;);
+        }
+        List&lt;Integer&gt; ids = new ArrayList&lt;&gt;();
+        for (String t : tokens) ids.add(vocab.get(t));
+        println(&quot;编码&quot;, &quot;ID序列&quot;, ids.toString(), &quot;词表固定映射为整数&quot;);
+        if (ids.size() != 6 || ids.get(0) != 0 || ids.get(5) != 5) throw new AssertionError();
+        StringBuilder rebuilt = new StringBuilder();
+        for (int id : ids) {
+            for (Map.Entry&lt;String, Integer&gt; e : vocab.entrySet()) {
+                if (e.getValue() == id) { rebuilt.append(e.getKey()); break; }
+            }
+        }
+        println(&quot;解码&quot;, &quot;还原串&quot;, rebuilt.toString(), &quot;ID逆查词表得原文&quot;);
+        if (!rebuilt.toString().equals(text)) throw new AssertionError();
+        println(&quot;结论&quot;, &quot;分词流程&quot;, &quot;6个Token对应6个ID&quot;, &quot;Token是分词单位，ID供模型输入&quot;);
+    }
+    static void println(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>读入</span> · <span>原文</span> · <span>我爱学习AI</span> · <span>演示字符级分词与编号</span></li><li><span>切分</span> · <span>Token</span> · <span>我</span> · <span>单字作为一个词元追加</span></li><li><span>切分</span> · <span>Token</span> · <span>爱</span> · <span>单字作为一个词元追加</span></li><li><span>切分</span> · <span>Token</span> · <span>学</span> · <span>单字作为一个词元追加</span></li><li><span>切分</span> · <span>Token</span> · <span>习</span> · <span>单字作为一个词元追加</span></li><li><span>切分</span> · <span>Token</span> · <span>A</span> · <span>单字作为一个词元追加</span></li><li><span>切分</span> · <span>Token</span> · <span>I</span> · <span>单字作为一个词元追加</span></li><li><span>编码</span> · <span>ID序列</span> · <span>[0, 1, 2, 3, 4, 5]</span> · <span>词表固定映射为整数</span></li><li><span>解码</span> · <span>还原串</span> · <span>我爱学习AI</span> · <span>ID逆查词表得原文</span></li><li><span>结论</span> · <span>分词流程</span> · <span>6个Token对应6个ID</span> · <span>Token是分词单位，ID供模型输入</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-fbc1ea8a043fbd.html">神经网络前向计算</a><a href="n-6d691cb9a78191.html">词嵌入与上下文向量</a><a href="n-f352d6aaf420db.html">概率基础</a></div></div><div><h3>引用本文</h3><div><a href="n-fbc1ea8a043fbd.html">神经网络前向计算</a><a href="n-6d691cb9a78191.html">词嵌入与上下文向量</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7dc0a8f218cd7d.html">Python 数据处理与样本切分</a><a href="n-0ff53b962dba6a.html">Transformer 残差与归一化</a><a href="n-00b55af0a765a9.html">上下文窗口与 KV 缓存</a><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a><a href="n-74d146f3b5b06e.html">损失函数与梯度下降</a></section>
+<div class="adj"><a href="n-7dc0a8f218cd7d.html">← 上一篇<b>Python 数据处理与样本切分</b></a><a href="n-0ff53b962dba6a.html">下一篇 →<b>Transformer 残差与归一化</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

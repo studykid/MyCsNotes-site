@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="单体应用习惯在内存或集中式缓存里维护会话，而前后端分离、移动端或多数据中心部署时，粘性会话与扩缩容冲突突出：某台机器上的内存会话在负载均衡切换后不可见，用户表现为随机登出。令牌方案把“已认证”的断言编成可被网关或资源服务校验的载体，减少对单"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0f2ade82a5edd6.html"><meta property="og:type" content="article"><meta property="og:title" content="令牌与会话选择 · MyCsNotes"><meta property="og:description" content="单体应用习惯在内存或集中式缓存里维护会话，而前后端分离、移动端或多数据中心部署时，粘性会话与扩缩容冲突突出：某台机器上的内存会话在负载均衡切换后不可见，用户表现为随机登出。令牌方案把“已认证”的断言编成可被网关或资源服务校验的载体，减少对单"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0f2ade82a5edd6.html"><title>令牌与会话选择 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-0f2ade82a5edd6.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S03 身份认证</div><h1>令牌与会话选择</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-0f2ade82a5edd6.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>单体应用习惯在内存或集中式缓存里维护会话，而前后端分离、移动端或多数据中心部署时，粘性会话与扩缩容冲突突出：某台机器上的内存会话在负载均衡切换后不可见，用户表现为随机登出。令牌方案把“已认证”的断言编成可被网关或资源服务校验的载体，减少对单点会话内存的依赖；经典会话 Cookie 仍可由服务端随时吊销，适合强集中管控与短交互。选择并非二选一：高安全后台可坚持服务端会话加 HttpOnly Cookie，对外开放平台常用短期访问令牌加可旋转刷新令牌并存。决策应明确注销是否必须即时全局生效、令牌若泄露可接受窗口多长、以及校验点放在边缘还是业务服务。</p>
+<h2 id="s3">过程推演</h2>
+<p>某用户于 10:00:00 登录，服务端在会话表写入 sid 到用户 2001 的映射，Set-Cookie 返回 sid。10:05:00 用户调用订单 API，Cookie 携带 sid，订单服务查共享 Redis 命中，延迟约两毫秒。同日架构改为签发访问令牌：载荷含 sub 为 2001、exp 为 10:15:00、jti 为 uuid-a1，用服务端私钥签名；客户端在 Authorization 头 bearer 携带。10:08:00 订单服务仅验签与 exp，无 Redis 往返，延迟约零点五毫秒，但在 10:06:00 管理员封禁 2001 时，若未维护 jti 黑名单，令牌在过期前仍可通过校验。折中做法：访问令牌寿命 300 秒，刷新令牌仅存服务端哈希并绑定设备指纹，封禁时删刷新记录并使会话表或黑名单对 jti 生效，则最长滥用窗口被限制在五分钟量级。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误是长寿命 JWT 当会话用却没有任何吊销路径，误以为“无状态”就不需要做登出与风控。或在所有场景强行服务端会话，却未部署共享存储，导致水平扩容即故障。还有把刷新令牌放进可被脚本读的本地存储，使 XSS 面与令牌面叠加。工程代价是紧急封禁延迟、合规审计无法证明某时刻已注销、以及峰值下会话存储成为热点。自测：登录后连续刷新页面应稳定；手动轮换签名密钥或删除共享会话后，旧 Cookie 或旧访问令牌应在一次校验内被拒绝；执行服务端注销后，用原凭证请求受保护资源应一致返回未认证；压测下切换实例不应提高未认证比例。预期是策略文档中的吊销时间与实测最长可用窗口一致。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a> · <a href="n-29f76fe72bc8db.html">JWT 声明校验</a> · <a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">延伸阅读 · OWASP 会话指南</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a><a href="n-29f76fe72bc8db.html">JWT 声明校验</a><a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></div></div><div><h3>引用本文</h3><div><a href="n-29f76fe72bc8db.html">JWT 声明校验</a><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f2c71deae7dcfa.html">OAuth2 授权码流程</a><a href="n-2d4b202ef31fd2.html">OIDC 身份令牌</a><a href="n-6aa9d6cecb2580.html">PKCE 与请求绑定</a><a href="n-0800ff50bb1453.html">刷新令牌生命周期</a><a href="n-59439d9241ce3d.html">单点登录与登出</a></section>
+<div class="adj"><a href="n-6aa9d6cecb2580.html">← 上一篇<b>PKCE 与请求绑定</b></a><a href="n-1d0d81882225f2.html">下一篇 →<b>会话与 Cookie 属性</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

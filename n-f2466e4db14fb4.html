@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上合规问答同时跑向量检索与 BM25 时，同一份制度往往以不同分块编号各占一席，若直接拼接两路 Top-K，上下文里会出现重复段落，既挤占 token 又让用户误以为有多条独立依据。排名融合的原则是把各路名次转成同一尺度上的可比分数，再在"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f2466e4db14fb4.html"><meta property="og:type" content="article"><meta property="og:title" content="排名融合与去重 · MyCsNotes"><meta property="og:description" content="线上合规问答同时跑向量检索与 BM25 时，同一份制度往往以不同分块编号各占一席，若直接拼接两路 Top-K，上下文里会出现重复段落，既挤占 token 又让用户误以为有多条独立依据。排名融合的原则是把各路名次转成同一尺度上的可比分数，再在"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f2466e4db14fb4.html"><title>排名融合与去重 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f2466e4db14fb4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>排名融合与去重</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f2466e4db14fb4.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>线上合规问答同时跑向量检索与 BM25 时，同一份制度往往以不同分块编号各占一席，若直接拼接两路 Top-K，上下文里会出现重复段落，既挤占 token 又让用户误以为有多条独立依据。排名融合的原则是把各路名次转成同一尺度上的可比分数，再在截断前按文档主键或段落指纹去重，保证进入生成阶段的每条候选都对应唯一证据单元，因果链是名次可比才能公平合并，去重在前才能避免重复证据放大幻觉。</p>
+<h2 id="s3">过程推演</h2>
+<p>设向量路前三名依次为块 v1、v2、v3，BM25 路前三为块 b2、v1、b4，都采用倒数名次融合且平滑常数为 60。v1 在向量路名次 1、在 BM25 路名次 2，融合分约为 1/61 加 1/62；v2 仅向量路名次 2 得 1/62；b2 仅 BM25 路名次 1 得 1/61；b4 仅 BM25 路名次 3 得 1/63。按融合分降序后 v1、b2、v2、b4 入选，若 v1 与 v3 属于同一 parent 且段落哈希相同，合并阶段只保留融合分更高的 v1，最终送入模型的四条里同一制度只占一条。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把两路结果简单串接后仅按 chunk 主键去重，同一章节相邻块仍会占满窗口，引用时指向次要片段。工程代价是截断前列过长、重排算力白耗，且答案容易复述同一段两次。自测可构造双路重叠数据集：固定 parent 与哈希规则，跑融合流水线后断言同一 parent 在候选池至多出现一次、融合序与手算名次一致；若出现双份同 parent，应检查融合键是否用了错误粒度或合并是否在截断之后执行。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c1dad60908972d.html">关键词与向量混合检索</a> · <a href="n-50edac2c8c9321.html">重排序与候选预算</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0509">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0509.java</summary><p>将源码保存为 A0509.java，在文件所在目录用 JDK 17 执行 java A0509.java。</p><pre><code>import java.util.*;
+
+public class A0509 {
+    static void out(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+
+    public static void main(String[] args) {
+        String[] listA = {&quot;文档甲&quot;, &quot;文档乙&quot;, &quot;文档丙&quot;};
+        String[] listB = {&quot;文档乙&quot;, &quot;文档丁&quot;, &quot;文档甲&quot;};
+        int k = 60;
+        Map&lt;String, Double&gt; fused = new LinkedHashMap&lt;&gt;();
+        out(&quot;初始化&quot;, &quot;双路排名&quot;, &quot;A与B各3条&quot;, &quot;RRF分=Σ1/(k+名次)，k=&quot; + k + &quot;（简化假设）&quot;);
+        for (int r = 0; r &lt; listA.length; r++) {
+            String id = listA[r];
+            fused.put(id, fused.getOrDefault(id, 0.0) + 1.0 / (k + r + 1));
+            out(&quot;累加A&quot;, id, String.format(&quot;%.4f&quot;, fused.get(id)), &quot;A榜第&quot; + (r + 1) + &quot;名贡献&quot;);
+        }
+        for (int r = 0; r &lt; listB.length; r++) {
+            String id = listB[r];
+            fused.put(id, fused.getOrDefault(id, 0.0) + 1.0 / (k + r + 1));
+            out(&quot;累加B&quot;, id, String.format(&quot;%.4f&quot;, fused.get(id)), &quot;B榜第&quot; + (r + 1) + &quot;名，重复项分数叠加&quot;);
+        }
+        List&lt;Map.Entry&lt;String, Double&gt;&gt; ranked = new ArrayList&lt;&gt;(fused.entrySet());
+        ranked.sort((x, y) -&gt; Double.compare(y.getValue(), x.getValue()));
+        if (ranked.get(0).getKey().equals(&quot;文档丙&quot;)) throw new AssertionError();
+        out(&quot;结论&quot;, &quot;融合榜首&quot;, ranked.get(0).getKey(), &quot;去重后按融合分排序，乙在两路的排名贡献之和最高&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>双路排名</span> · <span>A与B各3条</span> · <span>RRF分=Σ1/(k+名次)，k=60（简化假设）</span></li><li><span>累加A</span> · <span>文档甲</span> · <span>0.0164</span> · <span>A榜第1名贡献</span></li><li><span>累加A</span> · <span>文档乙</span> · <span>0.0161</span> · <span>A榜第2名贡献</span></li><li><span>累加A</span> · <span>文档丙</span> · <span>0.0159</span> · <span>A榜第3名贡献</span></li><li><span>累加B</span> · <span>文档乙</span> · <span>0.0325</span> · <span>B榜第1名，重复项分数叠加</span></li><li><span>累加B</span> · <span>文档丁</span> · <span>0.0161</span> · <span>B榜第2名，重复项分数叠加</span></li><li><span>累加B</span> · <span>文档甲</span> · <span>0.0323</span> · <span>B榜第3名，重复项分数叠加</span></li><li><span>结论</span> · <span>融合榜首</span> · <span>文档乙</span> · <span>去重后按融合分排序，乙在两路的排名贡献之和最高</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-50edac2c8c9321.html">重排序与候选预算</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-50edac2c8c9321.html">重排序与候选预算</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a></section>
+<div class="adj"><a href="n-5ab721a1484383.html">← 上一篇<b>批量嵌入与缓存</b></a><a href="n-ffdcc65b066d78.html">下一篇 →<b>文档增量更新</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="电商推荐要把每个用户的浏览、加购、下单频次压成固定长度的特征向量，再与用户画像矩阵相乘得到各品类的偏好得分。矩阵乘法在这里不是抽象符号，而是“一行特征与一列权重逐元素相乘再求和”的批量打分规则：左矩阵行数等于样本条数，右矩阵列数等于输出维度"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9e7ca439278842.html"><meta property="og:type" content="article"><meta property="og:title" content="线性代数与矩阵乘法 · MyCsNotes"><meta property="og:description" content="电商推荐要把每个用户的浏览、加购、下单频次压成固定长度的特征向量，再与用户画像矩阵相乘得到各品类的偏好得分。矩阵乘法在这里不是抽象符号，而是“一行特征与一列权重逐元素相乘再求和”的批量打分规则：左矩阵行数等于样本条数，右矩阵列数等于输出维度"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9e7ca439278842.html"><title>线性代数与矩阵乘法 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9e7ca439278842.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A01 模型与数学基础</div><h1>线性代数与矩阵乘法</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-9e7ca439278842.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>电商推荐要把每个用户的浏览、加购、下单频次压成固定长度的特征向量，再与用户画像矩阵相乘得到各品类的偏好得分。矩阵乘法在这里不是抽象符号，而是“一行特征与一列权重逐元素相乘再求和”的批量打分规则：左矩阵行数等于样本条数，右矩阵列数等于输出维度，内维必须一致否则无法对齐。理解行向量点乘列向量的因果链，才能解释为何嵌入维度选错会在服务启动或离线批处理阶段直接报维度不匹配，而不是静默给出错误分数。</p>
+<h2 id="s3">过程推演</h2>
+<p>设用户特征为行向量 u 等于 1、2、3，物品权重矩阵 W 第一列为 1、0、1，第二列为 0、1、1。计算 u 乘 W：第一输出为 1乘1加2乘0加3乘1等于4；第二输出为 1乘0加2乘1加3乘1等于5。若把 W 按行主序误读为 2 乘 3 再与长度为 2 的向量相乘，内维 3 与 2 不一致，任何 responsible 的实现都会拒绝计算。批量情形可把两个用户堆成 2 乘 3 的 U，与 3 乘 2 的 W 相乘得 2 乘 2 的得分矩阵，第二行可用 0、1、2 重复上述手算核对第二行第一列应为 2。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把矩阵乘法当逐元素相乘，对 1、2 与 3、4 得 3、6，与正确结果 11 完全无关。工程上这会导致离线训练权重与在线打分公式不一致，A/B 指标漂移且难排查。自测可用上述 u 与 W，断言第一维为 4、第二维为 5；再交换 W 的两列，断言输出交换顺序。单元测试应覆盖非方阵与单样本、多样本两种布局，预期只有在 inner 维相等时乘法成功，否则抛出明确的非法维度异常而非返回 NaN。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a> · <a href="n-f352d6aaf420db.html">概率基础</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0101">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0101.java</summary><p>将源码保存为 A0101.java，在文件所在目录用 JDK 17 执行 java A0101.java。</p><pre><code>import java.util.*;
+
+public class A0101 {
+  static int[][] mul(int[][] A, int[][] B) {
+    int n = A.length, m = B[0].length, p = B.length;
+    int[][] C = new int[n][m];
+    for (int i = 0; i &lt; n; i++)
+      for (int j = 0; j &lt; m; j++)
+        for (int k = 0; k &lt; p; k++) C[i][j] += A[i][k] * B[k][j];
+    return C;
+  }
+
+  public static void main(String[] args) {
+  int[][] A = { { 1, 2 }, { 3, 4 } };
+  int[][] B = { { 5, 6 }, { 7, 8 } };
+  int expect00 = 19;
+  int expect11 = 50;
+
+  System.out.println(&quot;初始化｜矩阵A｜1,2;3,4｜行乘列，元素按下标对齐&quot;);
+  System.out.println(&quot;初始化｜矩阵B｜5,6;7,8｜K维内积累加得C[i][j]&quot;);
+  int v00 = A[0][0] * B[0][0] + A[0][1] * B[1][0];
+  int v11 = A[1][0] * B[0][1] + A[1][1] * B[1][1];
+  System.out.println(&quot;手算｜元(0,0)｜&quot; + v00 + &quot;｜1×5+2×7，验证乘法公式&quot;);
+  System.out.println(&quot;手算｜元(1,1)｜&quot; + v11 + &quot;｜3×6+4×8，与程序结果应对齐&quot;);
+  int[][] C = mul(A, B);
+  if (C[0][0] != expect00 || C[1][1] != expect11) throw new AssertionError();
+  System.out.println(&quot;结果｜矩阵C｜&quot; + C[0][0] + &quot;,&quot; + C[0][1] + &quot;;&quot; + C[1][0] + &quot;,&quot; + C[1][1] + &quot;｜二维数组存储完整积&quot;);
+  System.out.println(&quot;结论｜2×2乘法｜C(1,1)=&quot; + C[1][1] + &quot;｜与手算50一致，机制验证完成&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>矩阵A</span> · <span>1,2;3,4</span> · <span>行乘列，元素按下标对齐</span></li><li><span>初始化</span> · <span>矩阵B</span> · <span>5,6;7,8</span> · <span>K维内积累加得C[i][j]</span></li><li><span>手算</span> · <span>元(0,0)</span> · <span>19</span> · <span>1×5+2×7，验证乘法公式</span></li><li><span>手算</span> · <span>元(1,1)</span> · <span>50</span> · <span>3×6+4×8，与程序结果应对齐</span></li><li><span>结果</span> · <span>矩阵C</span> · <span>19,22;43,50</span> · <span>二维数组存储完整积</span></li><li><span>结论</span> · <span>2×2乘法</span> · <span>C(1,1)=50</span> · <span>与手算50一致，机制验证完成</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a><a href="n-f352d6aaf420db.html">概率基础</a></div></div><div><h3>引用本文</h3><div><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7dc0a8f218cd7d.html">Python 数据处理与样本切分</a><a href="n-89bd0e83e0f5b6.html">Token 与分词</a><a href="n-0ff53b962dba6a.html">Transformer 残差与归一化</a><a href="n-00b55af0a765a9.html">上下文窗口与 KV 缓存</a><a href="n-74d146f3b5b06e.html">损失函数与梯度下降</a></section>
+<div class="adj"><a href="n-fbc1ea8a043fbd.html">← 上一篇<b>神经网络前向计算</b></a><a href="n-6d691cb9a78191.html">下一篇 →<b>词嵌入与上下文向量</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

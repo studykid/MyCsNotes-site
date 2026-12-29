@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="支付回调接口若对同一 URL 误用幂等性不同的动词，会出现重复入账或误删资源：HTTP 方法的首要价值是声明语义而非传输格式。GET 与 HEAD 应安全且可重复读；PUT 对同一 URI 替换语义明确；PATCH 表达部分更新；POST "><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f76a5d47007586.html"><meta property="og:type" content="article"><meta property="og:title" content="HTTP 方法与语义 · MyCsNotes"><meta property="og:description" content="支付回调接口若对同一 URL 误用幂等性不同的动词，会出现重复入账或误删资源：HTTP 方法的首要价值是声明语义而非传输格式。GET 与 HEAD 应安全且可重复读；PUT 对同一 URI 替换语义明确；PATCH 表达部分更新；POST "><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f76a5d47007586.html"><title>HTTP 方法与语义 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f76a5d47007586.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N06 应用层通信</div><h1>HTTP 方法与语义</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f76a5d47007586.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>支付回调接口若对同一 URL 误用幂等性不同的动词，会出现重复入账或误删资源：HTTP 方法的首要价值是声明语义而非传输格式。GET 与 HEAD 应安全且可重复读；PUT 对同一 URI 替换语义明确；PATCH 表达部分更新；POST 常用于非幂等提交；DELETE 请求删除。服务端若只按路径路由而忽略方法，会把 GET 当成状态变更入口，既违反缓存与中间代理假设，也让 Java 控制器映射与网关限流策略失真。因果链是客户端意图、中间缓存、服务端状态机三者靠方法名对齐，错位则在重试场景被放大。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：资源位于 /accounts/1001/balance，当前表征为 5000。客户端发 PUT，Body 含完整新状态 balance=3000，服务器校验 If-Match 与 ETag 版本 7 相符后写入，响应 200 且 ETag 变为 8。随后客户端网络闪断，重试同一 PUT 与相同条件头，仍应 200 且余额保持 3000，而非 409 或再次扣款。若同一业务误用 POST 到 /accounts/1001/debit 且每次扣 500，第二次重试会变成双扣。中间值记录应包含：请求方法、条件头、响应码、Allow 头列出的支持方法。对仅允许 GET 的查询接口，不支持但已知的方法可返回 405 并带 Allow，OPTIONS 可单独处理，便于网关与客户端早失败。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是用 POST 替代所有写操作却未设计幂等键，或在 GET 上加副作用并指望 CDN 不缓存。代价是审计无法解释「谁在何时改了状态」，以及 retry-after 与幂等冲突导致资金类 Bug。自测：用同一连接对只读 URI 连续两次 GET，比对 Status、Body 与 ETag；对 PUT 使用错误 If-Match 应得 412 且不改动资源；对不支持的方法发 TRACE 或自定义动词，预期 405 或 501 且资源未被修改。安全与防御上只验证服务端拒绝非预期方法、拒绝带 Body 的 GET 滥用，并确认日志记录方法字段便于追踪，不演练非常规动词的探测利用。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a> · <a href="n-0d415c5b4c405d.html">跨站请求防护</a> · <a href="n-caa6a0b52ebacc.html">域名缓存与负缓存</a> · <a href="n-4dd687a8b540a8.html">持久连接与管线化</a> · <a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a><a href="n-0d415c5b4c405d.html">跨站请求防护</a><a href="n-caa6a0b52ebacc.html">域名缓存与负缓存</a><a href="n-4dd687a8b540a8.html">持久连接与管线化</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></div></div><div><h3>引用本文</h3><div><a href="n-caa6a0b52ebacc.html">域名缓存与负缓存</a><a href="n-4dd687a8b540a8.html">持久连接与管线化</a><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a><a href="n-0d415c5b4c405d.html">跨站请求防护</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0a91b687a2adce.html">DNS 递归与迭代</a><a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a><a href="n-9f360ecd1d2e3b.html">HTTP2 流与多路复用</a><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a></section>
+<div class="adj"><a href="n-0a91b687a2adce.html">← 上一篇<b>DNS 递归与迭代</b></a><a href="n-a9cf28067f3af1.html">下一篇 →<b>HTTP 消息体定界</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

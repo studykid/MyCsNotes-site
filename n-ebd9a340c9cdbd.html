@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某次促销后台把报表任务、支付回调与内部管理接口落在同一二层网段，运维为省事给整段开放数据库端口，次日批处理脚本因配置漂移连上生产库执行了删除语句。根因不是单点误操作，而是缺少「谁在该区、谁只能跟谁说话」的可核对契约：网络分区把资产按敏感度与"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ebd9a340c9cdbd.html"><meta property="og:type" content="article"><meta property="og:title" content="网络分区与访问矩阵 · MyCsNotes"><meta property="og:description" content="某次促销后台把报表任务、支付回调与内部管理接口落在同一二层网段，运维为省事给整段开放数据库端口，次日批处理脚本因配置漂移连上生产库执行了删除语句。根因不是单点误操作，而是缺少「谁在该区、谁只能跟谁说话」的可核对契约：网络分区把资产按敏感度与"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ebd9a340c9cdbd.html"><title>网络分区与访问矩阵 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ebd9a340c9cdbd.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S07 基础设施防护</div><h1>网络分区与访问矩阵</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-ebd9a340c9cdbd.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>某次促销后台把报表任务、支付回调与内部管理接口落在同一二层网段，运维为省事给整段开放数据库端口，次日批处理脚本因配置漂移连上生产库执行了删除语句。根因不是单点误操作，而是缺少「谁在该区、谁只能跟谁说话」的可核对契约：网络分区把资产按敏感度与爆炸半径切成若干区域，访问矩阵把每条允许的源、目的、协议与端口写成可审查、可对照部署的条目，变更时先改矩阵再动规则，审计才能回答「这条流为什么存在」。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设分区为 DMZ 放入口代理、应用区放订单服务、数据区仅放主从数据库。矩阵规定：仅 DMZ 的入口代理可用 TCP 443 访问应用区订单服务的 8080；应用区订单服务可用 TCP 3306 访问数据区主库；报表批处理在隔离区，仅可读从库 3306，不得访问主库与应用区 8080。实施时给订单服务网卡打上应用区标签，数据库安全组绑定数据区，在边界防火墙上按矩阵生成三条允许规则，其余默认拒绝。验收时从报表区主机对主库发起连接应超时或被拒，从代理对订单 8080 应成功，从订单对主库 3306 应成功；在矩阵表上逐项打勾，与探测结果一致即表示分区与矩阵已对齐。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把矩阵写在 Wiki 里却用「大段 Any-Any」或按主机名临时加白，半年后无人能说清某 IP 为何能访问 Redis。代价是横向移动面扩大、合规抽检无法举证、故障时只好全网抓包。自测可在预发按矩阵重放：用代表各区的跳板机对禁止路径做连接探测，记录拒绝或超时；对允许路径用 curl 或 JDBC 测通并比对日志中的源地址与矩阵源项一致。正确预期是任何未列入矩阵的五元组在边界与主机防火墙层均被拒绝，且矩阵版本号与规则下发记录可一一对应。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a> · <a href="n-a8a13560554048.html">IPv6 邻居发现</a> · <a href="n-5d792b346da9cb.html">防火墙规则顺序</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S0701">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S0701.java</summary><p>将源码保存为 S0701.java，在文件所在目录用 JDK 17 执行 java S0701.java。</p><pre><code>import java.util.*;
+
+public class S0701 {
+  static final int OPEN = 1;
+  static final int BLOCK = 0;
+
+  // 模拟假设：矩阵元素仅表示「单跳」策略，1=允许 0=阻断；多跳可达=每一跳均为 OPEN
+  static int matrixAccess(int[][] matrix, int from, int to) {
+    if (from &lt; 0 || to &lt; 0 || from &gt;= matrix.length || to &gt;= matrix[from].length) {
+      throw new AssertionError();
+    }
+    return matrix[from][to];
+  }
+
+  public static void main(String[] args) {
+  // 行=源分区，列=目的分区：公网→DMZ、DMZ→内网允许，公网→内网直连阻断
+    int[][] matrix = {
+      {OPEN, OPEN, BLOCK},
+      {OPEN, OPEN, OPEN},
+      {BLOCK, OPEN, OPEN}
+    };
+    String[] zones = {&quot;公网区&quot;, &quot;DMZ&quot;, &quot;内网区&quot;};
+    int from = 0;
+    int to = 2;
+    int mid = matrixAccess(matrix, from, 1);
+    int end = matrixAccess(matrix, 1, to);
+    int direct = matrixAccess(matrix, from, to);
+    System.out.println(&quot;建矩阵｜三区域｜3乘3｜行=源分区列=目的分区1允许0阻断&quot;);
+    System.out.println(&quot;查直连｜&quot; + zones[from] + &quot;到&quot; + zones[to] + &quot;｜&quot; + direct + &quot;｜公网不能直达内网&quot;);
+    System.out.println(&quot;查中转｜经&quot; + zones[1] + &quot;｜&quot; + mid + &quot;与&quot; + end + &quot;｜两段均允许才可视为可达&quot;);
+    int reachable = (mid == OPEN &amp;&amp; end == OPEN) ? OPEN : BLOCK;
+    System.out.println(&quot;结论｜访问矩阵｜可达=&quot; + reachable + &quot;｜分区策略由矩阵显式定义&quot;);
+    if (direct != BLOCK) throw new AssertionError();
+    if (reachable != OPEN) throw new AssertionError();
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>建矩阵</span> · <span>三区域</span> · <span>3乘3</span> · <span>行=源分区列=目的分区1允许0阻断</span></li><li><span>查直连</span> · <span>公网区到内网区</span> · <span>0</span> · <span>公网不能直达内网</span></li><li><span>查中转</span> · <span>经DMZ</span> · <span>1与1</span> · <span>两段均允许才可视为可达</span></li><li><span>结论</span> · <span>访问矩阵</span> · <span>可达=1</span> · <span>分区策略由矩阵显式定义</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-5d792b346da9cb.html">防火墙规则顺序</a></div></div><div><h3>引用本文</h3><div><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-5d792b346da9cb.html">防火墙规则顺序</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a><a href="n-bd6023e25f2afc.html">容器密钥挂载</a><a href="n-d44b72d0d6b8d4.html">容器最小权限</a><a href="n-4bfc981570b3b1.html">服务间身份与授权</a></section>
+<div class="adj"><a href="n-4bfc981570b3b1.html">← 上一篇<b>服务间身份与授权</b></a><a href="n-5d792b346da9cb.html">下一篇 →<b>防火墙规则顺序</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

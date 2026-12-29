@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="支付回调接入层需要在单线程或少量线程上同时盯住上千条长连接，既要读请求头又要写 ACK，若用多线程各配一个阻塞读，线程数与栈内存会线性膨胀，而连接空闲时 CPU 几乎全耗在无效的 park 与唤醒上。Selector 将就绪事件收敛为“某通"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f14e65d054f64e.html"><meta property="og:type" content="article"><meta property="og:title" content="Selector 就绪事件 · MyCsNotes"><meta property="og:description" content="支付回调接入层需要在单线程或少量线程上同时盯住上千条长连接，既要读请求头又要写 ACK，若用多线程各配一个阻塞读，线程数与栈内存会线性膨胀，而连接空闲时 CPU 几乎全耗在无效的 park 与唤醒上。Selector 将就绪事件收敛为“某通"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f14e65d054f64e.html"><title>Selector 就绪事件 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f14e65d054f64e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N07 Java 网络编程</div><h1>Selector 就绪事件</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f14e65d054f64e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>支付回调接入层需要在单线程或少量线程上同时盯住上千条长连接，既要读请求头又要写 ACK，若用多线程各配一个阻塞读，线程数与栈内存会线性膨胀，而连接空闲时 CPU 几乎全耗在无效的 park 与唤醒上。Selector 将就绪事件收敛为“某通道在某方向可进行非阻塞 I/O”这一抽象，因果链是：注册感兴趣的操作集合后，一次 select 可在 O(就绪数) 量级返回多个键，应用只在就绪时才调用 read 或 write，避免对未就绪套接字反复试探。</p>
+<h2 id="s3">过程推演</h2>
+<p>示例：三个 ServerSocketChannel 与两个已接入的 SocketChannel 注册在同一 Selector 上，兴趣集分别为 ACCEPT、READ 加 WRITE、仅 READ。某次 select 超时 200 毫秒返回 2：键 A 带 OP_ACCEPT，键 B 带 OP_READ 与 OP_WRITE。处理 A 时 accept 得到新 SocketChannel C，将 C 以 OP_READ 注册并加入连接表。处理 B 时先 read 缓冲得 128 字节 HTTP 行，解码后若响应体 64 字节已放入写队列且上次写留下 20 字节未发，则先续写 20 字节；若仍剩 44 字节且再次 EWOULDBLOCK，则保留 OP_WRITE，否则将兴趣集改回仅 OP_READ。select 返回的 readyOps 必须与后续实际执行的 I/O 方向一致，否则要么漏读要么在不可写时写。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是未在每次处理末尾用 interestOps 与 attachments 同步真实状态，例如半包未清却去掉 OP_WRITE，导致连接永久挂起。另一错误是把 select 返回的键集合当作可重复遍历的永久视图，在迭代中修改注册或 cancel 键而未遵循 API 约定，引发漏通知或漏处理。代价表现为偶发超时、FD 泄漏与重连风暴。自测：两客户端其一匀速发小包、另一长期不读制造写阻塞；单线程 selector 循环记录每键 readyOps。预期读就绪仅触发读路径，写阻塞期间仅该键含 OP_WRITE，恢复读取后写监听可撤销且两路业务互不争抢错误方向。键上的兴趣集应是连接状态的函数而非常量。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-7f059ca2937be5.html">非阻塞写与剩余数据</a> · <a href="n-f401672b795e93.html">Reactor 分派</a> · <a href="n-d9229620c8c94e.html">Linux Socket 队列</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-7f059ca2937be5.html">非阻塞写与剩余数据</a><a href="n-f401672b795e93.html">Reactor 分派</a><a href="n-d9229620c8c94e.html">Linux Socket 队列</a></div></div><div><h3>引用本文</h3><div><a href="n-f401672b795e93.html">Reactor 分派</a><a href="n-7f059ca2937be5.html">非阻塞写与剩余数据</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-811119b8a51e40.html">ByteBuffer 读写切换</a><a href="n-7538ecd0b7acd7.html">Netty 事件循环</a><a href="n-6a2230a531441b.html">Netty 管道与编解码</a><a href="n-4379f1a9cfb7dd.html">Socket 读写与关闭</a><a href="n-8fd89abe5be911.html">长度前缀解帧</a></section>
+<div class="adj"><a href="n-f401672b795e93.html">← 上一篇<b>Reactor 分派</b></a><a href="n-4379f1a9cfb7dd.html">下一篇 →<b>Socket 读写与关闭</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

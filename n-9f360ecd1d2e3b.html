@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="同一浏览器对单域并发几十个 REST 调用时，HTTP/1.1 往往靠多条 TCP 或管道化勉强并行，队头阻塞明显。HTTP/2 在一条 TLS 连接上帧化传输：Stream 由流标识区分，客户端发起的奇数流承载请求响应对，SETTINGS"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9f360ecd1d2e3b.html"><meta property="og:type" content="article"><meta property="og:title" content="HTTP2 流与多路复用 · MyCsNotes"><meta property="og:description" content="同一浏览器对单域并发几十个 REST 调用时，HTTP/1.1 往往靠多条 TCP 或管道化勉强并行，队头阻塞明显。HTTP/2 在一条 TLS 连接上帧化传输：Stream 由流标识区分，客户端发起的奇数流承载请求响应对，SETTINGS"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9f360ecd1d2e3b.html"><title>HTTP2 流与多路复用 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9f360ecd1d2e3b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N06 应用层通信</div><h1>HTTP2 流与多路复用</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-9f360ecd1d2e3b.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>同一浏览器对单域并发几十个 REST 调用时，HTTP/1.1 往往靠多条 TCP 或管道化勉强并行，队头阻塞明显。HTTP/2 在一条 TLS 连接上帧化传输：Stream 由流标识区分，客户端发起的奇数流承载请求响应对，SETTINGS 交换最大并发流与窗口后，多路复用使不同接口的字节交织在同一连接上而不必各占一条套接字。对 Java 后端，Spring Boot 2.x 起可选 h2c 或 TLS 上的 ALPN 协商出 h2；出站用 JDK HttpClient HTTP_2 时，连接建立后流级窗口与连接级窗口共同约束未确认数据，流被 reset 或 goaway 后该流上的 Servlet 异步写可能收到 IOException，而其它流可继续。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演一次双请求并行：客户端 SETTINGS 后开流 1 发 HEADERS 含 :method GET、:path /user/1，开流 3 发 GET /user/2。服务端在流 1 回 HEADERS 200 与 DATA 帧正文，在流 3 交错回 DATA；接收方按 stream id 重组，Tomcat HTTP/2 处理器把各流映射到独立 Coyote 请求对象。流 1 的 DATA 总长 512 字节分两片，流 3 一片 2048 字节，连接级 WINDOW_UPDATE 在抵扣零窗口后恢复发送。若流 1 处理慢，不会阻塞流 3 的帧下发，这与 HTTP/1.1 同一连接上大响应拖死后续请求不同。客户端 SETTINGS_MAX_CONCURRENT_STREAMS 为 100 时，第 101 个逻辑请求须等前流关闭或遭 RST_STREAM。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误做法是把 HTTP/2 当成「自动更短的 HTTP/1」：在已协商 h2 的连接上按明文继续发 Request line，服务端直接 GOAWAY。另一类在网关把流级超时当成连接超时，长 SSE 流被 reset 导致前端反复重连。服务端推送 PUSH_PROMISE 与多数 JSON API 无关，误开徒增复杂度。自测：用支持 HTTP/2 的客户端对本地 8443 并发 20 次小 GET，抓连接级统计应只见一条 TLS 会话且并发流完成数 20；故意只读流 1 而不读流 3 直至窗口耗尽，应观察到流 3 发送阻塞而非整个进程夯死。JDK 日志打开 h2 调试时，GOAWAY lastStreamId 与 error code 可对齐「哪条流之后不可复用该连接」的池化策略。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a> · <a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a> · <a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0607">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0607.java</summary><p>将源码保存为 N0607.java，在文件所在目录用 JDK 17 执行 java N0607.java。</p><pre><code>import java.util.*;
+
+public class N0607 {
+    // 简化假设：帧仅含流ID、是否数据、字节数；无头部压缩与窗口阻塞
+    static void out(String act, String who, String val, String why) {
+        System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + val + &quot;｜&quot; + why);
+    }
+
+    static void onData(Map&lt;Integer, Integer&gt; bytes, int streamId, int n) {
+        bytes.put(streamId, bytes.getOrDefault(streamId, 0) + n);
+    }
+
+    public static void main(String[] args) {
+        int[][] schedule = {
+            {1, 1, 120}, {3, 1, 60}, {1, 1, 30},
+            {5, 1, 50}, {3, 0, 0}, {1, 0, 0}, {5, 0, 0}
+        };
+        Map&lt;Integer, Integer&gt; payload = new HashMap&lt;&gt;();
+        Set&lt;Integer&gt; open = new HashSet&lt;&gt;(Arrays.asList(1, 3, 5));
+        int activeStreams = 3;
+
+        out(&quot;建连&quot;, &quot;TCP连接&quot;, &quot;升级H2&quot;, &quot;一条物理连接服务多逻辑流&quot;);
+        out(&quot;就绪&quot;, &quot;连接状态&quot;, &quot;活跃流3个&quot;, &quot;流1主页面流3资源流5接口&quot;);
+
+        int frameNo = 0;
+        for (int[] f : schedule) {
+            frameNo++;
+            int sid = f[0], isData = f[1], size = f[2];
+            if (isData == 1) {
+                onData(payload, sid, size);
+                out(&quot;交错&quot;, &quot;流&quot; + sid, &quot;本帧+&quot; + size + &quot; 累计&quot; + payload.get(sid),
+                    &quot;多路复用帧在连接上交替到达&quot;);
+            } else {
+                open.remove(sid);
+                activeStreams = open.size();
+                out(&quot;收尾&quot;, &quot;流&quot; + sid, &quot;END 剩&quot; + activeStreams + &quot;流&quot;,
+                    &quot;单流结束不关闭整个连接&quot;);
+            }
+        }
+
+        int total = payload.get(1) + payload.get(3) + payload.get(5);
+        if (total != 260 || activeStreams != 0 || frameNo != 7) {
+            throw new AssertionError();
+        }
+        out(&quot;结论&quot;, &quot;HTTP/2&quot;, &quot;3流共260字节&quot;, &quot;多流共享连接，TCP 丢包仍可能阻塞多个流&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>建连</span> · <span>TCP连接</span> · <span>升级H2</span> · <span>一条物理连接服务多逻辑流</span></li><li><span>就绪</span> · <span>连接状态</span> · <span>活跃流3个</span> · <span>流1主页面流3资源流5接口</span></li><li><span>交错</span> · <span>流1</span> · <span>本帧+120 累计120</span> · <span>多路复用帧在连接上交替到达</span></li><li><span>交错</span> · <span>流3</span> · <span>本帧+60 累计60</span> · <span>多路复用帧在连接上交替到达</span></li><li><span>交错</span> · <span>流1</span> · <span>本帧+30 累计150</span> · <span>多路复用帧在连接上交替到达</span></li><li><span>交错</span> · <span>流5</span> · <span>本帧+50 累计50</span> · <span>多路复用帧在连接上交替到达</span></li><li><span>收尾</span> · <span>流3</span> · <span>END 剩2流</span> · <span>单流结束不关闭整个连接</span></li><li><span>收尾</span> · <span>流1</span> · <span>END 剩1流</span> · <span>单流结束不关闭整个连接</span></li><li><span>收尾</span> · <span>流5</span> · <span>END 剩0流</span> · <span>单流结束不关闭整个连接</span></li><li><span>结论</span> · <span>HTTP/2</span> · <span>3流共260字节</span> · <span>多流共享连接，TCP 丢包仍可能阻塞多个流</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></div></div><div><h3>引用本文</h3><div><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0a91b687a2adce.html">DNS 递归与迭代</a><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a><a href="n-9ccd87958a3034.html">SSE 与事件重连</a><a href="n-fa908cd3b1b2e6.html">WebSocket 升级与帧</a></section>
+<div class="adj"><a href="n-a9cf28067f3af1.html">← 上一篇<b>HTTP 消息体定界</b></a><a href="n-1f1fecfdd34169.html">下一篇 →<b>HTTPS 连接时序</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="批量发布窗口里，一批新 Pod 获得地址后只能 ping 通同节点容器，访问注册中心与对象存储全部超时，节点上 tcpdump 见本机 ARP 有应答但出方向无网关 MAC，结论是没配默认网关或网关不在本子网。默认网关是主机在非直连网段转发"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d923626ffbb1b.html"><meta property="og:type" content="article"><meta property="og:title" content="默认网关 · MyCsNotes"><meta property="og:description" content="批量发布窗口里，一批新 Pod 获得地址后只能 ping 通同节点容器，访问注册中心与对象存储全部超时，节点上 tcpdump 见本机 ARP 有应答但出方向无网关 MAC，结论是没配默认网关或网关不在本子网。默认网关是主机在非直连网段转发"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d923626ffbb1b.html"><title>默认网关 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1d923626ffbb1b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N03 寻址与路由</div><h1>默认网关</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-1d923626ffbb1b.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>批量发布窗口里，一批新 Pod 获得地址后只能 ping 通同节点容器，访问注册中心与对象存储全部超时，节点上 tcpdump 见本机 ARP 有应答但出方向无网关 MAC，结论是没配默认网关或网关不在本子网。默认网关是主机在非直连网段转发时的下一跳 IPv4，必须落在本机所在子网的可路由单播地址上；主机先靠掩码判断目的是否直连，不直连则将整包交给网关由其继续 longest-prefix 转发。因果是终端不持有全网路由，靠缺省路径把“非本地子网”统一交给边界设备。</p>
+<h2 id="s3">过程推演</h2>
+<p>本机一百九二点一六八点二十点十掩码二五五点二五五点二五五点零，网关应配置为同一子网内地址如一百九二点一六八点二十点一，不能填成对端机房网关一百九二点一六八点三十点一。访问目的八点八点八点八：与掩码相与得本机网络一百九二点一六八点二十点零，目的网络为八点八点八点零，不同，非直连；查默认路由零点零点零点点零斜杠零下一跳二十点一，二层封装发往二十点一的 MAC。访问同子网一百九二点一六八点二十点五十：相与后网络均为二十点零，直连，ARP 解析五十即可不发往网关。若误把网关设成二十点二五零且该地址未启用，现象是外网全断、本网段有时仍通。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误包括默认网关写成 DNS 地址、复制模板时网关仍指旧 VLAN、多网卡机器在错误接口上配置缺省路由、以及仅改 IP 不改网关导致仍指向已迁移的子网。代价是发布雪崩、健康检查误杀、日志里大量 connect timed out。自测：虚机设静态地址与掩码，先不配网关 ping 同子网应通、ping 外网应失败；补上本子网内有效网关后外网应通；再把网关改为邻子网地址，预期 ARP 无法解析网关或解析到错误设备且外网仍失败，恢复正确网关后 traceroute 第一跳应为网关地址，从而确认默认网关是子网内下一跳而非随意可 ping 通的 IP。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-befa85b1240206.html">ARP 与下一跳</a> · <a href="n-a8a13560554048.html">IPv6 邻居发现</a> · <a href="n-220b0008f13072.html">最长前缀匹配</a> · <a href="n-1304360d1252a9.html">IPv6 地址与前缀</a> · <a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-220b0008f13072.html">最长前缀匹配</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></div></div><div><h3>引用本文</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-220b0008f13072.html">最长前缀匹配</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-abd48b6c6ef1b7.html">CIDR 与子网边界</a><a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a><a href="n-22aade4ba5bcd4.html">NAT 映射</a><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a></section>
+<div class="adj"><a href="n-2ba174c14fd5df.html">← 上一篇<b>路径 MTU 发现</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

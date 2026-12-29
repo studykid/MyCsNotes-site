@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="对象存储加密、数据库字段加密或 JWT 签名密钥若在整张生命周期内从不更换，一旦某次备份泄露或某台应用机磁盘被镜像，泄露材料可在数年内持续解密历史密文或伪造令牌。密钥轮换是在保留旧密文可解密的前提下，引入带版本标识的新密钥并限定新数据只使用"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9c8ce3785b1b61.html"><meta property="og:type" content="article"><meta property="og:title" content="密钥轮换与版本 · MyCsNotes"><meta property="og:description" content="对象存储加密、数据库字段加密或 JWT 签名密钥若在整张生命周期内从不更换，一旦某次备份泄露或某台应用机磁盘被镜像，泄露材料可在数年内持续解密历史密文或伪造令牌。密钥轮换是在保留旧密文可解密的前提下，引入带版本标识的新密钥并限定新数据只使用"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9c8ce3785b1b61.html"><title>密钥轮换与版本 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9c8ce3785b1b61.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S02 数据保护与密钥</div><h1>密钥轮换与版本</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-9c8ce3785b1b61.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">关联知识</a></details>
+<div class="body"><p>对象存储加密、数据库字段加密或 JWT 签名密钥若在整张生命周期内从不更换，一旦某次备份泄露或某台应用机磁盘被镜像，泄露材料可在数年内持续解密历史密文或伪造令牌。密钥轮换是在保留旧密文可解密的前提下，引入带版本标识的新密钥并限定新数据只使用当前版本；版本号通常写入密文头部、信封元数据或配置中心的当前与归档列表，解密端按版本挑选对应密钥材料。因果链是：泄露窗口与密钥寿命正相关，轮换把「一次泄露等同永久失守」降为「仅影响仍用该版本加密且未重新封装的数据段」。</p>
+<p>设当前加密版本为 v3，归档保留 v1、v2、v3 三套 AES 密钥；新写入明文 P 经 v3 加密得到前缀 0x03 的密文 C3。读回时解析首部得版本 3，用 K3 解密得 P。运维将 current 从 v3 升为 v4 后，新数据用 K4 写为 0x04 开头，旧行仍为 0x03，解密服务同时挂载 K3 与 K4。后台 rewrap 任务逐批用 K3 解再以 K4 加密，完成后可从归档删除 K3 但须确认无 0x03 残留。JWT 场景可在配置中维护 kid=v2024 与 kid=v2025 两套 HMAC 密钥，签发端只使用 v2025，验签端按 header 的 kid 选密钥；轮换窗口内两套 kid 均接受。正向自测：固定一条 v2  era 的密文样本与一条 v4 新密文样本，在仅启用 v2、v4 密钥的解密单元测试中分别解密，预期前者成功后者成功；将归档误删 v2 后重跑同一样本，预期解密失败且日志指明 unknown key version。常见错误是全局单密钥无版本字段导致无法并存、轮换日删除旧密钥使冷数据不可读、或 kid 与密钥表不同步使合法令牌被拒，工程代价是半夜扩容失败与客户历史单据无法打开。</p>
+<h2 id="s6">关联知识</h2>
+<p><a href="n-02486a342c463a.html">对称加密与认证标签</a> · <a href="n-bd6023e25f2afc.html">容器密钥挂载</a> · <a href="n-ff3d8a138c782b.html">证书链与信任锚</a> · <a href="n-f8aa561cce05d3.html">口令存储与验证</a> · <a href="n-58831081f14504.html">TLS 证书验证</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S0206">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S0206.java</summary><p>将源码保存为 S0206.java，在文件所在目录用 JDK 17 执行 java S0206.java。</p><pre><code>import java.util.*;
+
+// 只演示受信任版本集合的生命周期，验签由调用方的标准库完成。
+public class S0206 {
+    public static void main(String[] args) {
+        Set&lt;String&gt; trusted = new HashSet&lt;&gt;(Set.of(&quot;v1&quot;));
+        String current = &quot;v1&quot;;
+        System.out.println(&quot;启动｜签发版本｜&quot; + current + &quot;｜验证端只信任首版&quot;);
+        trusted.add(&quot;v2&quot;);
+        current = &quot;v2&quot;;
+        if (!trusted.containsAll(List.of(&quot;v1&quot;, current))) throw new AssertionError();
+        System.out.println(&quot;迁移｜验证端｜&quot; + trusted.size() + &quot; 个版本｜先分发验证材料，再切签发版本&quot;);
+        trusted.remove(&quot;v1&quot;);
+        if (trusted.contains(&quot;v1&quot;) || !trusted.contains(current)) throw new AssertionError();
+        System.out.println(&quot;退役｜旧版｜不再接受｜正常轮换等待旧凭据到期，泄露事件另行紧急吊销&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>启动</span> · <span>签发版本</span> · <span>v1</span> · <span>验证端只信任首版</span></li><li><span>迁移</span> · <span>验证端</span> · <span>2 个版本</span> · <span>先分发验证材料，再切签发版本</span></li><li><span>退役</span> · <span>旧版</span> · <span>不再接受</span> · <span>正常轮换等待旧凭据到期，泄露事件另行紧急吊销</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-bd6023e25f2afc.html">容器密钥挂载</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-f8aa561cce05d3.html">口令存储与验证</a><a href="n-58831081f14504.html">TLS 证书验证</a></div></div><div><h3>引用本文</h3><div><a href="n-f8aa561cce05d3.html">口令存储与验证</a><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-bd6023e25f2afc.html">容器密钥挂载</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-32b8b11014dc63.html">摘要与完整性校验</a><a href="n-ca9bf927ad555d.html">消息认证与签名</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a></section>
+<div class="adj"><a href="n-f8aa561cce05d3.html">← 上一篇<b>口令存储与验证</b></a><a href="n-02486a342c463a.html">下一篇 →<b>对称加密与认证标签</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s6">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

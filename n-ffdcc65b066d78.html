@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上知识库凌晨批量替换全量索引后，早高峰客服问「退货是否支持到付」时，检索仍返回上周已修订段落里的旧说法，根因往往不是模型幻觉，而是文档与向量索引、倒排表、分块元数据之间的版本链断裂：业务侧只更新了对象存储上的 Markdown，未触发同一"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ffdcc65b066d78.html"><meta property="og:type" content="article"><meta property="og:title" content="文档增量更新 · MyCsNotes"><meta property="og:description" content="线上知识库凌晨批量替换全量索引后，早高峰客服问「退货是否支持到付」时，检索仍返回上周已修订段落里的旧说法，根因往往不是模型幻觉，而是文档与向量索引、倒排表、分块元数据之间的版本链断裂：业务侧只更新了对象存储上的 Markdown，未触发同一"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ffdcc65b066d78.html"><title>文档增量更新 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ffdcc65b066d78.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>文档增量更新</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-ffdcc65b066d78.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>线上知识库凌晨批量替换全量索引后，早高峰客服问「退货是否支持到付」时，检索仍返回上周已修订段落里的旧说法，根因往往不是模型幻觉，而是文档与向量索引、倒排表、分块元数据之间的版本链断裂：业务侧只更新了对象存储上的 Markdown，未触发同一 doc_id 下 chunk 的失效与重嵌入，或增量任务只追加新文件而未对同路径变更做 delete-then-upsert。工程上应把「内容哈希或修订号」写入每条 chunk 的元数据，检索前用当前生效版本过滤，并在索引流水线中保证幂等与可回放。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设文档 D 当前修订号为 7，正文由三块组成，块标识分别为 c1、c2、c3，对应内容哈希依次为 h1、h2、h3。下午业务把第二段改成新政策，生成修订号 8，仅 c2 变为 h2'，其余不变。增量策略应为：在索引中删除 doc_id=D 且 revision&lt;8 的全部记录，或对 chunk_id=c2 执行覆盖写入并更新 embedding；若采用分段嵌入，只对 h2' 调用嵌入服务，c1、c3 可复用旧向量以节省算力。完成后再用 revision=8 作为过滤条件做一次检索自检，问句「到付退货」应只命中含新表述的块，且元数据中 revision 均为 8。若误走全量重建而中断在百分之六十，库中会同时存在 revision 7 与 8 的块，表现为同一问题相邻两条矛盾摘要。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只更新数据库里的文档表而不发索引事件，或增量消费者按文件名去重导致同一路径覆盖被忽略；代价是答案带错误依据且难以审计。自测可在测试环境写入 D revision=7 三块并建索引，再推送 revision=8 仅改中间块，执行按 doc_id 的条数与 revision 分布查询，预期总 chunk 数仍为三且唯一 revision 为 8；对固定问句检索 top5，预期不含任何 revision=7 的文本指纹，且命中块的内容哈希等于 h2'。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-e49364f1ac6856.html">RAG 引用评估</a> · <a href="n-ffc83522f80514.html">知识库 RAG 实战</a> · <a href="n-96ab98239b6b81.html">引用生成与证据不足</a> · <a href="n-40ab6c986f1c96.html">Recall 与 MRR</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a><a href="n-96ab98239b6b81.html">引用生成与证据不足</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-96ab98239b6b81.html">引用生成与证据不足</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a><a href="n-098ab96e038534.html">多源文档接入</a></section>
+<div class="adj"><a href="n-f2466e4db14fb4.html">← 上一篇<b>排名融合与去重</b></a><a href="n-d2ab920647095b.html">下一篇 →<b>文档清洗与内容指纹</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

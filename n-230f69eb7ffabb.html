@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="智能知识库问答在回答采购流程前会从向量库检索段落。若检索阶段不过滤租户与密级，模型可能读到其他事业部的合同范本或标有“内部受控”的附件摘要，再把片段编进对外的采购员答复。权限前置的因果是：检索结果是模型可见上下文的上界，任何在 embedd"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-230f69eb7ffabb.html"><meta property="og:type" content="article"><meta property="og:title" content="检索权限前置过滤 · MyCsNotes"><meta property="og:description" content="智能知识库问答在回答采购流程前会从向量库检索段落。若检索阶段不过滤租户与密级，模型可能读到其他事业部的合同范本或标有“内部受控”的附件摘要，再把片段编进对外的采购员答复。权限前置的因果是：检索结果是模型可见上下文的上界，任何在 embedd"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-230f69eb7ffabb.html"><title>检索权限前置过滤 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-230f69eb7ffabb.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S10 AI 安全</div><h1>检索权限前置过滤</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-230f69eb7ffabb.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>智能知识库问答在回答采购流程前会从向量库检索段落。若检索阶段不过滤租户与密级，模型可能读到其他事业部的合同范本或标有“内部受控”的附件摘要，再把片段编进对外的采购员答复。权限前置的因果是：检索结果是模型可见上下文的上界，任何在 embedding 写入时遗漏 ACL 的文档，都会在生成阶段被当作“已授权事实”引用；后置让模型“不要泄露”无法收回已经进入上下文的字节。</p>
+<h2 id="s3">过程推演</h2>
+<p>例子：租户 T100 的用户 U7 提问“框架协议续签窗口”，身份令牌解析得 tenant=T100、clearance=L2。检索服务在 ANN 之前执行布尔过滤：tenant_id=T100 且 classification&lt;=L2 且 status=published，候选 50 条再重排取 top5。假设库中存在 T200 的同主题段落相似度 0.91，过滤后候选集不含该 id，进入模型的五条均属 T100 且最高密级 L2。若误将过滤放在重排之后，top5 可能混入 T200 一条，生成答案会出现他社单价口径。工程上应在索引映射表保存 tenant、密级、版本号，查询表达式与令牌字段同源校验，拒绝客户端自报 tenant。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是只在 UI 隐藏菜单却共享同一索引别名，或测试环境灌全量生产向量但未打 sandbox 标签，导致“测试提问”读到生产片段。代价是交叉租户泄露与错误业务决策。自测：用 L1 账号对仅 L3 可见的固定标题文档发起检索；正确预期是命中数为 0、生成回答明确无相关材料，且日志记录 filter=T100,L1 与 denied_doc_count&gt;=1。若仍能复述 L3 标题，检查过滤是否在分片级副本或多集群别名上不一致。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-5c520254bc9e58.html">行级数据授权</a> · <a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a> · <a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">延伸阅读 · OWASP 提示注入防护</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S1002">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S1002.java</summary><p>将源码保存为 S1002.java，在文件所在目录用 JDK 17 执行 java S1002.java。</p><pre><code>import java.util.*;
+
+public class S1002 {
+    static boolean canRead(Set&lt;String&gt; grants, String need) {
+        if (grants.contains(need)) return true;
+        return grants.contains(&quot;admin:all&quot;);
+    }
+
+    public static void main(String[] args) {
+        // 简化：权限为字符串令牌，检索前必须先滤掉不可见文档
+        Set&lt;String&gt; userGrants = new HashSet&lt;&gt;(Arrays.asList(&quot;read:public&quot;, &quot;read:finance&quot;));
+        String[][] corpus = {
+            {&quot;D1&quot;, &quot;read:public&quot;, &quot;年度总结&quot;},
+            {&quot;D2&quot;, &quot;read:hr&quot;, &quot;人力编制&quot;},
+            {&quot;D3&quot;, &quot;read:finance&quot;, &quot;预算明细&quot;},
+            {&quot;D4&quot;, &quot;read:public&quot;, &quot;园区通知&quot;}
+        };
+        String keyword = &quot;预算&quot;;
+        System.out.println(&quot;登记｜检索请求｜关键词预算｜模拟用户发起全文检索&quot;);
+        List&lt;String[]&gt; visible = new ArrayList&lt;&gt;();
+        for (String[] doc : corpus) {
+            if (canRead(userGrants, doc[1])) visible.add(doc);
+        }
+        System.out.println(&quot;过滤｜权限门｜可见3篇｜无授权文档在索引前剔除&quot;);
+        List&lt;String&gt; hits = new ArrayList&lt;&gt;();
+        for (String[] doc : visible) {
+            if (doc[2].contains(keyword)) hits.add(doc[0]);
+        }
+        System.out.println(&quot;匹配｜倒排扫描｜命中1篇｜仅在可见集合内做子串匹配&quot;);
+        if (visible.size() != 3 || hits.size() != 1 || !hits.get(0).equals(&quot;D3&quot;))
+            throw new AssertionError();
+        System.out.println(&quot;结论｜检索输出｜文档D3｜前置权限过滤后再检索避免越权&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>登记</span> · <span>检索请求</span> · <span>关键词预算</span> · <span>模拟用户发起全文检索</span></li><li><span>过滤</span> · <span>权限门</span> · <span>可见3篇</span> · <span>无授权文档在索引前剔除</span></li><li><span>匹配</span> · <span>倒排扫描</span> · <span>命中1篇</span> · <span>仅在可见集合内做子串匹配</span></li><li><span>结论</span> · <span>检索输出</span> · <span>文档D3</span> · <span>前置权限过滤后再检索避免越权</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-5c520254bc9e58.html">行级数据授权</a><a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-5c520254bc9e58.html">行级数据授权</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-1b41f794a46db7.html">模型上下文脱敏</a><a href="n-151485903a31bc.html">模型输出安全校验</a><a href="n-307f756d4d75fb.html">高风险工具审批</a></section>
+<div class="adj"><a href="n-d53577ce7b4f09.html">← 上一篇<b>提示注入与指令隔离</b></a><a href="n-1b41f794a46db7.html">下一篇 →<b>模型上下文脱敏</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

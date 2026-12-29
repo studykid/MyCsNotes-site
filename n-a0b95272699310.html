@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="在跨境清关代办系统里，一笔订单要先后经过资料校验、税费试算、监管码申领和回执归档；若把四步写成线性脚本，某步失败后整体重跑会重复扣费试算，且无法并行处理互不依赖的辅证采集。有向无环图工作流把节点定义为可审计的业务单元，边只表达前置完成与数据"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a0b95272699310.html"><meta property="og:type" content="article"><meta property="og:title" content="DAG 工作流调度 · MyCsNotes"><meta property="og:description" content="在跨境清关代办系统里，一笔订单要先后经过资料校验、税费试算、监管码申领和回执归档；若把四步写成线性脚本，某步失败后整体重跑会重复扣费试算，且无法并行处理互不依赖的辅证采集。有向无环图工作流把节点定义为可审计的业务单元，边只表达前置完成与数据"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a0b95272699310.html"><title>DAG 工作流调度 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a0b95272699310.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>DAG 工作流调度</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a0b95272699310.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>在跨境清关代办系统里，一笔订单要先后经过资料校验、税费试算、监管码申领和回执归档；若把四步写成线性脚本，某步失败后整体重跑会重复扣费试算，且无法并行处理互不依赖的辅证采集。有向无环图工作流把节点定义为可审计的业务单元，边只表达前置完成与数据就绪，调度器根据节点状态与入度为零的集合推进执行，从而把“顺序依赖”与“可并行窗口”从代码里抽成可版本化的图定义。Java 侧通常用持久化实例表记录每个节点实例的状态、输入快照与产出引用，调度循环在事务内认领待运行节点，避免双调度。</p>
+<h2 id="s3">过程推演</h2>
+<p>设实例 I 的图有四节点：A 校验、B 税费、C 申领、D 归档；边为 A→B、A→C、B→D、C→D。初始入度 A 为 0，调度选中 A，输入为订单号 O1001 与申报草单哈希 h1，A 成功后写出字段 valid=true 并标记 SUCCESS。此时 B、C 入度各减一变为 0，调度可并行认领 B、C：B 读 h1 得到税费 1280 元写入中间键 taxAmt，C 读 h1 得到申领单号 L900。二者均 SUCCESS 后 D 入度为 0，D 合并 taxAmt 与 L900 写归档记录并结束实例。若 B 在 RUNNING 时进程退出，重启后调度只重试 B，A 与 C 不因全局重跑而重复。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把环偷偷加进图或在运行时动态改边，导致调度永远等不到就绪节点或出现不可复现的死锁。另一误区是在节点内直接调用下游逻辑而不经边，造成图中显示未完成、实则副作用已发生，恢复时重复执行。工程代价是排障只能看日志片段而非图快照。自测可构造最小四节点图，人工将 B 置为 RUNNING 后杀进程，恢复后检查仅 B 重跑且 D 在所有前驱 SUCCESS 后才运行；错误实现往往出现 A 二次执行或 D 在 C 未完成时启动，预期应拒绝此类跃迁。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-8f06e184fec037.html">Agent 工具调用</a> · <a href="n-641f6ddd40a326.html">Agent 工作流实战</a> · <a href="n-43fbe1fcabe901.html">技能注册与工具发现</a> · <a href="n-f740d242a65c65.html">多智能体分工</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0609">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0609.java</summary><p>将源码保存为 A0609.java，在文件所在目录用 JDK 17 执行 java A0609.java。</p><pre><code>import java.util.*;
+public class A0609 {
+  static void row(String a, String b, String c, String d) {
+    System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+  }
+  public static void main(String[] args) {
+  Map&lt;String, List&lt;String&gt;&gt; g = new LinkedHashMap&lt;&gt;();
+  g.put(&quot;拉数&quot;, Arrays.asList());
+  g.put(&quot;清洗&quot;, Arrays.asList(&quot;拉数&quot;));
+  g.put(&quot;训练&quot;, Arrays.asList(&quot;清洗&quot;));
+  g.put(&quot;评估&quot;, Arrays.asList(&quot;训练&quot;));
+  row(&quot;构图&quot;, &quot;调度器&quot;, &quot;4节点&quot;, &quot;简化：链式DAG无并行&quot;);
+  List&lt;String&gt; order = new ArrayList&lt;&gt;();
+  for (String n : g.keySet()) {
+    boolean ok = g.get(n).stream().allMatch(order::contains);
+    if (!ok) throw new AssertionError();
+    order.add(n);
+    row(&quot;就绪&quot;, n, &quot;序&quot; + order.size(), &quot;拓扑排序中前驱均已处理，本节点就绪&quot;);
+  }
+  if (order.size() != 4) throw new AssertionError();
+  row(&quot;收尾&quot;, &quot;流水线&quot;, order.get(3), &quot;全任务按拓扑顺序跑完&quot;);
+}
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>构图</span> · <span>调度器</span> · <span>4节点</span> · <span>简化：链式DAG无并行</span></li><li><span>就绪</span> · <span>拉数</span> · <span>序1</span> · <span>拓扑排序中前驱均已处理，本节点就绪</span></li><li><span>就绪</span> · <span>清洗</span> · <span>序2</span> · <span>拓扑排序中前驱均已处理，本节点就绪</span></li><li><span>就绪</span> · <span>训练</span> · <span>序3</span> · <span>拓扑排序中前驱均已处理，本节点就绪</span></li><li><span>就绪</span> · <span>评估</span> · <span>序4</span> · <span>拓扑排序中前驱均已处理，本节点就绪</span></li><li><span>收尾</span> · <span>流水线</span> · <span>评估</span> · <span>全任务按拓扑顺序跑完</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-43fbe1fcabe901.html">技能注册与工具发现</a><a href="n-f740d242a65c65.html">多智能体分工</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-f740d242a65c65.html">多智能体分工</a><a href="n-43fbe1fcabe901.html">技能注册与工具发现</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a><a href="n-4bd75619469aca.html">上下文压缩与摘要偏差</a><a href="n-f787d384a1fc69.html">审批与自动验收</a></section>
+<div class="adj"><a href="n-8f06e184fec037.html">← 上一篇<b>Agent 工具调用</b></a><a href="n-c0b4e6b30b9e60.html">下一篇 →<b>MCP 工具接入</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

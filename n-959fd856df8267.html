@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="串行化时延回答的是把所有比特推上链路需要多久，传播时延回答的是某个比特到达另一端需要多久。前者取决于数据量和发送速率，后者主要由距离与介质决定。以下按单链路模型，忽略排队、协议首部、确认和处理时间。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-959fd856df8267.html"><meta property="og:type" content="article"><meta property="og:title" content="传播与串行化时延 · MyCsNotes"><meta property="og:description" content="串行化时延回答的是把所有比特推上链路需要多久，传播时延回答的是某个比特到达另一端需要多久。前者取决于数据量和发送速率，后者主要由距离与介质决定。以下按单链路模型，忽略排队、协议首部、确认和处理时间。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-959fd856df8267.html"><title>传播与串行化时延 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-959fd856df8267.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N01 网络分层与时延</div><h1>传播与串行化时延</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-959fd856df8267.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>串行化时延回答的是把所有比特推上链路需要多久，传播时延回答的是某个比特到达另一端需要多久。前者取决于数据量和发送速率，后者主要由距离与介质决定。以下按单链路模型，忽略排队、协议首部、确认和处理时间。</p>
+<h2 id="s3">过程推演</h2>
+<p>一条 100 Mbit/s 链路，每秒可发送 1250 万字节。发送 30000 字节需要 30000 × 8 ÷ 100000000 秒，即 2.4 毫秒。若单程传播需要 6 毫秒，首比特约在第 6 毫秒到达，末比特约在第 8.4 毫秒到达。</p>
+<h2 id="s9">边界与自测</h2>
+<p>把带宽翻倍后，串行化降到 1.2 毫秒，整体变为 7.2 毫秒，无法减半。若改成三个连续的 10000 字节块，纯串行化时间仍为三次 0.8 毫秒。经过多跳存储转发时才需要另算各跳的流水重叠。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a> · <a href="n-e99a403d16ebde.html">带宽时延积</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0105">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0105.java</summary><p>将源码保存为 N0105.java，在文件所在目录用 JDK 17 执行 java N0105.java。</p><pre><code>import java.util.*;
+
+public class N0105 {
+    public static void printStep(String action, String subject, String state, String why) {
+        System.out.println(action + &quot;｜&quot; + subject + &quot;｜&quot; + state + &quot;｜&quot; + why);
+    }
+
+    public static void main(String[] args) {
+        double distanceKm = 3000.0;
+        double speedKmPerMs = 200.0;
+        int packetBits = 12000;
+        double linkMbps = 100.0;
+
+        printStep(&quot;设定&quot;, &quot;单链路&quot;, distanceKm + &quot;千米&quot;, &quot;简化：光速近似200千米每毫秒&quot;);
+        double propMs = distanceKm / speedKmPerMs;
+        printStep(&quot;传播&quot;, &quot;信号旅途&quot;, String.format(&quot;%.1f毫秒&quot;, propMs),
+                &quot;距离除以传播速度，与包长无关&quot;);
+
+        double bitsPerMs = linkMbps * 1_000_000.0 / 1000.0;
+        double serMs = packetBits / bitsPerMs;
+        printStep(&quot;串行化&quot;, &quot;发送队列&quot;, String.format(&quot;%.2f毫秒&quot;, serMs),
+                &quot;包长除以链路速率，与距离无关&quot;);
+
+        double totalMs = propMs + serMs;
+        double expectedTotal = 15.12;
+        if (Math.abs(totalMs - expectedTotal) &gt; 0.01) {
+            throw new AssertionError(&quot;单程时延合计应约&quot; + expectedTotal + &quot;毫秒&quot;);
+        }
+        String bottle = serMs &gt; propMs ? &quot;串行化主导&quot; : &quot;传播主导&quot;;
+        printStep(&quot;比较&quot;, &quot;时延构成&quot;, bottle, &quot;谁更大谁更拖尾&quot;);
+        printStep(&quot;结论&quot;, &quot;单程时延&quot;, String.format(&quot;%.2f毫秒&quot;, totalMs),
+                &quot;传播加长链路，串行化加长包&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>设定</span> · <span>单链路</span> · <span>3000.0千米</span> · <span>简化：光速近似200千米每毫秒</span></li><li><span>传播</span> · <span>信号旅途</span> · <span>15.0毫秒</span> · <span>距离除以传播速度，与包长无关</span></li><li><span>串行化</span> · <span>发送队列</span> · <span>0.12毫秒</span> · <span>包长除以链路速率，与距离无关</span></li><li><span>比较</span> · <span>时延构成</span> · <span>传播主导</span> · <span>谁更大谁更拖尾</span></li><li><span>结论</span> · <span>单程时延</span> · <span>15.12毫秒</span> · <span>传播加长链路，串行化加长包</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a><a href="n-e99a403d16ebde.html">带宽时延积</a></div></div><div><h3>引用本文</h3><div><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a><a href="n-e99a403d16ebde.html">带宽时延积</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-4cf8febc92b93a.html">MTU 与分片</a><a href="n-9fdd31a04db063.html">分层与服务边界</a><a href="n-63ea73a40881ba.html">封装与首部预算</a><a href="n-bcbf273604d344.html">排队与抖动</a><a href="n-5cc182d1c64266.html">端到端时延预算</a></section>
+<div class="adj"><a href="n-4cf8febc92b93a.html">← 上一篇<b>MTU 与分片</b></a><a href="n-9fdd31a04db063.html">下一篇 →<b>分层与服务边界</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="同一链路上传商品主图分块时，中间路由设备偶发乱序投递，接收方日志里出现“后面分块的 ACK 先到、前面缺口仍存在”，若只按累计确认理解，会误认为整条流已对齐而少重传缺口，导致对象存储侧拼接失败。乱序本身不破坏可靠传输的契约，关键在接收方能否"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5351f20777efcd.html"><meta property="og:type" content="article"><meta property="og:title" content="乱序与选择确认 · MyCsNotes"><meta property="og:description" content="同一链路上传商品主图分块时，中间路由设备偶发乱序投递，接收方日志里出现“后面分块的 ACK 先到、前面缺口仍存在”，若只按累计确认理解，会误认为整条流已对齐而少重传缺口，导致对象存储侧拼接失败。乱序本身不破坏可靠传输的契约，关键在接收方能否"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5351f20777efcd.html"><title>乱序与选择确认 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5351f20777efcd.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N05 可靠传输与拥塞</div><h1>乱序与选择确认</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-5351f20777efcd.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>同一链路上传商品主图分块时，中间路由设备偶发乱序投递，接收方日志里出现“后面分块的 ACK 先到、前面缺口仍存在”，若只按累计确认理解，会误认为整条流已对齐而少重传缺口，导致对象存储侧拼接失败。乱序本身不破坏可靠传输的契约，关键在接收方能否标识非连续到达的合法字节区间，并用选择确认把“已收到的后继段”反馈给发送方，使发送方只重传真正缺失的区间而不是从最小缺口起整段重发。</p>
+<h2 id="s3">过程推演</h2>
+<p>设已确认序号 10000，对端连续发来 12001 至 15000 与 10001 至 12000 两段，到达顺序相反。接收方缓存两段，ACK 确认序号仍为 10000，并在选择确认块中声明 10001 至 12000 与 12001 至 15000 均已覆盖。发送方据此知道仅缺 10000 之后的边界对齐前可能存在的空洞若不存在则不必重传已 SACK 区间；若随后 ACK 升至 15001，在途相应释放。若 SACK 块数受限只能报最近三段，更早的乱序段已确认在累计 ACK 之下则不再重复声明，发送方重传策略应跳过已被 SACK 的字节范围，避免重复占用带宽。</p>
+<h2 id="s9">边界与自测</h2>
+<p>忽视选择确认启用条件或以为“有 ACK 就不会重传”会在乱序链路上触发不必要超时重传，吞吐下降且 RTT 估计被污染。工程代价还包括接收侧重排缓冲无上限、应用层按包序号自己去重却因与累计 ACK 语义不一致而重复入库。应在链路上开启并正确解析选择确认相关选项，重传逻辑以累计 ACK 定前缘、以 SACK 定豁免区间。自测可用延迟代理故意颠倒相邻两个段的到达顺序：应看到确认序号不前移而 SACK 列出后至段，发送方重传字节数应接近缺口而非整个发送窗口；恢复有序后累计 ACK 一口气前移，在途计数与重传计数与手算缺口一致即为正确预期。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-07325a74b17ad4.html">零窗口与持续计时器</a> · <a href="n-2d5256563ec92d.html">快速重传与重复确认</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-07325a74b17ad4.html">零窗口与持续计时器</a><a href="n-2d5256563ec92d.html">快速重传与重复确认</a></div></div><div><h3>引用本文</h3><div><a href="n-2d5256563ec92d.html">快速重传与重复确认</a><a href="n-07325a74b17ad4.html">零窗口与持续计时器</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-fea6ec585a8b53.html">发送窗口与在途字节</a><a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-758e51821b82e1.html">拥塞窗口与慢启动</a><a href="n-33740335613d7f.html">拥塞避免与乘性减小</a></section>
+<div class="adj"><span></span><a href="n-fea6ec585a8b53.html">下一篇 →<b>发送窗口与在途字节</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="用户行使删除权或 SKU 永久下架时，向量索引若只删业务行不删向量，相似检索仍会命中幽灵文档，客诉与合规风险直接来自索引与真相源不一致。删除与迁移的本质是：向量库不是孤立缓存，而是检索视图，必须与 OLTP 或对象存储的删除语义对齐，并处理"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-88f901a68bbb81.html"><meta property="og:type" content="article"><meta property="og:title" content="向量删除与索引迁移 · MyCsNotes"><meta property="og:description" content="用户行使删除权或 SKU 永久下架时，向量索引若只删业务行不删向量，相似检索仍会命中幽灵文档，客诉与合规风险直接来自索引与真相源不一致。删除与迁移的本质是：向量库不是孤立缓存，而是检索视图，必须与 OLTP 或对象存储的删除语义对齐，并处理"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-88f901a68bbb81.html"><title>向量删除与索引迁移 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-88f901a68bbb81.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A04 向量检索与存储</div><h1>向量删除与索引迁移</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-88f901a68bbb81.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>用户行使删除权或 SKU 永久下架时，向量索引若只删业务行不删向量，相似检索仍会命中幽灵文档，客诉与合规风险直接来自索引与真相源不一致。删除与迁移的本质是：向量库不是孤立缓存，而是检索视图，必须与 OLTP 或对象存储的删除语义对齐，并处理 ANN 结构惰性更新带来的「查得到但库裡已无行」窗口。索引迁移则是重建度量空间或换索引类型时的全量再嵌入与切换，目标是零误召回幽灵 id 或可测的短暂只读不一致。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演：主库软删设置 deleted_at，同步任务按主键删除向量端 point；批量一万条下架，队列消费后 collection 点数应从 4.8M 到 4.79M，抽样 id 不存在时 search 不应再返回。若引擎标删为 tombstone，需确认 compact 后磁盘与段统计下降。迁移场景：cosine 改 inner product 且向量已 L2 归一化，新索引 HNSW 参数与旧 IVFFlat 不同，双写七日并按 id 对比 top10 Jaccard，大于 0.95 再切读；切换日冻结写入，追平增量，读流量先 5% 金丝雀，top1 距离分布与旧索引差在 epsilon 内。中间值：队列滞后秒数、删除失败重试次数、双索引 Jaccard、幽灵 id 检出数应为零。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误是只 TRUNCATE 业务表不通知检索服务，或异步删却无死信与对账。迁移时大删大建期间仍对外 serve，旧向量与新 metric 混用导致排序跳动。用「相同 id 覆盖写」当删除，未删 payload 字段，过滤仍可能误判存在。工程代价是凌晨重建索引、双倍存储与回滚剧本。自测：写入 vector v 绑 id=1001，确认检索可命中后执行删除，立即与延迟五秒各查一次，正确预期第二次起 topK 不含 1001；迁移自测用小集合全量 ids 双跑，差异 id 列表为空，否则禁止切主读路径。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a> · <a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0412">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0412.java</summary><p>将源码保存为 A0412.java，在文件所在目录用 JDK 17 执行 java A0412.java。</p><pre><code>import java.util.*;
+
+public class A0412 {
+    static int dist(int[] a, int[] b) {
+        return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+    }
+
+    public static void main(String[] args) {
+        int[][] data = { {1, 1}, {4, 4}, {7, 1}, {2, 8} };
+        int[] ids = { 101, 102, 103, 104 };
+        int delId = 102;
+        int[][] cent = { {0, 0}, {5, 5}, {8, 1} };
+        int[] cnt = { 0, 0, 0 };
+        System.out.println(&quot;初始化｜扁平索引｜4条向量｜簇标签由最近质心曼哈顿距离决定&quot;);
+        List&lt;Integer&gt; live = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; data.length; i++) {
+            int best = 0, bd = dist(data[i], cent[0]);
+            for (int c = 1; c &lt; cent.length; c++) {
+                int d = dist(data[i], cent[c]);
+                if (d &lt; bd) { bd = d; best = c; }
+            }
+            cnt[best]++;
+            live.add(i);
+        }
+        System.out.println(&quot;聚类｜质心0/1/2｜存量&quot; + cnt[0] + &quot;,&quot; + cnt[1] + &quot;,&quot; + cnt[2] + &quot;｜删除前各簇倒排计数&quot;);
+        int rm = -1;
+        for (int i = 0; i &lt; ids.length; i++) if (ids[i] == delId) { rm = i; break; }
+        if (rm &lt; 0) throw new AssertionError();
+        live.remove(Integer.valueOf(rm));
+        Arrays.fill(cnt, 0);
+        for (int idx : live) {
+            int best = 0, bd = dist(data[idx], cent[0]);
+            for (int c = 1; c &lt; cent.length; c++) {
+                int d = dist(data[idx], cent[c]);
+                if (d &lt; bd) { bd = d; best = c; }
+            }
+            cnt[best]++;
+        }
+        System.out.println(&quot;删除｜ID&quot; + delId + &quot;｜剩余&quot; + live.size() + &quot;条｜逻辑删后簇计数重算&quot;);
+        int mig = -1;
+        for (int idx : live) if (dist(data[idx], cent[2]) &lt;= 3) { mig = idx; break; }
+        if (mig &lt; 0) throw new AssertionError();
+        int from = 2, to = 1;
+        int bestMig = 0, bdMig = dist(data[mig], cent[0]);
+        for (int c = 1; c &lt; cent.length; c++) {
+            int d = dist(data[mig], cent[c]);
+            if (d &lt; bdMig) { bdMig = d; bestMig = c; }
+        }
+        if (bestMig != from) throw new AssertionError();
+        cnt[from]--;
+        cnt[to]++;
+        System.out.println(&quot;迁移｜向量&quot; + ids[mig] + &quot;｜簇&quot; + from + &quot;→&quot; + to + &quot;｜质心微调后边界点改挂邻簇&quot;);
+        if (live.size() != 3 || cnt[1] != 2 || rm != 1) throw new AssertionError();
+        System.out.println(&quot;结论｜删与迁移｜库内3条簇1有两条｜倒排与存活索引一致免扫已删&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>扁平索引</span> · <span>4条向量</span> · <span>簇标签由最近质心曼哈顿距离决定</span></li><li><span>聚类</span> · <span>质心0/1/2</span> · <span>存量1,2,1</span> · <span>删除前各簇倒排计数</span></li><li><span>删除</span> · <span>ID102</span> · <span>剩余3条</span> · <span>逻辑删后簇计数重算</span></li><li><span>迁移</span> · <span>向量103</span> · <span>簇2→1</span> · <span>质心微调后边界点改挂邻簇</span></li><li><span>结论</span> · <span>删与迁移</span> · <span>库内3条簇1有两条</span> · <span>倒排与存活索引一致免扫已删</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a><a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></div></div><div><h3>引用本文</h3><div><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-09b2f4f84a7485.html">IVF 倒排聚类</a><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-4c57e88bac0837.html">TopK 堆检索</a><a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a></section>
+<div class="adj"><a href="n-7a68425b341bfb.html">← 上一篇<b>内积与欧氏距离</b></a><a href="n-a889a09a30cbb3.html">下一篇 →<b>向量维度与归一化</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

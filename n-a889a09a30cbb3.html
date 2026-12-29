@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="推荐场景里把商品标题、类目和卖点拼成向量做近邻召回，若不同批次写入的向量维度不一致，或同一维度上量纲未统一，ANN库在构建或查询时会直接失败，或在未校验的实现里发生静默截断，表现为某些SKU永久沉底。维度由向量化模型输出决定，扩维常带来更多"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a889a09a30cbb3.html"><meta property="og:type" content="article"><meta property="og:title" content="向量维度与归一化 · MyCsNotes"><meta property="og:description" content="推荐场景里把商品标题、类目和卖点拼成向量做近邻召回，若不同批次写入的向量维度不一致，或同一维度上量纲未统一，ANN库在构建或查询时会直接失败，或在未校验的实现里发生静默截断，表现为某些SKU永久沉底。维度由向量化模型输出决定，扩维常带来更多"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a889a09a30cbb3.html"><title>向量维度与归一化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a889a09a30cbb3.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A04 向量检索与存储</div><h1>向量维度与归一化</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a889a09a30cbb3.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>推荐场景里把商品标题、类目和卖点拼成向量做近邻召回，若不同批次写入的向量维度不一致，或同一维度上量纲未统一，ANN库在构建或查询时会直接失败，或在未校验的实现里发生静默截断，表现为某些SKU永久沉底。维度由向量化模型输出决定，扩维常带来更多细粒度语义，也带来存储与算力线性增长；归一化则把向量投到单位超球面，使“方向”主导相似度而削弱未归一化时模长被文本长度、字段重复次数放大带来的偏置。因果链是：业务拼接规则变化会改变有效模长，若不做归一化或与训练阶段不一致的归一化，短标题可能与长描述在距离上不可逆地吃亏。</p>
+<h2 id="s3">过程推演</h2>
+<p>例：三维向量（3，4，0）模长为5，L2归一化后为（0.6，0.8，0）；另有一条（6，8，0）归一化后仍为（0.6，0.8，0），二者余弦相似度为1，说明方向相同则检索等价，而原始欧氏距离为5会被长度误导。若错误地只除以最大值而非L2范数，（3，4，0）可能变为（0.75，1.0，0），与正确单位向量内积不再等于余弦，TopK顺序会错乱。写入前应断言length等于配置d，并对每向量计算sumOfSquares，若与1.0偏差超过1e-3（已声明为归一化向量）则拒绝入库并打标样本ID。</p>
+<h2 id="s9">边界与自测</h2>
+<p>工程上常犯三类错：离线用归一化、在线 forgotten；对子向量拼接后未再归一化却按余弦检索；降维或截断后未重训校验语义。代价是索引看似健康但召回倾斜、长尾类目系统性漏召、扩容时磁盘与内存倍涨却指标不动。自测用已知正交基：e1与e2归一化后内积为0，自身内积为1；随机向量归一化后模长应在1±1e-6。若业务改为拼接多字段，应在评测集上对比归一化前后NDCG，正确预期是方向型度量稳定、长度干扰显著下降，且任一写入失败应可追溯到具体文档与维度字段。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a> · <a href="n-7a68425b341bfb.html">内积与欧氏距离</a> · <a href="n-6e5755dac7932d.html">文本向量化与模型版本</a> · <a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0402">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0402.java</summary><p>将源码保存为 A0402.java，在文件所在目录用 JDK 17 执行 java A0402.java。</p><pre><code>import java.util.*;
+
+public class A0402 {
+    public static void main(String[] args) {
+        double[] v = {3.0, 4.0};
+        if (v.length != 2) throw new AssertionError();
+        System.out.println(&quot;读取输入｜向量v｜[3, 4]｜二维示例用于演示维度与归一化&quot;);
+        int dim = v.length;
+        System.out.println(&quot;计维度｜向量v｜维数=&quot; + dim + &quot;｜分量个数即向量所在空间维度&quot;);
+        double sumSq = 0.0;
+        for (double x : v) sumSq += x * x;
+        double norm = Math.sqrt(sumSq);
+        System.out.println(&quot;求范数｜L2范数｜&quot; + norm + &quot;｜各分量平方和再开方得向量长度&quot;);
+        double[] u = new double[dim];
+        for (int i = 0; i &lt; dim; i++) u[i] = v[i] / norm;
+        System.out.println(&quot;归一化｜单位向量u｜[&quot; + u[0] + &quot;, &quot; + u[1] + &quot;]｜每分量除以范数使长度为1&quot;);
+        double check = u[0] * u[0] + u[1] * u[1];
+        if (Math.abs(check - 1.0) &gt; 1e-9) throw new AssertionError();
+        System.out.println(&quot;校验｜u·u｜&quot; + check + &quot;｜单位向量自身点积应为1&quot;);
+        System.out.println(&quot;结论｜归一化完成｜维数&quot; + dim + &quot;长度1｜[3,4]变为方向相同的长度1向量&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>读取输入</span> · <span>向量v</span> · <span>[3, 4]</span> · <span>二维示例用于演示维度与归一化</span></li><li><span>计维度</span> · <span>向量v</span> · <span>维数=2</span> · <span>分量个数即向量所在空间维度</span></li><li><span>求范数</span> · <span>L2范数</span> · <span>5.0</span> · <span>各分量平方和再开方得向量长度</span></li><li><span>归一化</span> · <span>单位向量u</span> · <span>[0.6, 0.8]</span> · <span>每分量除以范数使长度为1</span></li><li><span>校验</span> · <span>u·u</span> · <span>1.0</span> · <span>单位向量自身点积应为1</span></li><li><span>结论</span> · <span>归一化完成</span> · <span>维数2长度1</span> · <span>[3,4]变为方向相同的长度1向量</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a><a href="n-7a68425b341bfb.html">内积与欧氏距离</a><a href="n-6e5755dac7932d.html">文本向量化与模型版本</a><a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></div></div><div><h3>引用本文</h3><div><a href="n-9c00b75ad2a405.html">向量与余弦相似度</a><a href="n-7a68425b341bfb.html">内积与欧氏距离</a><a href="n-6e5755dac7932d.html">文本向量化与模型版本</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-09b2f4f84a7485.html">IVF 倒排聚类</a><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-4c57e88bac0837.html">TopK 堆检索</a></section>
+<div class="adj"><a href="n-88f901a68bbb81.html">← 上一篇<b>向量删除与索引迁移</b></a><a href="n-6e5755dac7932d.html">下一篇 →<b>文本向量化与模型版本</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

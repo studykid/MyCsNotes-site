@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="内部工单系统把长篇排障手册入库时，若只以三百字子块入库，工程师问“数据库连接池耗尽时第一步做什么”可能命中子块中的半句操作，却丢失同页开头的适用前提与风险告警；若只以整章父块入库，向量被多主题平均后排名靠后，细则又无法进入精排窗口。父子块召"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5739b889c1af56.html"><meta property="og:type" content="article"><meta property="og:title" content="父子块召回 · MyCsNotes"><meta property="og:description" content="内部工单系统把长篇排障手册入库时，若只以三百字子块入库，工程师问“数据库连接池耗尽时第一步做什么”可能命中子块中的半句操作，却丢失同页开头的适用前提与风险告警；若只以整章父块入库，向量被多主题平均后排名靠后，细则又无法进入精排窗口。父子块召"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5739b889c1af56.html"><title>父子块召回 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5739b889c1af56.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>父子块召回</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-5739b889c1af56.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>内部工单系统把长篇排障手册入库时，若只以三百字子块入库，工程师问“数据库连接池耗尽时第一步做什么”可能命中子块中的半句操作，却丢失同页开头的适用前提与风险告警；若只以整章父块入库，向量被多主题平均后排名靠后，细则又无法进入精排窗口。父子块召回的设计因果是子块负责高分辨率的语义命中，父块负责在命中后回填上下文与证据完整性，使生成侧与引用侧共享同一父标识，避免把来自不同章节的子句拼成幻觉答案。父块与子块需共享稳定的主键与版本号，子块记录父主键及在父文本中的偏移，检索链路应先子后父或子父联合分数，而不是对子块内容做不可逆拼接后再嵌入一次。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设父块 P 为五千字一章，切出子块 C1 含“第一步：确认监控中活动连接数”，C2 含“若活动连接数持续大于最大值则缩小业务入口流量”。查询 q 的向量与 C1 相似度零点六八、与 C2 零点六三、与 P 仅零点五二。混合检索取 top 子块为 C1，据 C1 的父 id 取 P，向用户展示引用范围时以 P 的章节标题加 C1 偏移区间呈现，生成上下文投喂 P 的全文或 P 内命中窗口上下各扩展四百字。若错误地只把 C1 文本送生成，模型无法看到“缩小流量”的后续约束，可能输出片面步骤。自测用五十条带标准段落锚点的问答，比较仅子块、仅父块与子父两阶段三种配置的 recall@5 与引用完整率，子父两阶段应使完整率高于仅子块十个百分点以上且 recall 不明显低于仅子。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是子块入库了而父块未同步更新，文档改版后子块指向过期父文本，证据链显示新版标题却引用旧版正文。另一错误是对多个子块命中分别拼接不同父块送入模型，跨父合成答案在合规场景不可接受。还有将父块再做向量检索替代回填，等于重复一次模糊匹配，无法保证子块所在章节被加载。工程代价是存储与索引翻倍、写入路径需事务性更新父子；自测应模拟发布新版本手册，断言旧子块全部失效或重指新父，并对双命中同一父的不同子块检查只拉取一份父上下文。正确预期是任一命中子块都能解析到唯一父文档版本，审计日志中的子 id 与父 id 可双向追溯。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-8105417d7d8f30.html">语义边界切分</a> · <a href="n-5ab721a1484383.html">批量嵌入与缓存</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8105417d7d8f30.html">语义边界切分</a><a href="n-5ab721a1484383.html">批量嵌入与缓存</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-5ab721a1484383.html">批量嵌入与缓存</a><a href="n-8105417d7d8f30.html">语义边界切分</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a></section>
+<div class="adj"><a href="n-756ef4603c949a.html">← 上一篇<b>标题表格与代码块解析</b></a><a href="n-8105417d7d8f30.html">下一篇 →<b>语义边界切分</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

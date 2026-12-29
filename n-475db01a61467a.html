@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务注册中心返回的是 IP，容器平台又给 Pod 换址，Java 进程在发 TCP 之前必须先选定“从哪块网卡出去、链路上写谁的 MAC”。网卡是二层出口的执行体：出厂或配置的唯一 MAC 挂在接口上，内核路由表决定报文走哪条链路，只有确"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-475db01a61467a.html"><meta property="og:type" content="article"><meta property="og:title" content="MAC 地址与网卡 · MyCsNotes"><meta property="og:description" content="微服务注册中心返回的是 IP，容器平台又给 Pod 换址，Java 进程在发 TCP 之前必须先选定“从哪块网卡出去、链路上写谁的 MAC”。网卡是二层出口的执行体：出厂或配置的唯一 MAC 挂在接口上，内核路由表决定报文走哪条链路，只有确"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-475db01a61467a.html"><title>MAC 地址与网卡 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-475db01a61467a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N02 局域网与交换</div><h1>MAC 地址与网卡</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-475db01a61467a.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>微服务注册中心返回的是 IP，容器平台又给 Pod 换址，Java 进程在发 TCP 之前必须先选定“从哪块网卡出去、链路上写谁的 MAC”。网卡是二层出口的执行体：出厂或配置的唯一 MAC 挂在接口上，内核路由表决定报文走哪条链路，只有确定了出接口，才能填写以太网帧的源地址，也才谈得上在本地网段解析下一跳的链路层地址。多网卡机器上若走错了接口，会出现“路由可达、交换机 MAC 表却对不上”的假象，集中日志里表现为部分机房不通、部分正常。</p>
+<h2 id="s3">过程推演</h2>
+<p>主机 172.16.1.10 绑在 eth0，MAC 11-22-33-44-55-66；同网段目标 172.16.1.20 的 MAC 为 aa-bb-cc-dd-ee-ff。应用发起连接到 172.16.1.20:8080，内核最长前缀匹配选中 172.16.1.0/24 直连路由，出接口 eth0，下一跳 IP 即为 172.16.1.20。协议栈查邻居缓存若无条目则触发 ARP 请求，问“谁是 172.16.1.20”，目标回复后以 aa-bb-cc-dd-ee-ff 填目的 MAC，源 MAC 固定为 11-22-33-44-55-66 发出帧。若目的为 172.16.2.5 且网关 172.16.1.1，则出接口仍为 eth0，但下一跳 IP 变为 172.16.1.1，ARP 解析的是网关 MAC，帧内 IP 目的仍是 172.16.2.5，这是“路由选下一跳 IP、以太网选下一跳 MAC”的分工。用 ip neigh 或系统邻居表可看到 REACHABLE 状态与 MAC 对应关系，应与抓包一致。</p>
+<h2 id="s9">边界与自测</h2>
+<p>忽视网卡顺序会导致源地址选错：bond 或策略路由未生效时，回包路径不对称，防火墙按 MAC 学习的结果错乱。虚拟机迁移后若未及时刷新邻居表，旧 MAC 仍被使用，现象是间歇性 RST 或首包丢失。容器共享主机网络命名空间时，MAC 实为主机接口的，排查时不应在 Pod 内臆造独立 MAC。规范做法是在发布变更后对接口执行一次到网关与一到两个对端固定 IP 的连通探测，并记录 neighbors 表项；预期 STALE 后仍能单次探测成功刷新，不应长期 FAILED。禁用某网卡却未同步删路由，会出现 blackhole，自测可用 traceroute 到网关一跳与跨网段首跳对比，MAC 层应始终指向当前生效网关的硬件地址而非历史值。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-a8e95d254a952f.html">以太网帧</a> · <a href="n-befa85b1240206.html">ARP 与下一跳</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-a8e95d254a952f.html">以太网帧</a><a href="n-befa85b1240206.html">ARP 与下一跳</a></div></div><div><h3>引用本文</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-a8e95d254a952f.html">以太网帧</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-88f1296441a12d.html">二层环路与生成树</a><a href="n-92612fc21085e0.html">交换机学习表</a><a href="n-3d563657756d61.html">地址缓存老化</a><a href="n-5d9594b7f51fa5.html">广播域与 VLAN</a><a href="n-53567cf2e38cc5.html">接入口与干道</a></section>
+<div class="adj"><a href="n-befa85b1240206.html">← 上一篇<b>ARP 与下一跳</b></a><a href="n-88f1296441a12d.html">下一篇 →<b>二层环路与生成树</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

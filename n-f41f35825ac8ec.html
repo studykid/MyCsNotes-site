@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="会员等级升级规则从“近一年消费额”改为“近一年实付减退款”，需求清晰但实现常分散在查询、聚合与策略类中。重构若只追求结构清晰而不锁定行为，极易在提取方法时改掉四舍五入次序或空列表默认值，导致升级群发错券。重构前后对照的核心是可重复的行为快照"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f41f35825ac8ec.html"><meta property="og:type" content="article"><meta property="og:title" content="重构前后行为对照 · MyCsNotes"><meta property="og:description" content="会员等级升级规则从“近一年消费额”改为“近一年实付减退款”，需求清晰但实现常分散在查询、聚合与策略类中。重构若只追求结构清晰而不锁定行为，极易在提取方法时改掉四舍五入次序或空列表默认值，导致升级群发错券。重构前后对照的核心是可重复的行为快照"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f41f35825ac8ec.html"><title>重构前后行为对照 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f41f35825ac8ec.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>重构前后行为对照</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f41f35825ac8ec.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>会员等级升级规则从“近一年消费额”改为“近一年实付减退款”，需求清晰但实现常分散在查询、聚合与策略类中。重构若只追求结构清晰而不锁定行为，极易在提取方法时改掉四舍五入次序或空列表默认值，导致升级群发错券。重构前后对照的核心是可重复的行为快照：在同一组固定输入上，旧实现与新实现产出的领域结果（等级、边界日期、金额分）应完全一致，而不是仅比较“测试是否仍通过”，因为测试本身可能随重构被改写而稀释了约束力。</p>
+<h2 id="s3">过程推演</h2>
+<p>设输入为会员标识、三条订单记录：实付一百、退款三十、实付五十，统计窗口截止昨日。旧逻辑按事件时间过滤后求和实付减退款，得一百二，对应银卡阈值一百。新逻辑若误将退款当作独立负实付二次抵扣，会得到五十，等级降为普通。对照步骤：在重构分支用 @BeforeAll 加载 golden 列表，每条含输入 DTO 与期望 UpgradeDecision；先对主干版本打 jar 或用特性开关保留旧 Bean，在同一测试容器内双跑并 assertEquals 决策字段；再仅换实现类重复，差异应正好为零。中间值应记录窗口内净额一百二与阈值比较结果，便于 diff 失败时读断言消息即可定位算术而非框架问题。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是重写测试期望以适配新实现，或只对比 HTTP 状态码不看响应体等级字段。代价是静默业务偏移与客服工单。自测：复制一条 golden 用例，本地将退款处理改为相加而非相减，运行行为对照测试，预期成对比较失败并打印净额字段不等；恢复后全绿。另加一条空订单列表用例，期望等级为普通且净额为零，防止重构引入 NPE 或 Optional 空抛。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-bee0d1ab81e7d8.html">覆盖率与断言质量</a> · <a href="n-8d67e25b973376.html">接口文档同步</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-bee0d1ab81e7d8.html">覆盖率与断言质量</a><a href="n-8d67e25b973376.html">接口文档同步</a></div></div><div><h3>引用本文</h3><div><a href="n-8d67e25b973376.html">接口文档同步</a><a href="n-bee0d1ab81e7d8.html">覆盖率与断言质量</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-eed93e29367769.html">JUnit 边界测试生成</a><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a></section>
+<div class="adj"><a href="n-bee0d1ab81e7d8.html">← 上一篇<b>覆盖率与断言质量</b></a><a href="n-83b6d86d0165e4.html">下一篇 →<b>需求到验收条件</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

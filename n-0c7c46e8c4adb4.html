@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单售后模块允许用户上传退货凭证图片，若把客户端传来的文件名直接拼到应用工作目录并写入，攻击者可能用包含上级目录片段的名称把对象写到配置或密钥所在路径，或在同一目录放下可被执行的中间形态。防御设计的因果链是：上传字节流与业务元数据必须分离处"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0c7c46e8c4adb4.html"><meta property="og:type" content="article"><meta property="og:title" content="文件上传与隔离 · MyCsNotes"><meta property="og:description" content="订单售后模块允许用户上传退货凭证图片，若把客户端传来的文件名直接拼到应用工作目录并写入，攻击者可能用包含上级目录片段的名称把对象写到配置或密钥所在路径，或在同一目录放下可被执行的中间形态。防御设计的因果链是：上传字节流与业务元数据必须分离处"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0c7c46e8c4adb4.html"><title>文件上传与隔离 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-0c7c46e8c4adb4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S05 Web 输入输出防护</div><h1>文件上传与隔离</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-0c7c46e8c4adb4.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单售后模块允许用户上传退货凭证图片，若把客户端传来的文件名直接拼到应用工作目录并写入，攻击者可能用包含上级目录片段的名称把对象写到配置或密钥所在路径，或在同一目录放下可被执行的中间形态。防御设计的因果链是：上传字节流与业务元数据必须分离处理，存储位置由服务端按策略生成且与原始名称脱钩，落盘路径落在专用根目录之内且经规范化后仍不越界，再配合独立文件系统配额、非执行挂载与病毒扫描通道，使解释器后续只接触已校验、已隔离的副本。</p>
+<h2 id="s3">过程推演</h2>
+<p>Suppose 运营配置上传根为 /data/upload/returns/，用户提交 multipart 中文件段字节长 248611，客户端声称文件名为 ../../app/application-prod.yml；服务端生成内部键 ret-20261230-a7f3e2，先写入临时区 /data/upload/.staging/ret-20261230-a7f3e2.part，校验魔数为 JPEG 且扩展名白名单仅允许 jpg 与 png，再将对象移动到最终路径 /data/upload/returns/ret-20261230-a7f3e2.jpg。规范化检验时把候选路径 /data/upload/returns/../../app/application-prod.yml 与根 /data/upload/returns/ 比较，发现规范化后前缀不为根目录，拒绝采用客户端名称，最终磁盘上只有隔离目录内那一个 jpg，业务表记录存储键而非原始文件名。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把 getOriginalFilename 直接参与 Paths.get(base, name) 或仅以扩展名判断类型，导致路径穿越或未校验内容被当作图片解析。工程上一旦发生越界写入，修复往往要全量审计磁盘与密钥轮换，比预先隔离成本高一个数量级。自测可构造文件名含点号与斜杠组合、超长名、双扩展名及非图片魔数的样本，通过应用接口仅走防御路径上传；正确预期是接口返回成功时对象只出现在 staging 与 returns 前缀下，数据库仅存内部键，越界路径在规范化阶段被拒绝且临时 part 被删除，下载接口只接受内部键查询而不可回显任意路径。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-0d415c5b4c405d.html">跨站请求防护</a> · <a href="n-cfb84e52b1db94.html">服务端出站访问策略</a> · <a href="n-a5c7fca4eeac8f.html">同源策略</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-0d415c5b4c405d.html">跨站请求防护</a><a href="n-cfb84e52b1db94.html">服务端出站访问策略</a><a href="n-a5c7fca4eeac8f.html">同源策略</a></div></div><div><h3>引用本文</h3><div><a href="n-cfb84e52b1db94.html">服务端出站访问策略</a><a href="n-0d415c5b4c405d.html">跨站请求防护</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-3ed0d573ac46f8.html">HTML 上下文编码</a><a href="n-dc82668e541b37.html">内容安全策略</a><a href="n-826fac00b9077d.html">输入约束与规范化</a></section>
+<div class="adj"><a href="n-dc82668e541b37.html">← 上一篇<b>内容安全策略</b></a><a href="n-cfb84e52b1db94.html">下一篇 →<b>服务端出站访问策略</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

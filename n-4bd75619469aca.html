@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="客服质检 Agent 为控费用每十轮对上下文做一次压缩，把较早的对话压成摘要再继续推理。压缩本质是信息有损变换：保留的是什么、丢的是什么，直接决定下一步工具参数是否仍与业务事实一致。若摘要写「用户已同意退款」而原始记录仅是用户问了退款政策，"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4bd75619469aca.html"><meta property="og:type" content="article"><meta property="og:title" content="上下文压缩与摘要偏差 · MyCsNotes"><meta property="og:description" content="客服质检 Agent 为控费用每十轮对上下文做一次压缩，把较早的对话压成摘要再继续推理。压缩本质是信息有损变换：保留的是什么、丢的是什么，直接决定下一步工具参数是否仍与业务事实一致。若摘要写「用户已同意退款」而原始记录仅是用户问了退款政策，"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4bd75619469aca.html"><title>上下文压缩与摘要偏差 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4bd75619469aca.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>上下文压缩与摘要偏差</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-4bd75619469aca.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>客服质检 Agent 为控费用每十轮对上下文做一次压缩，把较早的对话压成摘要再继续推理。压缩本质是信息有损变换：保留的是什么、丢的是什么，直接决定下一步工具参数是否仍与业务事实一致。若摘要写「用户已同意退款」而原始记录仅是用户问了退款政策，模型可能直接发起写库。偏差来源包括摘要模型的选择性注意、数值圆整、主语模糊，以及把建议性回复当成承诺。原理上，压缩误差与任务状态机耦合：摘要一旦进入长期或作为系统提示，错误会被多轮放大，且难以像单条 SQL 那样回滚。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：原始片段含订单金额 1299.50、券后 1199.50、用户句「先别退，我要换成同价位蓝色」。压缩后若写成「用户要求换货，金额约 1200」，下轮调用换货接口时若入参依赖精确金额与券分摊，中间值 1299.50 被抹平为 1200，分摊算法可能把差价算到用户头上，结果状态 PARTIAL_REFUND 与预期 EXCHANGE_PENDING 不一致。更隐蔽的是时间顺序压缩：把「先别退」与后续「那还是退吧」压成「用户退款意向摇摆」，策略层若缺否定词权重，可能选错分支。推演步骤为：记压缩前关键槽位集合 K={amount,couponId,color,explicitHold=true}，压缩后核对 K 的每个元素在摘要中是否可无损还原；对不可还原项应打标 LOW_CONFIDENCE 并禁止自动写操作。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是为追求上下文长度把压缩摘要当唯一真相源，或让摘要模型改写敏感字段。工程代价是客诉、对账不平与审计无法对齐原始对话。自测：固定一段含三个数字与一个明确否决词的对话，运行两次压缩，比对摘要是否仍含否决语义与精确金额；预期低于阈值的字段触发人工或规则护栏。再测：注入故意含糊摘要到回放管道，预期编排层拒绝进入 PAYMENT 类工具。压缩策略应与权限分层：高敏操作所需字段必须来自结构化长期记忆或经校验的原始事件，而非自由文本摘要。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-8ad991f33c6060.html">短期状态与长期记忆</a> · <a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8ad991f33c6060.html">短期状态与长期记忆</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-8ad991f33c6060.html">短期状态与长期记忆</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a><a href="n-f740d242a65c65.html">多智能体分工</a></section>
+<div class="adj"><a href="n-633ec9eba09c34.html">← 上一篇<b>ReAct 观察与终止</b></a><a href="n-f740d242a65c65.html">下一篇 →<b>多智能体分工</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

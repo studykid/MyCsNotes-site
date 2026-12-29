@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="把应用字节、IP 包和以太网帧分开记账，才能解释为什么接口流量高于业务统计。假设无 VLAN、无 IP 或 TCP 选项、不含 TLS，链路 MTU 为 1500 字节。这个数限制 IP 包大小，以太网首部另计。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-63ea73a40881ba.html"><meta property="og:type" content="article"><meta property="og:title" content="封装与首部预算 · MyCsNotes"><meta property="og:description" content="把应用字节、IP 包和以太网帧分开记账，才能解释为什么接口流量高于业务统计。假设无 VLAN、无 IP 或 TCP 选项、不含 TLS，链路 MTU 为 1500 字节。这个数限制 IP 包大小，以太网首部另计。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-63ea73a40881ba.html"><title>封装与首部预算 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-63ea73a40881ba.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N01 网络分层与时延</div><h1>封装与首部预算</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-63ea73a40881ba.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>把应用字节、IP 包和以太网帧分开记账，才能解释为什么接口流量高于业务统计。假设无 VLAN、无 IP 或 TCP 选项、不含 TLS，链路 MTU 为 1500 字节。这个数限制 IP 包大小，以太网首部另计。</p>
+<h2 id="s3">过程推演</h2>
+<p>IPv4 与 TCP 首部各 20 字节，一个满载段可以装 1460 字节应用数据。6000 字节拆为四个满载段和一个 160 字节的尾段。五个 IP 包合计 6200 字节。以太网再为每帧加 14 字节首部和 4 字节校验序列，总计 6290 字节，不含前导码和帧间隙。</p>
+<h2 id="s9">边界与自测</h2>
+<p>加上 800 字节 HTTP 首部，应用数据变为 6800 字节，依旧需要五段，尾段变成 960 字节。改为 7301 字节就必须分六段。观察主机抓包时还要考虑分段卸载，不能把抓到的大缓冲区直接当成线上单帧。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9fdd31a04db063.html">分层与服务边界</a> · <a href="n-4cf8febc92b93a.html">MTU 与分片</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0102">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0102.java</summary><p>将源码保存为 N0102.java，在文件所在目录用 JDK 17 执行 java N0102.java。</p><pre><code>public class N0102 {
+    public static void main(String[] args){
+        int mtu=1500, payload=6000, tcp=20, ipv4=20;
+        int mss=mtu-tcp-ipv4;
+        int segments=(payload+mss-1)/mss;
+        System.out.println(&quot;扣除首部｜单段数据上限｜&quot;+mss+&quot; 字节｜无选项 IPv4 与 TCP 各占 20 字节&quot;);
+        int sum=0;
+        for(int i=1;i&lt;=segments;i++){
+            int data=Math.min(mss,payload-(i-1)*mss);
+            int ip=data+tcp+ipv4;
+            if(ip&gt;mtu)throw new AssertionError();
+            sum+=ip+14+4;
+            System.out.println(&quot;分段 &quot;+i+&quot;｜应用载荷｜&quot;+data+&quot; 字节｜对应 IP 包 &quot;+ip+&quot; 字节&quot;);
+        }
+        if(sum!=6290||segments!=5)throw new AssertionError();
+        System.out.println(&quot;累计｜以太网帧｜&quot;+sum+&quot; 字节｜每帧外加 14 字节头和 4 字节校验，不计前导码及帧间隙&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>扣除首部</span> · <span>单段数据上限</span> · <span>1460 字节</span> · <span>无选项 IPv4 与 TCP 各占 20 字节</span></li><li><span>分段 1</span> · <span>应用载荷</span> · <span>1460 字节</span> · <span>对应 IP 包 1500 字节</span></li><li><span>分段 2</span> · <span>应用载荷</span> · <span>1460 字节</span> · <span>对应 IP 包 1500 字节</span></li><li><span>分段 3</span> · <span>应用载荷</span> · <span>1460 字节</span> · <span>对应 IP 包 1500 字节</span></li><li><span>分段 4</span> · <span>应用载荷</span> · <span>1460 字节</span> · <span>对应 IP 包 1500 字节</span></li><li><span>分段 5</span> · <span>应用载荷</span> · <span>160 字节</span> · <span>对应 IP 包 200 字节</span></li><li><span>累计</span> · <span>以太网帧</span> · <span>6290 字节</span> · <span>每帧外加 14 字节头和 4 字节校验，不计前导码及帧间隙</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9fdd31a04db063.html">分层与服务边界</a><a href="n-4cf8febc92b93a.html">MTU 与分片</a></div></div><div><h3>引用本文</h3><div><a href="n-4cf8febc92b93a.html">MTU 与分片</a><a href="n-9fdd31a04db063.html">分层与服务边界</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-959fd856df8267.html">传播与串行化时延</a><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a><a href="n-e99a403d16ebde.html">带宽时延积</a><a href="n-bcbf273604d344.html">排队与抖动</a><a href="n-5cc182d1c64266.html">端到端时延预算</a></section>
+<div class="adj"><a href="n-9fdd31a04db063.html">← 上一篇<b>分层与服务边界</b></a><a href="n-c1eb4e19498b68.html">下一篇 →<b>带宽与吞吐量</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Java 服务 behind 企业出口或云 NAT 时，内网多用 RFC1918 或 ULA，对外只能共享少量公网 IP。连接跟踪型 NAT 要在出向报文上建立映射：内网源 IP、源端口、协议三元组映射到公网 IP 与分配端口，回程报文凭映"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-22aade4ba5bcd4.html"><meta property="og:type" content="article"><meta property="og:title" content="NAT 映射 · MyCsNotes"><meta property="og:description" content="Java 服务 behind 企业出口或云 NAT 时，内网多用 RFC1918 或 ULA，对外只能共享少量公网 IP。连接跟踪型 NAT 要在出向报文上建立映射：内网源 IP、源端口、协议三元组映射到公网 IP 与分配端口，回程报文凭映"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-22aade4ba5bcd4.html"><title>NAT 映射 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-22aade4ba5bcd4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N03 寻址与路由</div><h1>NAT 映射</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-22aade4ba5bcd4.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>Java 服务 behind 企业出口或云 NAT 时，内网多用 RFC1918 或 ULA，对外只能共享少量公网 IP。连接跟踪型 NAT 要在出向报文上建立映射：内网源 IP、源端口、协议三元组映射到公网 IP 与分配端口，回程报文凭映射还原。因果上，这是无公网地址仍能主动访问互联网的基础；但若映射表满、超时过短、或 ALG 错误改写载荷，会出现“登录态频繁掉线”“大文件传一半断流”“同端口复用冲突”。后端工程师需理解并非“NAT 透明”，而是有状态中间盒改变五元组可见性，影响长连接、被动入站与对等 UDP。</p>
+<h2 id="s3">过程推演</h2>
+<p>演算示例：内网主机 172.16.1.50:54321 访问 203.0.113.10:443，NAT 公网地址 198.51.100.2，分配临时端口 40001。首包出站后表项记录 172.16.1.50:54321 ↔ 198.51.100.2:40001，TCP 共 443。服务器见源为 198.51.100.2:40001；回复目的匹配则 DNAT 回 172.16.1.50:54321。若该 TCP 空闲超过映射 idle 超时（常见数十秒到数分钟，依设备策略），表项删除，后续服务器迟到的 FIN 或 RST 无法还原，客户端表现为半开连接。若两台内机同时被映射到同一公网 IP 的不同端口，各自独立；但若 SNAT 池过小且采用相同五元组哈希，极端情况下可能端口耗尽导致新连接失败。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反面做法是把 NAT 超时当成应用 keepalive 可忽略的背景，或在内网服务互调时仍经公网 hairpin 未开导致环路失败。代价是监控里出口 SYN 成功但内网回调失败、分布式追踪看到源地址全是 NAT 网关。自测在实验室用两台命名空间或虚拟机：内网主动建 HTTPS 长连接，空闲超过设备默认超时后再发数据，观察是否 RST；抓映射表确认条目刷新随数据包而续期。正确预期是活跃连接持续有流量时映射不失效；主动出站可通，未配置端口转发的被动入站从外网不可达属设计如此。工程上应让数据库与消息中间件长连接配置合理心跳，并在文档中记录出口 NAT 超时下限，避免小于 TCP keepalive 间隔。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-5d792b346da9cb.html">防火墙规则顺序</a> · <a href="n-d3c456013b8da7.html">端口与四元组</a> · <a href="n-a8a13560554048.html">IPv6 邻居发现</a> · <a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a> · <a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-5d792b346da9cb.html">防火墙规则顺序</a><a href="n-d3c456013b8da7.html">端口与四元组</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></div></div><div><h3>引用本文</h3><div><a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-d3c456013b8da7.html">端口与四元组</a><a href="n-5d792b346da9cb.html">防火墙规则顺序</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-abd48b6c6ef1b7.html">CIDR 与子网边界</a><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-220b0008f13072.html">最长前缀匹配</a><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a></section>
+<div class="adj"><a href="n-a8a13560554048.html">← 上一篇<b>IPv6 邻居发现</b></a><a href="n-220b0008f13072.html">下一篇 →<b>最长前缀匹配</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

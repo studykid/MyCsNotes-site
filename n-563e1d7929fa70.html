@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="产品方用自然语言描述“用户提交售后单后自动校验库存、可退则冻结数量并通知仓储”，若研发直接拆成若干接口名与 if 分支，很容易漏掉幂等、超时补偿和权限边界，评审时也无法对照原文验收。可验证路径是把自然语言先收成有限状态的业务工作流：每个节点"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-563e1d7929fa70.html"><meta property="og:type" content="article"><meta property="og:title" content="自然语言转业务工作流 · MyCsNotes"><meta property="og:description" content="产品方用自然语言描述“用户提交售后单后自动校验库存、可退则冻结数量并通知仓储”，若研发直接拆成若干接口名与 if 分支，很容易漏掉幂等、超时补偿和权限边界，评审时也无法对照原文验收。可验证路径是把自然语言先收成有限状态的业务工作流：每个节点"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-563e1d7929fa70.html"><title>自然语言转业务工作流 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-563e1d7929fa70.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>自然语言转业务工作流</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-563e1d7929fa70.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>产品方用自然语言描述“用户提交售后单后自动校验库存、可退则冻结数量并通知仓储”，若研发直接拆成若干接口名与 if 分支，很容易漏掉幂等、超时补偿和权限边界，评审时也无法对照原文验收。可验证路径是把自然语言先收成有限状态的业务工作流：每个节点只有明确输入事件、前置不变式、输出副作用与失败去向；Java 变更则实现节点处理器、持久化状态机实例与外部调用的可替换适配器。因果链是：需求句中的“然后”“否则”“重试”对应转移条件，而不是隐式藏在 service 方法顺序里；这样单测可以按节点喂事件，断言状态与副作用，而不必依赖整条 HTTP 链路。</p>
+<h2 id="s3">过程推演</h2>
+<p>仍以前述售后为例。输入事件为售后单已创建，携带单号、用户、SKU 与数量。节点一校验：读取订单与售后策略，中间结论为可退且未超次；若否，转移至终态拒绝并写拒绝原因。节点二查库存：调用仓储查询接口得可用量十二，请求量十，中间量为可冻结；若可用不足，转移待人工并记原因。节点三冻结：以单号为幂等键调用冻结，成功则状态为已冻结并发出仓储任务事件；若返回重复提交，视为成功并保持同一终态。整段推演结束于可观测状态已冻结或已拒绝，且每种转移在表中有唯一记录。Java 侧每个节点一个显式类或枚举段，集成测试用内存事件总线驱动整流，对比状态序列与预期一致。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把自然语言原句抄进注释当实现，或用一个巨型方法串完所有外部调用，导致无法对“库存不足”单独回放。工程代价是补偿逻辑缺失造成重复冻结或通知风暴。自测应构造至少三条路径：正常冻结、库存不足、重复提交幂等；用固定种子数据启动应用或切片测试，逐步注入事件并查询状态表与出站消息表。正确预期是拒绝路径不写冻结副作用，幂等路径状态不变且不增副作用行，正常路径副作用条数与节点定义一致。将工作流图与节点表附在需求单上，评审按节点打勾，比口头对齐更能把业务语言钉成可执行的 Java 变更。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a> · <a href="n-9e8880990555ee.html">AI 开发助手实战</a> · <a href="n-8778b3205aab78.html">SQL 建议与执行计划</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0714">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0714.java</summary><p>将源码保存为 A0714.java，在文件所在目录用 JDK 17 执行 java A0714.java。</p><pre><code>import java.util.*;
+public class A0714 {
+  public static void main(String[] args) {
+    String sentence = &quot;客户下单后自动发邮件并更新库存&quot;;
+    List&lt;String&gt; tokens = tokenize(sentence);
+    List&lt;String&gt; workflow = mapToSteps(tokens);
+    String chain = String.join(&quot;→&quot;, workflow);
+    if (workflow.size() != 3) throw new AssertionError();
+    System.out.println(&quot;解析｜输入语句｜&quot; + tokens.size() + &quot;词｜按后与并切分，删除修饰词自动&quot;);
+    System.out.println(&quot;映射｜触发事件｜&quot; + workflow.get(0) + &quot;｜识别下单为流程起点&quot;);
+    System.out.println(&quot;映射｜串行动作｜&quot; + workflow.get(1) + &quot;｜通知类步骤&quot;);
+    System.out.println(&quot;映射｜后置动作｜&quot; + workflow.get(2) + &quot;｜数据类步骤&quot;);
+    System.out.println(&quot;编排｜工作流链｜&quot; + chain + &quot;｜顺序边连接各节点&quot;);
+    System.out.println(&quot;校验｜节点数｜3｜与规则库固定模板一致&quot;);
+    System.out.println(&quot;结论｜业务工作流｜已生成｜按受限词表生成候选顺序，尚未执行真实操作&quot;);
+  }
+  static List&lt;String&gt; tokenize(String s) {
+  String t = s.replace(&quot;后&quot;, &quot; &quot;).replace(&quot;并&quot;, &quot; &quot;).replace(&quot;自动&quot;, &quot;&quot;);
+  return Arrays.asList(t.trim().split(&quot;\\s+&quot;));
+  }
+  static List&lt;String&gt; mapToSteps(List&lt;String&gt; tokens) {
+    List&lt;String&gt; out = new ArrayList&lt;&gt;();
+    out.add(&quot;订单创建&quot;);
+    for (String w : tokens) {
+      if (w.contains(&quot;邮件&quot;)) out.add(&quot;发送确认邮件&quot;);
+      if (w.contains(&quot;库存&quot;)) out.add(&quot;扣减库存&quot;);
+    }
+    return out;
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>解析</span> · <span>输入语句</span> · <span>3词</span> · <span>按后与并切分，删除修饰词自动</span></li><li><span>映射</span> · <span>触发事件</span> · <span>订单创建</span> · <span>识别下单为流程起点</span></li><li><span>映射</span> · <span>串行动作</span> · <span>发送确认邮件</span> · <span>通知类步骤</span></li><li><span>映射</span> · <span>后置动作</span> · <span>扣减库存</span> · <span>数据类步骤</span></li><li><span>编排</span> · <span>工作流链</span> · <span>订单创建→发送确认邮件→扣减库存</span> · <span>顺序边连接各节点</span></li><li><span>校验</span> · <span>节点数</span> · <span>3</span> · <span>与规则库固定模板一致</span></li><li><span>结论</span> · <span>业务工作流</span> · <span>已生成</span> · <span>按受限词表生成候选顺序，尚未执行真实操作</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-9e8880990555ee.html">AI 开发助手实战</a><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a></div></div><div><h3>引用本文</h3><div><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-9e8880990555ee.html">AI 开发助手实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-eed93e29367769.html">JUnit 边界测试生成</a><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-f1c79dcb821c0c.html">接口与 DTO 生成</a><a href="n-8d67e25b973376.html">接口文档同步</a></section>
+<div class="adj"><a href="n-97db65a276697b.html">← 上一篇<b>编译与静态校验</b></a><a href="n-bee0d1ab81e7d8.html">下一篇 →<b>覆盖率与断言质量</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

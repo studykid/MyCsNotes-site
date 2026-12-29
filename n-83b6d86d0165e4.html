@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某电商团队在迭代「下单满减」时，产品口头描述与研发理解不一致：研发实现了「单笔订单满五百减五十」，运营期望的是「当日累计消费满五百减五十」。缺陷在联调阶段才暴露，返工涉及优惠计算、订单快照与对账口径。根因在于需求未在编码前写成可判定的验收条"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-83b6d86d0165e4.html"><meta property="og:type" content="article"><meta property="og:title" content="需求到验收条件 · MyCsNotes"><meta property="og:description" content="某电商团队在迭代「下单满减」时，产品口头描述与研发理解不一致：研发实现了「单笔订单满五百减五十」，运营期望的是「当日累计消费满五百减五十」。缺陷在联调阶段才暴露，返工涉及优惠计算、订单快照与对账口径。根因在于需求未在编码前写成可判定的验收条"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-83b6d86d0165e4.html"><title>需求到验收条件 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-83b6d86d0165e4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>需求到验收条件</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-83b6d86d0165e4.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>某电商团队在迭代「下单满减」时，产品口头描述与研发理解不一致：研发实现了「单笔订单满五百减五十」，运营期望的是「当日累计消费满五百减五十」。缺陷在联调阶段才暴露，返工涉及优惠计算、订单快照与对账口径。根因在于需求未在编码前写成可判定的验收条件：什么叫「满」、按哪一时区哪一天累计、部分退款后是否回退资格。验收条件是把业务语言翻译成可观测、可断言的后验陈述，使任何实现者对着同一份陈述能得到相同的通过或失败结论，从而把「做得像」变成「可证明做对」。</p>
+<h2 id="s3">过程推演</h2>
+<p>以「新用户首单包邮」为例，先固定边界：用户注册后从未支付成功过；包邮指运费项为零且不参与满减基数；港澳台地址不参与。输入为用户 U 首次提交订单，商品 eighty 元、原运费 ten 元、地址北京。中间推演：资格服务查 U 无 history paid，规则引擎命中首单包邮，运费项被置零且标记 reason 为首单。输出断言为应付 eighty、运费明细为零、订单扩展字段含包邮原因。再输入 U 支付成功后申请整单退款，二次下单同地址：资格服务应判为非首单，运费恢复 ten，应付 ninety。若仅断言「接口返回 success」则无法发现第二次仍包邮的回归。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把验收条件写成「实现某某接口」或「性能要好」，导致测试无法自动化且争议不断。工程代价是缺陷右移到生产、对账差异与客服补偿。自测可在需求评审前用 Given-When-Then 句式写五条：给定新用户与大陆地址，当创建首单，则运费为零且总额不含运费；给定已支付首单，当再次创建，则运费按价目表计算；给定未支付取消的订单，当再次创建，仍视为首单（若业务如此定义）。每条对应一条集成或契约测试，失败时打印订单号、用户 id 与运费分解，预期与用例表一字不差对齐，评审时产品签字冻结后再动代码。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-5de9b5a36410d9.html">结构化需求规格</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0701">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0701.java</summary><p>将源码保存为 A0701.java，在文件所在目录用 JDK 17 执行 java A0701.java。</p><pre><code>import java.util.*;
+
+public class A0701 {
+    static boolean accept(int itemCount, int totalYuan, int maxItems, int maxYuan) {
+        return itemCount &lt;= maxItems &amp;&amp; totalYuan &lt;= maxYuan;
+    }
+
+    public static void main(String[] args) {
+        List&lt;Integer&gt; prices = Arrays.asList(80, 90, 70);
+        int maxItems = 3;
+        int maxYuan = 300;
+        int count = 0;
+        int total = 0;
+
+        System.out.println(&quot;需求｜验收基线｜最多&quot; + maxItems + &quot;件｜总价不超过&quot; + maxYuan + &quot;元&quot;);
+        for (int p : prices) {
+            count++;
+            total += p;
+            System.out.println(&quot;加购｜第&quot; + count + &quot;件｜件数&quot; + count + &quot;总价&quot; + total + &quot;｜对照需求逐条累计&quot;);
+        }
+        boolean okCount = count &lt;= maxItems;
+        boolean okTotal = total &lt;= maxYuan;
+        System.out.println(&quot;核对｜件数条件｜&quot; + count + &quot;&lt;=&quot; + maxItems + &quot;为&quot; + okCount + &quot;｜对应可验收标准AC-1&quot;);
+        System.out.println(&quot;核对｜金额条件｜&quot; + total + &quot;&lt;=&quot; + maxYuan + &quot;为&quot; + okTotal + &quot;｜对应可验收标准AC-2&quot;);
+        boolean pass = accept(count, total, maxItems, maxYuan);
+        final boolean expectPass = true;
+        if (pass != expectPass) throw new AssertionError();
+        System.out.println(&quot;结论｜需求到验收｜通过&quot; + pass + &quot;｜输入240元3件满足全部AC&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>需求</span> · <span>验收基线</span> · <span>最多3件</span> · <span>总价不超过300元</span></li><li><span>加购</span> · <span>第1件</span> · <span>件数1总价80</span> · <span>对照需求逐条累计</span></li><li><span>加购</span> · <span>第2件</span> · <span>件数2总价170</span> · <span>对照需求逐条累计</span></li><li><span>加购</span> · <span>第3件</span> · <span>件数3总价240</span> · <span>对照需求逐条累计</span></li><li><span>核对</span> · <span>件数条件</span> · <span>3&lt;=3为true</span> · <span>对应可验收标准AC-1</span></li><li><span>核对</span> · <span>金额条件</span> · <span>240&lt;=300为true</span> · <span>对应可验收标准AC-2</span></li><li><span>结论</span> · <span>需求到验收</span> · <span>通过true</span> · <span>输入240元3件满足全部AC</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-5de9b5a36410d9.html">结构化需求规格</a></div></div><div><h3>引用本文</h3><div><a href="n-5de9b5a36410d9.html">结构化需求规格</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-eed93e29367769.html">JUnit 边界测试生成</a><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a></section>
+<div class="adj"><a href="n-f41f35825ac8ec.html">← 上一篇<b>重构前后行为对照</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

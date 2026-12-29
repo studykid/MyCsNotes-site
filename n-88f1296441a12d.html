@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="同城双机房热备时，为冗余往往把两台核心交换机与接入层拉成多条并行链路，若无环路控制，以太网帧可能在多条路径间永续复制，MAC 表在短时间内被不同入端口反复刷新，生产流量出现重复报文、表项抖动，甚至端口带宽被自身复制占满。二层环路区别于三层路"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-88f1296441a12d.html"><meta property="og:type" content="article"><meta property="og:title" content="二层环路与生成树 · MyCsNotes"><meta property="og:description" content="同城双机房热备时，为冗余往往把两台核心交换机与接入层拉成多条并行链路，若无环路控制，以太网帧可能在多条路径间永续复制，MAC 表在短时间内被不同入端口反复刷新，生产流量出现重复报文、表项抖动，甚至端口带宽被自身复制占满。二层环路区别于三层路"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-88f1296441a12d.html"><title>二层环路与生成树 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-88f1296441a12d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N02 局域网与交换</div><h1>二层环路与生成树</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-88f1296441a12d.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>同城双机房热备时，为冗余往往把两台核心交换机与接入层拉成多条并行链路，若无环路控制，以太网帧可能在多条路径间永续复制，MAC 表在短时间内被不同入端口反复刷新，生产流量出现重复报文、表项抖动，甚至端口带宽被自身复制占满。二层环路区别于三层路由环路：前者靠交换机洪泛与学习机制在毫秒级放大，后者依赖 TTL。生成树协议族通过阻塞部分物理链路，在逻辑上把网络收成无环树，仅余一条 актив路径承载各 VLAN 或实例的转发，故障时再收敛到备用路径。Java 侧感知往往是 JDBC 连接频繁 reset 而非 JVM 堆溢出，根因仍在链路层帧风暴或 MAC 漂移。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设三台交换机 A、B、C 三角形互连，三链路均转发。主机 X 发出的广播经 A 同时到 B、C，再交叉回 A，形成复制风暴；同时某单播的目的 MAC 可能从 B 与 C 两个方向学到，表项在端口间翻转。启用每 VLAN 一条生成树实例后，算法比较桥 ID 与端口代价，假定 B–C 链路边代价最高，对应端口进入阻塞仅收 BPDU 不发用户帧。X 到远端 Y 的单播仅沿 A–B 或 A–C 一条无环路径。输入为物理全连接拓扑与端口代价，中间值为根桥选举与阻塞端口选定，结果为逻辑树与一张稳定转发表。链路 B–C 断开时，原先阻塞口在秒级内转入转发，业务出现一次短暂洪泛属正常收敛，不应与永久性风暴混淆。</p>
+<h2 id="s9">边界与自测</h2>
+<p>误配包括关闭生成树以“提高带宽”、端口优先级或路径代价全相同导致阻塞口非预期、边缘端口未标记却直连服务器触发拓扑变更抖动。代价是风暴可在数十秒内打满所有 VLAN，监控系统误报为应用宕机。自测：在实验三角拓扑故意闭合环路，未启生成树时 ping 大包应迅速丢包率上升且交换机 CPU 报警；启用后阻塞口 show 状态为 blocking，用户 VLAN  ping 稳定。再拔掉活动链路，预期备用口历经 listening、learning 后 forwarding，期间允许短暂丢包但不应出现持续广播计数指数增长。维护窗口内应仅改一端代价并确认根桥位置，避免两侧同时抖动造成多次收敛。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-53567cf2e38cc5.html">接入口与干道</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-53567cf2e38cc5.html">接入口与干道</a></div></div><div><h3>引用本文</h3><div><a href="n-53567cf2e38cc5.html">接入口与干道</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-475db01a61467a.html">MAC 地址与网卡</a><a href="n-92612fc21085e0.html">交换机学习表</a><a href="n-a8e95d254a952f.html">以太网帧</a><a href="n-3d563657756d61.html">地址缓存老化</a></section>
+<div class="adj"><a href="n-475db01a61467a.html">← 上一篇<b>MAC 地址与网卡</b></a><a href="n-92612fc21085e0.html">下一篇 →<b>交换机学习表</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

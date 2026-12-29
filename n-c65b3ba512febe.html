@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="一次容器镜像告警指向某个传递依赖的目录遍历漏洞，运维向开发要“完整第三方清单”，开发只能导出直接依赖表格，无法说明嵌套库里谁引入了受影响版本，补丁该升哪一层、是否牵动许可证义务；审计还要求证明发版物与构建输入一致，缺乏机器可读物料时只能人工"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c65b3ba512febe.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖清单与 SBOM · MyCsNotes"><meta property="og:description" content="一次容器镜像告警指向某个传递依赖的目录遍历漏洞，运维向开发要“完整第三方清单”，开发只能导出直接依赖表格，无法说明嵌套库里谁引入了受影响版本，补丁该升哪一层、是否牵动许可证义务；审计还要求证明发版物与构建输入一致，缺乏机器可读物料时只能人工"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c65b3ba512febe.html"><title>依赖清单与 SBOM · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c65b3ba512febe.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S09 交付与运营安全</div><h1>依赖清单与 SBOM</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-c65b3ba512febe.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>一次容器镜像告警指向某个传递依赖的目录遍历漏洞，运维向开发要“完整第三方清单”，开发只能导出直接依赖表格，无法说明嵌套库里谁引入了受影响版本，补丁该升哪一层、是否牵动许可证义务；审计还要求证明发版物与构建输入一致，缺乏机器可读物料时只能人工翻构建日志，漏项与版本号抄写错误成为常态。依赖清单与软件物料清单回答的是构建时可证明的组件图：每个包的名字、版本、供应商、哈希或与构建绑定的标识，并能从源码依赖声明、锁文件或解析结果自动生成，而不是上线前手工整理的表格。对 Java 团队，这意味着可重现的解析输出进入制品元数据，与 CI 构建号绑定，升级与回滚时能对照同一基线做差异比对。因果链上，清单不全则无法评估漏洞影响面，也无法满足供应链与许可证溯源；清单若与真实打进包的类路径不一致，则任何扫描结论都不可信。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设某服务使用构建工具锁定直接依赖：Web 框架若干、JSON 库一版、日志实现一版；解析树显示 JSON 库还带着一个压缩实现子依赖。安全公告给出受影响组件名与版本区间，输入为公告区间、当前锁定的各节点版本号、以及一次干净构建生成的物料片段。推演步骤：先在物料中检索组件名，命中压缩实现子节点版本号落在区间内，标记为受影响；再沿依赖边向上找到引入它的 JSON 库及声明该库的模块坐标；比较同一物料在补丁前后的节点集合，预期补丁后压缩实现版本升到区间外，且 JSON 库与其余直接依赖的主次版本与许可证字段未被意外改写。中间值包括每个节点的规范化名称与精确版本字符串；若存在同名不同群的坐标，必须以坐标全称消歧，否则会把未受影响项目误判为命中。结果应将“需升级的声明边”与“仅传递、由上游解析解决”分开，避免在业务模块里重复钉死版本造成冲突。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只存档一份季度 Excel，既不随每次构建更新，也不含传递依赖；或把 IDE 里看到的与 CI 产物混为一谈，本地多出未提交的覆盖导致扫描对象错位。还有团队把物料当成法务存档从不接入流水线，告警来了仍从零手工搜版本。工程代价是误报驱动的无效全量升级、漏报导致的延期修复，以及许可证传染性误判带来的下架风险。自测可在固定提交上连续两次干净构建，对比两次物料的文件哈希与节点数量，正确预期完全一致；再人为只改一个传递依赖的补丁版本并重新构建，预期物料中出现且仅出现与该子树相关的版本变化，且能反向查到引入路径。防御性设计要求生成步骤与打包步骤同一作业、同一环境变量，产物随制品入库，消费方验证哈希后再做漏洞关联，而不是信任聊天里转发的一段文本。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-e0341dd5bdc638.html">安全开发生命周期</a> · <a href="n-fb1a9ecc2f4f95.html">制品来源验证</a> · <a href="n-4540024c357898.html">审计日志与告警</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-e0341dd5bdc638.html">安全开发生命周期</a><a href="n-fb1a9ecc2f4f95.html">制品来源验证</a><a href="n-4540024c357898.html">审计日志与告警</a></div></div><div><h3>引用本文</h3><div><a href="n-fb1a9ecc2f4f95.html">制品来源验证</a><a href="n-e0341dd5bdc638.html">安全开发生命周期</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7e4e08aa6e9231.html">事件处置与复盘</a><a href="n-07543c40348444.html">依赖升级与兼容性</a><a href="n-4b30a724375070.html">安全告警聚合</a></section>
+<div class="adj"><a href="n-07543c40348444.html">← 上一篇<b>依赖升级与兼容性</b></a><a href="n-fb1a9ecc2f4f95.html">下一篇 →<b>制品来源验证</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="内部规章 PDF 与工单备注持续增长，客服问「异地办公报销上限」时，若把整个知识库段落塞进单次模型上下文，成本高且易混入三年前已废止条款。RAG 在入库阶段切块、向量化并建索引，在线阶段先检索再生成：Java 侧负责摄取管道、元数据过滤和引"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ffc83522f80514.html"><meta property="og:type" content="article"><meta property="og:title" content="知识库 RAG 实战 · MyCsNotes"><meta property="og:description" content="内部规章 PDF 与工单备注持续增长，客服问「异地办公报销上限」时，若把整个知识库段落塞进单次模型上下文，成本高且易混入三年前已废止条款。RAG 在入库阶段切块、向量化并建索引，在线阶段先检索再生成：Java 侧负责摄取管道、元数据过滤和引"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ffc83522f80514.html"><title>知识库 RAG 实战 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ffc83522f80514.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A09 综合工程交付</div><h1>知识库 RAG 实战</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-ffc83522f80514.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a></details>
+<div class="body"><p>内部规章 PDF 与工单备注持续增长，客服问「异地办公报销上限」时，若把整个知识库段落塞进单次模型上下文，成本高且易混入三年前已废止条款。RAG 在入库阶段切块、向量化并建索引，在线阶段先检索再生成：Java 侧负责摄取管道、元数据过滤和引用拼装，生成服务只接收「问题加若干带出处片段」，从因果上把答案锚定在可回溯的文档 span，而不是模型的自由发挥。</p>
+<h2 id="s3">过程推演</h2>
+<p>设一条用户问句「出差住宿单日上限多少」，经分词与规范化后取向量 q。元数据要求 docType=policy 且 effectiveDate 不晚于今日，检索 Top3：片段 A  cosine 0.82，写明一线城市 600 元；片段 B 0.79 为 2022 年旧版 500 元但 effectiveTo 已过期，被过滤；片段 C 0.77 写二线城市 400 元。拼装上下文约 900 字并附 sourceId，模型据此回答并引用 A。若 A、C 相似度均低于阈值 0.75，服务应返回「未在现行制度中找到」而非编造数字。摄取任务对新 PDF 按固定重叠切块，写入后触发增量索引，查询侧在一分钟内可见新块。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是检索不设元数据过滤，把废止文档排到榜首；或 chunk 过大导致一条里混杂多款制度，生成时张冠李戴。工程代价包括：索引与业务库 effective 字段不同步时，回答口径与 OA 公告矛盾；同步阻塞检索会拖慢接口。应把 threshold、topK、最大上下文长度做成租户级配置，并对每次响应记录引用的 chunkId 列表。自测：上传含「600」的新政策并标记旧版过期后，同一问句引用集合应只含新政策 id；将 threshold 调到 0.95 应稳定触发未命中分支；篡改请求中的 tenantId 不得读到其他租户向量分区，应得空集或 403。</p>
+<h2 id="s15">工程验收</h2>
+<p>用九维词频向量复现更新、按租户过滤和证据不足拒答。默认使用内存索引，另有 pgvector 适配器。返回带编号的原文证据，不发起付费生成。</p>
+<h2 id="s21">关联知识</h2>
+<p><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a> · <a href="n-c1dad60908972d.html">关键词与向量混合检索</a> · <a href="n-e49364f1ac6856.html">RAG 引用评估</a> · <a href="n-ffdcc65b066d78.html">文档增量更新</a> · <a href="n-bf62436d254c64.html">Prompt 管理中心实战</a> · <a href="n-641f6ddd40a326.html">Agent 工作流实战</a></p>
+<p><a rel="noreferrer" href="https://github.com/pgvector/pgvector">延伸阅读 · pgvector</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="KnowledgeRag">
+ <div class="walk-top"><strong>项目验收 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · KnowledgeRag.java</summary><p>将源码保存为 KnowledgeRag.java，在文件所在目录用 JDK 17 执行 java KnowledgeRag.java。</p><pre><code>import java.util.*;
+import java.sql.*;
+
+/** 小语料基线。主题词频向量可替换为同一模型、同一版本的嵌入。 */
+public final class KnowledgeRag {
+    record Doc(String tenant,String id,String text){}
+    record Hit(Doc doc,double score){}
+    static final List&lt;String&gt; vocabulary=List.of(&quot;窗口&quot;,&quot;重传&quot;,&quot;拥塞&quot;,&quot;令牌&quot;,&quot;权限&quot;,&quot;会话&quot;,&quot;检索&quot;,&quot;向量&quot;,&quot;证据&quot;);
+    static double[] embed(String text){
+        double[] v=new double[vocabulary.size()];
+        for(int i=0;i&lt;v.length;i++){
+            String term=vocabulary.get(i);
+            v[i]=(text.length()-text.replace(term,&quot;&quot;).length())/term.length();
+        }
+        return v;
+    }
+    static double cosine(double[] a,double[] b){
+        if(a.length!=b.length)throw new IllegalArgumentException();
+        double ab=0,aa=0,bb=0;
+        for(int i=0;i&lt;a.length;i++){ab+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i];}
+        return aa*bb==0?0:ab/Math.sqrt(aa*bb);
+    }
+    interface Store {
+        void put(Doc doc) throws SQLException;
+        List&lt;Hit&gt; nearest(String tenant,double[] query,int limit) throws SQLException;
+    }
+    static class Memory implements Store {
+        record Key(String tenant,String id){}
+        record Row(Doc doc,double[] vec){}
+        final Map&lt;Key,Row&gt; rows=new HashMap&lt;&gt;();
+        public void put(Doc d){rows.put(new Key(d.tenant,d.id),new Row(d,embed(d.text)));}
+        public List&lt;Hit&gt; nearest(String tenant,double[] q,int limit){
+            return rows.values().stream().filter(r-&gt;r.doc.tenant.equals(tenant))
+                .map(r-&gt;new Hit(r.doc,cosine(q,r.vec))).filter(h-&gt;h.score&gt;0)
+                .sorted(Comparator.comparingDouble(Hit::score).reversed().thenComparing(h-&gt;h.doc.id))
+                .limit(limit).toList();
+        }
+    }
+    // schema.sql 建表。连接由服务端注入，租户必须来自已认证的会话。
+    record Pg(Connection db) implements Store {
+        public void put(Doc d)throws SQLException{
+            try(var s=db.prepareStatement(&quot;INSERT INTO lesson_chunks(tenant,id,body,embedding) VALUES(?,?,?,?::vector) ON CONFLICT(tenant,id) DO UPDATE SET body=excluded.body,embedding=excluded.embedding&quot;)){
+                s.setString(1,d.tenant);s.setString(2,d.id);s.setString(3,d.text);s.setString(4,Arrays.toString(embed(d.text)));s.executeUpdate();
+            }
+        }
+        public List&lt;Hit&gt; nearest(String tenant,double[] q,int limit)throws SQLException{
+            var hits=new ArrayList&lt;Hit&gt;();
+            if(cosine(q,q)==0)return hits;
+            try(var s=db.prepareStatement(&quot;SELECT id,body,1-(embedding &lt;=&gt; ?::vector) AS score FROM lesson_chunks WHERE tenant=? AND vector_norm(embedding)&gt;0 ORDER BY score DESC,id LIMIT ?&quot;)){
+                s.setString(1,Arrays.toString(q));s.setString(2,tenant);s.setInt(3,limit);
+                try(var rs=s.executeQuery()){
+                    while(rs.next())if(rs.getDouble(3)&gt;0)hits.add(new Hit(new Doc(tenant,rs.getString(1),rs.getString(2)),rs.getDouble(3)));
+                }
+            }
+            return hits;
+        }
+    }
+    static String answer(Store store,String tenant,String question)throws SQLException{
+        var hits=store.nearest(tenant,embed(question),3);
+        if(hits.isEmpty()||hits.get(0).score&lt;0.45)return &quot;证据不足&quot;;
+        Doc d=hits.get(0).doc;
+        return d.text+&quot; [&quot;+d.id+&quot;]&quot;;
+    }
+    static void verify(Store s)throws Exception{
+        s.put(new Doc(&quot;blue&quot;,&quot;a&quot;,&quot;窗口控制在途数据。&quot;));
+        s.put(new Doc(&quot;red&quot;,&quot;a&quot;,&quot;拥塞窗口与重传。&quot;));
+        s.put(new Doc(&quot;blue&quot;,&quot;b&quot;,&quot;会话需要核验权限。&quot;));
+        String q=&quot;拥塞窗口与重传&quot;;
+        if(!answer(s,&quot;blue&quot;,q).equals(&quot;窗口控制在途数据。 [a]&quot;))throw new AssertionError();
+        System.out.println(&quot;过滤｜蓝组｜2 篇｜红组有更相似的文本，但它不能进入候选集&quot;);
+        s.put(new Doc(&quot;blue&quot;,&quot;a&quot;,&quot;拥塞影响窗口，丢包可能触发重传。&quot;));
+        if(!answer(s,&quot;blue&quot;,q).equals(&quot;拥塞影响窗口，丢包可能触发重传。 [a]&quot;))throw new AssertionError();
+        System.out.println(&quot;更新｜文档 a｜相似度 1｜同一主键覆盖旧块，引用指向新内容&quot;);
+        if(!answer(s,&quot;blue&quot;,&quot;排序&quot;).equals(&quot;证据不足&quot;))throw new AssertionError();
+        System.out.println(&quot;拒答｜词表外问题｜0 条｜没有匹配证据，不拼接无关答案&quot;);
+    }
+    public static void main(String[] args)throws Exception{
+        if(args.length==0){verify(new Memory());return;}
+        if(!Arrays.equals(args,new String[]{&quot;--postgres&quot;}))throw new IllegalArgumentException();
+        try(var db=DriverManager.getConnection(System.getenv(&quot;LAB_JDBC_URL&quot;))){
+            db.setAutoCommit(false);
+            try{verify(new Pg(db));}finally{db.rollback();}
+        }
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>过滤</span> · <span>蓝组</span> · <span>2 篇</span> · <span>红组有更相似的文本，但它不能进入候选集</span></li><li><span>更新</span> · <span>文档 a</span> · <span>相似度 1</span> · <span>同一主键覆盖旧块，引用指向新内容</span></li><li><span>拒答</span> · <span>词表外问题</span> · <span>0 条</span> · <span>没有匹配证据，不拼接无关答案</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div><div><h3>引用本文</h3><div><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-9e8880990555ee.html">AI 开发助手实战</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></section>
+<div class="adj"><a href="n-bf62436d254c64.html">← 上一篇<b>Prompt 管理中心实战</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

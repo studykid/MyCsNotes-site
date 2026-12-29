@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="一家支付网关通过长连接向上游清算机构批量推送对账报文，运维发现网卡利用率明明不高，却从未出现“堆积在发送缓冲区却仍被内核立刻归还可写”的情况，且慢请求常与“对端读得慢”同时出现。根因在于可靠传输用发送窗口约束的是尚未被对端累计确认的在途字节"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-fea6ec585a8b53.html"><meta property="og:type" content="article"><meta property="og:title" content="发送窗口与在途字节 · MyCsNotes"><meta property="og:description" content="一家支付网关通过长连接向上游清算机构批量推送对账报文，运维发现网卡利用率明明不高，却从未出现“堆积在发送缓冲区却仍被内核立刻归还可写”的情况，且慢请求常与“对端读得慢”同时出现。根因在于可靠传输用发送窗口约束的是尚未被对端累计确认的在途字节"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-fea6ec585a8b53.html"><title>发送窗口与在途字节 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-fea6ec585a8b53.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N05 可靠传输与拥塞</div><h1>发送窗口与在途字节</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-fea6ec585a8b53.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>一家支付网关通过长连接向上游清算机构批量推送对账报文，运维发现网卡利用率明明不高，却从未出现“堆积在发送缓冲区却仍被内核立刻归还可写”的情况，且慢请求常与“对端读得慢”同时出现。根因在于可靠传输用发送窗口约束的是尚未被对端累计确认的在途字节总量，而不是本机 socket 缓冲区还能塞多少。窗口未满时协议仍允许继续发；一旦在途字节数达到当前有效窗口上限，发送方必须停止注入新数据并等待 ACK 释放配额，这与应用层 write 是否暂时成功是两回事。</p>
+<h2 id="s3">过程推演</h2>
+<p>设发送方当前有效发送窗口为 8000 字节，已发送但未确认的序号为 1000 至 11999 共 11000 字节的在途数据，则 11000 大于 8000，发送方不得再发新的应用字节。随后收到 ACK 确认号为 5000，在途变为 5000 至 11999 共 7000 字节，低于 8000，可再发至多 1000 字节使在途回到 8000。若同一 ACK 还带窗口缩放后的通告为 6000，则有效上限变为 6000，在途 7000 仍超限，必须继续等到再确认掉至少 1000 字节。判断式始终是：在途等于已发最大序号减最后累计确认再加一，与 min(本地拥塞窗口, 对端通告接收窗口) 比较。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只看 Channel 可写事件或 send 队列长度推测能否继续写，忽略对端未确认的段仍占窗口，导致应用疯狂重试或自建无界队列，最终内存与 GC 压力先于带宽触顶。工程上应在协议栈可读指标之外维护在途计数与有效窗口，并在超限处阻塞或反压。自测可用可控延迟的 mock 对端固定每轮只确认一小段：当在途低于窗口时应观察到发送恢复，人为忽略 ACK 时应观察到无论缓冲区多大都不再增加在途，该行为与窗口演算一致即为正确预期。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-b5e9bba97d4528.html">接收窗口与流量控制</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0501">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0501.java</summary><p>将源码保存为 N0501.java，在文件所在目录用 JDK 17 执行 java N0501.java。</p><pre><code>import java.util.*;
+
+public class N0501 {
+    public static void main(String[] args) {
+        int sndUna = 5000;
+        int sndNxt = 5000;
+        int rwnd = 4000;
+        int mss = 1000;
+        println(&quot;初始化&quot;, &quot;发送方&quot;, &quot;窗口=&quot; + rwnd + &quot; 在途=0&quot;, &quot;snd_una与snd_nxt重合，可发送量=rwnd&quot;);
+        int flight = sndNxt - sndUna;
+        int allowed = rwnd - flight;
+        int send1 = Math.min(mss, allowed);
+        sndNxt += send1;
+        println(&quot;发送&quot;, &quot;发送方&quot;, &quot;发出&quot; + send1 + &quot; 在途=&quot; + (sndNxt - sndUna), &quot;在途字节=snd_nxt−snd_una，不可超窗口&quot;);
+        send1 = Math.min(mss, rwnd - (sndNxt - sndUna));
+        sndNxt += send1;
+        println(&quot;发送&quot;, &quot;发送方&quot;, &quot;再发&quot; + send1 + &quot; 在途=&quot; + (sndNxt - sndUna), &quot;窗口尚有剩余，可以继续发送&quot;);
+        int acked = 1500;
+        sndUna += acked;
+        println(&quot;确认&quot;, &quot;接收方&quot;, &quot;ACK推进&quot; + acked + &quot; 在途=&quot; + (sndNxt-sndUna), &quot;释放在途，滑动窗口左缘前移&quot;);
+        int inFlight = sndNxt - sndUna;
+        int canSend = rwnd - inFlight;
+        println(&quot;结论&quot;, &quot;发送方&quot;, &quot;在途=&quot; + inFlight + &quot; 可再发=&quot; + canSend, &quot;此例假设拥塞窗口充足且接收窗口固定&quot;);
+        if (inFlight != 500 || canSend != 3500) throw new AssertionError(&quot;在途500可发3500&quot;);
+    }
+
+    static void println(String act, String who, String state, String why) {
+        System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + state + &quot;｜&quot; + why);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>发送方</span> · <span>窗口=4000 在途=0</span> · <span>snd_una与snd_nxt重合，可发送量=rwnd</span></li><li><span>发送</span> · <span>发送方</span> · <span>发出1000 在途=1000</span> · <span>在途字节=snd_nxt−snd_una，不可超窗口</span></li><li><span>发送</span> · <span>发送方</span> · <span>再发1000 在途=2000</span> · <span>窗口尚有剩余，可以继续发送</span></li><li><span>确认</span> · <span>接收方</span> · <span>ACK推进1500 在途=500</span> · <span>释放在途，滑动窗口左缘前移</span></li><li><span>结论</span> · <span>发送方</span> · <span>在途=500 可再发=3500</span> · <span>此例假设拥塞窗口充足且接收窗口固定</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-b5e9bba97d4528.html">接收窗口与流量控制</a></div></div><div><h3>引用本文</h3><div><a href="n-b5e9bba97d4528.html">接收窗口与流量控制</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-5351f20777efcd.html">乱序与选择确认</a><a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-2d5256563ec92d.html">快速重传与重复确认</a><a href="n-758e51821b82e1.html">拥塞窗口与慢启动</a></section>
+<div class="adj"><a href="n-5351f20777efcd.html">← 上一篇<b>乱序与选择确认</b></a><a href="n-378b80ff87ce5f.html">下一篇 →<b>往返时间与吞吐上限</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

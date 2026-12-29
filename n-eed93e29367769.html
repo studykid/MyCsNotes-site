@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="结算服务对账接口规定：单笔金额绝对值不超过一千万、币种必须为已启用三字码、账期日期不得晚于系统营业日。规则散落在控制器里时，边界用例常被漏测，上线后才发现分页最后一页空列表仍返回 200 却未校验 cursor，或金额为恰好的上限值被错误拒"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-eed93e29367769.html"><meta property="og:type" content="article"><meta property="og:title" content="JUnit 边界测试生成 · MyCsNotes"><meta property="og:description" content="结算服务对账接口规定：单笔金额绝对值不超过一千万、币种必须为已启用三字码、账期日期不得晚于系统营业日。规则散落在控制器里时，边界用例常被漏测，上线后才发现分页最后一页空列表仍返回 200 却未校验 cursor，或金额为恰好的上限值被错误拒"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-eed93e29367769.html"><title>JUnit 边界测试生成 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-eed93e29367769.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>JUnit 边界测试生成</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-eed93e29367769.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>结算服务对账接口规定：单笔金额绝对值不超过一千万、币种必须为已启用三字码、账期日期不得晚于系统营业日。规则散落在控制器里时，边界用例常被漏测，上线后才发现分页最后一页空列表仍返回 200 却未校验 cursor，或金额为恰好的上限值被错误拒绝。JUnit 边界测试生成的价值在于把需求文档里的闭区间和开区间翻译成可执行的参数化用例表，并与被测方法的纯函数核心对齐，使边界不是测试人员的记忆负担而是可追溯的契约。</p>
+<h2 id="s3">过程推演</h2>
+<p>设 maxAmount 为 10_000_000.00，营业日 businessDate 为 2025-12-30。生成器读取规则表后产出用例：金额 9_999_999.99 应通过；10_000_000.00 应通过；10_000_000.01 应拒绝且错误码为 AMOUNT_OVERFLOW；币种 &quot;CNY&quot; 通过，&quot;XXX&quot; 未启用则拒绝；账期 2025-12-30 通过，2025-12-31 拒绝为 FUTURE_PERIOD。对 validateReconcileLine(amount, currency, periodDate) 逐步推演：输入 (10_000_000.00, CNY, 2025-12-30) 依次通过金额比较、币种集合 membership、日期 compareTo 均非正，返回 VALID；输入 (10_000_000.01, CNY, 2025-12-30) 在第一步即失败。中间值应记录比较运算符方向，避免把“不超过”误写成小于而非小于等于，导致上限合法值被判非法。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是只测 happy path，或把边界值写死在多个类里与需求不一致。代价是回归时有人改常量却不改测试，CI 仍绿而生产拒单。另一类反例为用随机金额“fuzz”替代确定性边界，失败时难以复现。自测：本地执行该测试类，刻意把 maxAmount 常量改为 9_999_999 再跑，应至少有一个原定为合法的 10_000_000.00 用例失败；恢复常量后全绿。审查生成配置时确认开闭区间与产品文档一致，且异常断言绑定业务错误码而非仅异常类型。若参数化源为 CSV，变更规则后仅更新 CSV 而不改测试方法体，避免逻辑重复。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9cda9957a1a1d4.html">数据访问层生成</a> · <a href="n-37661a59437732.html">Mockito 依赖隔离</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9cda9957a1a1d4.html">数据访问层生成</a><a href="n-37661a59437732.html">Mockito 依赖隔离</a></div></div><div><h3>引用本文</h3><div><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-9cda9957a1a1d4.html">数据访问层生成</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-f1c79dcb821c0c.html">接口与 DTO 生成</a><a href="n-8d67e25b973376.html">接口文档同步</a></section>
+<div class="adj"><span></span><a href="n-37661a59437732.html">下一篇 →<b>Mockito 依赖隔离</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

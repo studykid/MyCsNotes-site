@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="按 token 计费的后端若不在网关层维护输入输出账本，就无法在请求进入供应商前拦截超额预算，也难与财务系统对齐；同一用户多次重试、流式增量输出与工具循环调用都会让真实消耗远超一次 HTTP 调用的直觉。Token 账本应记录预占、实扣与释"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-550ee425ff797e.html"><meta property="og:type" content="article"><meta property="og:title" content="Token 账本与费用估算 · MyCsNotes"><meta property="og:description" content="按 token 计费的后端若不在网关层维护输入输出账本，就无法在请求进入供应商前拦截超额预算，也难与财务系统对齐；同一用户多次重试、流式增量输出与工具循环调用都会让真实消耗远超一次 HTTP 调用的直觉。Token 账本应记录预占、实扣与释"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-550ee425ff797e.html"><title>Token 账本与费用估算 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-550ee425ff797e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A02 大模型调用封装</div><h1>Token 账本与费用估算</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-550ee425ff797e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>按 token 计费的后端若不在网关层维护输入输出账本，就无法在请求进入供应商前拦截超额预算，也难与财务系统对齐；同一用户多次重试、流式增量输出与工具循环调用都会让真实消耗远超一次 HTTP 调用的直觉。Token 账本应记录预占、实扣与释放，费用估算则在路由前用可复现的规则给出上界，使产品能展示剩余额度并在逼近阈值时自动缩模或缩短上下文，而不是事后对账才发现亏损。</p>
+<h2 id="s3">过程推演</h2>
+<p>日预算为一百万 Token，已结算 972000，其他请求没有预占。系统提示与上下文合计 2000 个 Token，最多生成 1500 个。原子预占 3500 后可用余额为 24500。实际输入 2000、生成 800，结算时释放未用的 700，余额回到 25200。</p>
+<h2 id="s9">边界与自测</h2>
+<p>若输入每百万单位收费 2 元，输出每百万单位收费 6 元，本例费用为 0.004 + 0.0048 = 0.0088 元，价格为教学假设。并发账本要按请求编号去重，超时但用量未知时先标记待核对，不能直接认定费用为零。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-84bf24943996d0.html">SSE 增量响应解析</a> · <a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a> · <a href="n-ef41aab0a7f8d4.html">并发限流与熔断</a> · <a href="n-3f71672df420c3.html">Spring AI 对话客户端</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0212">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0212.java</summary><p>将源码保存为 A0212.java，在文件所在目录用 JDK 17 执行 java A0212.java。</p><pre><code>import java.util.*;
+
+public class A0212 {
+  static int bill(int inTok, int outTok, int inPrice, int outPrice) {
+    return inTok * inPrice + outTok * outPrice;
+  }
+
+  public static void main(String[] args) {
+    int bal = 10000;
+    int inPrice = 2, outPrice = 6;
+    int[] ins = {120, 80, 200};
+    int[] outs = {40, 60, 30};
+    int spent = 0;
+    System.out.println(&quot;开户｜Token账本｜余额&quot; + bal + &quot;｜计价单位：千分之一元&quot;);
+    for (int i = 0; i &lt; ins.length; i++) {
+      int cost = bill(ins[i], outs[i], inPrice, outPrice);
+      bal -= cost;
+      spent += cost;
+      System.out.println(&quot;记账｜第&quot; + (i + 1) + &quot;笔｜扣&quot; + cost + &quot;余&quot; + bal + &quot;｜入&quot; + ins[i] + &quot;出&quot; + outs[i] + &quot;按单价合计&quot;);
+    }
+    int est = bill(300, 100, inPrice, outPrice);
+    System.out.println(&quot;预估｜下轮草稿｜约&quot; + est + &quot;｜按入300出100估算未入账&quot;);
+    if (bal &lt; est) {
+      System.out.println(&quot;告警｜费用估算｜不足｜余额低于预估需充值或缩模&quot;);
+    } else {
+      System.out.println(&quot;通过｜费用估算｜充足｜余额可覆盖下一轮草稿&quot;);
+    }
+    System.out.println(&quot;结论｜账本结算｜累计&quot; + spent + &quot;余&quot; + bal + &quot;｜费用=入Token×入价+出Token×出价&quot;);
+  if (spent != 1580 || bal != 8420 || est != 1200) throw new AssertionError();
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>开户</span> · <span>Token账本</span> · <span>余额10000</span> · <span>计价单位：千分之一元</span></li><li><span>记账</span> · <span>第1笔</span> · <span>扣480余9520</span> · <span>入120出40按单价合计</span></li><li><span>记账</span> · <span>第2笔</span> · <span>扣520余9000</span> · <span>入80出60按单价合计</span></li><li><span>记账</span> · <span>第3笔</span> · <span>扣580余8420</span> · <span>入200出30按单价合计</span></li><li><span>预估</span> · <span>下轮草稿</span> · <span>约1200</span> · <span>按入300出100估算未入账</span></li><li><span>通过</span> · <span>费用估算</span> · <span>充足</span> · <span>余额可覆盖下一轮草稿</span></li><li><span>结论</span> · <span>账本结算</span> · <span>累计1580余8420</span> · <span>费用=入Token×入价+出Token×出价</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a><a href="n-ef41aab0a7f8d4.html">并发限流与熔断</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a></div></div><div><h3>引用本文</h3><div><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-ef41aab0a7f8d4.html">并发限流与熔断</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-d443a44e256048.html">JSON Schema 输出契约</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a></section>
+<div class="adj"><a href="n-3f71672df420c3.html">← 上一篇<b>Spring AI 对话客户端</b></a><a href="n-823a740d433ad0.html">下一篇 →<b>函数调用往返</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

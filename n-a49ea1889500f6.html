@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="没有可告警的观测时，AI 服务只能靠用户反馈发现质量滑坡，而时延与成本的慢性劣化往往在账单暴涨后才被看见。观测体系应覆盖三轴：效果代理指标如抽检一致率或业务转化漏斗、性能指标如队列深度与 token 吞吐、经济性指标如每成功会话算力与存储。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a49ea1889500f6.html"><meta property="og:type" content="article"><meta property="og:title" content="AI 服务观测与告警 · MyCsNotes"><meta property="og:description" content="没有可告警的观测时，AI 服务只能靠用户反馈发现质量滑坡，而时延与成本的慢性劣化往往在账单暴涨后才被看见。观测体系应覆盖三轴：效果代理指标如抽检一致率或业务转化漏斗、性能指标如队列深度与 token 吞吐、经济性指标如每成功会话算力与存储。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a49ea1889500f6.html"><title>AI 服务观测与告警 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a49ea1889500f6.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A08 AI 应用生产化</div><h1>AI 服务观测与告警</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a49ea1889500f6.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>没有可告警的观测时，AI 服务只能靠用户反馈发现质量滑坡，而时延与成本的慢性劣化往往在账单暴涨后才被看见。观测体系应覆盖三轴：效果代理指标如抽检一致率或业务转化漏斗、性能指标如队列深度与 token 吞吐、经济性指标如每成功会话算力与存储。告警规则必须带基数与持续时间，避免单次尖峰误报；与模型版本、提示模板哈希、检索索引版本做标签关联，才能把退化定位到一次变更而非笼统“AI 变慢”。因果上，GPU 显存碎片、检索超时回退空上下文、批处理饥饿都会呈现相似的超时曲线，仅靠平均延迟无法区分。</p>
+<h2 id="s3">过程推演</h2>
+<p>某工单分类服务日峰值二千 QPS，定义 SLO 为可用性百分之九十九点五、P95 低于八百毫秒、抽检一致率不低于百分之九十。采集链路由 Java 网关写入结构化日志：request_id、model_revision、prompt_template_id、input_tokens、output_tokens、latency_ms、downstream_retrieval_ms。Prometheus 规则示例：五分钟内 P95 超一千毫秒且 QPS 大于五十持续十分钟触发 Sev2；一致率每小时桶低于百分之八十八且样本量大于二百触发 Sev1。一次发布后告警显示 latency 正常但一致率跌到百分之八十五，下钻标签发现 retrieval_ms P95 从一百毫秒升到六百毫秒，定位为向量库副本落后而非模型本身；回滚索引同步任务后一致率在二十分钟内回到百分之九十一，验证标签维度有效。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把 LLM 返回体全文打进日志造成合规风险与索引成本爆炸，或只对 GPU 利用率告警而对“空回答率”无监控，导致安全回退策略被触发却无人知晓。工程代价包括告警疲劳使值班忽略真实 Sev1、缺少基线季节波动导致促销期误扩容。自测可在压测环境注入可控劣化：将检索超时从两百毫秒改为五十毫秒并拒绝缓存，应在一轮告警周期内看到 retrieval_ms 与空上下文计数同向上升，且模型侧 GPU 指标平稳；恢复配置后告警自动解除。正确预期是每条 Sev1 都能关联到唯一变更单与回滚路径，演练季度至少一次在无用户流量窗口验证告警到达 on-call 并能在十五分钟内给出分轴结论。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-4b30a724375070.html">安全告警聚合</a> · <a href="n-bcd251794378e3.html">Agent 成功率评估</a> · <a href="n-0e73337869684c.html">Docker 推理服务部署</a> · <a href="n-1b41f794a46db7.html">模型上下文脱敏</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4b30a724375070.html">安全告警聚合</a><a href="n-bcd251794378e3.html">Agent 成功率评估</a><a href="n-0e73337869684c.html">Docker 推理服务部署</a><a href="n-1b41f794a46db7.html">模型上下文脱敏</a></div></div><div><h3>引用本文</h3><div><a href="n-4b30a724375070.html">安全告警聚合</a><a href="n-bcd251794378e3.html">Agent 成功率评估</a><a href="n-0e73337869684c.html">Docker 推理服务部署</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-81cd546e061757.html">AI 质量基线</a><a href="n-00949bd167308f.html">响应缓存与租户隔离</a><a href="n-c0116e410a6bd9.html">并发队列与背压</a><a href="n-d475e0a3bdeca2.html">推理成本预算</a><a href="n-d15e0d81576415.html">模型升级回归</a></section>
+<div class="adj"><span></span><a href="n-81cd546e061757.html">下一篇 →<b>AI 质量基线</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="日志里突然出现“连接被重置”而业务上并未主动 cancel，常与对端进程崩溃、防火墙发阻断报文、或本端在仍应有序收尾时粗暴 close 有关。连接重置通过 RST 立即抛弃收发缓冲并回到 CLOSED，与正常关闭用 FIN 交换序流终点截然"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a73003a4952d71.html"><meta property="og:type" content="article"><meta property="og:title" content="连接重置与正常关闭 · MyCsNotes"><meta property="og:description" content="日志里突然出现“连接被重置”而业务上并未主动 cancel，常与对端进程崩溃、防火墙发阻断报文、或本端在仍应有序收尾时粗暴 close 有关。连接重置通过 RST 立即抛弃收发缓冲并回到 CLOSED，与正常关闭用 FIN 交换序流终点截然"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a73003a4952d71.html"><title>连接重置与正常关闭 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a73003a4952d71.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N04 传输与连接</div><h1>连接重置与正常关闭</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a73003a4952d71.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>日志里突然出现“连接被重置”而业务上并未主动 cancel，常与对端进程崩溃、防火墙发阻断报文、或本端在仍应有序收尾时粗暴 close 有关。连接重置通过 RST 立即抛弃收发缓冲并回到 CLOSED，与正常关闭用 FIN 交换序流终点截然不同：FIN 表示“我没有更多数据要写，但仍可按规则 ACK”；RST 表示“该四元组对应端点不再承认此连接”。因果上，一方在不应发送数据的状态收到数据、或关闭后收到非 SYN 报文，常应 RST；正常关闭则要求双方应用读完、发 FIN、互 ACK，主动方再 TIME_WAIT。Java 客户端读到 Connection reset 多为对端 RST 或本端在读时套接字已被对端复位；正常结束应看到读返回负一且 errno 为 orderly shutdown 语义，而非 mid-read 异常。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演一侧已 FIN_WAIT，另一侧仍发送数据；接收栈可能以 RST 响应，读端抛出重置错误。再例如服务端进程被 kill 而内核关闭所有 FD，客户端下一次 write 可能触发 SIGPIPE 或 IOException，抓包可见 RST 而非四次挥手。与之对比，双方调用 close 且缓冲已空时，可见 FIN 与 ACK 交替，无 RST。半关闭场景若一端 shutdown 写后继续读，对端发完 FIN 后本端 ACK，不应出现 RST；若本端在未读尽时 close 且对端仍写，则易 RST。中间设备若把长期空闲连接判死并注入重置，表现为跨机房空闲长于阈值后首次 IO 失败。</p>
+<h2 id="s9">边界与自测</h2>
+<p>把 RST 与超时、拒绝连接混为一谈会导致错误的重试策略：对重置仍盲目重连同一损坏会话状态可能放大风暴。工程代价是幂等接口在重置边界上重复提交、事务悬挂。自测可起回显服务，客户端正常读完再双端 close，记录应为 FIN 序列且无 RST；再在对端 close 后本端故意 write，应观察到 RST 与立即失败。正确预期是正常关闭后新 connect 建立全新 ISN 与序号空间；重置后应用应丢弃旧会话上下文、新建连接并做应用层握手。正向测试只验证己方为被动方时对异常报文不应扩散状态、资源在 finally 释放，并为读写字段设置超时与空闲断开，避免半开连接长期占用。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a> · <a href="n-a13c233397b5ba.html">重传计时器</a> · <a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></p>
+<p><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9293.html">延伸阅读 · TCP 规范</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a><a href="n-a13c233397b5ba.html">重传计时器</a><a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></div></div><div><h3>引用本文</h3><div><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a><a href="n-a13c233397b5ba.html">重传计时器</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a><a href="n-b0225f22b7693a.html">UDP 数据报边界</a><a href="n-9f7104d603f94b.html">三次握手状态机</a><a href="n-bfaf03e46ce629.html">半关闭与四次挥手</a><a href="n-f63e8e52349620.html">序号与累计确认</a></section>
+<div class="adj"><a href="n-d3c456013b8da7.html">← 上一篇<b>端口与四元组</b></a><a href="n-a13c233397b5ba.html">下一篇 →<b>重传计时器</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

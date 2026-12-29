@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="售后场景需要「查订单状态、若可退则算金额、再生成话术」多步逻辑，若全写在一个巨型 prompt 里，模型容易跳过验单直接给出退款承诺，且无法对中间结果做硬校验。Agent 工作流把步骤拆成有类型的工作单元：查单返回结构化 JSON，规则引擎"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-641f6ddd40a326.html"><meta property="og:type" content="article"><meta property="og:title" content="Agent 工作流实战 · MyCsNotes"><meta property="og:description" content="售后场景需要「查订单状态、若可退则算金额、再生成话术」多步逻辑，若全写在一个巨型 prompt 里，模型容易跳过验单直接给出退款承诺，且无法对中间结果做硬校验。Agent 工作流把步骤拆成有类型的工作单元：查单返回结构化 JSON，规则引擎"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-641f6ddd40a326.html"><title>Agent 工作流实战 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-641f6ddd40a326.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A09 综合工程交付</div><h1>Agent 工作流实战</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-641f6ddd40a326.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a></details>
+<div class="body"><p>售后场景需要「查订单状态、若可退则算金额、再生成话术」多步逻辑，若全写在一个巨型 prompt 里，模型容易跳过验单直接给出退款承诺，且无法对中间结果做硬校验。Agent 工作流把步骤拆成有类型的工作单元：查单返回结构化 JSON，规则引擎 Java 代码判断 allowRefund，仅在为真时调用话术生成，每步输入输出落执行图，支持人工在指定节点挂起，从设计上把不可逆业务承诺放在确定性代码闸门之后。</p>
+<h2 id="s3">过程推演</h2>
+<p>设实例从 start 进入，输入 orderId=O-88901。步骤 S1 调订单服务得 status=已签收、签收 8 天；S2 规则节点读租户退货策略「签收 7 天内可退」，输出 allowRefund=false，reason=超期。工作流沿否分支到 S4 生成解释话术，不再调用退款计算；若改为签收 3 天，则 S2 为真，S3 算 refundableAmount=128.50，S4 把金额与政策条款注入 prompt 生成回复。执行器为每步写入 attempt、耗时与输出摘要，整单幂等键 idem-22 防止重复提交创建两个退款单。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是让 LLM 步骤自行解析订单 JSON 并决定是否退款，幻觉会直接变成资损；或未设步骤超时，外部 HTTP 卡住占满工作流线程。另一代价是循环边无上限，工具调用死循环打爆配额。工程上应对外部调用设每步 deadline，失败走可配置补偿或转人工；敏感写操作前必须有人工或二次确认节点。自测：用超期订单跑通应仅在 S4 结束且轨迹含 S2 否定；相同 idem-22 提交两次只应一次进入 S3；人为让 S1 返回 503 时实例应变更为 failed 并可从 S1 重试，重试后 orderId 不变、步骤计数递增而非重置图版本。</p>
+<h2 id="s15">工程验收</h2>
+<p>把引用任务排在检索之前提交。每轮只给一步预算，恢复时不得重复检索。环和未知工具须在调用前拒绝。检查点只保存在内存。</p>
+<h2 id="s21">关联知识</h2>
+<p><a href="n-8f06e184fec037.html">Agent 工具调用</a> · <a href="n-a0b95272699310.html">DAG 工作流调度</a> · <a href="n-75c1075a97cab8.html">检查点与失败恢复</a> · <a href="n-98951fbeac5710.html">工具幂等与重试</a> · <a href="n-ffc83522f80514.html">知识库 RAG 实战</a> · <a href="n-9e8880990555ee.html">AI 开发助手实战</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="Workflow">
+ <div class="walk-top"><strong>项目验收 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · Workflow.java</summary><p>将源码保存为 Workflow.java，在文件所在目录用 JDK 17 执行 java Workflow.java。</p><pre><code>import java.util.*;
+import java.util.function.Function;
+
+public final class Workflow {
+    record Task(String name,String tool,List&lt;String&gt; depends) {
+        Task { depends=List.copyOf(depends); }
+    }
+    record Snapshot(List&lt;Task&gt; plan,Map&lt;String,String&gt; done){
+        Snapshot { plan=List.copyOf(plan);done=Map.copyOf(done); }
+    }
+    static Snapshot advance(Snapshot previous,Map&lt;String,Function&lt;List&lt;String&gt;,String&gt;&gt; tools,int budget) {
+        if(budget&lt;0)throw new IllegalArgumentException();
+        Set&lt;String&gt; ids=new HashSet&lt;&gt;();
+        for(Task t:previous.plan)
+            if(!ids.add(t.name)||!tools.containsKey(t.tool))throw new IllegalArgumentException(&quot;unknown or duplicate&quot;);
+        if(!ids.containsAll(previous.done.keySet()))throw new IllegalArgumentException();
+        var order=new ArrayList&lt;Task&gt;();
+        var met=new HashSet&lt;String&gt;();
+        while(order.size()&lt;ids.size()){
+            int before=met.size();
+            for(Task t:previous.plan)if(!met.contains(t.name)&amp;&amp;met.containsAll(t.depends)){
+                order.add(t);met.add(t.name);
+            }
+            if(before==met.size())throw new IllegalArgumentException(&quot;cycle or missing task&quot;);
+        }
+        var results=new HashMap&lt;&gt;(previous.done);
+        for(Task task:order){
+            if(results.containsKey(task.name))continue;
+            if(budget--==0)break;
+            List&lt;String&gt; input=task.depends.stream().map(results::get).toList();
+            String value=tools.get(task.tool).apply(input);
+            if(value==null||value.isBlank())throw new IllegalStateException(&quot;empty result&quot;);
+            results.put(task.name,value);
+        }
+        return new Snapshot(previous.plan,results);
+    }
+    public static void main(String[] args){
+        int[] calls={0};
+        Map&lt;String,Function&lt;List&lt;String&gt;,String&gt;&gt; tools=Map.of(
+            &quot;lookup&quot;,x-&gt;{calls[0]++;return &quot;文档 7&quot;;},
+            &quot;cite&quot;,x-&gt;&quot;引用：&quot;+x.get(0));
+        var start=new Snapshot(List.of(new Task(&quot;answer&quot;,&quot;cite&quot;,List.of(&quot;evidence&quot;)),
+            new Task(&quot;evidence&quot;,&quot;lookup&quot;,List.of())),Map.of());
+        var checkpoint=advance(start,tools,1);
+        if(checkpoint.done.size()!=1)throw new AssertionError();
+        System.out.println(&quot;规划｜检索优先｜预算 1｜依赖关系决定先查证据再写引用&quot;);
+        var end=advance(checkpoint,tools,1);
+        if(!end.done.get(&quot;answer&quot;).equals(&quot;引用：文档 7&quot;)||calls[0]!=1)throw new AssertionError();
+        System.out.println(&quot;恢复｜引用生成｜执行 1 次｜跳过检查点中已经完成的检索&quot;);
+        for(Task bad:List.of(new Task(&quot;a&quot;,&quot;cite&quot;,List.of(&quot;a&quot;)),new Task(&quot;a&quot;,&quot;unregistered&quot;,List.of()))){
+            try{advance(new Snapshot(List.of(bad),Map.of()),tools,1);throw new AssertionError();}
+            catch(IllegalArgumentException expected){}
+        }
+        System.out.println(&quot;拒绝｜非法计划｜0 次调用｜未注册工具和依赖环在执行前被拒绝&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>规划</span> · <span>检索优先</span> · <span>预算 1</span> · <span>依赖关系决定先查证据再写引用</span></li><li><span>恢复</span> · <span>引用生成</span> · <span>执行 1 次</span> · <span>跳过检查点中已经完成的检索</span></li><li><span>拒绝</span> · <span>非法计划</span> · <span>0 次调用</span> · <span>未注册工具和依赖环在执行前被拒绝</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-75c1075a97cab8.html">检查点与失败恢复</a><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a><a href="n-9e8880990555ee.html">AI 开发助手实战</a></div></div><div><h3>引用本文</h3><div><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-75c1075a97cab8.html">检查点与失败恢复</a><a href="n-9e8880990555ee.html">AI 开发助手实战</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></section>
+<div class="adj"><a href="n-9e8880990555ee.html">← 上一篇<b>AI 开发助手实战</b></a><a href="n-67f5fe3bc948dc.html">下一篇 →<b>Java 模型网关实战</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

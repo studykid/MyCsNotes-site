@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Ollama 常在离线与开发环境提供本地推理，协议以主机上模型标签为键，路径与字段习惯与 OpenAI 并不完全一致，例如 generate 与 chat 两种入口、流式 JSON 每行一个对象而非 SSE。Java 网关若强行只支持云端 "><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f588eb03060f94.html"><meta property="og:type" content="article"><meta property="og:title" content="Ollama 本地推理接口 · MyCsNotes"><meta property="og:description" content="Ollama 常在离线与开发环境提供本地推理，协议以主机上模型标签为键，路径与字段习惯与 OpenAI 并不完全一致，例如 generate 与 chat 两种入口、流式 JSON 每行一个对象而非 SSE。Java 网关若强行只支持云端 "><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f588eb03060f94.html"><title>Ollama 本地推理接口 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f588eb03060f94.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A02 大模型调用封装</div><h1>Ollama 本地推理接口</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f588eb03060f94.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>Ollama 常在离线与开发环境提供本地推理，协议以主机上模型标签为键，路径与字段习惯与 OpenAI 并不完全一致，例如 generate 与 chat 两种入口、流式 JSON 每行一个对象而非 SSE。Java 网关若强行只支持云端 OpenAI，本地联调就只能旁路脚本，导致降级链无法覆盖“云端失败切本地小模型”的真实演练。Ollama 适配器需要把领域补全映射到 chat 接口：model 为本地已 pull 的名称如 llama3.2:3b，messages 同步角色，stream 为 true 时按行解析 message.content 增量；并处理本地资源约束——并发高时排队、GPU 忙导致首 token 延迟达数十秒，应在接口层区分 UpstreamTimeout 与 ModelNotLoaded，前者可重试或降级，后者提示运维执行拉取而非无限重连。</p>
+<h2 id="s3">过程推演</h2>
+<p>示例：降级策略指定当云端 RateLimited 时改走别名 local-fast，解析为 ollama 的 qwen2.5:7b-instruct。领域请求同样 512 maxOutput，temperature 0.1。适配器向本机 11434 发送 chat 请求，options 映射 num_predict=512、temperature=0.1。第 1 行 JSON done=false，message.content 为“可以”；第 2 行 content 为“办理”；第 37 行 done=true，eval_count=95，prompt_eval_count=410。适配器生成 StreamChunk 与 UsageSnapshot(completion=95, prompt=410)，latency 首包 2400 ms 反映本地冷启动。若模型未存在，响应体含 error 且说明 pull 名称，映射为 ModelNotFoundException 并附带建议标签字符串，降级器不得再次指向同一缺失标签。并发限流可在适配器外用 Semaphore(2) 保护本机 GPU，第 3 个请求在 100 ms 内获得 RejectedExecution 式领域异常，由网关返回 503 与 Retry-After。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是把 Ollama 的 generate 接口当 chat 用，prompt 拼接方式错误导致多轮上下文丢失。另一反例是忽略 done 标志，流永远不结束，Servlet 连接挂死。还有在未配置超时的情况下用默认无限等待，一条坏请求拖住线程池。工程代价是开发环境“能跑”但压测时线程耗尽。自测用 Testcontainers 或本地守护进程拉起固定模型，脚本发送三轮对话并断言第二轮 prompt_eval_count 大于第一轮，证明上下文传入。模拟返回 error 字段 model not found，期望一次降级后停止而非循环。正确预期是云端适配器与 Ollama 适配器实现同一 ModelClient 接口，切换仅改路由别名，trace 中 vendor=ollama 且记录 eval_count；本地限流与超时成为可配置策略而非硬编码在 Controller。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a> · <a href="n-84bf24943996d0.html">SSE 增量响应解析</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a></div></div><div><h3>引用本文</h3><div><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d443a44e256048.html">JSON Schema 输出契约</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a></section>
+<div class="adj"><a href="n-ebd6d0feee87a8.html">← 上一篇<b>LangChain4j 服务接口</b></a><a href="n-885bf1fd33ad24.html">下一篇 →<b>OpenAI 兼容请求</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

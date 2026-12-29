@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="支付回调要求「TLS 握手完成后再发业务报文」，运维又要求「尽量复用连接降延迟」。HTTPS 在 TCP 三次握手之后还要完成 TLS 记录层协商：客户端先送 ClientHello，服务端回 ServerHello、证书链、ServerH"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1f1fecfdd34169.html"><meta property="og:type" content="article"><meta property="og:title" content="HTTPS 连接时序 · MyCsNotes"><meta property="og:description" content="支付回调要求「TLS 握手完成后再发业务报文」，运维又要求「尽量复用连接降延迟」。HTTPS 在 TCP 三次握手之后还要完成 TLS 记录层协商：客户端先送 ClientHello，服务端回 ServerHello、证书链、ServerH"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1f1fecfdd34169.html"><title>HTTPS 连接时序 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1f1fecfdd34169.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N06 应用层通信</div><h1>HTTPS 连接时序</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-1f1fecfdd34169.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>支付回调要求「TLS 握手完成后再发业务报文」，运维又要求「尽量复用连接降延迟」。HTTPS 在 TCP 三次握手之后还要完成 TLS 记录层协商：客户端先送 ClientHello，服务端回 ServerHello、证书链、ServerHelloDone 或等价完成信号；客户端校验链与主机名、生成预主密钥、发 ClientKeyExchange 与 ChangeCipherSpec，双方切到对称密钥后发 Finished。应用数据出现在双方 Finished 校验通过之后，此前出现的 Application Data 常被中间设备丢弃。Java 中 HttpsURLConnection 与基于 JSSE 的 HttpClient 默认在一次请求内完成整套握手；连接池命中已协商会话时可省掉完整握手，仅做会话恢复或短握手，但证书变更或 SNI 不匹配仍会回落全握手。</p>
+<h2 id="s3">过程推演</h2>
+<p>设客户端访问 api.example.com 443，TCP 本地 ephemeral 54321 连上 443。记录层可见 ClientHello 含 SNI api.example.com；服务端 ServerHello 选定 TLS1.2、套件 ECDHE_RSA_AES_128_GCM，Certificate 含 api.example.com SAN；客户端信任库命中签发 CA 后发出加密的 ClientKeyExchange 与 Finished。此后同一 TCP 上第一条应用字节便是明文 HTTP 请求行 GET /health HTTP/1.1。若第二次请求复用连接且会话票据仍有效，可能只见 ChangeCipherSpec 与短 Finished，RTT 从两次降为约一次。Java 侧可在握手完成回调或首次 write 前确认 SSLSession 的 cipher 与 peer host 再写 body，避免半握手状态提交订单。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见失误是把「TCP connect 成功」当成「可以写 JSON」：此时密钥未协商，写出去的对端无法解密。另一类是校验主机名关错，证书链有效但 SAN 不含访问名，表现为握手成功而业务层 SSLPeerUnverifiedException。池化连接跨过服务端会话超时后，首包可能收到 TLS alert，连接应剔除而非重试脏写。自测：对本地测试端口用 openssl s_client 连上，在出现 verify return code 0 且握手报文结束后，再发 HTTP 应得合法响应；用同一 HttpClient 连续两次 GET，第二次 wall time 应明显短于冷连接；故意用 IP 访问而证书仅绑域名，应失败且不发送含卡号的 body。线程转储中 RUNNABLE 阻塞在 SSLSocketImpl 读处多为等握手或对端慢，而非业务 SQL。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-ff3d8a138c782b.html">证书链与信任锚</a> · <a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a> · <a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a> · <a href="n-9f360ecd1d2e3b.html">HTTP2 流与多路复用</a> · <a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0606">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0606.java</summary><p>将源码保存为 N0606.java，在文件所在目录用 JDK 17 执行 java N0606.java。</p><pre><code>import java.util.*;
+public class N0606 {
+  public static void main(String[] args) {
+    String[] acts = {&quot;SYN&quot;, &quot;SYN-ACK&quot;, &quot;ACK&quot;, &quot;ClientHello&quot;, &quot;ServerHello&quot;, &quot;Finished&quot;};
+    String[] who = {&quot;客户端&quot;, &quot;服务器&quot;, &quot;客户端&quot;, &quot;客户端&quot;, &quot;服务器&quot;, &quot;双方&quot;};
+    int rttBase = 1;
+    int totalMs = 0;
+    for (int i = 0; i &lt; acts.length; i++) {
+      int ms = (i &lt; 3) ? rttBase : rttBase * 2;
+      totalMs += ms;
+      String layer = i &lt; 3 ? &quot;TCP三次握手&quot; : &quot;TLS握手&quot;;
+      System.out.println(&quot;时序｜&quot; + who[i] + &quot;｜&quot; + acts[i] + &quot; +&quot; + ms + &quot;ms｜&quot; + layer + &quot;推进&quot;);
+    }
+    int expectTotal = 9;
+    if (totalMs != expectTotal || acts.length != 6)
+      throw new AssertionError(&quot;简化时序累计应为9ms&quot;);
+    System.out.println(&quot;结论｜N0606｜共9ms｜先TCP后TLS，HTTPS=传输层连接+加密协商（教学近似）&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>时序</span> · <span>客户端</span> · <span>SYN +1ms</span> · <span>TCP三次握手推进</span></li><li><span>时序</span> · <span>服务器</span> · <span>SYN-ACK +1ms</span> · <span>TCP三次握手推进</span></li><li><span>时序</span> · <span>客户端</span> · <span>ACK +1ms</span> · <span>TCP三次握手推进</span></li><li><span>时序</span> · <span>客户端</span> · <span>ClientHello +2ms</span> · <span>TLS握手推进</span></li><li><span>时序</span> · <span>服务器</span> · <span>ServerHello +2ms</span> · <span>TLS握手推进</span></li><li><span>时序</span> · <span>双方</span> · <span>Finished +2ms</span> · <span>TLS握手推进</span></li><li><span>结论</span> · <span>N0606</span> · <span>共9ms</span> · <span>先TCP后TLS，HTTPS=传输层连接+加密协商（教学近似）</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a><a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a><a href="n-9f360ecd1d2e3b.html">HTTP2 流与多路复用</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></div></div><div><h3>引用本文</h3><div><a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a><a href="n-9f360ecd1d2e3b.html">HTTP2 流与多路复用</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0a91b687a2adce.html">DNS 递归与迭代</a><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a><a href="n-9ccd87958a3034.html">SSE 与事件重连</a><a href="n-fa908cd3b1b2e6.html">WebSocket 升级与帧</a></section>
+<div class="adj"><a href="n-9f360ecd1d2e3b.html">← 上一篇<b>HTTP2 流与多路复用</b></a><a href="n-50c37144a6ba97.html">下一篇 →<b>QUIC 与 HTTP3</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="财务问答库从年报 HTML 与扫描件 OCR 文本混合入库。向量检索常返回「表3-2 营业收入构成」附近数字，但片段里行列错位、表头丢失，生成层把「其他业务」一行误当成合计，证据链显示 chunk_id 却无法对应原表结构。标题、表格与代码"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-756ef4603c949a.html"><meta property="og:type" content="article"><meta property="og:title" content="标题表格与代码块解析 · MyCsNotes"><meta property="og:description" content="财务问答库从年报 HTML 与扫描件 OCR 文本混合入库。向量检索常返回「表3-2 营业收入构成」附近数字，但片段里行列错位、表头丢失，生成层把「其他业务」一行误当成合计，证据链显示 chunk_id 却无法对应原表结构。标题、表格与代码"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-756ef4603c949a.html"><title>标题表格与代码块解析 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-756ef4603c949a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>标题表格与代码块解析</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-756ef4603c949a.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>财务问答库从年报 HTML 与扫描件 OCR 文本混合入库。向量检索常返回「表3-2 营业收入构成」附近数字，但片段里行列错位、表头丢失，生成层把「其他业务」一行误当成合计，证据链显示 chunk_id 却无法对应原表结构。标题、表格与代码块解析要在切块前保留层级与边界：标题路径写入元数据供过滤；表格按行列网格或结构化中间表示输出，避免把单元格拆成互不关联的句子；代码块保持围栏边界与语言标记，防止与普通段落合并后语义污染。</p>
+<h2 id="s3">过程推演</h2>
+<p>Take a concrete walkthrough: one HTML fragment contains an h2, a table with three header columns and two body rows, then a fenced Java snippet. The parser emits title_path=[年报,经营分析,收入构成], table_id=T-经营-01 with rows 【【&quot;项目&quot;,&quot;2023&quot;,&quot;2024&quot;],[&quot;主营业务收入&quot;,&quot;1200&quot;,&quot;1350&quot;],[&quot;合计&quot;,&quot;1200&quot;,&quot;1350&quot;】】 and code_block_id=C-示例-01 with language java and body length 428 characters. Chunking assigns child chunk table:T-经营-01:r2 only to the second data row; retrieval hit shows row index 2 and columns 项目/2023/2024 in metadata. The answer cites 「合计 1350」 and tracing lands on that row in the structured table, not a neighboring OCR noise string.</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是把整张表打平成一行逗号分隔文本，或 OCR 未做表线检测就与正文同等切块，导致「1350」无法对齐列名。代价是数字类问答幻觉率上升、人工核对表图成本翻倍。自测：用固定小型 HTML 与含表框的 OCR 样本各跑一遍，检查输出是否含 title_path、table 行号列名、code_block 独立 chunk；对同一表格查询「2024 年主营业务收入」，预期命中 r1 而非合计行，且元数据中列名与单元格一一对应。正向测试仅验证解析完整性，不依赖外部专有解析服务接口名称。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-098ab96e038534.html">多源文档接入</a> · <a href="n-d2ab920647095b.html">文档清洗与内容指纹</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-098ab96e038534.html">多源文档接入</a><a href="n-d2ab920647095b.html">文档清洗与内容指纹</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-098ab96e038534.html">多源文档接入</a><a href="n-d2ab920647095b.html">文档清洗与内容指纹</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a></section>
+<div class="adj"><a href="n-d2ab920647095b.html">← 上一篇<b>文档清洗与内容指纹</b></a><a href="n-5739b889c1af56.html">下一篇 →<b>父子块召回</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

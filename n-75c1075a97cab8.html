@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="夜间批处理向千万客户发送账单调整通知，任务按分片执行，执行到第 412 分片时数据库连接池耗尽，进程被运维重启。若无检查点，只能从分片 1 重发，造成已成功的 411 分片客户重复收到通知，投诉与幂等成本陡增。检查点机制在受控边界持久化“已"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-75c1075a97cab8.html"><meta property="og:type" content="article"><meta property="og:title" content="检查点与失败恢复 · MyCsNotes"><meta property="og:description" content="夜间批处理向千万客户发送账单调整通知，任务按分片执行，执行到第 412 分片时数据库连接池耗尽，进程被运维重启。若无检查点，只能从分片 1 重发，造成已成功的 411 分片客户重复收到通知，投诉与幂等成本陡增。检查点机制在受控边界持久化“已"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-75c1075a97cab8.html"><title>检查点与失败恢复 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-75c1075a97cab8.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>检查点与失败恢复</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-75c1075a97cab8.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>夜间批处理向千万客户发送账单调整通知，任务按分片执行，执行到第 412 分片时数据库连接池耗尽，进程被运维重启。若无检查点，只能从分片 1 重发，造成已成功的 411 分片客户重复收到通知，投诉与幂等成本陡增。检查点机制在受控边界持久化“已确认进度”与“可重放输入”，失败恢复时加载最近一致检查点，跳过已提交副作用的区间，从未完成分片继续。原理上，检查点不是任意日志尾部，而是与业务不变式对齐的刻度，例如“通知记录已写入且状态为 SENT”之后才推进分片游标。</p>
+<h2 id="s3">过程推演</h2>
+<p>演算示例：作业 J 定义分片大小 500，游标 checkpointShard 初始 0，侧车表存 lastCommitted=0。处理分片 1 时读客户列表 500 条，逐条插入通知表并标记 SENT，分片事务提交成功后写检查点 lastCommitted=1、nextStartId=C501。分片 2 同理至 lastCommitted=2。分片 3 处理到第 200 条时失败，重启读取检查点 lastCommitted=2、nextStartId=C1001，从 C1001 继续而非从 C501 重扫分片 2。若通知表对 customerId 有唯一约束，未提交的分片 3 前 200 条不会留下 SENT，重试时这 200 条可安全重试且不会产生双份 SENT。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把检查点写在副作用之前，或游标与业务表不同库且无同步事务，恢复后出现“游标已前进但通知未发出”或相反。另一误区是检查点过密导致写放大，过疏导致大范围重试。工程代价是故障窗口内重复劳动与客服工单。自测可在分片 3 中间注入可复现异常，重启后核对 lastCommitted 仍为 2、重试起点等于 nextStartId、已成功客户的通知条数不变；若发现分片 1 或 2 的 SENT 计数增加，即检查点与提交顺序实现错误。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-98951fbeac5710.html">工具幂等与重试</a> · <a href="n-641f6ddd40a326.html">Agent 工作流实战</a> · <a href="n-f740d242a65c65.html">多智能体分工</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0611">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0611.java</summary><p>将源码保存为 A0611.java，在文件所在目录用 JDK 17 执行 java A0611.java。</p><pre><code>public class A0611 {
+    record Checkpoint(int next,int total) {}
+    static Checkpoint run(Checkpoint saved,int stopBefore){
+        for(int i=saved.next();i&lt;=3;i++){
+            if(i==stopBefore){
+                System.out.println(&quot;中断｜步骤 &quot;+i+&quot;｜&quot;+saved.total()+&quot;｜本轮没有提交新结果&quot;);
+                return saved;
+            }
+            saved=new Checkpoint(i+1,saved.total()+i*10);
+            System.out.println(&quot;提交｜步骤 &quot;+i+&quot;｜&quot;+saved.total()+&quot;｜结果与下一步编号同时保存&quot;);
+        }
+        return saved;
+    }
+    public static void main(String[] args) {
+        var saved=run(new Checkpoint(1,0),2);
+        if(!saved.equals(new Checkpoint(2,10)))throw new AssertionError();
+        var done=run(saved,-1);
+        if(!done.equals(new Checkpoint(4,60))||!run(done,-1).equals(done))throw new AssertionError();
+        System.out.println(&quot;恢复｜已完成｜60｜三步分别贡献 10、20、30，重复恢复不会再次累加&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>提交</span> · <span>步骤 1</span> · <span>10</span> · <span>结果与下一步编号同时保存</span></li><li><span>中断</span> · <span>步骤 2</span> · <span>10</span> · <span>本轮没有提交新结果</span></li><li><span>提交</span> · <span>步骤 2</span> · <span>30</span> · <span>结果与下一步编号同时保存</span></li><li><span>提交</span> · <span>步骤 3</span> · <span>60</span> · <span>结果与下一步编号同时保存</span></li><li><span>恢复</span> · <span>已完成</span> · <span>60</span> · <span>三步分别贡献 10、20、30，重复恢复不会再次累加</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-f740d242a65c65.html">多智能体分工</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-f740d242a65c65.html">多智能体分工</a><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a></section>
+<div class="adj"><a href="n-43fbe1fcabe901.html">← 上一篇<b>技能注册与工具发现</b></a><a href="n-8ad991f33c6060.html">下一篇 →<b>短期状态与长期记忆</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

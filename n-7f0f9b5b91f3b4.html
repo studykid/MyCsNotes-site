@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="用户下单链路经过库存、计价、风控三次 HTTP 调用，产品要求端到端 3 秒内必须有明确结果。若每一跳各自设置 3 秒客户端 readTimeout，最坏情况下单次用户请求可能串行耗尽 9 秒以上，且前一跳接近打满时下一跳已无剩余预算，仍按"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-7f0f9b5b91f3b4.html"><meta property="og:type" content="article"><meta property="og:title" content="跨服务截止时间 · MyCsNotes"><meta property="og:description" content="用户下单链路经过库存、计价、风控三次 HTTP 调用，产品要求端到端 3 秒内必须有明确结果。若每一跳各自设置 3 秒客户端 readTimeout，最坏情况下单次用户请求可能串行耗尽 9 秒以上，且前一跳接近打满时下一跳已无剩余预算，仍按"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-7f0f9b5b91f3b4.html"><title>跨服务截止时间 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-7f0f9b5b91f3b4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N08 网络工程与排障</div><h1>跨服务截止时间</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-7f0f9b5b91f3b4.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>用户下单链路经过库存、计价、风控三次 HTTP 调用，产品要求端到端 3 秒内必须有明确结果。若每一跳各自设置 3 秒客户端 readTimeout，最坏情况下单次用户请求可能串行耗尽 9 秒以上，且前一跳接近打满时下一跳已无剩余预算，仍按固定 3 秒等待会把“父调用已过时”掩盖成“子服务慢”。跨服务截止时间要把剩余允许时间从入口随请求传递，子调用超时取 min(本地策略上限, 父级剩余时间减去序列化与网络开销)，并在进入子调用前若剩余已非正则直接短路失败，避免无意义的出站占用。</p>
+<h2 id="s3">过程推演</h2>
+<p>入口在 T0 收到请求，全局 deadline 为 T0+3000 毫秒。第一次 RPC 在 T0+50 毫秒发出，本地上限 1200 毫秒，携带 deadline 字段值为 T0+3000；库存在 T0+200 毫秒开始处理，于 T0+900 毫秒返回，剩余约 2050 毫秒。第二次计价在 T0+950 毫秒发出，有效 read 预算约为 2050 减 50 约 2000 毫秒，但代码若仍写死 1200 则不会拖垮总线；第三次风控在 T0+1800 毫秒发出时剩余约 1150 毫秒，此时子客户端必须把超时设为约 1100 毫秒而非 1200，否则 T0+3000 之后仍可能阻塞。传播时应在出站头或上下文附件写入绝对时刻或单调剩余毫秒，并统一时钟语义，避免混用 wall clock 与仅本机单调时钟导致跨机解读偏差。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只在网关设总超时，后端各服务仍用配置中心的静态默认值，监控上表现为多个服务都“刚好超时”却无人剩余为负。代价是重试风暴与用户体验随机抖动。自测可构造父任务 deadline 500 毫秒、子任务静态 2000 毫秒的对比实验：未传播截止时子调用常在 500 毫秒后仍运行；传播并裁剪后子调用应在约 450 毫秒量级失败且父线程快速结束。正确预期是链路日志中每一跳都有父 deadline、本跳授予超时与实际耗时三列可对账，尾延迟随深度增加呈有界而非线性倍增。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-e99a403d16ebde.html">带宽时延积</a> · <a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a> · <a href="n-479b064bcf59fc.html">连接与读取超时</a> · <a href="n-e34f8de9fafa71.html">重试放大与退避</a> · <a href="n-6227a286900a96.html">网络延迟排障实验</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0806">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0806.java</summary><p>将源码保存为 N0806.java，在文件所在目录用 JDK 17 执行 java N0806.java。</p><pre><code>import java.util.*;
+
+public class N0806 {
+    static final int 总预算单位 = 100;
+    static final int 预期剩余 = 25;
+
+    static int 扣减(String 服务, int 剩余, int 本段耗时, List&lt;String&gt; 轨迹) {
+        int 后 = 剩余 - 本段耗时;
+        轨迹.add(&quot;转发｜&quot; + 服务 + &quot;｜剩余预算&quot; + 后 + &quot;｜本跳耗费&quot; + 本段耗时 + &quot;，下游只能用剩余额度&quot;);
+        return 后;
+    }
+
+    public static void main(String[] args) {
+        int[] 各跳耗时 = {20, 30, 25};
+        int 剩余 = 总预算单位;
+        List&lt;String&gt; 轨迹 = new ArrayList&lt;&gt;();
+        System.out.println(&quot;设定｜网关｜总截止&quot; + 总预算单位 + &quot;单位｜确定性耗时表，模拟跨服务deadline传递&quot;);
+        剩余 = 扣减(&quot;网关&quot;, 剩余, 各跳耗时[0], 轨迹);
+        剩余 = 扣减(&quot;库存服务&quot;, 剩余, 各跳耗时[1], 轨迹);
+        剩余 = 扣减(&quot;支付服务&quot;, 剩余, 各跳耗时[2], 轨迹);
+        轨迹.add(&quot;返回｜调用链｜尚余&quot; + 剩余 + &quot;｜全链路在截止前完成&quot;);
+        for (String line : 轨迹) System.out.println(line);
+        System.out.println(&quot;结论｜跨服务截止｜最终剩余&quot; + 剩余 + &quot;单位｜预算逐跳扣减，防止下游拖死上游&quot;);
+        if (剩余 != 预期剩余) throw new AssertionError();
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>设定</span> · <span>网关</span> · <span>总截止100单位</span> · <span>确定性耗时表，模拟跨服务deadline传递</span></li><li><span>转发</span> · <span>网关</span> · <span>剩余预算80</span> · <span>本跳耗费20，下游只能用剩余额度</span></li><li><span>转发</span> · <span>库存服务</span> · <span>剩余预算50</span> · <span>本跳耗费30，下游只能用剩余额度</span></li><li><span>转发</span> · <span>支付服务</span> · <span>剩余预算25</span> · <span>本跳耗费25，下游只能用剩余额度</span></li><li><span>返回</span> · <span>调用链</span> · <span>尚余25</span> · <span>全链路在截止前完成</span></li><li><span>结论</span> · <span>跨服务截止</span> · <span>最终剩余25单位</span> · <span>预算逐跳扣减，防止下游拖死上游</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-e99a403d16ebde.html">带宽时延积</a><a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a><a href="n-479b064bcf59fc.html">连接与读取超时</a><a href="n-e34f8de9fafa71.html">重试放大与退避</a><a href="n-6227a286900a96.html">网络延迟排障实验</a></div></div><div><h3>引用本文</h3><div><a href="n-e99a403d16ebde.html">带宽时延积</a><a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a><a href="n-479b064bcf59fc.html">连接与读取超时</a><a href="n-e34f8de9fafa71.html">重试放大与退避</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-65fe9ee009787f.html">四层与七层负载分配</a><a href="n-cb1900f41ea416.html">正向代理与反向代理</a><a href="n-184d79e262eb35.html">空闲连接回收</a><a href="n-c457bbdb7b7263.html">连接池租借等待</a></section>
+<div class="adj"><a href="n-184d79e262eb35.html">← 上一篇<b>空闲连接回收</b></a><a href="n-479b064bcf59fc.html">下一篇 →<b>连接与读取超时</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

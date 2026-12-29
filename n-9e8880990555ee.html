@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上支付对账服务在合并多个分支后，静态检查通过却于预发环境暴露出分布式锁租约过短导致的重复扣款风险。团队引入 AI 开发助手不是为了替代设计评审，而是把「读 diff、追调用链、对照事务边界」这类重复认知劳动压缩到可核验的步骤里：助手根据你"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9e8880990555ee.html"><meta property="og:type" content="article"><meta property="og:title" content="AI 开发助手实战 · MyCsNotes"><meta property="og:description" content="线上支付对账服务在合并多个分支后，静态检查通过却于预发环境暴露出分布式锁租约过短导致的重复扣款风险。团队引入 AI 开发助手不是为了替代设计评审，而是把「读 diff、追调用链、对照事务边界」这类重复认知劳动压缩到可核验的步骤里：助手根据你"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9e8880990555ee.html"><title>AI 开发助手实战 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9e8880990555ee.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A09 综合工程交付</div><h1>AI 开发助手实战</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-9e8880990555ee.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a></details>
+<div class="body"><p>线上支付对账服务在合并多个分支后，静态检查通过却于预发环境暴露出分布式锁租约过短导致的重复扣款风险。团队引入 AI 开发助手不是为了替代设计评审，而是把「读 diff、追调用链、对照事务边界」这类重复认知劳动压缩到可核验的步骤里：助手根据你提供的模块职责、接口契约和失败场景生成假设清单，工程师再用单测与集成测试逐条证伪或固化。因果上，助手输出的是概率性文本，可信度来自可追溯的上下文与可执行的验证闭环，而非模型自称的确定性。</p>
+<h2 id="s3">过程推演</h2>
+<p>假定你交给助手一段订单状态机的补丁说明：输入为当前状态 paid、事件 refund_requested、幂等键 idem-7f3a，以及锁键 order:8821 与租约三十秒。助手若建议「在监听里直接改库并释放锁」，中间推演应暴露：监听器与 HTTP 回调可能竞态，租约到期后另一实例仍可进入临界区。正确协作方式是指定约束：必须在同一数据库事务内完成状态迁移与 Outbox 写入，锁续期仅覆盖可重入的短临界区。你要求助手列出三条违反约束的改法并说明各自在重复投递下的表现；再让它依据你给出的表结构草案写出针对 idem-7f3a 的幂等断言伪代码描述（仍由你翻译成 Java 并落地测试）。演算结论应是：重复退款请求第二次到达时状态不变、Outbox 仅一条、指标 duplicate_refund_blocked 加一。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把助手回答当可合并代码且不跑测试，工程代价是生产脏数据与回滚窗口拉长。反例是只说「帮我写个分布式锁」却不提供键空间、续期策略和失败重试语义，得到看似完整却与 Redis 集群拓扑不一致的实现。自测可在本地用 Testcontainers 起 Redis 与 MySQL：注入两次相同退款消息，间隔略大于租约；正确预期为仅一次业务写入、第二次被幂等或状态机拒绝，助手生成的方案若无法通过该脚本应被丢弃而非手工打补丁掩盖。另一误区是把密钥或生产日志全文贴入会话，应在脱敏后的最小复现包上协作，防御侧仅做正向用例与边界用例验证。</p>
+<h2 id="s15">工程验收</h2>
+<p>模拟两版模型候选规格。编译满 101 减 10 的代码可以成功，但金额 100 的用例会拒绝它。改为满 100 减 10 后通过四项测试。只允许受限语法进入固定模板。</p>
+<h2 id="s21">关联知识</h2>
+<p><a href="n-5de9b5a36410d9.html">结构化需求规格</a> · <a href="n-97db65a276697b.html">编译与静态校验</a> · <a href="n-563e1d7929fa70.html">自然语言转业务工作流</a> · <a href="n-20a884c06273b8.html">失败反馈与修复闭环</a> · <a href="n-641f6ddd40a326.html">Agent 工作流实战</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="Developer">
+ <div class="walk-top"><strong>项目验收 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · Developer.java</summary><p>将源码保存为 Developer.java，在文件所在目录用 JDK 17 执行 java Developer.java。</p><pre><code>import java.io.*;
+import java.nio.file.*;
+import java.net.URLClassLoader;
+import java.util.*;
+import javax.tools.ToolProvider;
+
+/** 只接受受限规格，模型文本不能成为任意 Java 代码。 */
+public final class Developer {
+    record Rule(int threshold,int discount){
+        Rule { if(threshold&lt;=0||discount&lt;=0||discount&gt;threshold)throw new IllegalArgumentException(); }
+        static Rule parse(String text){
+            var m=java.util.regex.Pattern.compile(&quot;满([0-9]{1,6})减([0-9]{1,6})&quot;).matcher(text);
+            if(!m.matches())throw new IllegalArgumentException();
+            return new Rule(Integer.parseInt(m.group(1)),Integer.parseInt(m.group(2)));
+        }
+    }
+    static String generate(Rule rule){
+        return &quot;&quot;&quot;
+            public final class Checkout {
+                public static int pay(int amount) {
+                    if(amount&lt;0) throw new IllegalArgumentException();
+                    return amount &gt;= %d ? amount - %d : amount;
+                }
+            }
+            &quot;&quot;&quot;.formatted(rule.threshold,rule.discount);
+    }
+    static boolean verify(Rule rule, Map&lt;Integer,Integer&gt; examples)throws Exception{
+        if(examples.isEmpty())throw new IllegalArgumentException();
+        Path dir=Files.createTempDirectory(&quot;checkout-&quot;);
+        Path src=dir.resolve(&quot;Checkout.java&quot;);
+        try {
+            Files.writeString(src,generate(rule));
+            if(ToolProvider.getSystemJavaCompiler().run(null,null,null,&quot;--release&quot;,&quot;17&quot;,&quot;-proc:none&quot;,src.toString())!=0)return false;
+            try(var loader=new URLClassLoader(new java.net.URL[]{dir.toUri().toURL()},ClassLoader.getPlatformClassLoader())){
+                var pay=loader.loadClass(&quot;Checkout&quot;).getMethod(&quot;pay&quot;,int.class);
+                for(var test:examples.entrySet())if(!pay.invoke(null,test.getKey()).equals(test.getValue()))return false;
+                return true;
+            }
+        } finally {
+            Files.deleteIfExists(dir.resolve(&quot;Checkout.class&quot;));Files.deleteIfExists(src);Files.deleteIfExists(dir);
+        }
+    }
+    public static void main(String[] args)throws Exception{
+        var tests=Map.of(0,0,99,99,100,90,101,91);
+        if(verify(Rule.parse(&quot;满101减10&quot;),tests))throw new AssertionError();
+        System.out.println(&quot;校验｜候选规则｜拒绝｜编译成功，但金额 100 没有触发优惠&quot;);
+        if(!verify(Rule.parse(&quot;满100减10&quot;),tests))throw new AssertionError();
+        System.out.println(&quot;修正｜固定模板｜4 项通过｜分别检查零、阈值前、阈值和阈值后&quot;);
+        try{Rule.parse(&quot;满10减20&quot;);throw new AssertionError();}catch(IllegalArgumentException ok){}
+        System.out.println(&quot;边界｜非法需求｜拒绝｜折扣不能超过门槛，非法规格不进入编译器&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>校验</span> · <span>候选规则</span> · <span>拒绝</span> · <span>编译成功，但金额 100 没有触发优惠</span></li><li><span>修正</span> · <span>固定模板</span> · <span>4 项通过</span> · <span>分别检查零、阈值前、阈值和阈值后</span></li><li><span>边界</span> · <span>非法需求</span> · <span>拒绝</span> · <span>折扣不能超过门槛，非法规格不进入编译器</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-5de9b5a36410d9.html">结构化需求规格</a><a href="n-97db65a276697b.html">编译与静态校验</a><a href="n-563e1d7929fa70.html">自然语言转业务工作流</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div><div><h3>引用本文</h3><div><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-5de9b5a36410d9.html">结构化需求规格</a><a href="n-97db65a276697b.html">编译与静态校验</a><a href="n-563e1d7929fa70.html">自然语言转业务工作流</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></section>
+<div class="adj"><span></span><a href="n-641f6ddd40a326.html">下一篇 →<b>Agent 工作流实战</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

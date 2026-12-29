@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单支付回调若在链路中丢包或乱序，对端会收到重复片段或缺口，业务侧常见现象是同一笔交易被处理两次，或长时间等不到终态。传输层用序号标明字节流中每一段的位置，用确认号告诉对端“我已连续收到到哪里”，从而把不可靠报文网约束成有序、可按序递交的字"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f63e8e52349620.html"><meta property="og:type" content="article"><meta property="og:title" content="序号与累计确认 · MyCsNotes"><meta property="og:description" content="订单支付回调若在链路中丢包或乱序，对端会收到重复片段或缺口，业务侧常见现象是同一笔交易被处理两次，或长时间等不到终态。传输层用序号标明字节流中每一段的位置，用确认号告诉对端“我已连续收到到哪里”，从而把不可靠报文网约束成有序、可按序递交的字"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f63e8e52349620.html"><title>序号与累计确认 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f63e8e52349620.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N04 传输与连接</div><h1>序号与累计确认</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f63e8e52349620.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单支付回调若在链路中丢包或乱序，对端会收到重复片段或缺口，业务侧常见现象是同一笔交易被处理两次，或长时间等不到终态。传输层用序号标明字节流中每一段的位置，用确认号告诉对端“我已连续收到到哪里”，从而把不可靠报文网约束成有序、可按序递交的字节流。因果上，发送方只有在确认覆盖已发数据后才敢释放重传责任；接收方用累计确认一次承认连续前缀，减少控制报文数量，但也让“单包丢失”在确认窗口上表现为同一确认号反复出现，触发超时或快速重传。Java 侧读写的粘包拆包、HTTP 长连接上的半包，本质都依赖这条有序字节管道是否完好。</p>
+<h2 id="s3">过程推演</h2>
+<p>设客户端向服务端发送负载，初始发送序号 SEQ 为 1000，首段 DATA 长度 400 字节，则该段序号空间为 1000～1399。服务端正确接收后回 ACK，确认号 ACKnum 为 1400，表示期望下一段从 1400 起始。客户端再发 300 字节，序号 1400～1699；若第二段在途中丢失而第三段晚到，服务端仍只能回 ACK 1400，因为累计确认不承认空洞后的乱序段。发送方看到重复确认或计时器到期，对 1400～1699 重传；重传到达后 ACK 跃升为 1700。握手阶段 SYN 也消耗序号：若 SYN 占一个序号，则第一个应用字节常从 SEQ+1 对齐，否则应用读到的起始偏移与抓包所见不一致，排查时会误判“少了一字节”。连接关闭时 FIN 同样占用序号，最后一 ACK 必须对准 FIN 序号加一，否则对端会认为还有未确认字节。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把应用层消息边界当成传输层序号边界，或在自定义协议里未对半包做缓冲就按固定长度解析，表现为偶发校验失败而抓包显示数据其实已到。工程代价是生产上难复现的截断、重试放大和幂等设计失效。自测可在本机起一对 TCP 回显服务，用可控代理注入单段延迟或丢弃，记录每次读到的字节长度与顺序；正确预期是短读、重传恢复后总字节数与发送一致，且对端确认号单调前进直至覆盖全部已发数据。监控上应关注重传率、重复 ACK 次数与发送窗口滞留，而不是仅看连接是否 ESTABLISHED。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-2d5256563ec92d.html">快速重传与重复确认</a> · <a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a> · <a href="n-9f7104d603f94b.html">三次握手状态机</a> · <a href="n-bfaf03e46ce629.html">半关闭与四次挥手</a> · <a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></p>
+<p><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9293.html">延伸阅读 · TCP 规范</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0405">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0405.java</summary><p>将源码保存为 N0405.java，在文件所在目录用 JDK 17 执行 java N0405.java。</p><pre><code>import java.util.*;
+
+public class N0405 {
+    public static void main(String[] args) {
+        int isn = 1000;
+        int sndNxt = isn;
+        int rcvNxt = isn;
+        int[][] segs = {{100, 0}, {50, 0}, {80, 0}};
+        println(&quot;初始化&quot;, &quot;双方&quot;, &quot;ISN=&quot; + isn, &quot;序号从字节边界起算，ACK为累计确认&quot;);
+        for (int i = 0; i &lt; segs.length; i++) {
+            int len = segs[i][0];
+            int seq = sndNxt;
+            println(&quot;发送&quot;, &quot;客户端&quot;, &quot;Seq=&quot; + seq + &quot; Len=&quot; + len, &quot;本段覆盖 [&quot; + seq + &quot;,&quot; + (seq + len) + &quot;)&quot;);
+            sndNxt += len;
+            int ack = rcvNxt + len;
+            rcvNxt = ack;
+            println(&quot;确认&quot;, &quot;服务端&quot;, &quot;ACK=&quot; + ack, &quot;已成功收齐至该序号前，可释放缓冲&quot;);
+        }
+        int expectAck = isn + 230;
+        if (rcvNxt != expectAck) throw new AssertionError(&quot;累计ACK应为&quot; + expectAck);
+        println(&quot;结论&quot;, &quot;连接&quot;, &quot;最终ACK=&quot; + rcvNxt, &quot;每次确认都指向下一个期望字节&quot;);
+    }
+
+    static void println(String act, String who, String state, String why) {
+        System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + state + &quot;｜&quot; + why);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>双方</span> · <span>ISN=1000</span> · <span>序号从字节边界起算，ACK为累计确认</span></li><li><span>发送</span> · <span>客户端</span> · <span>Seq=1000 Len=100</span> · <span>本段覆盖 [1000,1100)</span></li><li><span>确认</span> · <span>服务端</span> · <span>ACK=1100</span> · <span>已成功收齐至该序号前，可释放缓冲</span></li><li><span>发送</span> · <span>客户端</span> · <span>Seq=1100 Len=50</span> · <span>本段覆盖 [1100,1150)</span></li><li><span>确认</span> · <span>服务端</span> · <span>ACK=1150</span> · <span>已成功收齐至该序号前，可释放缓冲</span></li><li><span>发送</span> · <span>客户端</span> · <span>Seq=1150 Len=80</span> · <span>本段覆盖 [1150,1230)</span></li><li><span>确认</span> · <span>服务端</span> · <span>ACK=1230</span> · <span>已成功收齐至该序号前，可释放缓冲</span></li><li><span>结论</span> · <span>连接</span> · <span>最终ACK=1230</span> · <span>每次确认都指向下一个期望字节</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-2d5256563ec92d.html">快速重传与重复确认</a><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-9f7104d603f94b.html">三次握手状态机</a><a href="n-bfaf03e46ce629.html">半关闭与四次挥手</a><a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></div></div><div><h3>引用本文</h3><div><a href="n-9f7104d603f94b.html">三次握手状态机</a><a href="n-bfaf03e46ce629.html">半关闭与四次挥手</a><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-2d5256563ec92d.html">快速重传与重复确认</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a><a href="n-b0225f22b7693a.html">UDP 数据报边界</a><a href="n-d3c456013b8da7.html">端口与四元组</a><a href="n-a73003a4952d71.html">连接重置与正常关闭</a></section>
+<div class="adj"><a href="n-bfaf03e46ce629.html">← 上一篇<b>半关闭与四次挥手</b></a><a href="n-d3c456013b8da7.html">下一篇 →<b>端口与四元组</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

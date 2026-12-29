@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="技能注册解决的是「编排器如何知道有哪些能力、如何匹配当前任务」；工具发现解决的是「运行时装配哪几个、以何顺序暴露给策略层」。若把所有脚本硬编码在启动类里，新增一个对账技能就要发版；若完全动态拉取又无签名校验，恶意节点可能注册同名工具劫持调用"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-43fbe1fcabe901.html"><meta property="og:type" content="article"><meta property="og:title" content="技能注册与工具发现 · MyCsNotes"><meta property="og:description" content="技能注册解决的是「编排器如何知道有哪些能力、如何匹配当前任务」；工具发现解决的是「运行时装配哪几个、以何顺序暴露给策略层」。若把所有脚本硬编码在启动类里，新增一个对账技能就要发版；若完全动态拉取又无签名校验，恶意节点可能注册同名工具劫持调用"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-43fbe1fcabe901.html"><title>技能注册与工具发现 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-43fbe1fcabe901.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>技能注册与工具发现</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-43fbe1fcabe901.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>技能注册解决的是「编排器如何知道有哪些能力、如何匹配当前任务」；工具发现解决的是「运行时装配哪几个、以何顺序暴露给策略层」。若把所有脚本硬编码在启动类里，新增一个对账技能就要发版；若完全动态拉取又无签名校验，恶意节点可能注册同名工具劫持调用。工程上通常分目录：技能描述业务目标、前置条件与推荐工具链；工具描述副作用级别、所需权限与输入契约。注册表持久化名称、版本、所有者与停用标记；发现服务按租户过滤并按任务标签做候选排序，编排器只把通过策略过滤的子集注入当轮上下文，避免工具过多导致误选。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：注册表有两条技能 reconcile_daily，版本 1 绑定 tools=[ledger.read, report.aggregate]，版本 2 增加 anomaly.flag；工具 ledger.read 标记只读、需 FIN_READ。任务标签 finance,end_of_day 到来时，发现服务返回 reconcile_daily@2 与三个工具元数据。编排器输入任务阶段 COLLECT，策略允许 FIN_READ，注入 ledger.read 与 report.aggregate，暂不注入 anomaly.flag 因阶段未到 ANALYZE。用户确认后阶段变 ANALYZE，发现结果不变但注入集合扩大，中间状态 machinesStage 从 COLLECT 到 ANALYZE，工具调用次数从 0 到 1。若注册 skill 时未声明所需权限，发现层应拒配或降权，避免运行时才撞墙。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是技能名与工具名命名空间冲突导致发现覆盖；或缓存发现结果过久，下线工具仍被注入。工程代价是调用空悬端点、重复扣费或审计漏段。自测：注册只读技能并绑定写工具，预期发现阶段被策略拦截并记录原因；停用一个工具版本后，新会话发现列表不含该版本，旧会话按 pinned 版本或强制刷新规则处理。再测同名不同主的注册请求，预期注册表拒绝或要求更高权限命名空间。正向测试：校验元数据签名或来源白名单后方才进入发现缓存；审计应能按 skillId 回放当轮可见工具集合与过滤决策，便于复现「为何未展示某工具」的排障路径。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a> · <a href="n-a0b95272699310.html">DAG 工作流调度</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a><a href="n-4bd75619469aca.html">上下文压缩与摘要偏差</a><a href="n-f740d242a65c65.html">多智能体分工</a></section>
+<div class="adj"><a href="n-df720c14f7d42c.html">← 上一篇<b>循环预算与取消</b></a><a href="n-75c1075a97cab8.html">下一篇 →<b>检查点与失败恢复</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

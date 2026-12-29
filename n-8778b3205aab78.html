@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单列表接口在客户数破百万后，峰值时段单次请求要扫订单主表并关联用户昵称，接口 P95 从两百毫秒涨到四秒，研发往往先凭经验改 SQL 或加索引，却说不清慢在过滤、关联还是排序。可验证的 Java 变更应把“语句文本”和“优化器选择的访问路"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8778b3205aab78.html"><meta property="og:type" content="article"><meta property="og:title" content="SQL 建议与执行计划 · MyCsNotes"><meta property="og:description" content="订单列表接口在客户数破百万后，峰值时段单次请求要扫订单主表并关联用户昵称，接口 P95 从两百毫秒涨到四秒，研发往往先凭经验改 SQL 或加索引，却说不清慢在过滤、关联还是排序。可验证的 Java 变更应把“语句文本”和“优化器选择的访问路"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8778b3205aab78.html"><title>SQL 建议与执行计划 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-8778b3205aab78.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>SQL 建议与执行计划</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-8778b3205aab78.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单列表接口在客户数破百万后，峰值时段单次请求要扫订单主表并关联用户昵称，接口 P95 从两百毫秒涨到四秒，研发往往先凭经验改 SQL 或加索引，却说不清慢在过滤、关联还是排序。可验证的 Java 变更应把“语句文本”和“优化器选择的访问路径”绑在同一份证据里：同参数、同库版本下，建议结果里的类型、键列、预估行数与过滤条件，决定是否会退化成全表扫或大结果集排序；执行计划则把预估落实为实际操作顺序与成本。把二者纳入需求验收，等于为性能类需求定义可复查的通过标准，而不是上线后再靠监控猜因。</p>
+<h2 id="s3">过程推演</h2>
+<p>设业务要按租户标识查近三十天已支付订单并按创建时间倒序取前二十条。初稿条件把租户字段写成函数包裹列名，优化器无法稳定走该列索引，建议显示对订单表 type 为 ALL、rows 估算接近全表行数，Extra 出现 Using filesort。将条件改为租户字段与常量直比、时间范围写成半开区间且与索引最左前缀一致后，同参数再次建议，type 变为 ref 或 range，key 指向组合索引，rows 降到万级以内。执行计划若显示先用租户与时间索引定位，再按主键或覆盖索引回表取详情，则与“只读二十行”的业务目标一致；若仍出现临时表与大块排序，应回到 Java 层分页与排序字段是否强迫优化器违背索引顺序一并审查。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只贴执行计划截图却不固定 SQL、绑定参数与统计信息是否刷新，导致两次对比不可复现；或在测试库行数过少时 ref 很快，上生产后仍抖动。工程代价是错误索引增加写入放大与锁竞争，掩盖真正的热点查询。自测应在与生产同大版本的数据库上，用 EXPLAIN 与 EXPLAIN ANALYZE 各跑一轮：前者核对 key 与预估 rows，后者核对实际耗时与扫描行数是否与预估同量级；预期为过滤阶段扫描行数远小于返回行数，排序若不可避免应出现在已强过滤的小集合上。将建议与计划结论写入变更说明或集成测试门禁，审批人无需盲目信任“已优化”字样。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-8d67e25b973376.html">接口文档同步</a> · <a href="n-563e1d7929fa70.html">自然语言转业务工作流</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8d67e25b973376.html">接口文档同步</a><a href="n-563e1d7929fa70.html">自然语言转业务工作流</a></div></div><div><h3>引用本文</h3><div><a href="n-8d67e25b973376.html">接口文档同步</a><a href="n-563e1d7929fa70.html">自然语言转业务工作流</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-eed93e29367769.html">JUnit 边界测试生成</a><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-f1c79dcb821c0c.html">接口与 DTO 生成</a></section>
+<div class="adj"><a href="n-37661a59437732.html">← 上一篇<b>Mockito 依赖隔离</b></a><a href="n-62eae35efa80de.html">下一篇 →<b>代码差异审查</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="多团队共用一套提示模板时，若只在配置中心改最新文本，线上 A/B 与历史客诉无法对应「当时到底用了哪版说明」，回滚会覆盖掉尚未评估的改动。模板注册表为每次发布生成不可变版本号：内容哈希或单调递增版本与完整正文绑定，运行时只按版本号加载快照，"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-af9289acdb19f1.html"><meta property="og:type" content="article"><meta property="og:title" content="模板注册与不可变版本 · MyCsNotes"><meta property="og:description" content="多团队共用一套提示模板时，若只在配置中心改最新文本，线上 A/B 与历史客诉无法对应「当时到底用了哪版说明」，回滚会覆盖掉尚未评估的改动。模板注册表为每次发布生成不可变版本号：内容哈希或单调递增版本与完整正文绑定，运行时只按版本号加载快照，"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-af9289acdb19f1.html"><title>模板注册与不可变版本 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-af9289acdb19f1.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A03 Prompt 工程与版本管理</div><h1>模板注册与不可变版本</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-af9289acdb19f1.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>多团队共用一套提示模板时，若只在配置中心改最新文本，线上 A/B 与历史客诉无法对应「当时到底用了哪版说明」，回滚会覆盖掉尚未评估的改动。模板注册表为每次发布生成不可变版本号：内容哈希或单调递增版本与完整正文绑定，运行时只按版本号加载快照，禁止就地修改已发布版本。Java 侧常见做法是把版本元数据与正文分表存储，发布动作是插入新版本行而非 update 旧行，并把「当前默认版本」做成独立指针，使评测、灰度、生产三者可以指向不同版本而不互相踩踏。</p>
+<h2 id="s3">过程推演</h2>
+<p>例：模板基线 v12 正文哈希为 h12，评测 Job 固定引用 v12；开发者提交 v13 仅注册不切换默认指针。注册记录含 created_at、author、change_note、body、hash。灰度配置写 ten_percent_traffic 指向 v13，其余仍 v12。请求进入时网关读指针解析为 v13 或 v12，日志必须落 template_version 与 hash。回滚即把默认指针与灰度指针改回 v12，无需删除 v13，历史请求仍可用日志中的 v13 复现当时输出。若有人试图对 v12 行做 update，发布流水线应拒绝，保证 h12 与正文永远一致。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是「版本号自增但正文仍从可变文件读取」，造成版本号与真实提示不一致。代价是评测通过而线上另一套字，故障无法复盘。自测：注册 v14 后查询版本表应新增一行且旧版本正文字节不变；用 v12 与 v14 各跑一次固定评测集，指标应不同且可重复；把默认指针设 v14 再设回 v12，两次全量请求的 template_version 字段应分别为 v14 与 v12。预期是任何时刻都能用版本号唯一定位不可变正文，且回滚不破坏已注册历史版本。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a> · <a href="n-bf62436d254c64.html">Prompt 管理中心实战</a> · <a href="n-c6f278959d8cd3.html">结构化提示与拒答</a> · <a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0306">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0306.java</summary><p>将源码保存为 A0306.java，在文件所在目录用 JDK 17 执行 java A0306.java。</p><pre><code>import java.util.*;
+
+public class A0306 {
+    static void line(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+
+    static final class TemplateVersion {
+        final int version;
+        final String body;
+        TemplateVersion(int version, String body) {
+            this.version = version;
+            this.body = body;
+        }
+    }
+
+    static final class Registry {
+        private final Map&lt;String, TemplateVersion&gt; current = new LinkedHashMap&lt;&gt;();
+        private final Map&lt;String, List&lt;TemplateVersion&gt;&gt; history = new HashMap&lt;&gt;();
+
+        void register(String name, String body) {
+            TemplateVersion v = new TemplateVersion(1, body);
+            current.put(name, v);
+            history.put(name, new ArrayList&lt;&gt;(List.of(v)));
+        }
+
+        int publish(String name, String body) {
+            List&lt;TemplateVersion&gt; list = history.get(name);
+            int next = list.get(list.size() - 1).version + 1;
+            TemplateVersion v = new TemplateVersion(next, body);
+            list.add(v);
+            current.put(name, v);
+            return next;
+        }
+
+        TemplateVersion getCurrent(String name) { return current.get(name); }
+        int historySize(String name) { return history.get(name).size(); }
+    }
+
+    public static void main(String[] args) {
+        Registry reg = new Registry();
+        String tpl = &quot;订单确认&quot;;
+        reg.register(tpl, &quot;您好，订单{{id}}已确认&quot;);
+        line(&quot;注册&quot;, tpl, &quot;版本1&quot;, &quot;首次登记模板正文&quot;);
+        int v2 = reg.publish(tpl, &quot;您好，订单{{id}}已确认，金额{{amt}}元&quot;);
+        line(&quot;发布&quot;, tpl, &quot;版本&quot; + v2, &quot;新版本只追加字段占位&quot;);
+        String resolved = reg.getCurrent(tpl).body.replace(&quot;{{id}}&quot;, &quot;10086&quot;).replace(&quot;{{amt}}&quot;, &quot;299&quot;);
+        line(&quot;渲染&quot;, tpl, resolved, &quot;用当前不可变正文做占位替换&quot;);
+        int expectVer = 2;
+        if (reg.getCurrent(tpl).version != expectVer) {
+            throw new AssertionError(&quot;当前版本应为2&quot;);
+        }
+        line(&quot;校验&quot;, tpl, &quot;历史&quot; + reg.historySize(tpl) + &quot;条&quot;, &quot;旧版本对象仍保留在历史链&quot;);
+        line(&quot;结论&quot;, tpl, &quot;版本2生效&quot;, &quot;注册加不可变发布保证版本可追溯&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>注册</span> · <span>订单确认</span> · <span>版本1</span> · <span>首次登记模板正文</span></li><li><span>发布</span> · <span>订单确认</span> · <span>版本2</span> · <span>新版本只追加字段占位</span></li><li><span>渲染</span> · <span>订单确认</span> · <span>您好，订单10086已确认，金额299元</span> · <span>用当前不可变正文做占位替换</span></li><li><span>校验</span> · <span>订单确认</span> · <span>历史2条</span> · <span>旧版本对象仍保留在历史链</span></li><li><span>结论</span> · <span>订单确认</span> · <span>版本2生效</span> · <span>注册加不可变发布保证版本可追溯</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a><a href="n-c6f278959d8cd3.html">结构化提示与拒答</a><a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a></div></div><div><h3>引用本文</h3><div><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a><a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a><a href="n-c6f278959d8cd3.html">结构化提示与拒答</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d5d1b19982b533.html">Prompt 回归评测</a><a href="n-5d1e219b9d8a88.html">任务拆分与上下文组织</a><a href="n-1388a7cf0f3cbb.html">提示模板管理实战</a><a href="n-c593dac5ef553b.html">提示词对照实验</a><a href="n-eb6f55748dd815.html">消息角色与边界</a></section>
+<div class="adj"><a href="n-c593dac5ef553b.html">← 上一篇<b>提示词对照实验</b></a><a href="n-42e8a8c73a9e77.html">下一篇 →<b>模板灰度与回滚</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

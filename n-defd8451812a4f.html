@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="在订单后端意味着：任何代码路径、数据库角色、消息订阅、管理台按钮，在未通过显式策略允许前，一律不得读取或变更订单资产。默认拒绝解决的是配置遗漏被悄悄放大为全局放权的问题；最小权限解决的是账号泄露、容器被攻破、或实习生误操作时的爆炸半径。二者"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-defd8451812a4f.html"><meta property="og:type" content="article"><meta property="og:title" content="最小权限与默认拒绝 · MyCsNotes"><meta property="og:description" content="在订单后端意味着：任何代码路径、数据库角色、消息订阅、管理台按钮，在未通过显式策略允许前，一律不得读取或变更订单资产。默认拒绝解决的是配置遗漏被悄悄放大为全局放权的问题；最小权限解决的是账号泄露、容器被攻破、或实习生误操作时的爆炸半径。二者"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-defd8451812a4f.html"><title>最小权限与默认拒绝 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-defd8451812a4f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S01 安全设计基础</div><h1>最小权限与默认拒绝</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-defd8451812a4f.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>在订单后端意味着：任何代码路径、数据库角色、消息订阅、管理台按钮，在未通过显式策略允许前，一律不得读取或变更订单资产。默认拒绝解决的是配置遗漏被悄悄放大为全局放权的问题；最小权限解决的是账号泄露、容器被攻破、或实习生误操作时的爆炸半径。二者合起来要求授权判定发生在离资产最近的一层，而不是仅在网关放通就打后端任意接口。</p>
+<h2 id="s3">过程推演</h2>
+<p>用角色与资源演算一条退款审核链路。设资源为订单 O2001，状态已支付，金额 120.00 元。主体 R1 为一线客服，仅有 read.order 与 create.refund.request；主体 R2 为财务审核，另有 approve.refund；主体 R3 为库表只读账号 app_order_ro，仅有 SELECT 限 order 相关表且无 UPDATE。R1 提交退款申请时，策略应校验 O2001 归属租户与工单号绑定，通过则写入待审记录而不改支付状态。R2 批准后，支付适配器进程才用 app_payment_rw 凭证调用外部退款，订单服务用 app_order_rw 改状态为退款中，两个账号不得互换。若消息消费者仅需根据 order.paid 更新报表，则订阅 ACL 只授 read 该 topic 的 consume，不授 publish 到 order.cancel。默认拒绝体现为：新增内部调试接口 deleteOrderForTest 未入策略表时，即便在内网调用也应返回禁止；自测账号对未声明的 POST 路径批量探测应一致得到拒绝而非 404 与 200 混杂。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是采用超级数据库用户跑全部微服务，或在 Spring 配置里写 permitAll 给整包路径方便联调后未收回。另一类是权限与组织架构不同步，员工转岗后仍保留 approve.refund。工程上拆分凭证会增加密钥轮换与注入配置的工作量，但单服务泄露不再等于整库裸奔。可复现自测：用仅 ro 凭证尝试 UPDATE order 表应失败；用 R1 调 approve 接口应拒绝；撤销 R2 角色后同令牌应立即无效或在下一次校验失败。正确预期是每条生产写路径可映射到具体服务账号与人类审批角色，拒绝响应语义稳定，权限变更在审计日志中有时间与操作人记录，且无未登记的高危通配允许规则残留。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-2b2f78e85aceff.html">数据流威胁建模</a> · <a href="n-60b6dfc2af8beb.html">纵深防御</a> · <a href="n-757c15eb9a1300.html">沙箱环境与安全性 (Security &amp; Sandbox)</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">延伸阅读 · OWASP 授权指南</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S0104">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S0104.java</summary><p>将源码保存为 S0104.java，在文件所在目录用 JDK 17 执行 java S0104.java。</p><pre><code>import java.util.*;
+
+public class S0104 {
+  static Map&lt;String, Set&lt;String&gt;&gt; buildAcl() {
+    Map&lt;String, Set&lt;String&gt;&gt; acl = new HashMap&lt;&gt;();
+    acl.put(&quot;访客&quot;, new HashSet&lt;&gt;());
+    acl.put(&quot;分析员&quot;, new HashSet&lt;&gt;(List.of(&quot;读销售汇总&quot;)));
+    return acl;
+  }
+  static boolean allow(Map&lt;String, Set&lt;String&gt;&gt; acl, String role, String act) {
+    Set&lt;String&gt; grants = acl.get(role);
+    if (grants == null) return false;
+    return grants.contains(act);
+  }
+  static void out(String act, String who, String val, String why) {
+    System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + val + &quot;｜&quot; + why);
+  }
+  public static void main(String[] args) {
+    Map&lt;String, Set&lt;String&gt;&gt; acl = buildAcl();
+    String user = &quot;小李&quot;;
+    String role = &quot;分析员&quot;;
+    String wantRead = &quot;读销售汇总&quot;;
+    String wantWrite = &quot;改定价策略&quot;;
+    out(&quot;初始化&quot;, user, &quot;角色=&quot; + role, &quot;未列入许可的行动一律默认拒绝&quot;);
+    boolean r1 = allow(acl, role, wantRead);
+    out(&quot;鉴权&quot;, wantRead, r1 ? &quot;允许&quot; : &quot;拒绝&quot;, r1 ? &quot;角色仅授只读汇总，满足最小权限&quot; : &quot;不应通过&quot;);
+    boolean r2 = allow(acl, role, wantWrite);
+    out(&quot;鉴权&quot;, wantWrite, r2 ? &quot;允许&quot; : &quot;拒绝&quot;, r2 ? &quot;越权&quot; : &quot;无授予即拒绝，写操作被挡&quot;);
+    boolean r3 = allow(acl, &quot;访客&quot;, wantRead);
+    out(&quot;鉴权&quot;, &quot;访客读汇总&quot;, r3 ? &quot;允许&quot; : &quot;拒绝&quot;, &quot;空授权集不代表放行&quot;);
+    out(&quot;结论&quot;, &quot;策略&quot;, &quot;读=&quot; + r1 + &quot;写=&quot; + r2, &quot;默认拒绝加最小授权才可安全开口&quot;);
+    if (!r1 || r2 || r3) throw new AssertionError();
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>小李</span> · <span>角色=分析员</span> · <span>未列入许可的行动一律默认拒绝</span></li><li><span>鉴权</span> · <span>读销售汇总</span> · <span>允许</span> · <span>角色仅授只读汇总，满足最小权限</span></li><li><span>鉴权</span> · <span>改定价策略</span> · <span>拒绝</span> · <span>无授予即拒绝，写操作被挡</span></li><li><span>鉴权</span> · <span>访客读汇总</span> · <span>拒绝</span> · <span>空授权集不代表放行</span></li><li><span>结论</span> · <span>策略</span> · <span>读=true写=false</span> · <span>默认拒绝加最小授权才可安全开口</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-2b2f78e85aceff.html">数据流威胁建模</a><a href="n-60b6dfc2af8beb.html">纵深防御</a><a href="n-757c15eb9a1300.html">沙箱环境与安全性 (Security &amp; Sandbox)</a></div></div><div><h3>引用本文</h3><div><a href="n-2b2f78e85aceff.html">数据流威胁建模</a><a href="n-60b6dfc2af8beb.html">纵深防御</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c02f2aa1e144ab.html">安全需求验收</a><a href="n-b368bce1346bc0.html">机密性完整性与可用性</a><a href="n-82e06afb336e12.html">资产与信任边界</a></section>
+<div class="adj"><a href="n-2b2f78e85aceff.html">← 上一篇<b>数据流威胁建模</b></a><a href="n-b368bce1346bc0.html">下一篇 →<b>机密性完整性与可用性</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

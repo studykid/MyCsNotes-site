@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="供应链回调接口在网络抖动时，承运方可能多次投递同一运单状态“已签收”，若服务端每次都将库存扣减并生成新的出库确认单，会造成账实不符。工具幂等要求同一次业务意图的重复调用不改变最终状态超出一次，重试策略则在可判定为瞬时故障时有限次重复同一幂等"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-98951fbeac5710.html"><meta property="og:type" content="article"><meta property="og:title" content="工具幂等与重试 · MyCsNotes"><meta property="og:description" content="供应链回调接口在网络抖动时，承运方可能多次投递同一运单状态“已签收”，若服务端每次都将库存扣减并生成新的出库确认单，会造成账实不符。工具幂等要求同一次业务意图的重复调用不改变最终状态超出一次，重试策略则在可判定为瞬时故障时有限次重复同一幂等"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-98951fbeac5710.html"><title>工具幂等与重试 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-98951fbeac5710.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>工具幂等与重试</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-98951fbeac5710.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>供应链回调接口在网络抖动时，承运方可能多次投递同一运单状态“已签收”，若服务端每次都将库存扣减并生成新的出库确认单，会造成账实不符。工具幂等要求同一次业务意图的重复调用不改变最终状态超出一次，重试策略则在可判定为瞬时故障时有限次重复同一幂等调用，并把不可重试错误向上暴露。对 Java 后端，通常以业务幂等键加存储过程式状态机实现：键存在且结果已缓存则直接返回同一业务响应，键存在但处理中则返回处理中或等待，键不存在则原子占位再执行副作用。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演：客户端以幂等键 idemKey=WAYBILL-8K2、操作 signConfirm 调用一次，服务端查表无记录，插入占位行状态 PROCESSING，执行库存扣减 3 件、写出库单 OUT-441，成功后更新占位行为 SUCCESS 并缓存响应体 R 含 OUT-441。承运方超时未读响应而重试同一 idemKey，服务端命中 SUCCESS，直接返回 R，库存不再扣减。若第一次调用在写 SUCCESS 前连接断开，客户端重试时见到 PROCESSING，编排层按策略退避 200 毫秒后再查，仍为 PROCESSING 则至多再试三次，若超时则将工单转人工而不改用新键重复扣减。若底层返回明确业务错误“运单不存在”，重试不应继续，应标记 FAILED 并结束循环。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是用随机数或时间戳当幂等键，重试变成新单，幂等失效。或未区分可重试与不可重试异常，对“参数非法”盲目重试放大压力。工程代价是库存对账差异与 CALLBACK 队列堆积。自测用固定 idemKey 连续调用两次，断言第二次响应与第一次字段一致且库存变更日志仅一条；模拟第一次中断在 PROCESSING，恢复后仅一次成功副作用；对非法运单键调用一次即 FAILED 且无重试计数递增，预期行为应稳定可复现。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-e34f8de9fafa71.html">重试放大与退避</a> · <a href="n-84cd1878e8570b.html">推理超时与重试</a> · <a href="n-75c1075a97cab8.html">检查点与失败恢复</a> · <a href="n-641f6ddd40a326.html">Agent 工作流实战</a> · <a href="n-f787d384a1fc69.html">审批与自动验收</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0612">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0612.java</summary><p>将源码保存为 A0612.java，在文件所在目录用 JDK 17 执行 java A0612.java。</p><pre><code>import java.util.*;
+
+public class A0612 {
+    static int balance = 500;
+    static final Set&lt;String&gt; done = new HashSet&lt;&gt;();
+
+    static boolean charge(String idemKey, int yuan, boolean simulateNetFail) {
+        if (done.contains(idemKey)) return true;
+        if (simulateNetFail) return false;
+        balance -= yuan;
+        done.add(idemKey);
+        return true;
+    }
+
+    public static void main(String[] args) {
+        String key = &quot;PAY-202&quot;;
+        int yuan = 100;
+        final int expectBalance = 400;
+
+        System.out.println(&quot;调用｜支付接口｜余额&quot; + balance + &quot;｜携带幂等键&quot; + key + &quot;首次可能失败&quot;);
+        boolean r1 = charge(key, yuan, true);
+        System.out.println(&quot;失败｜同一幂等键｜返回&quot; + r1 + &quot;｜未记账故余额不变仍为&quot; + balance);
+        boolean r2 = charge(key, yuan, false);
+        System.out.println(&quot;重试｜同一幂等键｜返回&quot; + r2 + &quot;｜成功扣款&quot; + yuan + &quot;元&quot;);
+        boolean r3 = charge(key, yuan, false);
+        System.out.println(&quot;重放｜同一幂等键｜返回&quot; + r3 + &quot;｜已处理键只回放结果不二次扣款&quot;);
+        if (balance != expectBalance) throw new AssertionError();
+        System.out.println(&quot;结论｜幂等重试｜余额&quot; + balance + &quot;｜简化假设：键全局唯一且持久化&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>调用</span> · <span>支付接口</span> · <span>余额500</span> · <span>携带幂等键PAY-202首次可能失败</span></li><li><span>失败</span> · <span>同一幂等键</span> · <span>返回false</span> · <span>未记账故余额不变仍为500</span></li><li><span>重试</span> · <span>同一幂等键</span> · <span>返回true</span> · <span>成功扣款100元</span></li><li><span>重放</span> · <span>同一幂等键</span> · <span>返回true</span> · <span>已处理键只回放结果不二次扣款</span></li><li><span>结论</span> · <span>幂等重试</span> · <span>余额400</span> · <span>简化假设：键全局唯一且持久化</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-e34f8de9fafa71.html">重试放大与退避</a><a href="n-84cd1878e8570b.html">推理超时与重试</a><a href="n-75c1075a97cab8.html">检查点与失败恢复</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-f787d384a1fc69.html">审批与自动验收</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-e34f8de9fafa71.html">重试放大与退避</a><a href="n-84cd1878e8570b.html">推理超时与重试</a><a href="n-f787d384a1fc69.html">审批与自动验收</a><a href="n-75c1075a97cab8.html">检查点与失败恢复</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a></section>
+<div class="adj"><a href="n-f787d384a1fc69.html">← 上一篇<b>审批与自动验收</b></a><a href="n-df720c14f7d42c.html">下一篇 →<b>循环预算与取消</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

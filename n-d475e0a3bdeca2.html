@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="企业采购部要求 AI 客服在年终奖季不得突破当月推理预算，而业务又希望把 Top-p 调高以改善口语自然度。推理成本预算不是财务表格里的抽象数字，而是把每次调用的可计费维度——输入 tokens、输出 tokens、是否走高价 rerank"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d475e0a3bdeca2.html"><meta property="og:type" content="article"><meta property="og:title" content="推理成本预算 · MyCsNotes"><meta property="og:description" content="企业采购部要求 AI 客服在年终奖季不得突破当月推理预算，而业务又希望把 Top-p 调高以改善口语自然度。推理成本预算不是财务表格里的抽象数字，而是把每次调用的可计费维度——输入 tokens、输出 tokens、是否走高价 rerank"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d475e0a3bdeca2.html"><title>推理成本预算 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d475e0a3bdeca2.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A08 AI 应用生产化</div><h1>推理成本预算</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-d475e0a3bdeca2.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>企业采购部要求 AI 客服在年终奖季不得突破当月推理预算，而业务又希望把 Top-p 调高以改善口语自然度。推理成本预算不是财务表格里的抽象数字，而是把每次调用的可计费维度——输入 tokens、输出 tokens、是否走高价 rerank、是否触发二次生成——在请求完成时累加到租户与场景维度，并与定价模型对齐。因果链是：策略改动先改变 tokens 分布，再改变 GPU 秒数与日账单，最后才在毛利率上显现；若 Java 层没有在 Async 回调或流结束事件中落账，离线对账只能按月发票倒推，无法做实时熔断。生产化门禁典型写法是：单请求预估上限、租户日配额、超阈值降级路径（更短上下文、更小模型、模板截断）三者同时存在，且降级本身也记账。</p>
+<h2 id="s3">过程推演</h2>
+<p>演算一例：租户 A 日配额 500 元，定价 input 0.002 元每千 tokens、output 0.006 元每千 tokens，rerank 每次 0.01 元。单轮客服平均 2.2k input、350 output，无 rerank 时成本约 0.0044 加 0.0021 等于 0.0065 元。若高峰 8 小时接待 4 万次，则日耗约 260 元，看似安全。但产品将系统提示加长 1.8k tokens 且对 30% 会话启用 rerank 后，单轮 input 升到 4.0k，成本约 0.008 加 0.0021 加 0.003 等于 0.0131 元；同样 4 万次需约 524 元，超限 4.8%。预算器应在第 3.8 万次附近触发软降级（input 截断到 3.2k），使剩余会话成本回落；Java 实现上在路由层读取 Redis 中 tenant:A:daily_spend，用滑动窗口累加，写库异步批量，避免每笔 RPC 打穿 OLTP。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把 budget 只绑在 API Key 上，子业务部门共用一个 Key，超支后全体下线，引发错误连带。另一反例是预估仅用字符数除以四估算 tokens，中文短句偏差可达四成，熔断误杀。自测：构造固定 token 长度的黄金请求，跑一千次核对账单误差小于 0.5%；模拟 spend 达配额 95% 时，断言下十次请求走降级且答案仍包含必填合规句；恢复配额后应自动回到完整策略。正确预期是财务与工程对同一租户同一日的数字在小时级对齐，且任何上线变更在 Canary 的 1% 流量上先显现单轮成本中位数变化，再决定全量。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a> · <a href="n-00949bd167308f.html">响应缓存与租户隔离</a> · <a href="n-1b41f794a46db7.html">模型上下文脱敏</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0803">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0803.java</summary><p>将源码保存为 A0803.java，在文件所在目录用 JDK 17 执行 java A0803.java。</p><pre><code>import java.util.*;
+public class A0803 {
+  public static void main(String[] args) {
+    int inTok = 2000;
+    int outTok = 500;
+    double inPrice = 3.0;
+    double outPrice = 15.0;
+    double budget = 0.05;
+    double costIn = inTok * inPrice / 1_000_000;
+    double costOut = outTok * outPrice / 1_000_000;
+    double total = costIn + costOut;
+    int maxOut = (int) ((budget - costIn) * 1_000_000 / outPrice);
+    if (Math.abs(total - 0.0135) &gt; 0.0001) throw new AssertionError();
+    System.out.println(&quot;计费｜输入tokens｜&quot; + inTok + &quot;｜按百万token单价计&quot;);
+    System.out.println(&quot;计费｜输出tokens｜&quot; + outTok + &quot;｜生成段单价更高&quot;);
+    System.out.println(&quot;核算｜输入成本｜$&quot; + String.format(&quot;%.4f&quot;, costIn) + &quot;｜2000×3/1e6&quot;);
+    System.out.println(&quot;核算｜输出成本｜$&quot; + String.format(&quot;%.4f&quot;, costOut) + &quot;｜500×15/1e6&quot;);
+    System.out.println(&quot;汇总｜本次推理｜$&quot; + String.format(&quot;%.4f&quot;, total) + &quot;｜双项相加&quot;);
+    System.out.println(&quot;预算｜上限｜$&quot; + budget + &quot;｜单次调用封顶&quot;);
+    System.out.println(&quot;反推｜余量可生｜&quot; + maxOut + &quot;tok｜扣输入后按输出价估算&quot;);
+    System.out.println(&quot;结论｜成本可控｜未超预算｜推理前应做token与单价预算&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>计费</span> · <span>输入tokens</span> · <span>2000</span> · <span>按百万token单价计</span></li><li><span>计费</span> · <span>输出tokens</span> · <span>500</span> · <span>生成段单价更高</span></li><li><span>核算</span> · <span>输入成本</span> · <span>$0.0060</span> · <span>2000×3/1e6</span></li><li><span>核算</span> · <span>输出成本</span> · <span>$0.0075</span> · <span>500×15/1e6</span></li><li><span>汇总</span> · <span>本次推理</span> · <span>$0.0135</span> · <span>双项相加</span></li><li><span>预算</span> · <span>上限</span> · <span>$0.05</span> · <span>单次调用封顶</span></li><li><span>反推</span> · <span>余量可生</span> · <span>2933tok</span> · <span>扣输入后按输出价估算</span></li><li><span>结论</span> · <span>成本可控</span> · <span>未超预算</span> · <span>推理前应做token与单价预算</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a><a href="n-00949bd167308f.html">响应缓存与租户隔离</a><a href="n-1b41f794a46db7.html">模型上下文脱敏</a></div></div><div><h3>引用本文</h3><div><a href="n-00949bd167308f.html">响应缓存与租户隔离</a><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-a49ea1889500f6.html">AI 服务观测与告警</a><a href="n-81cd546e061757.html">AI 质量基线</a><a href="n-bcd251794378e3.html">Agent 成功率评估</a><a href="n-0e73337869684c.html">Docker 推理服务部署</a><a href="n-c0116e410a6bd9.html">并发队列与背压</a></section>
+<div class="adj"><a href="n-c0116e410a6bd9.html">← 上一篇<b>并发队列与背压</b></a><a href="n-d15e0d81576415.html">下一篇 →<b>模型升级回归</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

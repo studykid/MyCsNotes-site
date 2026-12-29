@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某回调服务为排查重复通知，把完整请求头与 JSON 体写入 INFO；审计时在日志索引中仍能检索到签名材料片段与手机号。日志链路往往比业务库保留更久、只读账号更多，把高敏字段当排障材料持久化，等于在正式授权模型之外多存一份秘密与个人信息。安"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4d25917e432d07.html"><meta property="og:type" content="article"><meta property="og:title" content="Java 日志安全 · MyCsNotes"><meta property="og:description" content="某回调服务为排查重复通知，把完整请求头与 JSON 体写入 INFO；审计时在日志索引中仍能检索到签名材料片段与手机号。日志链路往往比业务库保留更久、只读账号更多，把高敏字段当排障材料持久化，等于在正式授权模型之外多存一份秘密与个人信息。安"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4d25917e432d07.html"><title>Java 日志安全 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4d25917e432d07.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S06 Java 安全开发</div><h1>Java 日志安全</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-4d25917e432d07.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>某回调服务为排查重复通知，把完整请求头与 JSON 体写入 INFO；审计时在日志索引中仍能检索到签名材料片段与手机号。日志链路往往比业务库保留更久、只读账号更多，把高敏字段当排障材料持久化，等于在正式授权模型之外多存一份秘密与个人信息。安全开发应把日志视为受控输出面：写入前做字段级决策，默认不落口令、令牌、完整支付要素、私钥材料与会话载荷的可逆明文。</p>
+<h2 id="s3">过程推演</h2>
+<p>订单查询为定位慢请求，在网关过滤器打印 queryString 与 Cookie 全文。某次请求 Cookie 中含三段式会话串，URL 还带 phone=手机号样例甲；日志以明文落盘后，运维仅凭手机号即可串起订单与会话。正确做法是在入口只记录 traceId、租户、接口名、耗时；Cookie 仅记是否存在与非空长度；手机号落盘前掩为 138****8000。自测构造集成用例，成败路径各执行一次，对测试用 ListAppender 捕获文本扫描已知测试口令与 Cookie 载荷，预期字面量零命中，且两条日志可用同一 traceId 关联。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误包括把 SQLException 原文写入日志、生产长期开启 DEBUG 打印 ORM 绑定参数、对请求 DTO 整体 toString。代价是索引泄密、密钥轮换停工与合规处罚。可在 CI 注册内存 appender，触发含假银行卡号的校验失败后断言日志不出现连续十二位裸号或仅出现掩码形态，并核对生产 profile 根级别不低于 INFO。预期敏感字面不出现在日志，排障关联键仍可追踪。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-973180faee8bb6.html">反序列化类型约束</a> · <a href="n-6a60bb77141835.html">异常响应最小化</a> · <a href="n-819628f7a4837d.html">Java的序列化</a></p>
+<p><a rel="noreferrer" href="https://docs.spring.io/spring-security/reference/servlet/architecture.html">延伸阅读 · Spring Security 架构</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-973180faee8bb6.html">反序列化类型约束</a><a href="n-6a60bb77141835.html">异常响应最小化</a><a href="n-819628f7a4837d.html">Java的序列化</a></div></div><div><h3>引用本文</h3><div><a href="n-973180faee8bb6.html">反序列化类型约束</a><a href="n-6a60bb77141835.html">异常响应最小化</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-2e5993da3fa999.html">Spring Security 过滤链</a><a href="n-09c69164161258.html">方法级授权</a><a href="n-4eff1f71e9ccf7.html">请求匹配与默认拒绝</a></section>
+<div class="adj"><span></span><a href="n-2e5993da3fa999.html">下一篇 →<b>Spring Security 过滤链</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

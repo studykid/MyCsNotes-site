@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="电商售后知识库把工单标题和解决方案拼成一段文字做相似推荐，若线上检索向量与离线标注向量来自不同向量化模型或同一模型不同发布版本，两条语义几乎相同的句子在空间里可能相距很远，表现为用户看到相关文档排序靠后、命中率统计虚低。业务上“文本”只是输"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6e5755dac7932d.html"><meta property="og:type" content="article"><meta property="og:title" content="文本向量化与模型版本 · MyCsNotes"><meta property="og:description" content="电商售后知识库把工单标题和解决方案拼成一段文字做相似推荐，若线上检索向量与离线标注向量来自不同向量化模型或同一模型不同发布版本，两条语义几乎相同的句子在空间里可能相距很远，表现为用户看到相关文档排序靠后、命中率统计虚低。业务上“文本”只是输"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6e5755dac7932d.html"><title>文本向量化与模型版本 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6e5755dac7932d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A04 向量检索与存储</div><h1>文本向量化与模型版本</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-6e5755dac7932d.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>电商售后知识库把工单标题和解决方案拼成一段文字做相似推荐，若线上检索向量与离线标注向量来自不同向量化模型或同一模型不同发布版本，两条语义几乎相同的句子在空间里可能相距很远，表现为用户看到相关文档排序靠后、命中率统计虚低。业务上“文本”只是输入，真正参与检索的是固定维度的浮点向量；模型结构、词表、训练语料和量化方式一变，同一字符串的输出分布整体漂移，因此版本不仅是配置项，而是索引语义空间的坐标系。上线新模型若不做全量重算与索引切换，会出现同库内新旧向量混排，等价于在同一地图上混用两套比例尺。</p>
+<h2 id="s3">过程推演</h2>
+<p>设某条工单经分词与编码后，在版本V1下得到前四维为0.12、负0.08、0.35、0.41的向量并已写入索引；升级至V2后同一原文重算为0.19、负0.02、0.28、0.37。离线评测若仍用V1向量作查询、用V2向量作库内文档，Top1可能从正确工单变为无关FAQ，余弦相似度可从0.91跌到0.62量级。工程上应在元数据记录modelId、revision与vectorSchemaVersion，写入与查询强制校验一致；灰度阶段双写双索引，对比同一query集在旧新空间的Recall@K，达标后再切读流量并保留回滚快照。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把“模型热更新”当成无感替换，或仅对新文档用新模型而历史索引不重算。代价是线上偶发“明明命中过却搜不到”、AB实验结论失真、投诉工单激增却难以归因。自测可固定十句业务句，在单一版本下向量化后两两算相似度矩阵并归档；更换版本后重算，若互为改写对的句子相似度降幅超过团队约定阈值且无提示词变更，应判定为不兼容发布。正确预期是：版本一致时重复向量化误差应在浮点舍入量级；切换版本后必须全量重建或按分区原子切换，查询侧永不混读两版向量。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-6d691cb9a78191.html">词嵌入与上下文向量</a> · <a href="n-5ab721a1484383.html">批量嵌入与缓存</a> · <a href="n-a889a09a30cbb3.html">向量维度与归一化</a> · <a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-6d691cb9a78191.html">词嵌入与上下文向量</a><a href="n-5ab721a1484383.html">批量嵌入与缓存</a><a href="n-a889a09a30cbb3.html">向量维度与归一化</a><a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></div></div><div><h3>引用本文</h3><div><a href="n-6d691cb9a78191.html">词嵌入与上下文向量</a><a href="n-a889a09a30cbb3.html">向量维度与归一化</a><a href="n-5ab721a1484383.html">批量嵌入与缓存</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-09b2f4f84a7485.html">IVF 倒排聚类</a><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-4c57e88bac0837.html">TopK 堆检索</a></section>
+<div class="adj"><a href="n-a889a09a30cbb3.html">← 上一篇<b>向量维度与归一化</b></a><a href="n-8256f18861cc2c.html">下一篇 →<b>精确近邻搜索</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

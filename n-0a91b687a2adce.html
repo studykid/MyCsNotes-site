@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单服务把配置中心地址写成主机名后，容器冷启动时若解析策略不清，会出现有时秒开、有时卡三十秒的割裂体验：根因往往不在业务代码，而在解析路径是「替你问到底」还是「只转交下一跳」。递归由解析器替你走完权威链直到拿到答案；迭代则是解析器每步只向指"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0a91b687a2adce.html"><meta property="og:type" content="article"><meta property="og:title" content="DNS 递归与迭代 · MyCsNotes"><meta property="og:description" content="订单服务把配置中心地址写成主机名后，容器冷启动时若解析策略不清，会出现有时秒开、有时卡三十秒的割裂体验：根因往往不在业务代码，而在解析路径是「替你问到底」还是「只转交下一跳」。递归由解析器替你走完权威链直到拿到答案；迭代则是解析器每步只向指"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0a91b687a2adce.html"><title>DNS 递归与迭代 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-0a91b687a2adce.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N06 应用层通信</div><h1>DNS 递归与迭代</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-0a91b687a2adce.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单服务把配置中心地址写成主机名后，容器冷启动时若解析策略不清，会出现有时秒开、有时卡三十秒的割裂体验：根因往往不在业务代码，而在解析路径是「替你问到底」还是「只转交下一跳」。递归由解析器替你走完权威链直到拿到答案；迭代则是解析器每步只向指明服务器要「下一问谁」，自己逐步拼接。对 Java 侧而言，JVM 与操作系统解析栈最终会落到某台递归解析器行为上，排障时要区分「本机 stub 出错」与「上游递归未返回」而不是盲目重试 HTTP。</p>
+<h2 id="s3">过程推演</h2>
+<p>设查询名为 pay.api.example.com、类型 A。公司笔记本配置的递归解析器收到问题后，若走递归模式，它会依次向根、com 权威、example.com 权威发起子查询并合并结果，最终向客户端返回单条 A 记录与 TTL。若同一问题在实验环境里改用 dig 的迭代模式，第一次应答可能只给出 com 的 NS 集合与 glue，客户端再向其中一台 NS 发问，第三步才拿到 example.com 的权威应答，第四步取得 A 地址；总往返次数更多，但每一步语义是「指引」而非「代劳」。中间值上，IN 段 CNAME 链若存在，递归解析器会在返回前解完；迭代工具则需自行跟随 CNAME 再问，否则误以为「没有 A」。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把「能 ping 通 IP」等同于 DNS 健康，或在防火墙只放行 53 但拦截了递归器回源不同区域的权威路径，导致仅部分区域失败。工程代价是超时重试放大到连接池建连风暴，雪崩时放大为全链路拒绝。自测：在本机用系统解析与指定递归器分别解析同一主机名，记录首包时间与答案是否一致；再对故意不存在且未入负缓存的子域查询一次后立即复询，观察第二次是否仍产生完整等待。正确预期是递归路径单次查询从客户端视角得到稳定 RR 集；迭代路径在工具侧可见多跳 RCODES 均为 NOERROR 或最终权威给出 NXDOMAIN，且与递归器结论在记录集上一致。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a> · <a href="n-caa6a0b52ebacc.html">域名缓存与负缓存</a> · <a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0601">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0601.java</summary><p>将源码保存为 N0601.java，在文件所在目录用 JDK 17 执行 java N0601.java。</p><pre><code>import java.util.*;
+public class N0601 {
+  static void step(String act, String who, String st, String why) {
+    System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + st + &quot;｜&quot; + why);
+  }
+  public static void main(String[] args) {
+    String name = &quot;www.example.com&quot;;
+    String[] labels = name.split(&quot;\\.&quot;);
+    int depth = labels.length;
+    step(&quot;查询&quot;, &quot;客户端&quot;, name, &quot;向本地解析器发起请求&quot;);
+    step(&quot;迭代&quot;, &quot;本地DNS&quot;, &quot;问根服务器&quot;, &quot;根返回.com顶级域指针&quot;);
+    step(&quot;迭代&quot;, &quot;本地DNS&quot;, &quot;问.com DNS&quot;, &quot;返回example.com权威指针&quot;);
+    step(&quot;迭代&quot;, &quot;本地DNS&quot;, &quot;问权威DNS&quot;, &quot;获得A记录IP&quot;);
+    int hops = 3;
+    String ip = &quot;93.184.216.34&quot;;
+    if (depth != 3 || hops != 3)
+      throw new AssertionError(&quot;三级域名应经三次迭代跳转&quot;);
+    step(&quot;对比&quot;, &quot;递归模式&quot;, &quot;用户只问一次&quot;, &quot;由解析器代为完成上述链路&quot;);
+    step(&quot;返回&quot;, &quot;本地DNS&quot;, ip, &quot;缓存后答复客户端&quot;);
+    System.out.println(&quot;结论｜N0601｜迭代3跳｜递归对用户透明，算法只模拟域名分段与跳转次数&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>查询</span> · <span>客户端</span> · <span>www.example.com</span> · <span>向本地解析器发起请求</span></li><li><span>迭代</span> · <span>本地DNS</span> · <span>问根服务器</span> · <span>根返回.com顶级域指针</span></li><li><span>迭代</span> · <span>本地DNS</span> · <span>问.com DNS</span> · <span>返回example.com权威指针</span></li><li><span>迭代</span> · <span>本地DNS</span> · <span>问权威DNS</span> · <span>获得A记录IP</span></li><li><span>对比</span> · <span>递归模式</span> · <span>用户只问一次</span> · <span>由解析器代为完成上述链路</span></li><li><span>返回</span> · <span>本地DNS</span> · <span>93.184.216.34</span> · <span>缓存后答复客户端</span></li><li><span>结论</span> · <span>N0601</span> · <span>迭代3跳</span> · <span>递归对用户透明，算法只模拟域名分段与跳转次数</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-caa6a0b52ebacc.html">域名缓存与负缓存</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></div></div><div><h3>引用本文</h3><div><a href="n-caa6a0b52ebacc.html">域名缓存与负缓存</a><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a><a href="n-9f360ecd1d2e3b.html">HTTP2 流与多路复用</a><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a></section>
+<div class="adj"><span></span><a href="n-f76a5d47007586.html">下一篇 →<b>HTTP 方法与语义</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

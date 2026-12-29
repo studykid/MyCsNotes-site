@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="生成答案附「依据段落」时，评估不仅要答对，还要引对：同一问句若引用的是旧版或相邻主题的块，审计会判为合规失败。RAG 引用评估在检索指标之上增加一层对齐：预测引用集合与标注支持块之间比命中率、多余引用与漏引。因果链上，检索 Recall 不"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e49364f1ac6856.html"><meta property="og:type" content="article"><meta property="og:title" content="RAG 引用评估 · MyCsNotes"><meta property="og:description" content="生成答案附「依据段落」时，评估不仅要答对，还要引对：同一问句若引用的是旧版或相邻主题的块，审计会判为合规失败。RAG 引用评估在检索指标之上增加一层对齐：预测引用集合与标注支持块之间比命中率、多余引用与漏引。因果链上，检索 Recall 不"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e49364f1ac6856.html"><title>RAG 引用评估 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-e49364f1ac6856.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>RAG 引用评估</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-e49364f1ac6856.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>生成答案附「依据段落」时，评估不仅要答对，还要引对：同一问句若引用的是旧版或相邻主题的块，审计会判为合规失败。RAG 引用评估在检索指标之上增加一层对齐：预测引用集合与标注支持块之间比命中率、多余引用与漏引。因果链上，检索 Recall 不足会导致根本没引用可写；排序差会使模型拿到次优上下文仍胡乱标注页码；切块过粗会把半相关段整段送进引用字段。工程应定义 citation 粒度与 doc_id、chunk_id、revision 三元组一致，并在评估流水线里禁止用生成文本模糊匹配反哺「算引用对了」。</p>
+<h2 id="s3">过程推演</h2>
+<p>设标注支持块为 S1、S2，模型输出引用列表为 S1、S3。严格集合比较下命中数为 1，precision 为 0.5，recall 为 0.5，F1 为 0.5。若业务允许「答对且至少一条支持」的宽松规则，仍应单独报告严格 F1，以免团队为通过率把宽相片段都标成引用。另一条问句检索 top3 为 S1、S2、T，生成只引 T，则引用 recall 为 0 但答案可能仍对，说明必须把「无依据正确」与「有据正确」分型统计。版本场景下标注绑定 revision=5，索引若仍含 revision=4 的 S1，引用 ID 对但 revision 错，评估应记为版本违规而非命中。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误仅用字符重叠率衡量引用，或评估集引用标注与切块边界不一致导致假阴性；还有在提示里要求「必须引用」却未给 chunk 边界，模型编造出处。代价是上线后法务抽查全盘否决且无法区分检索与生成责任。自测：准备十条问句，每条标注支持块 ID 与期望 revision，跑固定检索加生成配置；预期严格引用 F1 在黄金集上不低于事先记录的检索 Recall@K 对应的理论上限，且任意一条预测引用的 revision 等于当前发布指针；人为注入一条过期 revision 的块进 topK，评估脚本应百分之百报版本违规，而修订增量更新修复后同一用例 strict F1 回升至修复前基线以上。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-ffdcc65b066d78.html">文档增量更新</a> · <a href="n-ffc83522f80514.html">知识库 RAG 实战</a> · <a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0516">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0516.java</summary><p>将源码保存为 A0516.java，在文件所在目录用 JDK 17 执行 java A0516.java。</p><pre><code>import java.util.*;
+public class A0516 {
+  public static void main(String[] args) {
+    String[] passages = {&quot;巴黎是法国首都。&quot;, &quot;伦敦在英国泰晤士河畔。&quot;, &quot;埃菲尔铁塔在巴黎。&quot;};
+    int[] cited = {0, 2};
+    Set&lt;String&gt; keyTokens = new HashSet&lt;&gt;(Arrays.asList(&quot;巴黎&quot;, &quot;首都&quot;, &quot;埃菲尔&quot;));
+    String answer = &quot;巴黎是法国首都，标志埃菲尔铁塔。&quot;;
+    System.out.println(&quot;初始化｜RAG引用评估｜语料3段｜单段命中一词即支撑、合并覆盖全关键词&quot;);
+    int supported = 0;
+    for (int idx : cited) {
+      boolean ok = false;
+      for (String k : keyTokens) {
+        if (answer.contains(k) &amp;&amp; passages[idx].contains(k)) ok = true;
+      }
+      if (!ok) throw new AssertionError();
+      supported += 1;
+      System.out.println(&quot;核对引用｜段&quot; + idx + &quot;｜支撑｜单段至少含一个答案可核关键词即有效引用&quot;);
+    }
+    double citePrec = (double) supported / cited.length;
+    int covered = 0;
+    for (String k : keyTokens) {
+      boolean byCite = false;
+      for (int idx : cited) if (passages[idx].contains(k)) byCite = true;
+      if (byCite) covered++;
+    }
+    double claimCover = (double) covered / keyTokens.size();
+    System.out.println(&quot;算精确率｜引用命中｜&quot; + String.format(&quot;%.2f&quot;, citePrec) + &quot;｜每条引用是否真正支撑陈述&quot;);
+    System.out.println(&quot;算覆盖率｜关键词｜&quot; + String.format(&quot;%.2f&quot;, claimCover) + &quot;｜答案要点被引用语料托住比例&quot;);
+    double score = 0.5 * citePrec + 0.5 * claimCover;
+    System.out.println(&quot;结论｜综合分｜&quot; + String.format(&quot;%.2f&quot;, score) + &quot;｜引用全准且要点全覆盖则为1&quot;);
+    if (covered != 3) throw new AssertionError();
+    if (Math.abs(score - 1.0) &gt; 1e-9) throw new AssertionError();
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>RAG引用评估</span> · <span>语料3段</span> · <span>单段命中一词即支撑、合并覆盖全关键词</span></li><li><span>核对引用</span> · <span>段0</span> · <span>支撑</span> · <span>单段至少含一个答案可核关键词即有效引用</span></li><li><span>核对引用</span> · <span>段2</span> · <span>支撑</span> · <span>单段至少含一个答案可核关键词即有效引用</span></li><li><span>算精确率</span> · <span>引用命中</span> · <span>1.00</span> · <span>每条引用是否真正支撑陈述</span></li><li><span>算覆盖率</span> · <span>关键词</span> · <span>1.00</span> · <span>答案要点被引用语料托住比例</span></li><li><span>结论</span> · <span>综合分</span> · <span>1.00</span> · <span>引用全准且要点全覆盖则为1</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a><a href="n-098ab96e038534.html">多源文档接入</a></section>
+<div class="adj"><a href="n-55ac37356c4f0b.html">← 上一篇<b>NDCG 分级相关性</b></a><a href="n-40ab6c986f1c96.html">下一篇 →<b>Recall 与 MRR</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

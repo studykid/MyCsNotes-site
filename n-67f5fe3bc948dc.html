@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="电商大促期间，商品详情页同时接入自研推荐、外部风控和客服摘要三类模型，若每个业务服务各自持有厂商密钥并直连公网，密钥轮换时就要改十几处配置，某次灰度只更新了 half 的实例，风控链路仍走旧 endpoint，导致同一用户 ID 在同一切面"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-67f5fe3bc948dc.html"><meta property="og:type" content="article"><meta property="og:title" content="Java 模型网关实战 · MyCsNotes"><meta property="og:description" content="电商大促期间，商品详情页同时接入自研推荐、外部风控和客服摘要三类模型，若每个业务服务各自持有厂商密钥并直连公网，密钥轮换时就要改十几处配置，某次灰度只更新了 half 的实例，风控链路仍走旧 endpoint，导致同一用户 ID 在同一切面"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-67f5fe3bc948dc.html"><title>Java 模型网关实战 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-67f5fe3bc948dc.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A09 综合工程交付</div><h1>Java 模型网关实战</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-67f5fe3bc948dc.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a></details>
+<div class="body"><p>电商大促期间，商品详情页同时接入自研推荐、外部风控和客服摘要三类模型，若每个业务服务各自持有厂商密钥并直连公网，密钥轮换时就要改十几处配置，某次灰度只更新了 half 的实例，风控链路仍走旧 endpoint，导致同一用户 ID 在同一切面内结论不一致。模型网关把鉴权、路由、限流和审计收到单一入口：客户端只认内网网关地址，网关按租户与场景选择后端集群，并把 prompt 哈希、延迟分位和令牌用量落库，从因果上把「谁调了哪个模型、消耗多少」变成可计量的成本单元。</p>
+<h2 id="s3">过程推演</h2>
+<p>给模型服务发送固定文本，将响应转换成包含文本、来源和总用量的统一结果。正常请求返回 7 个 Token。收到 429 时由本地策略返回稍后再试，收到 403 则直接报错。三个请求结束后，已知成功调用的用量仍是 7。</p>
+<h2 id="s9">边界与自测</h2>
+<p>应用只接收文本输入，端点与模型名由可信配置注入。检查异常分支是否归还并发许可。这个网关没有实现流式传输或持久账本，实际服务还需处理部分输出时取消、请求级成本归属和用量对账。</p>
+<h2 id="s15">工程验收</h2>
+<p>本地 HTTP 服务返回 200、429 和 403。只允许繁忙信号转入备用回复，检查令牌总数为 7 且许可恢复。例子只实现非流式对话接口子集。</p>
+<h2 id="s21">关联知识</h2>
+<p><a href="n-ae161f24331cfd.html">模型接口与适配器</a> · <a href="n-3f71672df420c3.html">Spring AI 对话客户端</a> · <a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a> · <a href="n-84bf24943996d0.html">SSE 增量响应解析</a> · <a href="n-550ee425ff797e.html">Token 账本与费用估算</a> · <a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="Gateway">
+ <div class="walk-top"><strong>项目验收 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · Gateway.java</summary><p>在 labs/engineering 目录准备 Jackson 2.18.3 后，运行 java Verify.java。网关只请求本机临时模拟服务。</p><pre><code>import com.fasterxml.jackson.databind.*;
+import java.net.*;
+import java.net.http.*;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.*;
+import java.io.*;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicLong;
+
+/** 可信配置提供端点，调用方只传文本。兼容 chat/completions 的非流式子集。 */
+public final class Gateway {
+    static final ObjectMapper JSON = new ObjectMapper();
+    record Reply(String text, long tokens, String source) {
+        Reply {
+            if (text == null || text.isBlank() || tokens &lt; 0) throw new IllegalArgumentException(&quot;invalid reply&quot;);
+        }
+    }
+    interface Provider { Reply complete(String text) throws IOException, InterruptedException; }
+    static final class Busy extends IOException {}
+    static Provider http(URI endpoint, String model, String bearer) {
+        boolean local = List.of(&quot;localhost&quot;,&quot;127.0.0.1&quot;,&quot;[::1]&quot;).contains(endpoint.getHost());
+        if (!(&quot;https&quot;.equals(endpoint.getScheme()) || (local &amp;&amp; &quot;http&quot;.equals(endpoint.getScheme()))) ||
+            endpoint.getUserInfo()!=null || endpoint.getFragment()!=null)
+            throw new IllegalArgumentException(&quot;invalid endpoint&quot;);
+        var client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+        return prompt -&gt; {
+            var body=JSON.writeValueAsString(Map.of(&quot;model&quot;,model,&quot;stream&quot;,false,
+                &quot;messages&quot;,List.of(Map.of(&quot;role&quot;,&quot;user&quot;,&quot;content&quot;,prompt))));
+            var request=HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(15))
+                .header(&quot;Content-Type&quot;,&quot;application/json&quot;).POST(HttpRequest.BodyPublishers.ofString(body));
+            if(bearer!=null &amp;&amp; !bearer.isBlank()) request.header(&quot;Authorization&quot;,&quot;Bearer &quot;+bearer);
+            var response=client.send(request.build(),HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            int code=response.statusCode();
+            if(code==429 || code==503) throw new Busy();
+            if(code!=200) throw new IOException(&quot;status &quot;+code);
+            var root=JSON.readTree(response.body());
+            var text=root.at(&quot;/choices/0/message/content&quot;);
+            var tokens=root.at(&quot;/usage/total_tokens&quot;);
+            if(!text.isTextual() || text.asText().isBlank() || !tokens.isIntegralNumber() ||
+                !tokens.canConvertToLong() || tokens.asLong()&lt;0) throw new IOException(&quot;schema&quot;);
+            return new Reply(text.asText(),tokens.asLong(),model);
+        };
+    }
+    final Semaphore slots;
+    final AtomicLong usage=new AtomicLong();
+    final Provider primary, fallback;
+    Gateway(int limit, Provider primary, Provider fallback) {
+        if(limit&lt;1) throw new IllegalArgumentException();
+        slots=new Semaphore(limit);
+        this.primary=primary;
+        this.fallback=fallback;
+    }
+    Reply ask(String prompt) throws IOException,InterruptedException {
+        if(prompt==null || prompt.isBlank() || prompt.length()&gt;8192) throw new IllegalArgumentException();
+        if(!slots.tryAcquire()) throw new Busy();
+        try {
+            Reply r;
+            try { r=primary.complete(prompt); }
+            catch(Busy ex) { r=fallback.complete(prompt); }
+            usage.addAndGet(r.tokens());
+            return r;
+        } finally { slots.release(); }
+    }
+    public static void main(String[] args) throws Exception {
+        var server=com.sun.net.httpserver.HttpServer.create(new InetSocketAddress(&quot;127.0.0.1&quot;,0),0);
+        server.createContext(&quot;/chat&quot;,exchange-&gt;{
+            try(exchange) {
+                var json=JSON.readTree(exchange.getRequestBody());
+                String input=json.at(&quot;/messages/0/content&quot;).asText();
+                int status=switch(input){case &quot;忙&quot;-&gt;429;case &quot;无权限&quot;-&gt;403;default-&gt;200;};
+                var bytes=JSON.writeValueAsBytes(Map.of(&quot;choices&quot;,List.of(Map.of(&quot;message&quot;,Map.of(&quot;content&quot;,input))),
+                    &quot;usage&quot;,Map.of(&quot;total_tokens&quot;,7)));
+                exchange.sendResponseHeaders(status,bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        try {
+            var url=URI.create(&quot;http://127.0.0.1:&quot;+server.getAddress().getPort()+&quot;/chat&quot;);
+            var gw=new Gateway(1,http(url,&quot;mock&quot;,null),p-&gt;new Reply(&quot;稍后再试&quot;,0,&quot;local&quot;));
+            if(!gw.ask(&quot;你好&quot;).text.equals(&quot;你好&quot;) || !gw.ask(&quot;忙&quot;).source.equals(&quot;local&quot;))throw new AssertionError();
+            try { gw.ask(&quot;无权限&quot;);throw new AssertionError(); } catch(IOException ex) {
+                if(!&quot;status 403&quot;.equals(ex.getMessage()))throw ex;
+            }
+            if(gw.usage.get()!=7 || gw.slots.availablePermits()!=1)throw new AssertionError();
+            System.out.println(&quot;请求｜模型网关｜200｜收到结构化响应，累计使用 7 个 Token&quot;);
+            System.out.println(&quot;限流｜本地回复｜429｜只对可恢复的繁忙信号降级&quot;);
+            System.out.println(&quot;拒绝｜模型网关｜403｜权限失败不转发，许可已释放&quot;);
+        } finally { server.stop(0); }
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>请求</span> · <span>模型网关</span> · <span>200</span> · <span>收到结构化响应，累计使用 7 个 Token</span></li><li><span>限流</span> · <span>本地回复</span> · <span>429</span> · <span>只对可恢复的繁忙信号降级</span></li><li><span>拒绝</span> · <span>模型网关</span> · <span>403</span> · <span>权限失败不转发，许可已释放</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ae161f24331cfd.html">模型接口与适配器</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div><div><h3>引用本文</h3><div><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-ae161f24331cfd.html">模型接口与适配器</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-9e8880990555ee.html">AI 开发助手实战</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></section>
+<div class="adj"><a href="n-641f6ddd40a326.html">← 上一篇<b>Agent 工作流实战</b></a><a href="n-bf62436d254c64.html">下一篇 →<b>Prompt 管理中心实战</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

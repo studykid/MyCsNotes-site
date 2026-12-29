@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="从订单系统梳理资产与信任边界，目的在于明确哪些数据与能力一旦被非信任方拿到或滥用会直接造成资金损失、合规风险或运营失控，以及系统在哪个接口之后可以把调用方当作已验证主体。资产侧至少包括：订单主档与行项、价格与优惠快照、支付与退款状态、库存预"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-82e06afb336e12.html"><meta property="og:type" content="article"><meta property="og:title" content="资产与信任边界 · MyCsNotes"><meta property="og:description" content="从订单系统梳理资产与信任边界，目的在于明确哪些数据与能力一旦被非信任方拿到或滥用会直接造成资金损失、合规风险或运营失控，以及系统在哪个接口之后可以把调用方当作已验证主体。资产侧至少包括：订单主档与行项、价格与优惠快照、支付与退款状态、库存预"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-82e06afb336e12.html"><title>资产与信任边界 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-82e06afb336e12.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S01 安全设计基础</div><h1>资产与信任边界</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-82e06afb336e12.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>从订单系统梳理资产与信任边界，目的在于明确哪些数据与能力一旦被非信任方拿到或滥用会直接造成资金损失、合规风险或运营失控，以及系统在哪个接口之后可以把调用方当作已验证主体。资产侧至少包括：订单主档与行项、价格与优惠快照、支付与退款状态、库存预占记录、收货人联系方式、发票要素、以及与外部渠道的对账凭证。信任边界不是机房防火墙一条线，而是每一次跨进程、跨团队、跨租户的数据离开点：浏览器到网关、网关到业务服务、业务到数据库、业务到消息队列、业务到第三方支付与物流、以及运维人员通过管理台触达生产配置。边界画错会导致在内部微服务之间默认互信，把本应属于用户边的明文手机号在多个日志管道中复制扩散。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例画边界并演算暴露面。设信任区 A 为用户端与公网入口，区 B 为订单域应用与私有数据存储，区 C 为支付机构回调网络。用户提交创单请求携带商品 SKU、数量 2、优惠券 ID；在 A 与 B 的边界，网关终止 TLS 并完成会话鉴权，传入 B 的应是已脱敏或可关联的内部用户 ID，而不是可重放的长期口令。B 内订单服务写库前将成交价 150.00 元固化进快照字段，此后调价服务再变也不影响该订单，这是 B 内完整性资产。B 到 C 的边界上，仅允许支付适配器出网，且回调入口必须校验来源 IP 段与签名密钥属于 C 的公钥体系，校验通过后才把支付结果写成内部事件。若运维 SQL 客户端直接连生产库执行 broad update，则越过 B 的应用级授权，等价于把 DBA 终端误标成信任区 B 的成员。统计暴露面时，可清点每个资产在边界外出现的次数：手机号若出现在三种服务的 info 日志、两个告警 topic、一个分析仓，则有效边界已是六个出口，每多一个出口就要多一套脱敏与访问审批。</p>
+<h2 id="s9">边界与自测</h2>
+<p>典型错误是把数据库账号当作信任边界本身，认为只要在内网就可以任意 SELECT 全表；或在订单服务与积分服务之间不传操作者身份，积分服务仅凭订单号就加赠分。自测可在预发搭建三角色：买家、同租户另一买家、平台客服，分别对自己单、他人单、工单授权单调用同一查询 API，记录返回字段集合。再检查支付回调测试桩是否只有业务网段能访问。工程代价方面，边界清晰后要在每个出口补审计日志与字段分级，短期增加开发与评审工时，长期减少一次越权事故就比多写十条接口便宜。正确预期是资产清单与数据流图一一对应，任何新增消费方若需 PII 必须显式登记审批；越权请求在边界处被拒绝且可追溯到主体与资源标识。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a> · <a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a> · <a href="n-b368bce1346bc0.html">机密性完整性与可用性</a> · <a href="n-2b2f78e85aceff.html">数据流威胁建模</a> · <a href="n-757c15eb9a1300.html">沙箱环境与安全性 (Security &amp; Sandbox)</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">延伸阅读 · OWASP 授权指南</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-b368bce1346bc0.html">机密性完整性与可用性</a><a href="n-2b2f78e85aceff.html">数据流威胁建模</a><a href="n-757c15eb9a1300.html">沙箱环境与安全性 (Security &amp; Sandbox)</a></div></div><div><h3>引用本文</h3><div><a href="n-2b2f78e85aceff.html">数据流威胁建模</a><a href="n-b368bce1346bc0.html">机密性完整性与可用性</a><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c02f2aa1e144ab.html">安全需求验收</a><a href="n-defd8451812a4f.html">最小权限与默认拒绝</a><a href="n-60b6dfc2af8beb.html">纵深防御</a></section>
+<div class="adj"><a href="n-60b6dfc2af8beb.html">← 上一篇<b>纵深防御</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

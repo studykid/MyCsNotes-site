@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="用户画像向量按类目聚类后，检索若暴力扫全库，IO 与 CPU 在峰值促销不可接受；IVF 倒排聚类先把训练集分成 nlist 个簇心，每条向量归属最近簇心，查询时只探测 nprobe 个最近簇心下的倒排列表，再在合并候选里做 TopK。因果"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-09b2f4f84a7485.html"><meta property="og:type" content="article"><meta property="og:title" content="IVF 倒排聚类 · MyCsNotes"><meta property="og:description" content="用户画像向量按类目聚类后，检索若暴力扫全库，IO 与 CPU 在峰值促销不可接受；IVF 倒排聚类先把训练集分成 nlist 个簇心，每条向量归属最近簇心，查询时只探测 nprobe 个最近簇心下的倒排列表，再在合并候选里做 TopK。因果"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-09b2f4f84a7485.html"><title>IVF 倒排聚类 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-09b2f4f84a7485.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A04 向量检索与存储</div><h1>IVF 倒排聚类</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-09b2f4f84a7485.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>用户画像向量按类目聚类后，检索若暴力扫全库，IO 与 CPU 在峰值促销不可接受；IVF 倒排聚类先把训练集分成 nlist 个簇心，每条向量归属最近簇心，查询时只探测 nprobe 个最近簇心下的倒排列表，再在合并候选里做 TopK。因果是空间划分把搜索从全局 N 缩到若干簇内子集之和，代价是边界向量可能被分到“次优簇”而漏召回，故 nlist、训练样本与 nprobe 要联调。存储侧需持久化簇心、倒排 posting（向量 id 与可选 PQ 码）及版本，便于增量追加与重建。</p>
+<h2 id="s3">过程推演</h2>
+<p>训练 nlist 等于四，四条簇心 c0 至 c3 已固定。向量 A 离 c1 最近入 posting1，B 离 c0 入 posting0，类推共一万条分布到四列表。查询 q 到各簇心距离：d0 等于一点二，d1 等于零点三，d2 等于零点九，d3 等于一点五。nprobe 等于二则打开 posting1 与 posting2，仅在这两列表上做距离并堆取 K 等于三。若真全局最近邻在 posting0 而 q 到 c0 排名第三之外，则本次漏掉该点，召回受损；把 nprobe 提到三并入 posting0 可捞回，但候选量约为 nprobe 乘平均每簇大小，延迟上升。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误是 nlist 极大但训练样本不足，簇心漂移、空簇多。另一错是增量只 append posting 从不重训簇心，分布偏后 IVF 名存实亡。还有 nprobe 等于一省延迟却拿召回换 SLA。存储上要版本化簇心与 posting，重建时双写切换，避免读到半套索引。自测：二维八点暴力 K 等于二为基准，IVF 四簇训练后 nprobe 从一到四扫，记录 recall@2；预期 nprobe 等于四时召回趋近暴力；固定 nprobe 等于二故意让真近邻落未探测簇，应能稳定复现低召回，再增大 nprobe 召回恢复。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a> · <a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a> · <a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0408">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0408.java</summary><p>将源码保存为 A0408.java，在文件所在目录用 JDK 17 执行 java A0408.java。</p><pre><code>import java.util.*;
+
+public class A0408 {
+    static int dist(int[] a, int[] b) {
+        return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+    }
+
+    public static void main(String[] args) {
+        int[][] cents = { {0, 0}, {10, 0}, {0, 10} };
+        int[][] vecs = {
+            {1, 1}, {2, 0}, {7, 4}, {8, 0}, {1, 9}, {0, 8}
+        };
+        int nProbe = 1;
+        System.out.println(&quot;初始化｜IVF索引｜&quot; + cents.length + &quot;簇6向量｜倒排按质心聚类（曼哈顿距）&quot;);
+        int[] inv = new int[cents.length];
+        int[] near = new int[vecs.length];
+        for (int i = 0; i &lt; vecs.length; i++) {
+            int best = 0, bd = dist(vecs[i], cents[0]);
+            for (int c = 1; c &lt; cents.length; c++) {
+                int d = dist(vecs[i], cents[c]);
+                if (d &lt; bd) { bd = d; best = c; }
+            }
+            near[i] = best;
+            inv[best]++;
+        }
+        System.out.println(&quot;分配｜向量批｜簇0至2各&quot; + inv[0] + &quot;,&quot; + inv[1] + &quot;,&quot; + inv[2] + &quot;｜每点挂靠最近质心建倒排&quot;);
+        int[] q = { 8, 2 };
+        Integer[] probeRank = { 0, 1, 2 };
+        Arrays.sort(probeRank, (a, b) -&gt; {
+            int da = dist(q, cents[a]), db = dist(q, cents[b]);
+            if (da != db) return Integer.compare(da, db);
+            return Integer.compare(a, b);
+        });
+        int[] picked = new int[nProbe];
+        for (int p = 0; p &lt; nProbe; p++) picked[p] = probeRank[p];
+        System.out.println(&quot;选簇｜查询&quot; + q[0] + &quot;,&quot; + q[1] + &quot;｜探nProbe=&quot; + nProbe + &quot;簇&quot; + picked[0] + &quot;｜只扫最近质心对应列表&quot;);
+        int bestI = -1, bestD = Integer.MAX_VALUE;
+        for (int p = 0; p &lt; nProbe; p++) {
+            int c = picked[p];
+            for (int i = 0; i &lt; vecs.length; i++) {
+                if (near[i] != c) continue;
+                int d = dist(vecs[i], q);
+                if (d &lt; bestD) { bestD = d; bestI = i; }
+            }
+        }
+        System.out.println(&quot;扫描｜簇&quot; + picked[0] + &quot;列表｜候选向量&quot; + bestI + &quot;｜簇内穷举比全库6点省算力&quot;);
+        if (bestI != 3 || bestD != 2) throw new AssertionError();
+        System.out.println(&quot;结论｜IVF检索｜最近向量3距2｜倒排聚类用探簇剪枝加速近似最近邻&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>IVF索引</span> · <span>3簇6向量</span> · <span>倒排按质心聚类（曼哈顿距）</span></li><li><span>分配</span> · <span>向量批</span> · <span>簇0至2各2,2,2</span> · <span>每点挂靠最近质心建倒排</span></li><li><span>选簇</span> · <span>查询8,2</span> · <span>探nProbe=1簇1</span> · <span>只扫最近质心对应列表</span></li><li><span>扫描</span> · <span>簇1列表</span> · <span>候选向量3</span> · <span>簇内穷举比全库6点省算力</span></li><li><span>结论</span> · <span>IVF检索</span> · <span>最近向量3距2</span> · <span>倒排聚类用探簇剪枝加速近似最近邻</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a><a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></div></div><div><h3>引用本文</h3><div><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-4c57e88bac0837.html">TopK 堆检索</a><a href="n-7a68425b341bfb.html">内积与欧氏距离</a><a href="n-88f901a68bbb81.html">向量删除与索引迁移</a></section>
+<div class="adj"><a href="n-0543eb56b7c5c1.html">← 上一篇<b>HNSW 分层导航</b></a><a href="n-10bc3ea3cdd25c.html">下一篇 →<b>Milvus 与 Qdrant 选型</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="文件下载服务在客户端点“取消”后，若仍允许服务端继续写 socket，会出现连接一端已不读、另一端仍发送，占满发送缓冲并最终触发背压或 RST。半关闭用 shutdown 的一方向关闭写或读，让协议栈在仍可读已到达数据的前提下，明确本端不会"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bfaf03e46ce629.html"><meta property="og:type" content="article"><meta property="og:title" content="半关闭与四次挥手 · MyCsNotes"><meta property="og:description" content="文件下载服务在客户端点“取消”后，若仍允许服务端继续写 socket，会出现连接一端已不读、另一端仍发送，占满发送缓冲并最终触发背压或 RST。半关闭用 shutdown 的一方向关闭写或读，让协议栈在仍可读已到达数据的前提下，明确本端不会"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bfaf03e46ce629.html"><title>半关闭与四次挥手 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-bfaf03e46ce629.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N04 传输与连接</div><h1>半关闭与四次挥手</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-bfaf03e46ce629.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>文件下载服务在客户端点“取消”后，若仍允许服务端继续写 socket，会出现连接一端已不读、另一端仍发送，占满发送缓冲并最终触发背压或 RST。半关闭用 shutdown 的一方向关闭写或读，让协议栈在仍可读已到达数据的前提下，明确本端不会再发应用数据，从而进入四次挥手所依赖的状态迁移。因果链是：主动关闭写的一方发 FIN，表示序流在此方向结束；对端 ACK 后进入 CLOSE_WAIT，应用若不及时 close，内核会长期占用五元组与文件描述符，高并发网关下会耗尽句柄。Java 中 out.close() 或 shutdownOutput 只关写方向，in 仍可读对端未尽数据；若直接 socket.close() 可能跳过合适的挥手顺序，与对端状态不一致。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设连接已 ESTABLISHED，客户端决定结束。客户端 shutdown 写并发 FIN，序号记为 N，服务端回 ACK 号为 N+1，服务端进入 CLOSE_WAIT，客户端进入 FIN_WAIT_1。客户端收到 ACK 后进 FIN_WAIT_2。服务端应用读完缓冲并 close 后发 FIN，序号 M，客户端 ACK M+1 后客户端 TIME_WAIT，服务端经 LAST_ACK 到 CLOSED。若服务端先 FIN 而客户端仍要发送未发完的数据，协议允许在 CLOSING 路径上交错 FIN 与数据，但工程上应先结束业务写再关输出。计时可观测：从发 FIN 到本端 CLOSED，主动方往往经历更长等待；被动方在 CLOSE_WAIT 停留时间等于应用处理延迟。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是 Tomcat 或自研服务在异常路径只关输入流不关输出，或线程池任务取消后未 close 接受套接字，表现为 CLOSE_WAIT 堆积与 ephemeral 端口上升。代价是负载均衡健康检查仍显示存活，实则半死连接占用队列。自测用 nc 或小型回显程序：一端读完固定字节后只 shutdown 写，对端应仍能读完剩余再关；用 ss 或 netstat 观察状态序列，正确预期是 CLOSE_WAIT 仅在被动方短暂出现并在 close 后消失，主动方在双方 FIN 交换后出现 TIME_WAIT，不应长期停在 FIN_WAIT_2。防御性设计应在 finally 中成对关闭流与套接字，并为被动关闭路径设定读超时，避免对端消失后无限阻塞。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9f7104d603f94b.html">三次握手状态机</a> · <a href="n-a13c233397b5ba.html">重传计时器</a> · <a href="n-f63e8e52349620.html">序号与累计确认</a> · <a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a> · <a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></p>
+<p><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9293.html">延伸阅读 · TCP 规范</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0406">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0406.java</summary><p>将源码保存为 N0406.java，在文件所在目录用 JDK 17 执行 java N0406.java。</p><pre><code>import java.util.*;
+
+public class N0406 {
+    // 简化：仅模拟全双工→半关闭→四次挥手的逻辑状态，不涉真实定时器
+    static final String[] PHASE = {&quot;ESTABLISHED&quot;, &quot;FIN_WAIT_1&quot;, &quot;FIN_WAIT_2&quot;, &quot;CLOSE_WAIT&quot;, &quot;LAST_ACK&quot;, &quot;TIME_WAIT&quot;, &quot;CLOSED&quot;};
+
+    public static void main(String[] args) {
+        String c = &quot;ESTABLISHED&quot;, s = &quot;ESTABLISHED&quot;;
+        println(&quot;数据&quot;, &quot;客户端&quot;, c + &quot; 可发可收&quot;, &quot;正常双工&quot;);
+        println(&quot;发FIN&quot;, &quot;客户端&quot;, step(c, &quot;FIN_WAIT_1&quot;), &quot;关闭本端发送方向，仍可以接收对端数据&quot;);
+        c = &quot;FIN_WAIT_1&quot;;
+        println(&quot;回ACK&quot;, &quot;服务端&quot;, step(s, &quot;CLOSE_WAIT&quot;), &quot;确认客户端FIN，进入半关闭可仍发送&quot;);
+        s = &quot;CLOSE_WAIT&quot;;
+        println(&quot;收ACK&quot;, &quot;客户端&quot;, step(c, &quot;FIN_WAIT_2&quot;), &quot;自己的 FIN 被确认，等待对端关闭&quot;);
+        c = &quot;FIN_WAIT_2&quot;;
+        println(&quot;发FIN&quot;, &quot;服务端&quot;, step(s, &quot;LAST_ACK&quot;), &quot;服务端也结束，第二次FIN&quot;);
+        s = &quot;LAST_ACK&quot;;
+        println(&quot;回ACK&quot;, &quot;客户端&quot;, step(c, &quot;TIME_WAIT&quot;), &quot;确认服务端FIN，客户端将进入等待&quot;);
+        c = &quot;TIME_WAIT&quot;;
+        println(&quot;收ACK&quot;, &quot;服务端&quot;, step(s, &quot;CLOSED&quot;), &quot;服务端收到ACK后关闭&quot;);
+        s = &quot;CLOSED&quot;;
+        println(&quot;等待结束&quot;, &quot;客户端&quot;, step(c, &quot;CLOSED&quot;), &quot;等待 2MSL，处理可能重传的 FIN&quot;);
+        c = &quot;CLOSED&quot;;
+        if (!&quot;CLOSED&quot;.equals(c) || !&quot;CLOSED&quot;.equals(s)) throw new AssertionError(&quot;双方应CLOSED&quot;);
+        println(&quot;结论&quot;, &quot;四次挥手&quot;, &quot;双方CLOSED&quot;, &quot;FIN+ACK×2；半关闭阶段仍可单向传数据&quot;);
+    }
+
+    static String step(String from, String to) {
+        return from + &quot;→&quot; + to;
+    }
+
+    static void println(String act, String who, String state, String why) {
+        System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + state + &quot;｜&quot; + why);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>数据</span> · <span>客户端</span> · <span>ESTABLISHED 可发可收</span> · <span>正常双工</span></li><li><span>发FIN</span> · <span>客户端</span> · <span>ESTABLISHED→FIN_WAIT_1</span> · <span>关闭本端发送方向，仍可以接收对端数据</span></li><li><span>回ACK</span> · <span>服务端</span> · <span>ESTABLISHED→CLOSE_WAIT</span> · <span>确认客户端FIN，进入半关闭可仍发送</span></li><li><span>收ACK</span> · <span>客户端</span> · <span>FIN_WAIT_1→FIN_WAIT_2</span> · <span>自己的 FIN 被确认，等待对端关闭</span></li><li><span>发FIN</span> · <span>服务端</span> · <span>CLOSE_WAIT→LAST_ACK</span> · <span>服务端也结束，第二次FIN</span></li><li><span>回ACK</span> · <span>客户端</span> · <span>FIN_WAIT_2→TIME_WAIT</span> · <span>确认服务端FIN，客户端将进入等待</span></li><li><span>收ACK</span> · <span>服务端</span> · <span>LAST_ACK→CLOSED</span> · <span>服务端收到ACK后关闭</span></li><li><span>等待结束</span> · <span>客户端</span> · <span>TIME_WAIT→CLOSED</span> · <span>等待 2MSL，处理可能重传的 FIN</span></li><li><span>结论</span> · <span>四次挥手</span> · <span>双方CLOSED</span> · <span>FIN+ACK×2；半关闭阶段仍可单向传数据</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9f7104d603f94b.html">三次握手状态机</a><a href="n-a13c233397b5ba.html">重传计时器</a><a href="n-f63e8e52349620.html">序号与累计确认</a><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a><a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></div></div><div><h3>引用本文</h3><div><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a><a href="n-9f7104d603f94b.html">三次握手状态机</a><a href="n-f63e8e52349620.html">序号与累计确认</a><a href="n-a13c233397b5ba.html">重传计时器</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a><a href="n-b0225f22b7693a.html">UDP 数据报边界</a><a href="n-d3c456013b8da7.html">端口与四元组</a><a href="n-a73003a4952d71.html">连接重置与正常关闭</a></section>
+<div class="adj"><a href="n-9f7104d603f94b.html">← 上一篇<b>三次握手状态机</b></a><a href="n-f63e8e52349620.html">下一篇 →<b>序号与累计确认</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

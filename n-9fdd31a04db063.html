@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某支付回调接口在网关、应用和下游风控之间来回超时，运维把各段日志里的耗时相加却大于客户端感知的端到端时间，又因为责任边界不清，团队反复改连接池和重试策略仍无效。网络分层把一次远程交互拆成可在相邻两层之间度量的片段：链路侧关注本跳帧或报文在接"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9fdd31a04db063.html"><meta property="og:type" content="article"><meta property="og:title" content="分层与服务边界 · MyCsNotes"><meta property="og:description" content="某支付回调接口在网关、应用和下游风控之间来回超时，运维把各段日志里的耗时相加却大于客户端感知的端到端时间，又因为责任边界不清，团队反复改连接池和重试策略仍无效。网络分层把一次远程交互拆成可在相邻两层之间度量的片段：链路侧关注本跳帧或报文在接"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9fdd31a04db063.html"><title>分层与服务边界 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9fdd31a04db063.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N01 网络分层与时延</div><h1>分层与服务边界</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-9fdd31a04db063.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>某支付回调接口在网关、应用和下游风控之间来回超时，运维把各段日志里的耗时相加却大于客户端感知的端到端时间，又因为责任边界不清，团队反复改连接池和重试策略仍无效。网络分层把一次远程交互拆成可在相邻两层之间度量的片段：链路侧关注本跳帧或报文在接口上的序列化、排队与发送接收；网络侧关注选路与逐跳转发；传输侧关注端到端连接、重传与拥塞；应用侧关注语义与超时语义。服务边界则把“谁在什么层终止协议、谁只透传字节流”写进部署图：例如 TLS 在 ingress 终止时，应用看到的 RTT 不含客户端到 ingress 的传播段，但含 ingress 到后端的第二段 RTT。因果链是：分层决定你能合法埋点的位置；边界决定哪些时延会重复计入或漏计。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设客户端到上海 ingress 单程传播约 8 ms，ingress 到同城 Pod 单程 0.3 ms；应用处理 12 ms；返回对称。客户端 measured RTT 约 2×8+2×0.3+12=28.6 ms。若应用在日志里只统计“建立到下游风控的 TCP+TLS 握手 15 ms”和“业务 12 ms”，合计 27 ms，看似接近，却未含 ingress 上 TLS 终止后与客户端的那段；若网关又把“转发到应用”的 0.6 ms 与应用侧记录的连接复用 0.1 ms 相加，会把同一段链路重复算成 0.7 ms。正确拆法是：端到端 = 客户端↔ingress 传播×2 + ingress 排队与 TLS + ingress↔Pod + 应用 CPU + 下游调用；每一跳只在一个层的指标里出现一次。输入 1 MB 响应若只在应用层统计序列化 40 ms，而忽略网卡发送队列在链路层再增加 5 ms，则容量规划会按 40 ms 定论，峰值时却出现 45 ms 尾延迟。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把“微服务调用链追踪 span”直接等同于“分层时延”：span 跨边界时若中间有 sidecar 二次建连，会把传输层握手算进业务 span，却漏掉 sidecar 与内核之间的队列。工程代价是超时配置在多层叠加（客户端 3 s、网关 2 s、应用 1 s）导致最接近用户的层最先放弃，后端仍执行造成重复扣款风险。自测可在单可用区部署最小四跳：客户端、TLS 终止点、应用、 mock 下游；用固定 payload 打 1000 次，分别只开客户端时间戳、只开 ingress 访问日志与应用 access log；预期端到端 P50 约等于各段独立 P50 之和加减 1～2 ms 测量误差，且任一 single-hop 延迟升高时端到端 P95 同向升高，不会出现“各跳 P95 均正常而总 RTT P95 异常”除非存在未埋点的并行段或时钟不同步。时钟须 NTP 对齐，否则传播时间推演无意义。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-63ea73a40881ba.html">封装与首部预算</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-63ea73a40881ba.html">封装与首部预算</a></div></div><div><h3>引用本文</h3><div><a href="n-63ea73a40881ba.html">封装与首部预算</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-4cf8febc92b93a.html">MTU 与分片</a><a href="n-959fd856df8267.html">传播与串行化时延</a><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a><a href="n-e99a403d16ebde.html">带宽时延积</a><a href="n-bcbf273604d344.html">排队与抖动</a></section>
+<div class="adj"><a href="n-959fd856df8267.html">← 上一篇<b>传播与串行化时延</b></a><a href="n-63ea73a40881ba.html">下一篇 →<b>封装与首部预算</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="用户证件号、银行卡令牌等字段入库时，团队常同时要求保密与防静默改写：只加密不认证时，密文比特被翻转可能导致解密出合法填充但语义错误的数据；只摘要不加密时，敏感明文或可分块重放的 ECB 模式泄漏模式。对称加密与认证标签的正确组合因果是：先明"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-02486a342c463a.html"><meta property="og:type" content="article"><meta property="og:title" content="对称加密与认证标签 · MyCsNotes"><meta property="og:description" content="用户证件号、银行卡令牌等字段入库时，团队常同时要求保密与防静默改写：只加密不认证时，密文比特被翻转可能导致解密出合法填充但语义错误的数据；只摘要不加密时，敏感明文或可分块重放的 ECB 模式泄漏模式。对称加密与认证标签的正确组合因果是：先明"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-02486a342c463a.html"><title>对称加密与认证标签 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-02486a342c463a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S02 数据保护与密钥</div><h1>对称加密与认证标签</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-02486a342c463a.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>用户证件号、银行卡令牌等字段入库时，团队常同时要求保密与防静默改写：只加密不认证时，密文比特被翻转可能导致解密出合法填充但语义错误的数据；只摘要不加密时，敏感明文或可分块重放的 ECB 模式泄漏模式。对称加密与认证标签的正确组合因果是：先明确定义关联数据 AAD（如租户号、记录主键、字段版本）与明文，用 AEAD（如 AES-GCM 或 ChaCha20-Poly1305）在一次运算中输出密文与认证标签，解密时校验标签失败则拒绝输出明文，从设计上把机密性与完整性绑定在同一密钥体系下。</p>
+<h2 id="s3">过程推演</h2>
+<p>设数据密钥 DEK 为 256 位，随机 IV 为 12 字节，明文 P 为 16 字节字段值，AAD 为 tenantId=7 的 10 字节 UTF-8。AES-GCM 加密输出密文 C 长度与 P 相同，另得 16 字节标签 G。落库列存 IV、C、G，解密时传入同一 AAD；若 DBA 只改 C 中一字节而 IV、G 不变，解密在标签校验阶段应失败且不返回 P。若错误地把 AAD 设为 null 而线上后来把 tenantId 写入 AAD，旧密文将全部无法解密，这正说明 AAD 必须版本化文档化。密钥管理上 DEK 应由 KMS 或信封加密包装，Java 侧仅用别名引用，避免在配置仓库出现裸 DEK。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是使用 AES-CBC 再加二次 HMAC 但忘记 encrypt-then-MAC 顺序，或 IV 固定导致 GCM 下 nonce 重用灾难。工程代价是性能与合规：GCM 在硬件加速下通常可接受，但 nonce 重用会使同一密钥下多消息安全性崩塌。自测：用测试 DEK 与固定 IV 加密已知 P，记录 C 与 G；解密应还原 P；篡改 C 或 G 任一字节解密应抛认证失败；篡改 AAD 亦应失败。另测连续百万次随机 IV 加密不得重复 IV；重复则生成流程有缺陷应立即停发版。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a> · <a href="n-bd6023e25f2afc.html">容器密钥挂载</a> · <a href="n-ca9bf927ad555d.html">消息认证与签名</a> · <a href="n-bb5250f0852bd0.html">非对称密钥用途</a> · <a href="n-58831081f14504.html">TLS 证书验证</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-bd6023e25f2afc.html">容器密钥挂载</a><a href="n-ca9bf927ad555d.html">消息认证与签名</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a><a href="n-58831081f14504.html">TLS 证书验证</a></div></div><div><h3>引用本文</h3><div><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-ca9bf927ad555d.html">消息认证与签名</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a><a href="n-bd6023e25f2afc.html">容器密钥挂载</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f8aa561cce05d3.html">口令存储与验证</a><a href="n-32b8b11014dc63.html">摘要与完整性校验</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a></section>
+<div class="adj"><a href="n-9c8ce3785b1b61.html">← 上一篇<b>密钥轮换与版本</b></a><a href="n-32b8b11014dc63.html">下一篇 →<b>摘要与完整性校验</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

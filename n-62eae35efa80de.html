@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="三人并行修改结算模块，一人调整金额精度一人改币种校验一人改日志字段，合并后本地编译通过却在上游对账失败，根因是某次提交把 BigDecimal 比较从 compareTo 换成了 equals 导致 10.0 与 10.00 判不等。代码差"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-62eae35efa80de.html"><meta property="og:type" content="article"><meta property="og:title" content="代码差异审查 · MyCsNotes"><meta property="og:description" content="三人并行修改结算模块，一人调整金额精度一人改币种校验一人改日志字段，合并后本地编译通过却在上游对账失败，根因是某次提交把 BigDecimal 比较从 compareTo 换成了 equals 导致 10.0 与 10.00 判不等。代码差"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-62eae35efa80de.html"><title>代码差异审查 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-62eae35efa80de.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>代码差异审查</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-62eae35efa80de.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>三人并行修改结算模块，一人调整金额精度一人改币种校验一人改日志字段，合并后本地编译通过却在上游对账失败，根因是某次提交把 BigDecimal 比较从 compareTo 换成了 equals 导致 10.0 与 10.00 判不等。代码差异审查的目标不是数行数，而是把业务不变式、并发语义与数据契约从 diff 中显式还原，判断变更是否扩大行为表面、是否破坏幂等或是否引入静默数据漂移。AI 辅助在此环节应输出可核验的检查单，由人确认，而非代替人合并。</p>
+<h2 id="s3">过程推演</h2>
+<p>示例 diff：文件 ReconcileValidator 中条件由 amount.compareTo(max)&gt;0 改为 amount.compareTo(max)&gt;=0。输入 max=10_000_000.00、amount=10_000_000.00，旧逻辑 compareTo 为 0 不触发拒绝，新逻辑因大于等于拒绝，行为从允许变为拒单，属契约变更须联动文档与边界测试。另一 hunk 在 Repository 将 SELECT 增加 FOR UPDATE，推演：同一对账批次两线程并发 submit，后到达者阻塞而非双扣，中间状态行锁持有至事务提交；若 diff 同时缩短事务到只包住查询，锁提前释放，则审查应标记回滚风险。第三处仅改日志 key，不影响对外 JSON 字段，可标记为可观测性变更。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是把审查当成风格讨论，或让工具对未读上下文生成“无风险”结论。代价是漏审语义等价变换，例如用 double 承接金额再转 BigDecimal。自测：选一段含三处 hunk 的真实 diff，人工列出行为变更、测试覆盖、需回滚特征后，再对照工具摘要，不一致项必须人工裁决。正确预期：每条高风险 hunk 对应已有或新增测试用例名；金额与日期逻辑 diff 必须出现专门测试文件变更；仅配置变更不应改动核心领域类行为。审查记录写入 MR 描述，包含“上限闭区间是否变化”“事务边界是否变化”两类勾选项，便于值班复盘。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-37661a59437732.html">Mockito 依赖隔离</a> · <a href="n-97db65a276697b.html">编译与静态校验</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-97db65a276697b.html">编译与静态校验</a></div></div><div><h3>引用本文</h3><div><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-97db65a276697b.html">编译与静态校验</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-eed93e29367769.html">JUnit 边界测试生成</a><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-f1c79dcb821c0c.html">接口与 DTO 生成</a><a href="n-8d67e25b973376.html">接口文档同步</a></section>
+<div class="adj"><a href="n-8778b3205aab78.html">← 上一篇<b>SQL 建议与执行计划</b></a><a href="n-20a884c06273b8.html">下一篇 →<b>失败反馈与修复闭环</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

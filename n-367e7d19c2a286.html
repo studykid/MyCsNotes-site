@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="DeepSeek 在 HTTP 形态上常与 OpenAI 相近，但模型命名、计费字段、思维链或 reasoner 类模型的输出结构、以及国内网络下的超时特征，仍要求单独适配器而不是简单复制 OpenAI 客户端。业务问题集中在：运营按别名配"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-367e7d19c2a286.html"><meta property="og:type" content="article"><meta property="og:title" content="DeepSeek 接口适配 · MyCsNotes"><meta property="og:description" content="DeepSeek 在 HTTP 形态上常与 OpenAI 相近，但模型命名、计费字段、思维链或 reasoner 类模型的输出结构、以及国内网络下的超时特征，仍要求单独适配器而不是简单复制 OpenAI 客户端。业务问题集中在：运营按别名配"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-367e7d19c2a286.html"><title>DeepSeek 接口适配 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-367e7d19c2a286.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A02 大模型调用封装</div><h1>DeepSeek 接口适配</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-367e7d19c2a286.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>DeepSeek 在 HTTP 形态上常与 OpenAI 相近，但模型命名、计费字段、思维链或 reasoner 类模型的输出结构、以及国内网络下的超时特征，仍要求单独适配器而不是简单复制 OpenAI 客户端。业务问题集中在：运营按别名配置 deepseek-chat 与 deepseek-reasoner，账单要对齐 prompt_cache_hit_tokens 等扩展 usage；若把 reasoner 的推理段落当作普通 content 展示，前台会泄露冗长中间过程或重复计费展示。适配器应在边界上规定：对标准 chat 模型，delta.content 直接进入统一流；对 reasoner，仅当厂商标记为最终可见段或配置开启“仅输出结论”时才向前端推送，其余进入调试级日志或内部 trace 字段，且 usage 合并时区分 completion 与 reasoning 项若响应提供。</p>
+<h2 id="s3">过程推演</h2>
+<p>示例：别名 reasoner-summary 路由到 deepseek-reasoner，user 消息 800 token，maxOutput 300。出站 temperature 0，stream true。首若干 delta 仅有 reasoning_content 字段，适配器配置为不向用户流写入，仅累加 internalReasoningChars=4200；随后 delta.content 出现“最终答复：”，共 5 个片段，合计 156 字。末包 usage：prompt_tokens 820，completion_tokens 140，prompt_cache_hit_tokens 200。网关面向业务的 UsageSnapshot 应报告 promptBillable=620（若业务规则为总量减缓存命中）、completion=140，并在 span 上标注 cacheHitTokens=200。若 HTTP 返回 401，区分 key 无效（不可重试）与时钟漂移签名失败（可配置重试一次）。路由表误将 reasoner 当 chat 时，适配器应检测到 reasoning 字段常驻而 content 为空超过阈值，触发 MisconfigurationException 提醒改别名能力标签。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是复用 OpenAI 适配器却硬编码 model 字符串为 gpt 前缀，导致路由与监控标签错乱。另一错误是忽略缓存命中字段，使成本看板长期偏高并与财务对账失败。还有对 reasoner 把所有 delta 无差别转发，造成 UI 闪烁与合规风险。工程代价是排查“答案突然变长一倍”需要对比原始流与网关策略。自测准备两段录制响应：一段仅含 reasoning_content，一段含交替字段；断言用户可见流长度与 internal 计数符合策略开关。对 usage 样例构造 prompt_cache_hit_tokens 非零，断言账单计算器输出与财务假设计一致。正确预期是更换为 DeepSeek 适配器后业务接口无变更，监控面板单独有 vendor=deepseek 与 cache_hit 维度，reasoner 与 chat 通过能力元数据自动分派解析器而非 if-else 散落业务层。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a> · <a href="n-f588eb03060f94.html">Ollama 本地推理接口</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a></div></div><div><h3>引用本文</h3><div><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d443a44e256048.html">JSON Schema 输出契约</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a></section>
+<div class="adj"><span></span><a href="n-d443a44e256048.html">下一篇 →<b>JSON Schema 输出契约</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

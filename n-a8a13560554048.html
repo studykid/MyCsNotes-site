@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务在 IPv6 机房内首次上线时，经常出现“DNS 已解析、TCP 却 SYN 超时”：域名对了，但数据面还没建立邻居关系。IPv6 不依赖 ARP，同链路可达性由邻居发现协议完成，包含路由器发现、前缀发现、地址解析与邻居不可达等子过程"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a8a13560554048.html"><meta property="og:type" content="article"><meta property="og:title" content="IPv6 邻居发现 · MyCsNotes"><meta property="og:description" content="微服务在 IPv6 机房内首次上线时，经常出现“DNS 已解析、TCP 却 SYN 超时”：域名对了，但数据面还没建立邻居关系。IPv6 不依赖 ARP，同链路可达性由邻居发现协议完成，包含路由器发现、前缀发现、地址解析与邻居不可达等子过程"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a8a13560554048.html"><title>IPv6 邻居发现 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a8a13560554048.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N03 寻址与路由</div><h1>IPv6 邻居发现</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a8a13560554048.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>微服务在 IPv6 机房内首次上线时，经常出现“DNS 已解析、TCP 却 SYN 超时”：域名对了，但数据面还没建立邻居关系。IPv6 不依赖 ARP，同链路可达性由邻居发现协议完成，包含路由器发现、前缀发现、地址解析与邻居不可达等子过程。因果链是：当目的地址在同一前缀且 considered on-link 时，发送方必须先得到目的节点的链路层地址，才能把 IP 包交给以太网；该映射通过组播邻居请求与单播邻居通告维护，并有过期时间与可达性探测。若禁用相关 ICMPv6 类型或过滤 RA，主机拿不到前缀与网关，应用层再健全也无法建连。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：主机 A 地址 2001:db8:1::a/64，要访问同网段 B 的 2001:db8:1::b。A 查路由判定 on-link，缓存无 B 的链路层地址，于是向 ff02::1:ff00:000b 发送邻居请求，其中选项携带 A 的链路层地址。B 回应邻居通告，携带 B 的 MAC 与目标 IPv6，A 写入邻居表并发送 TCP SYN。若中间交换机启用了“仅允许已知单播”而未透传必要组播，或主机防火墙丢弃类型 135、136，则请求或通告到不了，表现为 ARP 式呼吸重试。跨网段访问时，A 先发路由器请求或依据 RA 已知的 fe80::1，再对最终下一跳做邻居解析，两步缺一都会卡在二层。</p>
+<h2 id="s9">边界与自测</h2>
+<p>工程上常把“能 ping 通网关”误判为 ND 正常，但网关地址与业务地址不在同一 /64 时，业务互访仍走 ND。错误配置包括在同链路混用临时地址与固定地址导致 NA 源地址选择异常，或虚拟化平台未实现 DHCPv6 却也未发 RA，主机只有链路本地地址。代价是间歇性超时与连接池堆积。自测：抓包或看邻居表，访问新 IP 前应出现 NS/NA 交换，条目 stale 后应有单播探测；阻断 NA 应看到重试而非立即路由错误。正确预期是同链路首次通信短时间内完成地址解析，此后复用缓存；路由器定期 RA 使前缀生存时间更新，主机缺省路由指向 RA 中的路由器链路本地地址。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-befa85b1240206.html">ARP 与下一跳</a> · <a href="n-1d923626ffbb1b.html">默认网关</a> · <a href="n-1304360d1252a9.html">IPv6 地址与前缀</a> · <a href="n-ebd9a340c9cdbd.html">网络分区与访问矩阵</a> · <a href="n-22aade4ba5bcd4.html">NAT 映射</a> · <a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-1d923626ffbb1b.html">默认网关</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-ebd9a340c9cdbd.html">网络分区与访问矩阵</a><a href="n-22aade4ba5bcd4.html">NAT 映射</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></div></div><div><h3>引用本文</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-22aade4ba5bcd4.html">NAT 映射</a><a href="n-1d923626ffbb1b.html">默认网关</a><a href="n-ebd9a340c9cdbd.html">网络分区与访问矩阵</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-abd48b6c6ef1b7.html">CIDR 与子网边界</a><a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a><a href="n-220b0008f13072.html">最长前缀匹配</a><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a></section>
+<div class="adj"><a href="n-1304360d1252a9.html">← 上一篇<b>IPv6 地址与前缀</b></a><a href="n-22aade4ba5bcd4.html">下一篇 →<b>NAT 映射</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上计费对账任务在 Kubernetes 中拉起后，需要访问私有 MySQL，凭据若写入镜像环境变量或提交进 Git 的 Deployment 清单，CI 日志、镜像层历史和集群配置备份都会在离职或误共享时连带泄漏。容器密钥挂载的设计意图是"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bd6023e25f2afc.html"><meta property="og:type" content="article"><meta property="og:title" content="容器密钥挂载 · MyCsNotes"><meta property="og:description" content="线上计费对账任务在 Kubernetes 中拉起后，需要访问私有 MySQL，凭据若写入镜像环境变量或提交进 Git 的 Deployment 清单，CI 日志、镜像层历史和集群配置备份都会在离职或误共享时连带泄漏。容器密钥挂载的设计意图是"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bd6023e25f2afc.html"><title>容器密钥挂载 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-bd6023e25f2afc.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S07 基础设施防护</div><h1>容器密钥挂载</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-bd6023e25f2afc.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>线上计费对账任务在 Kubernetes 中拉起后，需要访问私有 MySQL，凭据若写入镜像环境变量或提交进 Git 的 Deployment 清单，CI 日志、镜像层历史和集群配置备份都会在离职或误共享时连带泄漏。容器密钥挂载的设计意图是：密文只保存在集群 Secret 对象与节点临时卷中，由 kubelet 在 Pod 调度成功后将指定键投影为只读文件或受控环境变量，应用进程在启动瞬间读取，不把明文写入可回滚的构建产物。因果链是「存储面与运行面分离」：编排描述里只保留 Secret 名称与挂载路径，真实字节仅在 Pod 生命期内存在于 tmpfs，降低横向扩散面。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设命名空间 bill-prod，Secret 名 jdbc-main，含键 user 值为 svc_recon、password 为 32 位随机串。Deployment 将 volume 设为 secretName jdbc-main，容器内 mountPath 为 /var/run/app-secrets，items 仅把 password 映射为文件名 db-pass，user 通过 env 的 secretKeyRef 注入。Pod uid 为 8f3a… 时，节点上实际路径类似 /var/lib/kubelet/pods/8f3a…/volumes/kubernetes.io~secret/…，容器内读 /var/run/app-secrets/db-pass 得到完整口令，应用在内存拼 JDBC URL 并建立连接。若 DBA 轮换口令：先更新 Secret 对象，再滚动重启 Deployment；新 Pod 挂载新文件，旧 Pod 仍持旧文件直到终止。可在预发用同一 Secret 名做一次轮换，观察连接数是否随代次切换而无明文出现在 describe 输出中。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见反例是把敏感项放进 ConfigMap 并误以为 Base64 即加密；或在启动日志里打印环境变量做调试，导致集中日志平台长期留存口令。另一代价是整卷挂载默认目录下暴露 Secret 全部键，旁路容器或过度 chmod 的 sidecar 可读无关密钥，扩大 blast radius。工程上应坚持只投影所需键、readOnly 挂载、清单与镜像扫描中禁止出现口令字面量。自测：用不含真实生产口令的占位 Secret 启动 Pod，在容器内确认目标路径可读且权限为只读；对 Deployment、Helm values 做全文检索不得命中口令；轮换后仅新 ReplicaSet 对应 Pod 能连库，旧 Pod 在库端吊销旧账号后连接失败，这属于预期的正向隔离结果而非故障。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-02486a342c463a.html">对称加密与认证标签</a> · <a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a> · <a href="n-d44b72d0d6b8d4.html">容器最小权限</a> · <a href="n-4bfc981570b3b1.html">服务间身份与授权</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-d44b72d0d6b8d4.html">容器最小权限</a><a href="n-4bfc981570b3b1.html">服务间身份与授权</a></div></div><div><h3>引用本文</h3><div><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-d44b72d0d6b8d4.html">容器最小权限</a><a href="n-4bfc981570b3b1.html">服务间身份与授权</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a><a href="n-ebd9a340c9cdbd.html">网络分区与访问矩阵</a><a href="n-5d792b346da9cb.html">防火墙规则顺序</a></section>
+<div class="adj"><a href="n-de85cd27f5374f.html">← 上一篇<b>双向 TLS 服务身份</b></a><a href="n-d44b72d0d6b8d4.html">下一篇 →<b>容器最小权限</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="仅凭产品经理主观感觉「新版提示更礼貌」无法证明拒答边界未松动。提示词对照实验在其它条件锁死的前提下，只替换模板版本，用同一固定评测集、同一解码参数、同一后处理规则跑两遍，差分集中在结论类型、拒绝码与结构化字段，而不是散文好评度。这样能把「措"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c593dac5ef553b.html"><meta property="og:type" content="article"><meta property="og:title" content="提示词对照实验 · MyCsNotes"><meta property="og:description" content="仅凭产品经理主观感觉「新版提示更礼貌」无法证明拒答边界未松动。提示词对照实验在其它条件锁死的前提下，只替换模板版本，用同一固定评测集、同一解码参数、同一后处理规则跑两遍，差分集中在结论类型、拒绝码与结构化字段，而不是散文好评度。这样能把「措"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c593dac5ef553b.html"><title>提示词对照实验 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c593dac5ef553b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A03 Prompt 工程与版本管理</div><h1>提示词对照实验</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-c593dac5ef553b.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>仅凭产品经理主观感觉「新版提示更礼貌」无法证明拒答边界未松动。提示词对照实验在其它条件锁死的前提下，只替换模板版本，用同一固定评测集、同一解码参数、同一后处理规则跑两遍，差分集中在结论类型、拒绝码与结构化字段，而不是散文好评度。这样能把「措辞变化」与「决策变化」拆开，避免把风格当成了合规。</p>
+<h2 id="s3">过程推演</h2>
+<p>固定评测集含 200 条标注样本，每条含输入 JSON 与期望 conclusion 与 reject_code。对照运行：A 组 template_version 为 v12，B 组为 v13，其余 N、温度、top_p、工具开关一致。统计 macro-F1 只针对结论类型；拒答召回率为期望拒答中被正确拒答的比例。假设计算 v12 的拒答精确率 0.91、v13 为 0.95，但 macro-F1 v12 0.88、v13 0.86，说明 v13 更保守却更易错分可办理类。工程选择应是：若业务优先防承诺，可取 v13 并补测可办理子集；若优先自动办结率，则拒绝 v13。每次实验写入实验记录：数据集版本、模板 v12/v13 哈希、随机种子、运行批次号，保证可复跑。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是对照时偷偷改了温度或换了评测子集，导致结论不可信，或只看 BLEU 式相似度。代价是选中削弱拒答的模板却以为提升体验。自测：连续两次 A/B 跑同一 seed，B 组 v13 的拒答精确率差异应小于 0.001；故意在 B 组改高温度一次，应触发流水线失败或标记为无效实验。预期是有效实验报告中，非模板字段逐字相同，仅 template_version 不同，且差分表可定位到具体样本 id 上 v12 判可办理而 v13 判拒答的条目，供人工复核规则而非重新发明攻击路径。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-d5d1b19982b533.html">Prompt 回归评测</a> · <a href="n-bf62436d254c64.html">Prompt 管理中心实战</a> · <a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0308">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0308.java</summary><p>将源码保存为 A0308.java，在文件所在目录用 JDK 17 执行 java A0308.java。</p><pre><code>import java.util.*;
+
+public class A0308 {
+    static void line(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+
+    static int score(String text) {
+        int s = 0;
+        if (text.contains(&quot;步骤&quot;)) s += 2;
+        if (text.contains(&quot;示例&quot;)) s += 2;
+        if (text.length() &lt;= 40) s += 1;
+        if (text.contains(&quot;请直接&quot;)) s -= 2;
+        return s;
+    }
+
+    public static void main(String[] args) {
+        String task = &quot;把整数列表求和&quot;;
+        String promptA = &quot;请直接给答案，求和列表1,2,3&quot;;
+        String promptB = &quot;分步骤说明，并给示例：求和1,2,3&quot;;
+        line(&quot;对照&quot;, &quot;任务&quot;, task, &quot;固定同一计算目标&quot;);
+        int sa = score(promptA);
+        int sb = score(promptB);
+        line(&quot;评分&quot;, &quot;提示词A&quot;, &quot;得分&quot; + sa, &quot;示例规则对含请直接的模板扣分&quot;);
+        line(&quot;评分&quot;, &quot;提示词B&quot;, &quot;得分&quot; + sb, &quot;步骤与示例提高可执行性&quot;);
+        int sumA = 1 + 2 + 3;
+        int sumB = 1 + 2 + 3;
+        line(&quot;计算&quot;, &quot;A路径&quot;, &quot;和为&quot; + sumA, &quot;无论措辞答案应一致&quot;);
+        if (sb &lt;= sa) {
+            throw new AssertionError(&quot;结构化提示应得更高分&quot;);
+        }
+        line(&quot;计算&quot;, &quot;B路径&quot;, &quot;和为&quot; + sumB, &quot;良好提示不改变算术结果&quot;);
+        line(&quot;结论&quot;, &quot;提示词B&quot;, &quot;优胜&quot;, &quot;对照实验显示引导格式影响质量分&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>对照</span> · <span>任务</span> · <span>把整数列表求和</span> · <span>固定同一计算目标</span></li><li><span>评分</span> · <span>提示词A</span> · <span>得分-1</span> · <span>示例规则对含请直接的模板扣分</span></li><li><span>评分</span> · <span>提示词B</span> · <span>得分5</span> · <span>步骤与示例提高可执行性</span></li><li><span>计算</span> · <span>A路径</span> · <span>和为6</span> · <span>无论措辞答案应一致</span></li><li><span>计算</span> · <span>B路径</span> · <span>和为6</span> · <span>良好提示不改变算术结果</span></li><li><span>结论</span> · <span>提示词B</span> · <span>优胜</span> · <span>对照实验显示引导格式影响质量分</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d5d1b19982b533.html">Prompt 回归评测</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a><a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a></div></div><div><h3>引用本文</h3><div><a href="n-d5d1b19982b533.html">Prompt 回归评测</a><a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-5d1e219b9d8a88.html">任务拆分与上下文组织</a><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a><a href="n-1388a7cf0f3cbb.html">提示模板管理实战</a><a href="n-af9289acdb19f1.html">模板注册与不可变版本</a><a href="n-eb6f55748dd815.html">消息角色与边界</a></section>
+<div class="adj"><a href="n-1388a7cf0f3cbb.html">← 上一篇<b>提示模板管理实战</b></a><a href="n-af9289acdb19f1.html">下一篇 →<b>模板注册与不可变版本</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="文件分片上传在完成率上正常，但弱网用户投诉“最后一段总是失败重传”，后端日志显示每片只有几十 KB 却在 IP 层看到更多更小片段。MTU 是路径上某一跳链路层一次能承载的最大帧载荷上限（以太网常 1500）；当上层报文长度超过出站接口 M"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4cf8febc92b93a.html"><meta property="og:type" content="article"><meta property="og:title" content="MTU 与分片 · MyCsNotes"><meta property="og:description" content="文件分片上传在完成率上正常，但弱网用户投诉“最后一段总是失败重传”，后端日志显示每片只有几十 KB 却在 IP 层看到更多更小片段。MTU 是路径上某一跳链路层一次能承载的最大帧载荷上限（以太网常 1500）；当上层报文长度超过出站接口 M"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4cf8febc92b93a.html"><title>MTU 与分片 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4cf8febc92b93a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N01 网络分层与时延</div><h1>MTU 与分片</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-4cf8febc92b93a.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>文件分片上传在完成率上正常，但弱网用户投诉“最后一段总是失败重传”，后端日志显示每片只有几十 KB 却在 IP 层看到更多更小片段。MTU 是路径上某一跳链路层一次能承载的最大帧载荷上限（以太网常 1500）；当上层报文长度超过出站接口 MTU 且不允许分片（IPv4 DF=1 或 IPv6 仅路径 MTU 发现）时，设备丢弃并反馈 ICMP“需要分片”或依赖 TCP 按 MSS 切段，而不是把单个 giant IP 包硬拆成多个在线路上独立路由的片。IPv4 可选分片会把一个 datagram 切成共享 ID 的多片，接收端重组；任一片丢失则整 datagram 作废，放大弱网重传代价。因果：路径 MTU 小于发送假设 → 要么发现后缩 MSS，要么片丢失 → 传输层重传整段或整包 → 完成时间从“传播+发送”变成“多轮 RTT 等待”。</p>
+<h2 id="s3">过程推演</h2>
+<p>客户端经 PPPoE 常见有效 MTU 1492；若服务器仍按 1500 发满且 DF 置位，中间路由器返回 ICMP Fragmentation Needed，下一跳 MTU 1492，TCP 将 MSS 从 1460 调到 1452。业务上传 100 KB（十进制）（十进制） 一片，应用一次 write 100 KB（十进制）（十进制），socket 缓冲后按 MSS 约 1452 切成 69 个 TCP 段；在 50 ms RTT、无丢包时，受拥塞窗口与初始窗口约束，传输完成时间常由若干 RTT 的 ACK 时钟主导而非 100 KB（十进制）（十进制）÷带宽。若错误地在 IP 层对 9000 字节 UDP 载荷分片（DF=0），四片任一丢失，四层 UDP 整包丢失，应用重传整 9000 字节，等价丢失率放大。数值上：9000 字节在 10 Mbps 上行约 7.2 ms 发送时间，但若因片丢失触发应用超时 500 ms 重试，用户感知时延跳两个数量级。</p>
+<h2 id="s9">边界与自测</h2>
+<p>误区是“把分片当免费变大包”：在 UDP 视频场景堆大包分片，丢一片即整帧废；在 Java 侧读大 ByteBuffer 一次写出却不调路径 MTU，表现为 sporadic timeout 而 CPU 低。工程代价是 Nginx、Service Mesh 默认 MSS clamp 未开时，跨运营商路径 silently black-hole ICMP，TCP 反复重传直至 backoff。自测：用 netem 在实验网关上设 mtu 1400 或 drop 其中 5% 仅限分片后第二片（模拟片丢失），对比 DF 置位 TCP 大文件与不当 UDP 分片；预期 TCP 在收到 ICMP 或路径探测后 MSS 降至约 1360 净荷，吞吐下降但连接可完成；UDP 分片方案丢包率相同时应用层重传次数显著更高、完成时间方差更大。修复方向应是路径 MTU 发现、TCP 分段与适当应用块大小，而非依赖 IP 分片承载业务。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a> · <a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a> · <a href="n-63ea73a40881ba.html">封装与首部预算</a> · <a href="n-c1eb4e19498b68.html">带宽与吞吐量</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a><a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a><a href="n-63ea73a40881ba.html">封装与首部预算</a><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a></div></div><div><h3>引用本文</h3><div><a href="n-63ea73a40881ba.html">封装与首部预算</a><a href="n-c1eb4e19498b68.html">带宽与吞吐量</a><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a><a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-959fd856df8267.html">传播与串行化时延</a><a href="n-9fdd31a04db063.html">分层与服务边界</a><a href="n-e99a403d16ebde.html">带宽时延积</a><a href="n-bcbf273604d344.html">排队与抖动</a><a href="n-5cc182d1c64266.html">端到端时延预算</a></section>
+<div class="adj"><span></span><a href="n-959fd856df8267.html">下一篇 →<b>传播与串行化时延</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

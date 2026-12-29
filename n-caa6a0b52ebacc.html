@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="发布切流量后，旧域名在监控里几乎归零，但仍有零星超时，多数是解析缓存还没对齐：正缓存把已生效的 A 记录留在内存或磁盘，负缓存则把「不存在」的结论也短暂记住。Java 服务若混用 JVM 内置解析、操作系统缓存与容器注入的搜索域，会出现同一"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-caa6a0b52ebacc.html"><meta property="og:type" content="article"><meta property="og:title" content="域名缓存与负缓存 · MyCsNotes"><meta property="og:description" content="发布切流量后，旧域名在监控里几乎归零，但仍有零星超时，多数是解析缓存还没对齐：正缓存把已生效的 A 记录留在内存或磁盘，负缓存则把「不存在」的结论也短暂记住。Java 服务若混用 JVM 内置解析、操作系统缓存与容器注入的搜索域，会出现同一"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-caa6a0b52ebacc.html"><title>域名缓存与负缓存 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-caa6a0b52ebacc.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N06 应用层通信</div><h1>域名缓存与负缓存</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-caa6a0b52ebacc.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>发布切流量后，旧域名在监控里几乎归零，但仍有零星超时，多数是解析缓存还没对齐：正缓存把已生效的 A 记录留在内存或磁盘，负缓存则把「不存在」的结论也短暂记住。Java 服务若混用 JVM 内置解析、操作系统缓存与容器注入的搜索域，会出现同一主机名在 Pod A 解析到新 VIP、在 Pod B 仍命中淘汰前旧地址，灰度表现像随机故障。理解 TTL 与负缓存 NXDOMAIN 的持有时间，才能解释为何改 DNS 后要等数分钟才全量生效，以及为何刚创建的子域会被「假不存在」挡在外面。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设 auth.example.com 原 A 记录 TTL 为 300 秒，现改为 172.24.30.40。递归解析器在 12:00 为某客户端缓存了旧地址 172.30.1.5；在 12:02 权威已更新，但该客户端在 12:04 仍读本地缓存，直到 12:05 才发起刷新。若中间有人查询 never.example.com 而该名尚未创建，权威返回 NXDOMAIN，SOA 最小 TTL 若为 60 秒，则递归器可把否定结论缓存 60 秒；12:01 创建记录后，12:01:30 的客户端仍可能被负缓存挡住。中间状态是自测里必须打印的「缓存年龄」：正缓存看 RR TTL 倒计时，负缓存看 SOA minimum 或实现遵从的 NSEC 否定 TTL。</p>
+<h2 id="s9">边界与自测</h2>
+<p>工程上常犯的错误是为追求「立即生效」把 TTL 设为 0 却在多数解析器上被抬到下限，或部署后不预热递归缓存、只验权威记录。另一误区是忽略 search list 拼接：短名在负缓存命中时对不同拼接 FQDN 结论不一致。代价是连接拒绝与证书校验失败交织，难定位。自测：改记录前后用同一递归器连续查询并记录 TTL 字段递减；创建新子域前先查不存在名触发负缓存，再立刻查存在名，对比负缓存过期后是否恢复。正确预期是正缓存随 TTL 单调下降并在过期后拿到新集；负缓存窗口内重复查询不向上游权威发问，窗口结束后首次查询得到 YES 应答且地址与权威一致。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-0a91b687a2adce.html">DNS 递归与迭代</a> · <a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a> · <a href="n-f76a5d47007586.html">HTTP 方法与语义</a> · <a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-0a91b687a2adce.html">DNS 递归与迭代</a><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></div></div><div><h3>引用本文</h3><div><a href="n-0a91b687a2adce.html">DNS 递归与迭代</a><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-a9cf28067f3af1.html">HTTP 消息体定界</a><a href="n-9f360ecd1d2e3b.html">HTTP2 流与多路复用</a><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-50c37144a6ba97.html">QUIC 与 HTTP3</a><a href="n-9ccd87958a3034.html">SSE 与事件重连</a></section>
+<div class="adj"><a href="n-fa908cd3b1b2e6.html">← 上一篇<b>WebSocket 升级与帧</b></a><a href="n-4dd687a8b540a8.html">下一篇 →<b>持久连接与管线化</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

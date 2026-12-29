@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单服务把协议解析与库存扣减放在同一回调里时，一次慢查询会拖住整个 select 循环，其它连接的 TLS 握手与心跳应答一起饿死；Reactor 分派的因果是把“等 I/O”和“算业务”拆开：单（或少量）反应堆线程只负责 accept、r"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f401672b795e93.html"><meta property="og:type" content="article"><meta property="og:title" content="Reactor 分派 · MyCsNotes"><meta property="og:description" content="订单服务把协议解析与库存扣减放在同一回调里时，一次慢查询会拖住整个 select 循环，其它连接的 TLS 握手与心跳应答一起饿死；Reactor 分派的因果是把“等 I/O”和“算业务”拆开：单（或少量）反应堆线程只负责 accept、r"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f401672b795e93.html"><title>Reactor 分派 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f401672b795e93.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N07 Java 网络编程</div><h1>Reactor 分派</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f401672b795e93.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单服务把协议解析与库存扣减放在同一回调里时，一次慢查询会拖住整个 select 循环，其它连接的 TLS 握手与心跳应答一起饿死；Reactor 分派的因果是把“等 I/O”和“算业务”拆开：单（或少量）反应堆线程只负责 accept、read、write 与非阻塞续传，解码完整消息后把任务投递到业务线程池，完成后再把写结果挂回连接出站队列并触发写就绪。边界在于反应堆侧不得阻塞，业务侧不得直接对同一 SocketChannel 做阻塞 I/O，否则两套模型互相破坏。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演一条入站消息：读就绪触发，反应堆从缓冲累计读到长度前缀 4 加 body 200 字节，共 204 字节构成一帧；分派层校验魔数与长度后生成 InboundTask 入队，并清空读缓冲中已消费部分，若仍有粘包残留则保留在累积器。业务池线程处理 3 毫秒后产生 80 字节响应，通过线程安全方式将 ByteBuf 追加到该连接的写队列，并向反应堆发出 writeInterest 信号；反应堆在 OP_WRITE 就绪时发送，若一次写出 50 字节则 remaining 30，保持写监听直至发完。时间线上反应堆在 0 毫秒处理读，3 毫秒后写任务可见，3.2 毫秒开始写出，3.5 毫秒写完成并撤 OP_WRITE。吞吐受反应堆单次循环耗时上限约束，通常应远低于单连接 RTT。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是在 reactors 线程内直接调用 JDBC 或远程 RPC，导致 select 延迟从亚毫秒升到数百毫秒，全连接 P99 同步上升。另一反例是业务线程直接 channel.write，与反应堆线程竞态，引发非法状态或半包顺序错乱。代价是线程池队列堆积、写缓冲膨胀与背压失灵。自测：模拟业务处理 sleep 50 毫秒但 sleep 必须发生在业务池；用压测客户端并发 200 连接发固定帧，监控反应堆线程 CPU 与 select 周期。预期 reactors 线程栈不出现业务包帧，50 毫秒延迟只抬高业务队列深度而不阻断 accept；关闭业务池后应仍能读但不能无限堆死内存，须有入站高水位与拒绝策略。分派表应保持 handler 与连接一一绑定且在 close 时注销。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-7538ecd0b7acd7.html">Netty 事件循环</a> · <a href="n-6a2230a531441b.html">Netty 管道与编解码</a> · <a href="n-f14e65d054f64e.html">Selector 就绪事件</a> · <a href="n-d9229620c8c94e.html">Linux Socket 队列</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0707">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0707.java</summary><p>将源码保存为 N0707.java，在文件所在目录用 JDK 17 执行 java N0707.java。</p><pre><code>import java.util.*;
+
+public class N0707 {
+    static final int 预期分派次数 = 4;
+
+    static String 分派(String 事件, Map&lt;String, String&gt; 路由) {
+        return 路由.getOrDefault(事件, &quot;默认Handler&quot;);
+    }
+
+    public static void main(String[] args) {
+        Queue&lt;String&gt; 就绪 = new LinkedList&lt;&gt;(Arrays.asList(&quot;读就绪&quot;, &quot;读就绪&quot;, &quot;接入&quot;, &quot;写就绪&quot;));
+        Map&lt;String, String&gt; 路由 = Map.of(&quot;读就绪&quot;, &quot;读Handler&quot;, &quot;接入&quot;, &quot;接入Handler&quot;, &quot;写就绪&quot;, &quot;写Handler&quot;);
+        int 已分派 = 0;
+        System.out.println(&quot;注册｜Reactor｜监听3类通道｜简化假设：事件类型已解析为字符串&quot;);
+        while (!就绪.isEmpty()) {
+            String 事件 = 就绪.poll();
+            String 主体 = 分派(事件, 路由);
+            已分派++;
+            System.out.println(&quot;回调｜&quot; + 主体 + &quot;｜第&quot; + 已分派 + &quot;个事件｜按就绪事件分派，回调不可长期阻塞&quot;);
+        }
+        System.out.println(&quot;收尾｜事件循环｜待处理0｜本轮select仿真结束&quot;);
+        System.out.println(&quot;结论｜Reactor模式｜共分派&quot; + 已分派 + &quot;次｜I/O与计算解耦，由分派表选处理器&quot;);
+        if (已分派 != 预期分派次数) throw new AssertionError();
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>注册</span> · <span>Reactor</span> · <span>监听3类通道</span> · <span>简化假设：事件类型已解析为字符串</span></li><li><span>回调</span> · <span>读Handler</span> · <span>第1个事件</span> · <span>按就绪事件分派，回调不可长期阻塞</span></li><li><span>回调</span> · <span>读Handler</span> · <span>第2个事件</span> · <span>按就绪事件分派，回调不可长期阻塞</span></li><li><span>回调</span> · <span>接入Handler</span> · <span>第3个事件</span> · <span>按就绪事件分派，回调不可长期阻塞</span></li><li><span>回调</span> · <span>写Handler</span> · <span>第4个事件</span> · <span>按就绪事件分派，回调不可长期阻塞</span></li><li><span>收尾</span> · <span>事件循环</span> · <span>待处理0</span> · <span>本轮select仿真结束</span></li><li><span>结论</span> · <span>Reactor模式</span> · <span>共分派4次</span> · <span>I/O与计算解耦，由分派表选处理器</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-7538ecd0b7acd7.html">Netty 事件循环</a><a href="n-6a2230a531441b.html">Netty 管道与编解码</a><a href="n-f14e65d054f64e.html">Selector 就绪事件</a><a href="n-d9229620c8c94e.html">Linux Socket 队列</a></div></div><div><h3>引用本文</h3><div><a href="n-7538ecd0b7acd7.html">Netty 事件循环</a><a href="n-6a2230a531441b.html">Netty 管道与编解码</a><a href="n-f14e65d054f64e.html">Selector 就绪事件</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-811119b8a51e40.html">ByteBuffer 读写切换</a><a href="n-4379f1a9cfb7dd.html">Socket 读写与关闭</a><a href="n-8fd89abe5be911.html">长度前缀解帧</a><a href="n-3f6edcf73ae41b.html">阻塞连接与线程模型</a><a href="n-7f059ca2937be5.html">非阻塞写与剩余数据</a></section>
+<div class="adj"><a href="n-6a2230a531441b.html">← 上一篇<b>Netty 管道与编解码</b></a><a href="n-f14e65d054f64e.html">下一篇 →<b>Selector 就绪事件</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

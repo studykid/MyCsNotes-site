@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="业务系统在用户登录后需要携带可验证的身份断言进入各个微服务，若仅靠不透明会话编号，每个服务都要回调认证中心查会话，延迟与耦合随调用链变长。OIDC 在 OAuth 授权之上增加身份层：认证完成后除访问令牌外还可下发 ID Token，其为主"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2d4b202ef31fd2.html"><meta property="og:type" content="article"><meta property="og:title" content="OIDC 身份令牌 · MyCsNotes"><meta property="og:description" content="业务系统在用户登录后需要携带可验证的身份断言进入各个微服务，若仅靠不透明会话编号，每个服务都要回调认证中心查会话，延迟与耦合随调用链变长。OIDC 在 OAuth 授权之上增加身份层：认证完成后除访问令牌外还可下发 ID Token，其为主"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2d4b202ef31fd2.html"><title>OIDC 身份令牌 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-2d4b202ef31fd2.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S03 身份认证</div><h1>OIDC 身份令牌</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-2d4b202ef31fd2.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>业务系统在用户登录后需要携带可验证的身份断言进入各个微服务，若仅靠不透明会话编号，每个服务都要回调认证中心查会话，延迟与耦合随调用链变长。OIDC 在 OAuth 授权之上增加身份层：认证完成后除访问令牌外还可下发 ID Token，其为主体为 JSON 的签名断言，声明签发者、受众、主题标识、过期时间及任选姓名邮箱等属性，资源方或网关可用发行方公钥或约定密钥校验签名与声明，从而本地完成认证决策。因果链是：把“谁已登录”编码进带密码学保护的载体，减少中心轮询，同时保持issuer与audience的显式约束以防串用。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设授权服务器标识为 auth.example，为本系统注册的客户端标识 client-web，用户主体 subject 为 usr-8842。认证成功响应中含 id_token 字符串，解码后负载含 iss 为上述签发者、aud 为 client-web、sub 为 usr-8842、exp 为当前时间加一小时、iat 为签发时刻、nonce 与授权请求一致。网关从well-known发现文档取得 JWKS，用其中 RSA 公钥验证 JWS 签名通过。接着检查 exp 未过期、iss 等于配置的受信签发者、aud 包含本客户端标识；若授权请求带了 nonce，则负载中 nonce 必须相同以防重放。通过后网关把 sub 注入下游请求头，业务服务据此做授权而无需再解析外部令牌。</p>
+<h2 id="s9">边界与自测</h2>
+<p>典型反例是只解析负载 Base64 段却不验签，攻击者可伪造任意 sub。另一错误是把 access_token 当身份令牌使用，其受众往往是资源 API 而非前端客户端，声明语义不同。工程代价包括时钟漂移导致误判过期，须 NTP 同步并在校验时允许小幅 leeway；JWKS 轮换时缓存过期公钥会使合法令牌被拒。正向自测：用合规 OIDC 客户端完成登录，复制 id_token 到本地验签工具，确认签名、iss、aud、sub、exp 均符合配置；篡改 payload 一字节后验签应失败；将同一令牌 aud 改为其他客户端标识，网关应拒绝并记录原因。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-29f76fe72bc8db.html">JWT 声明校验</a> · <a href="n-1a6e5885ee4798.html">租户上下文隔离</a> · <a href="n-6aa9d6cecb2580.html">PKCE 与请求绑定</a> · <a href="n-59439d9241ce3d.html">单点登录与登出</a> · <a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">延伸阅读 · OWASP 会话指南</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S0306">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S0306.java</summary><p>将源码保存为 S0306.java，在文件所在目录用 JDK 17 执行 java S0306.java。</p><pre><code>import java.util.*;
+public class S0306 {
+  static void out(String a, String b, String c, String d) {
+    System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+  }
+  static Map&lt;String, String&gt; parseClaims(String raw) {
+    Map&lt;String, String&gt; m = new LinkedHashMap&lt;&gt;();
+    for (String p : raw.split(&quot;;&quot;)) {
+      String[] kv = p.split(&quot;=&quot;, 2);
+      if (kv.length == 2) m.put(kv[0], kv[1]);
+    }
+    return m;
+  }
+  public static void main(String[] args) {
+  String issuer = &quot;https://id.example&quot;;
+  String audience = &quot;web_app&quot;;
+  int nowStep = 100;
+  String idRaw = &quot;iss=&quot; + issuer + &quot;;sub=u_42;aud=&quot; + audience + &quot;;exp=200;name=李四&quot;;
+  out(&quot;接收令牌&quot;, &quot;RP 客户端&quot;, &quot;ID Token&quot;, &quot;认证后可同时拿到身份令牌（简化：键值串）&quot;);
+  Map&lt;String, String&gt; c = parseClaims(idRaw);
+  out(&quot;解析声明&quot;, &quot;JWT 载荷&quot;, &quot;sub=&quot; + c.get(&quot;sub&quot;), &quot;sub 唯一标识用户，不与 access_token 混用&quot;);
+  boolean issOk = issuer.equals(c.get(&quot;iss&quot;));
+  boolean audOk = audience.equals(c.get(&quot;aud&quot;));
+  int exp = Integer.parseInt(c.get(&quot;exp&quot;));
+  boolean timeOk = exp &gt; nowStep;
+  out(&quot;校验颁发者&quot;, &quot;OIDC&quot;, issOk ? &quot;通过&quot; : &quot;失败&quot;, &quot;iss 须与发现文档中的颁发者一致&quot;);
+  if (!(issOk &amp;&amp; audOk &amp;&amp; timeOk)) throw new AssertionError(&quot;ID Token 校验未通过&quot;);
+  out(&quot;绑定身份&quot;, c.get(&quot;name&quot;), &quot;aud=&quot; + audience, &quot;aud 匹配本客户端，防令牌被挪用到其他应用&quot;);
+  out(&quot;结论&quot;, &quot;登录会话&quot;, &quot;用户=&quot; + c.get(&quot;name&quot;), &quot;OIDC 在 OAuth2 之上用 ID Token 证明用户身份&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>接收令牌</span> · <span>RP 客户端</span> · <span>ID Token</span> · <span>认证后可同时拿到身份令牌（简化：键值串）</span></li><li><span>解析声明</span> · <span>JWT 载荷</span> · <span>sub=u_42</span> · <span>sub 唯一标识用户，不与 access_token 混用</span></li><li><span>校验颁发者</span> · <span>OIDC</span> · <span>通过</span> · <span>iss 须与发现文档中的颁发者一致</span></li><li><span>绑定身份</span> · <span>李四</span> · <span>aud=web_app</span> · <span>aud 匹配本客户端，防令牌被挪用到其他应用</span></li><li><span>结论</span> · <span>登录会话</span> · <span>用户=李四</span> · <span>OIDC 在 OAuth2 之上用 ID Token 证明用户身份</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-29f76fe72bc8db.html">JWT 声明校验</a><a href="n-1a6e5885ee4798.html">租户上下文隔离</a><a href="n-6aa9d6cecb2580.html">PKCE 与请求绑定</a><a href="n-59439d9241ce3d.html">单点登录与登出</a><a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></div></div><div><h3>引用本文</h3><div><a href="n-29f76fe72bc8db.html">JWT 声明校验</a><a href="n-6aa9d6cecb2580.html">PKCE 与请求绑定</a><a href="n-59439d9241ce3d.html">单点登录与登出</a><a href="n-1a6e5885ee4798.html">租户上下文隔离</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f2c71deae7dcfa.html">OAuth2 授权码流程</a><a href="n-0f2ade82a5edd6.html">令牌与会话选择</a><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a><a href="n-0800ff50bb1453.html">刷新令牌生命周期</a></section>
+<div class="adj"><a href="n-f2c71deae7dcfa.html">← 上一篇<b>OAuth2 授权码流程</b></a><a href="n-6aa9d6cecb2580.html">下一篇 →<b>PKCE 与请求绑定</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="模板改进若一次性全量切换，退款拒答率或工单转人工率的微小上升都会在高峰被放大，且难以判断是模型随机性还是模板逻辑变化。灰度把流量按稳定键哈希到少量桶，每桶绑定一个模板版本；回滚是把桶映射改回上一稳定版本，并在观测窗口内对比同一评测子集与线上"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-42e8a8c73a9e77.html"><meta property="og:type" content="article"><meta property="og:title" content="模板灰度与回滚 · MyCsNotes"><meta property="og:description" content="模板改进若一次性全量切换，退款拒答率或工单转人工率的微小上升都会在高峰被放大，且难以判断是模型随机性还是模板逻辑变化。灰度把流量按稳定键哈希到少量桶，每桶绑定一个模板版本；回滚是把桶映射改回上一稳定版本，并在观测窗口内对比同一评测子集与线上"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-42e8a8c73a9e77.html"><title>模板灰度与回滚 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-42e8a8c73a9e77.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A03 Prompt 工程与版本管理</div><h1>模板灰度与回滚</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-42e8a8c73a9e77.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>模板改进若一次性全量切换，退款拒答率或工单转人工率的微小上升都会在高峰被放大，且难以判断是模型随机性还是模板逻辑变化。灰度把流量按稳定键哈希到少量桶，每桶绑定一个模板版本；回滚是把桶映射改回上一稳定版本，并在观测窗口内对比同一评测子集与线上核心指标。因果链是：固定评测集保证离线可预期，灰度保证在线风险有界，回滚指针保证变更可逆而不丢历史版本。</p>
+<h2 id="s3">过程推演</h2>
+<p>设稳定键为用户会话或请求 trace 的哈希，百桶中桶 0 至 9 走 v13，其余走 v12。灰度前离线评测 v13 在固定集上拒答精确率 0.96，v12 为 0.94；灰度两小时后线上 POLICY_BLOCK 占比从 12% 升到 18%，而转人工率升 2 个百分点。决策规则：若拒答率升且离线集上误拒未改善，则回滚桶映射到全 v12；若仅说明句变化而结论类型分布不变，可延长观察。回滚后下一窗口 POLICY_BLOCK 应回落到灰度前基线附近，且日志中 template_version 分布应变回几乎全 v12。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是灰度键每请求随机，用户前后两句提示命中不同版本，体验抖动且指标不可解释。代价是错误坚持 v13，把时间浪费在调模型温度而非模板 diff。自测：用同一 session_id 连续调用十次，template_version 应恒定；人工把 10% 桶指向 v13 后，抽样一千条日志中版本占比应接近 10%；执行回滚后占比应回到 0%。预期是灰度期间指标漂移可追溯至版本号，回滚后固定评测集上与 v12 对齐的用例结论类型恢复一致，且无新版本删除或覆盖。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-af9289acdb19f1.html">模板注册与不可变版本</a> · <a href="n-c593dac5ef553b.html">提示词对照实验</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0307">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0307.java</summary><p>将源码保存为 A0307.java，在文件所在目录用 JDK 17 执行 java A0307.java。</p><pre><code>import java.util.*;
+
+public class A0307 {
+    static void line(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+
+    static final class Rollout {
+        int stableVer;
+        int canaryVer;
+        int canaryPercent;
+        String bodyStable;
+        String bodyCanary;
+    }
+
+    static int pickVersion(Rollout r, int userId) {
+        int bucket = userId % 100;
+        if (bucket &lt; r.canaryPercent) return r.canaryVer;
+        return r.stableVer;
+    }
+
+    static String render(Rollout r, int ver) {
+        return ver == r.canaryVer ? r.bodyCanary : r.bodyStable;
+    }
+
+    public static void main(String[] args) {
+        Rollout r = new Rollout();
+        r.stableVer = 1;
+        r.bodyStable = &quot;推荐：基础方案A&quot;;
+        r.canaryVer = 2;
+        r.bodyCanary = &quot;推荐：升级方案B&quot;;
+        r.canaryPercent = 30;
+        line(&quot;灰度&quot;, &quot;模板v2&quot;, &quot;流量30%&quot;, &quot;设定金丝雀占比&quot;);
+        int uidHit = 25;
+        int uidMiss = 40;
+        int verHit = pickVersion(r, uidHit);
+        int verMiss = pickVersion(r, uidMiss);
+        line(&quot;分流&quot;, &quot;用户&quot; + uidHit, &quot;版本&quot; + verHit, &quot;取模落入灰度桶&quot;);
+        line(&quot;分流&quot;, &quot;用户&quot; + uidMiss, &quot;版本&quot; + verMiss, &quot;取模落入稳定桶&quot;);
+        if (verHit != 2 || verMiss != 1) {
+            throw new AssertionError(&quot;灰度分流结果不符预期&quot;);
+        }
+        r.canaryPercent = 0;
+        r.stableVer = 1;
+        line(&quot;回滚&quot;, &quot;模板v2&quot;, &quot;流量0%&quot;, &quot;关闭灰度指针&quot;);
+        int after = pickVersion(r, uidHit);
+        String msg = render(r, after);
+        line(&quot;恢复&quot;, &quot;用户&quot; + uidHit, msg, &quot;全员回到稳定正文&quot;);
+        line(&quot;结论&quot;, &quot;稳定版v1&quot;, &quot;回滚完成&quot;, &quot;灰度可随时切回单一版本&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>灰度</span> · <span>模板v2</span> · <span>流量30%</span> · <span>设定金丝雀占比</span></li><li><span>分流</span> · <span>用户25</span> · <span>版本2</span> · <span>取模落入灰度桶</span></li><li><span>分流</span> · <span>用户40</span> · <span>版本1</span> · <span>取模落入稳定桶</span></li><li><span>回滚</span> · <span>模板v2</span> · <span>流量0%</span> · <span>关闭灰度指针</span></li><li><span>恢复</span> · <span>用户25</span> · <span>推荐：基础方案A</span> · <span>全员回到稳定正文</span></li><li><span>结论</span> · <span>稳定版v1</span> · <span>回滚完成</span> · <span>灰度可随时切回单一版本</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-af9289acdb19f1.html">模板注册与不可变版本</a><a href="n-c593dac5ef553b.html">提示词对照实验</a></div></div><div><h3>引用本文</h3><div><a href="n-c593dac5ef553b.html">提示词对照实验</a><a href="n-af9289acdb19f1.html">模板注册与不可变版本</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d5d1b19982b533.html">Prompt 回归评测</a><a href="n-5d1e219b9d8a88.html">任务拆分与上下文组织</a><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a><a href="n-1388a7cf0f3cbb.html">提示模板管理实战</a><a href="n-eb6f55748dd815.html">消息角色与边界</a></section>
+<div class="adj"><a href="n-af9289acdb19f1.html">← 上一篇<b>模板注册与不可变版本</b></a><a href="n-eb6f55748dd815.html">下一篇 →<b>消息角色与边界</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

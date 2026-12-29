@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务多活改造后，核心交换机同时存在汇总路由与明细路由，某条访问治理集群的流量偶发绕远，抓包显示包走到了旧汇聚而非新机柜，根因是控制面仍按较短前缀转发。最长前缀匹配是 IPv4 转发的确定规则：路由表多条前缀均能覆盖目的地址时，选用前缀长度"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-220b0008f13072.html"><meta property="og:type" content="article"><meta property="og:title" content="最长前缀匹配 · MyCsNotes"><meta property="og:description" content="微服务多活改造后，核心交换机同时存在汇总路由与明细路由，某条访问治理集群的流量偶发绕远，抓包显示包走到了旧汇聚而非新机柜，根因是控制面仍按较短前缀转发。最长前缀匹配是 IPv4 转发的确定规则：路由表多条前缀均能覆盖目的地址时，选用前缀长度"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-220b0008f13072.html"><title>最长前缀匹配 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-220b0008f13072.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N03 寻址与路由</div><h1>最长前缀匹配</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-220b0008f13072.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>微服务多活改造后，核心交换机同时存在汇总路由与明细路由，某条访问治理集群的流量偶发绕远，抓包显示包走到了旧汇聚而非新机柜，根因是控制面仍按较短前缀转发。最长前缀匹配是 IPv4 转发的确定规则：路由表多条前缀均能覆盖目的地址时，选用前缀长度最大的一条作为生效项，下一跳取自该项而非更宽泛的聚合项。因果是既要通过聚合压缩表规模，又必须在局部需要精细导向时让更具体前缀覆盖泛化默认，否则工程上“加了主机路由却不生效”。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设主机路由表有四条：幺零点零点零点点零斜杠八下一跳 R1；一九二点一六八点点零斜杠十六下一跳 R2；一九二点一六八点一点零斜杠二十四下一跳 R3；一九二点一六八点一点点零零斜杠三十二出接口本地。目的为一九二点一六八点一点点零零。逐步过滤：斜杠八匹配；斜杠十六匹配且长于八；斜杠二十四匹配且长于十六；斜杠三十二完全匹配且最长。故选斜杠三十二，走本地直连而非 R3。若目的改为一九二点一六八点一点点七七，斜杠三十二不匹配，在仍匹配斜杠二十四、十六、八的项中取最长斜杠二十四，下一跳为 R3。Java 进程不查内核 FIB，但若运维在容器边车注入的静态路由顺序混乱，表现与“明细未优先”类似，理解该规则有助于对照宿主机 ip route 输出解释延迟差异。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是认为“先写入的路由优先”或“默认路由会覆盖一切”，以及把聚合前缀做得与明细同长却指向不同下一跳造成环路风险。代价是表项错选导致非对称路径、MTU 不一致分段、熔断阈值误触发。自测：在实验路由表列出五条含不同长度的前缀，自选三个目的地址，对每个地址写出所有匹配项及最长项与下一跳；再用 ping 与 traceroute 对比走 R2 与 R3 时的跳数，当目的落在斜杠二十四但非斜杠三十二子网时预期经 R3，落在斜杠三十二主机时预期一跳直达，结果与纸面最长匹配一致即验证理解正确。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-abd48b6c6ef1b7.html">CIDR 与子网边界</a> · <a href="n-1d923626ffbb1b.html">默认网关</a> · <a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0303">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0303.java</summary><p>将源码保存为 N0303.java，在文件所在目录用 JDK 17 执行 java N0303.java。</p><pre><code>import java.util.*;
+public class N0303 {
+  static String fmt(String a, String b, String c, String d) {
+    return a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d;
+  }
+  static boolean prefixMatch(int dest, int net, int len) {
+    if (len == 0) return true;
+    int mask = len == 32 ? -1 : (-1 &lt;&lt; (32 - len));
+    return (dest &amp; mask) == (net &amp; mask);
+  }
+  public static void main(String[] args) {
+  int dest = 0xAC1E012B; // 172.30.1.43 简化假设：仅用32位整数表示IPv4
+    int[][] routes = {
+      {0xAC100000, 12, 1},   // 172.16.0.0/12 -&gt; 网关1
+      {0xAC1E0000, 16, 2},  // 172.30.0.0/16 -&gt; 网关2
+      {0xAC1E0100, 24, 3},  // 172.30.1.0/24 -&gt; 网关3
+      {0xAC1E0120, 28, 4},  // 172.30.1.32/28 -&gt; 网关4（最长）
+    };
+    String destTxt = &quot;172.30.1.43&quot;;
+    System.out.println(fmt(&quot;初始化&quot;, &quot;路由表&quot;, destTxt + &quot;待查&quot;, &quot;扫描所有条目，记录已匹配的最长前缀&quot;));
+    int bestLen = -1, bestGw = 0;
+    for (int i = 0; i &lt; routes.length; i++) {
+      int net = routes[i][0], len = routes[i][1], gw = routes[i][2];
+      boolean ok = prefixMatch(dest, net, len);
+      String act = ok ? &quot;命中候选&quot; : &quot;跳过条目&quot;;
+      System.out.println(fmt(act, &quot;前缀/&quot; + len, &quot;网关&quot; + gw, ok ? &quot;网络位与目的地址一致&quot; : &quot;掩码不匹配丢弃&quot;));
+      if (ok &amp;&amp; len &gt; bestLen) { bestLen = len; bestGw = gw; }
+    }
+    if (bestLen != 28) throw new AssertionError(&quot;最长匹配应为/28&quot;);
+    if (bestGw != 4) throw new AssertionError(&quot;应选出网关4&quot;);
+    System.out.println(fmt(&quot;选定出口&quot;, &quot;最长前缀/&quot; + bestLen, &quot;下一跳网关&quot; + bestGw, &quot;多条命中时取掩码最长者&quot;));
+    System.out.println(fmt(&quot;结论&quot;, destTxt, &quot;走网关&quot; + bestGw, &quot;最长前缀匹配决定报文转发路径&quot;));
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>路由表</span> · <span>172.30.1.43待查</span> · <span>扫描所有条目，记录已匹配的最长前缀</span></li><li><span>命中候选</span> · <span>前缀/12</span> · <span>网关1</span> · <span>网络位与目的地址一致</span></li><li><span>命中候选</span> · <span>前缀/16</span> · <span>网关2</span> · <span>网络位与目的地址一致</span></li><li><span>命中候选</span> · <span>前缀/24</span> · <span>网关3</span> · <span>网络位与目的地址一致</span></li><li><span>命中候选</span> · <span>前缀/28</span> · <span>网关4</span> · <span>网络位与目的地址一致</span></li><li><span>选定出口</span> · <span>最长前缀/28</span> · <span>下一跳网关4</span> · <span>多条命中时取掩码最长者</span></li><li><span>结论</span> · <span>172.30.1.43</span> · <span>走网关4</span> · <span>最长前缀匹配决定报文转发路径</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-abd48b6c6ef1b7.html">CIDR 与子网边界</a><a href="n-1d923626ffbb1b.html">默认网关</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></div></div><div><h3>引用本文</h3><div><a href="n-abd48b6c6ef1b7.html">CIDR 与子网边界</a><a href="n-1d923626ffbb1b.html">默认网关</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-22aade4ba5bcd4.html">NAT 映射</a></section>
+<div class="adj"><a href="n-22aade4ba5bcd4.html">← 上一篇<b>NAT 映射</b></a><a href="n-2ba174c14fd5df.html">下一篇 →<b>路径 MTU 发现</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

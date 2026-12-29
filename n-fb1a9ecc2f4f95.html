@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="构建流水线曾从公共仓库拉取某 JSON 处理库，某次缓存异常后实际落到与标签不一致的字节内容，单元测试仍通过但运行时出现反序列化行为差异，事后难以证明当天夜里进镜像的 jar 究竟来自哪次发布；另一类情况是内部镜像代理被误配为可写，制品坐标"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-fb1a9ecc2f4f95.html"><meta property="og:type" content="article"><meta property="og:title" content="制品来源验证 · MyCsNotes"><meta property="og:description" content="构建流水线曾从公共仓库拉取某 JSON 处理库，某次缓存异常后实际落到与标签不一致的字节内容，单元测试仍通过但运行时出现反序列化行为差异，事后难以证明当天夜里进镜像的 jar 究竟来自哪次发布；另一类情况是内部镜像代理被误配为可写，制品坐标"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-fb1a9ecc2f4f95.html"><title>制品来源验证 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-fb1a9ecc2f4f95.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S09 交付与运营安全</div><h1>制品来源验证</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-fb1a9ecc2f4f95.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>构建流水线曾从公共仓库拉取某 JSON 处理库，某次缓存异常后实际落到与标签不一致的字节内容，单元测试仍通过但运行时出现反序列化行为差异，事后难以证明当天夜里进镜像的 jar 究竟来自哪次发布；另一类情况是内部镜像代理被误配为可写，制品坐标被同名低版本覆盖，生产拉取到并非评审通过的构建。制品来源验证要解决的是：部署单元在进环境前能证明它来自受信的构建系统、未被替换，且与登记的预期摘要一致。工程上结合受信构建、仅允许从组织控制的仓库拉取、对 jar 与镜像记录摘要或签名，并在准入或部署前做策略校验。因果上，依赖名与版本号只是声明，真正被执行的是比特内容；没有来源与完整性校验，供应链风险会落在最后一道部署口才暴露。</p>
+<h2 id="s3">过程推演</h2>
+<p>以某团队在 CI 中构建可执行 jar 为例：构建机在加固代理后从内部缓存解析依赖，构建结束产出 jar 与并行的校验文件，记录了强摘要算法下的十六进制指纹；发布系统登记该次构建标识与指纹，生产准入控制器在 Pod 调度前拉取镜像或挂载制品，重新计算指纹并与登记值比对。输入为登记指纹、实际拉取文件的字节流、以及镜像仓库返回的签名校验结果；中间值为本地重算的摘要、签名链是否由组织信任根覆盖、构建标识与环境配置中的期望是否一致；若三者任一不匹配，则拒绝发布并保留审计记录。再推演一次合法路径：标签指向的镜像摘要与发版单一致，准入校验通过，滚动更新完成，监控指标无异常。预期工程行为是失败时默认不放行，而不是告警后继续；成功时能在工单中复述构建号、摘要、签名校验时间戳，形成可追溯闭环。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把“从内网仓库下载”误认为已验证来源，但未绑定到具体构建作业，任何人仍可向仓库推送同名制品；或只在笔记本本地跑打包便把产物拷上线，跳过中心化构建与登记。还有只校验镜像最外层摘要不校验内部层或挂载卷，攻击面留在未检路径。工程代价是回滚困难、跨环境版本漂移、以及安全事件时无法快速圈定受影响批次。自测可选取一次已通过准入的制品，在实验环境用登记系统导出的期望摘要做一次本地完整性核对，正确预期通过；再故意将登记系统中的期望摘要末位改动一位后重跑同样核对，预期拒绝且不改变运行中实例；恢复正确摘要后应再次通过。正向测试还应包含：构建作业密钥不可用于直接向生产仓库推送、部署角色仅能读取指定坐标，从权限与流程两侧巩固来源可信，而非依赖事后人工对账。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c65b3ba512febe.html">依赖清单与 SBOM</a> · <a href="n-07543c40348444.html">依赖升级与兼容性</a> · <a href="n-4540024c357898.html">审计日志与告警</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c65b3ba512febe.html">依赖清单与 SBOM</a><a href="n-07543c40348444.html">依赖升级与兼容性</a><a href="n-4540024c357898.html">审计日志与告警</a></div></div><div><h3>引用本文</h3><div><a href="n-07543c40348444.html">依赖升级与兼容性</a><a href="n-c65b3ba512febe.html">依赖清单与 SBOM</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7e4e08aa6e9231.html">事件处置与复盘</a><a href="n-4b30a724375070.html">安全告警聚合</a><a href="n-e0341dd5bdc638.html">安全开发生命周期</a></section>
+<div class="adj"><a href="n-c65b3ba512febe.html">← 上一篇<b>依赖清单与 SBOM</b></a><a href="n-4b30a724375070.html">下一篇 →<b>安全告警聚合</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

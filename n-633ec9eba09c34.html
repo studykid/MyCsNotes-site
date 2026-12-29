@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="多步检索加归纳的工单分类 Agent 若缺少明确的观察边界与终止条件，会出现步数耗尽仍在“再查一次”的空转，或提前给出结论却未核对关键字段。ReAct 循环的本质是用可验证的观察刷新信念状态：每一步要么缩小不确定集合，要么触发受控工具，直到"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-633ec9eba09c34.html"><meta property="og:type" content="article"><meta property="og:title" content="ReAct 观察与终止 · MyCsNotes"><meta property="og:description" content="多步检索加归纳的工单分类 Agent 若缺少明确的观察边界与终止条件，会出现步数耗尽仍在“再查一次”的空转，或提前给出结论却未核对关键字段。ReAct 循环的本质是用可验证的观察刷新信念状态：每一步要么缩小不确定集合，要么触发受控工具，直到"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-633ec9eba09c34.html"><title>ReAct 观察与终止 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-633ec9eba09c34.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>ReAct 观察与终止</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-633ec9eba09c34.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>多步检索加归纳的工单分类 Agent 若缺少明确的观察边界与终止条件，会出现步数耗尽仍在“再查一次”的空转，或提前给出结论却未核对关键字段。ReAct 循环的本质是用可验证的观察刷新信念状态：每一步要么缩小不确定集合，要么触发受控工具，直到满足终止谓词或触达护栏。没有形式化的终止条件，编排层无法向 SLA 承诺最长耗时，也无法在权限模型里区分“需要人工介入的僵局”与“可自动重试的瞬态错误”。</p>
+<h2 id="s3">过程推演</h2>
+<p>对任务 T-3308，初始问题为判定退款是否超 policy 期限。第 1 轮行动为查询订单创建日与渠道规则表，观察得到 createdAt 为第 10 日、渠道允许 7 日；信念更新为“期限已过但需确认例外标签”。第 2 轮行动为查询用户等级与活动标记，观察无例外；终止谓词“规则字段齐备且不存在未决布尔”为真，输出结论拒绝并附观察摘要。若第 2 轮返回空集，终止谓词为假，状态转入需澄清并限定最多再 1 轮；第 3 轮仍无有效观察则终止为人工工单而非继续猜测。全程步数计数 3，未超过配置上限 5。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把模型自然语言里的“我认为可以结束”当作终止信号，导致无观察支撑的结论上架。另一反例是观察原文无限追加进上下文却不压缩，十轮后 token 暴涨而真正有效的仅有三条事实。工程代价是回归测试无法稳定复现同一输入的停止步数。自测固定输入订单与规则数据，运行十次应停在相同步数且结论一致；人为注入一次空观察，预期进入澄清或人工路径而非 hallucinated 完成。正确预期是终止时状态含最小充分观察集、步数与终止原因枚举值均可查询。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-8f06e184fec037.html">Agent 工具调用</a> · <a href="n-f65759d913bb74.html">计划拆解与执行</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0603">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0603.java</summary><p>将源码保存为 A0603.java，在文件所在目录用 JDK 17 执行 java A0603.java。</p><pre><code>import java.util.*;
+public class A0603 {
+  static final int TARGET = 10;
+  static void row(String a, String b, String c, String d) {
+    System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+  }
+  public static void main(String[] args) {
+  int sum = 0;
+  int step = 1;
+  row(&quot;初始化&quot;, &quot;Agent&quot;, &quot;目标&quot; + TARGET, &quot;ReAct：行动后观察再决定下一步&quot;);
+  while (sum &lt; TARGET) {
+    int add = Math.min(4, TARGET - sum);
+    row(&quot;行动&quot;, &quot;Agent&quot;, &quot;+&quot; + add, &quot;未达目标则继续加值&quot;);
+    sum += add;
+    row(&quot;观察&quot;, &quot;环境&quot;, &quot;累计&quot; + sum, sum &gt;= TARGET ? &quot;满足终止条件&quot; : &quot;继续推理&quot;);
+    if (sum &gt;= TARGET) break;
+    step++;
+    if (step &gt; 5) throw new AssertionError();
+  }
+  if (sum != TARGET) throw new AssertionError();
+  row(&quot;终止&quot;, &quot;Agent&quot;, &quot;完成&quot;, &quot;观察达标，停止循环&quot;);
+}
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>Agent</span> · <span>目标10</span> · <span>ReAct：行动后观察再决定下一步</span></li><li><span>行动</span> · <span>Agent</span> · <span>+4</span> · <span>未达目标则继续加值</span></li><li><span>观察</span> · <span>环境</span> · <span>累计4</span> · <span>继续推理</span></li><li><span>行动</span> · <span>Agent</span> · <span>+4</span> · <span>未达目标则继续加值</span></li><li><span>观察</span> · <span>环境</span> · <span>累计8</span> · <span>继续推理</span></li><li><span>行动</span> · <span>Agent</span> · <span>+2</span> · <span>未达目标则继续加值</span></li><li><span>观察</span> · <span>环境</span> · <span>累计10</span> · <span>满足终止条件</span></li><li><span>终止</span> · <span>Agent</span> · <span>完成</span> · <span>观察达标，停止循环</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-f65759d913bb74.html">计划拆解与执行</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-f65759d913bb74.html">计划拆解与执行</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-4bd75619469aca.html">上下文压缩与摘要偏差</a><a href="n-f740d242a65c65.html">多智能体分工</a></section>
+<div class="adj"><a href="n-c0b4e6b30b9e60.html">← 上一篇<b>MCP 工具接入</b></a><a href="n-4bd75619469aca.html">下一篇 →<b>上下文压缩与摘要偏差</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="只在纸面约定恢复时间目标、却往往跳过跨系统一致性演练，某次库恢复成功后，缓存仍持有恢复前版本的会员等级，消息队列里滞留事故期间已取消的出库指令，批处理作业又按旧水位重复拉取，导致对外读写的访问记录在库侧显示已回滚而周边系统仍推进。数据生命周"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b13c5f5bf6e38d.html"><meta property="og:type" content="article"><meta property="og:title" content="恢复演练与一致性 · MyCsNotes"><meta property="og:description" content="只在纸面约定恢复时间目标、却往往跳过跨系统一致性演练，某次库恢复成功后，缓存仍持有恢复前版本的会员等级，消息队列里滞留事故期间已取消的出库指令，批处理作业又按旧水位重复拉取，导致对外读写的访问记录在库侧显示已回滚而周边系统仍推进。数据生命周"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b13c5f5bf6e38d.html"><title>恢复演练与一致性 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b13c5f5bf6e38d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S08 数据安全工程</div><h1>恢复演练与一致性</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-b13c5f5bf6e38d.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>只在纸面约定恢复时间目标、却往往跳过跨系统一致性演练，某次库恢复成功后，缓存仍持有恢复前版本的会员等级，消息队列里滞留事故期间已取消的出库指令，批处理作业又按旧水位重复拉取，导致对外读写的访问记录在库侧显示已回滚而周边系统仍推进。数据生命周期要求备份、归档、访问、恢复各阶段留痕可对照；恢复演练与一致性的工程含义是：在受控窗口内执行与真灾同路径的还原，并用多源只读证据验证状态收敛，而不是以数据库单点启动时间作为唯一判据。一致性维度至少包括库内事务边界、应用读路径是否穿透陈旧缓存、以及异步管道与幂等键是否按预定顺序重新对齐。</p>
+<h2 id="s3">过程推演</h2>
+<p>设演练从周六二时开始，生产只读切流，选用周五二十时全量与二十三时五十分止的增量链，目标恢复点为周六一时五十分。输入：周六零时至一时五十分应用产生退款单八百笔、对应审计事件两千四百条；缓存默认生存时间三千六百秒；队列积压消费组滞后在演练前约为零。推演步骤：先挂载备份并完成实例级恢复，记录用时若为一百一十分钟则与既定恢复时间目标对照；再以只读 SQL 统计退款表在目标时点应存条数，未重放零时后增量前为基线减八百；执行与生产相同的补洞脚本后条数回归基线。同步检查：对同一会员标识分别经库直查与经应用接口读等级，若不一致则判定缓存未失效，演练记为未通过。队列侧用管理只读接口查看该时段已投递消息标识集合，与库中出库状态对照，若存在已取消订单仍待消费则须清空游标或重放幂等处理，否则一致性未达成。全链路通过后，访问日志中演练账号的操作应全部落在标注时间窗内，便于与生命周期台账勾稽。</p>
+<h2 id="s9">边界与自测</h2>
+<p>典型反例是年度演练只恢复从库并执行一条探活查询，未停写、未断缓存、未标记幂等键，报表显示成功但生产一切照旧。另一类是把演练库接进共享注册中心或消息集群，污染生产消费位点，代价远超节省的工时。工程上应为演练专网、专凭据、专流量标签，并在台账记录每次目标时点、对象集合与残余差值。可复现自测：在周末选定非峰值一小时，按脚本冻结配置变更，执行完整恢复加重放，生成三张对照表即库内计数、审计事件数、外围系统抽样读结果；正确预期是补洞完成后三者在容差内一致，演练总用时低于承诺恢复时间目标，且生产访问日志无演练写账号渗入业务高峰时段。若抽检发现审计多于业务可见写入，说明重放顺序或过滤条件错误，应修正剧本后再次演练，而非放宽一致性定义。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-d84dc6f3862bfd.html">备份恢复目标</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d84dc6f3862bfd.html">备份恢复目标</a></div></div><div><h3>引用本文</h3><div><a href="n-d84dc6f3862bfd.html">备份恢复目标</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a><a href="n-71844f6cc06dbf.html">敏感日志治理</a><a href="n-f86e18961f82b3.html">数据分级与最小收集</a><a href="n-320e1dcb11f597.html">隐私保留期限</a></section>
+<div class="adj"><a href="n-38281ad68c539c.html">← 上一篇<b>字段脱敏与展示授权</b></a><a href="n-71844f6cc06dbf.html">下一篇 →<b>敏感日志治理</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

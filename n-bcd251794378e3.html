@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Agent 把规划、工具调用与总结串成多步链路，单次模型调用准确率 ninety percent 不等于整单任务成功率 ninety percent；五步各 ninety percent 时独立乘积约百分之五十九，因此必须用任务级成功定义与"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bcd251794378e3.html"><meta property="og:type" content="article"><meta property="og:title" content="Agent 成功率评估 · MyCsNotes"><meta property="og:description" content="Agent 把规划、工具调用与总结串成多步链路，单次模型调用准确率 ninety percent 不等于整单任务成功率 ninety percent；五步各 ninety percent 时独立乘积约百分之五十九，因此必须用任务级成功定义与"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bcd251794378e3.html"><title>Agent 成功率评估 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-bcd251794378e3.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A08 AI 应用生产化</div><h1>Agent 成功率评估</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-bcd251794378e3.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>Agent 把规划、工具调用与总结串成多步链路，单次模型调用准确率 ninety percent 不等于整单任务成功率 ninety percent；五步各 ninety percent 时独立乘积约百分之五十九，因此必须用任务级成功定义与可重放 trace 来评估是否上线。成功率评估要覆盖完整会话：从用户意图澄清到最终可验收输出，区分可恢复重试与终态失败，并按场景分层统计，否则客服自动化会把“偶发 JSON 解析失败”掩盖成产品可用。</p>
+<h2 id="s3">过程推演</h2>
+<p>定义任务成功为在规定轮次内返回符合 schema 的结案结果且关键业务断言全部通过。评测集二百个真实脱敏会话，人工标注成功一百七十一个。候选 Agent 重放后自动判定成功一百五十八个，与人工一致率百分之九十二点三；不一致集中在线索不足时误判成功，需收紧断言。逐步拆解：第一步意图识别一百九十八次有效，成功率百分之九十九；第二步工具路由失败一十四次，条件成功率约百分之九十二点九；第三步外部只读查询超时九次，占失败大头；第四步汇总生成三例字段缺失；五步中任一步终态失败则任务计失败，实测任务成功率一百五十八除以二百等于百分之七十九，低于客服场景百分之八十五准入线。对超时步骤单独加缓存与更短子截止后，二轮重放成功一百七十二个，百分之八十六，方允许灰度。自测应用同一批 trace 固定重放三次，任务级成功数波动应不超过二个；若波动超五个，说明存在非确定性工具或温度未锁。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误是把单步工具返回二零零 HTTP 当成功，不计业务空结果；或只统计 happy path 演示集。代价是灰度期工单积压与人工兜底成本翻倍。自测注入第三步百分之十超时，总成功率应下降约六至八个百分点且与分层表吻合；若下降不足，说明评估脚本未串联步骤。正确预期是发布前报告同时给出任务成功率、逐步条件成功率与人工一致率，三者缺一不可；灰度一周内线上任务成功率与离线重放偏差不超过正负三个百分点，超出则回滚并补采失败 trace 扩集后再评。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-4b30a724375070.html">安全告警聚合</a> · <a href="n-a49ea1889500f6.html">AI 服务观测与告警</a> · <a href="n-81cd546e061757.html">AI 质量基线</a> · <a href="n-d15e0d81576415.html">模型升级回归</a> · <a href="n-1b41f794a46db7.html">模型上下文脱敏</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0808">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0808.java</summary><p>将源码保存为 A0808.java，在文件所在目录用 JDK 17 执行 java A0808.java。</p><pre><code>import java.util.*;
+
+public class A0808 {
+    static void line(String act, String who, String val, String why) {
+        System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + val + &quot;｜&quot; + why);
+    }
+
+    public static void main(String[] args) {
+        // 简化假设：每次任务结果已预先记录，1=成功 0=失败，无抽样与并发
+        int[] runs = {1, 1, 0, 1, 1, 0, 1, 1, 1, 0};
+        final int NEED = 7;
+        final double THRESH = 0.75;
+
+        line(&quot;初始化&quot;, &quot;评估器&quot;, &quot;任务数10&quot;, &quot;固定十轮结果作为输入&quot;);
+        int ok = 0;
+        int seen = 0;
+        for (int r : runs) {
+            seen++;
+            if (r == 1) ok++;
+            line(&quot;累计&quot;, &quot;Agent-A&quot;, ok + &quot;/&quot; + seen,
+                    r == 1 ? &quot;本轮成功使分子加一&quot; : &quot;本轮失败分子不变&quot;);
+        }
+        double rate = (double) ok / runs.length;
+        line(&quot;计算&quot;, &quot;成功率&quot;, String.format(&quot;%.2f&quot;, rate),
+                &quot;成功次数除以总任务数&quot;);
+        String pass = rate &gt;= THRESH ? &quot;达标&quot; : &quot;未达标&quot;;
+        line(&quot;对照&quot;, &quot;门槛&quot; + THRESH, pass,
+                &quot;将率与预设成功率下限比较&quot;);
+        if (ok != NEED) throw new AssertionError();
+        if (Math.abs(rate - 0.70) &gt; 1e-9) throw new AssertionError();
+        line(&quot;结论&quot;, &quot;Agent-A&quot;, &quot;成功率70%未达75%&quot;,
+                &quot;十轮中七轮成功，评估为需改进&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>评估器</span> · <span>任务数10</span> · <span>固定十轮结果作为输入</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>1/1</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>2/2</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>2/3</span> · <span>本轮失败分子不变</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>3/4</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>4/5</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>4/6</span> · <span>本轮失败分子不变</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>5/7</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>6/8</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>7/9</span> · <span>本轮成功使分子加一</span></li><li><span>累计</span> · <span>Agent-A</span> · <span>7/10</span> · <span>本轮失败分子不变</span></li><li><span>计算</span> · <span>成功率</span> · <span>0.70</span> · <span>成功次数除以总任务数</span></li><li><span>对照</span> · <span>门槛0.75</span> · <span>未达标</span> · <span>将率与预设成功率下限比较</span></li><li><span>结论</span> · <span>Agent-A</span> · <span>成功率70%未达75%</span> · <span>十轮中七轮成功，评估为需改进</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4b30a724375070.html">安全告警聚合</a><a href="n-a49ea1889500f6.html">AI 服务观测与告警</a><a href="n-81cd546e061757.html">AI 质量基线</a><a href="n-d15e0d81576415.html">模型升级回归</a><a href="n-1b41f794a46db7.html">模型上下文脱敏</a></div></div><div><h3>引用本文</h3><div><a href="n-4b30a724375070.html">安全告警聚合</a><a href="n-a49ea1889500f6.html">AI 服务观测与告警</a><a href="n-81cd546e061757.html">AI 质量基线</a><a href="n-d15e0d81576415.html">模型升级回归</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0e73337869684c.html">Docker 推理服务部署</a><a href="n-00949bd167308f.html">响应缓存与租户隔离</a><a href="n-c0116e410a6bd9.html">并发队列与背压</a><a href="n-d475e0a3bdeca2.html">推理成本预算</a><a href="n-d86871ca820406.html">模型故障切换</a></section>
+<div class="adj"><a href="n-81cd546e061757.html">← 上一篇<b>AI 质量基线</b></a><a href="n-0e73337869684c.html">下一篇 →<b>Docker 推理服务部署</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

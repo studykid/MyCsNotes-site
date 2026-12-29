@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Java 服务常依赖同一子网内的注册中心、缓存与数据库 VIP，若这些组件与办公网段共用二层广播范围，一次 ARP 请求或 DHCP 发现可能被数百台终端同时收到，CPU 与驱动中断在应用服务器上表现为毛刺而非业务逻辑错误。广播域定义了“一"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5d9594b7f51fa5.html"><meta property="og:type" content="article"><meta property="og:title" content="广播域与 VLAN · MyCsNotes"><meta property="og:description" content="Java 服务常依赖同一子网内的注册中心、缓存与数据库 VIP，若这些组件与办公网段共用二层广播范围，一次 ARP 请求或 DHCP 发现可能被数百台终端同时收到，CPU 与驱动中断在应用服务器上表现为毛刺而非业务逻辑错误。广播域定义了“一"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5d9594b7f51fa5.html"><title>广播域与 VLAN · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-5d9594b7f51fa5.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N02 局域网与交换</div><h1>广播域与 VLAN</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-5d9594b7f51fa5.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>Java 服务常依赖同一子网内的注册中心、缓存与数据库 VIP，若这些组件与办公网段共用二层广播范围，一次 ARP 请求或 DHCP 发现可能被数百台终端同时收到，CPU 与驱动中断在应用服务器上表现为毛刺而非业务逻辑错误。广播域定义了“一帧目的 MAC 为全 F 时会被复制到哪些端口”的边界；超出该边界的设备不会被二层广播波及。传统单一交换网络中，所有互通报文的端口往往同属一个广播域。VLAN 通过在帧上携带或端口上固定逻辑标签，把转发表与洪泛范围按业务划片，使支付、开发与测试的流量在数据面上隔离，从而把故障与风暴限制在片区内。因果上，VLAN 变更的是学习、转发与洪泛的集合，而不是替代三层路由。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：三台服务器与一台运维 PC 接在同一台交换机，未划 VLAN 时均在默认 VLAN1，任意主机发送广播帧时 Gi1 至 Gi4 均可能收到副本。规划后 VLAN20 仅含数据库两节点端口 Gi1、Gi2，VLAN30 含应用节点 Gi3 与运维 Gi4。数据库节点在 VLAN20 内 ARP 询问仅到达 Gi1、Gi2；应用 Gi3 若未配置三层网关或未启用跨 VLAN 路由，其广播无法抵达数据库端口，抓包侧表现为 Gi3 侧有 ARP 而 Gi1 无对应请求。若 Gi3 与数据库需通信，须经由具备 20 与 30 子网接口的三层设备转发，此时输入为跨网段 IP 包，中间值为路由器改写 MAC 后在各 VLAN 内单播，结果为二层广播域缩小而三层连通性由路由决策单独承担。</p>
+<h2 id="s9">边界与自测</h2>
+<p>易错点是把 VLAN 当作安全边界而省略 ACL 与主机防火墙，或把“同一网段”与“同一 VLAN”混为一谈导致迁移漏改端口模式。工程代价是误合并广播域会放大风暴面，误切碎 VLAN 却无对称网关时会造成单向可达。自测：在两台不同 VLAN 的主机上同时开启抓包，一侧发子网内广播，另一侧应抓不到该以太网帧；在同一 VLAN 内重复，两侧均应看到广播且交换机 CPU 利用率随终端数线性恶化风险上升。再验证默认网关与 VLAN 映射：从应用 VLAN ping 数据库网段，经路由设备时应看到仅路由相关 VLAN 上出现对应下一跳 MAC 的 ARP，而非全网洪泛。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-92612fc21085e0.html">交换机学习表</a> · <a href="n-53567cf2e38cc5.html">接入口与干道</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-92612fc21085e0.html">交换机学习表</a><a href="n-53567cf2e38cc5.html">接入口与干道</a></div></div><div><h3>引用本文</h3><div><a href="n-92612fc21085e0.html">交换机学习表</a><a href="n-53567cf2e38cc5.html">接入口与干道</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-475db01a61467a.html">MAC 地址与网卡</a><a href="n-88f1296441a12d.html">二层环路与生成树</a><a href="n-a8e95d254a952f.html">以太网帧</a><a href="n-3d563657756d61.html">地址缓存老化</a></section>
+<div class="adj"><a href="n-3d563657756d61.html">← 上一篇<b>地址缓存老化</b></a><a href="n-53567cf2e38cc5.html">下一篇 →<b>接入口与干道</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某订单服务把账单 JSON 写入对象存储并异步推送给财务系统，链路经过网关与消息队列，任何一环静默篡改字段（例如把应付金额从 12800 改为 1280）在 JSON 层面仍可解析，业务往往要到对账或审计时才发现。摘要与完整性校验的核心因果"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-32b8b11014dc63.html"><meta property="og:type" content="article"><meta property="og:title" content="摘要与完整性校验 · MyCsNotes"><meta property="og:description" content="某订单服务把账单 JSON 写入对象存储并异步推送给财务系统，链路经过网关与消息队列，任何一环静默篡改字段（例如把应付金额从 12800 改为 1280）在 JSON 层面仍可解析，业务往往要到对账或审计时才发现。摘要与完整性校验的核心因果"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-32b8b11014dc63.html"><title>摘要与完整性校验 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-32b8b11014dc63.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S02 数据保护与密钥</div><h1>摘要与完整性校验</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-32b8b11014dc63.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>某订单服务把账单 JSON 写入对象存储并异步推送给财务系统，链路经过网关与消息队列，任何一环静默篡改字段（例如把应付金额从 12800 改为 1280）在 JSON 层面仍可解析，业务往往要到对账或审计时才发现。摘要与完整性校验的核心因果是：用固定规则把任意长度输入映射为短固定长指纹，接收方用同一规则复算并比对；不一致即可判定内容在传输或落盘后被改过。摘要算法应选用经过广泛审阅的族（如 SHA-256），并明确编码约定，避免把十六进制串当二进制再哈希这类二次错误。</p>
+<h2 id="s3">过程推演</h2>
+<p>设订单明文为 UTF-8 字节序列，内容为 billingId=B20251230001、amountCents=1280000、currency=CNY，用 UTF-8 编码后为 59 字节。对该字节串做 SHA-256，得到 32 字节摘要；若将十六进制表示为 64 个字符便于日志比对，双方必须约定是「对原始 UTF-8 字节」而非「对 hex 字符串的 ASCII 字节」做哈希。接收方收到相同 JSON 后本地复算，若中间某跳把 amountCents 改成 128000，复算摘要必与随报文附带的期望值不同，比对失败即拒收并告警，不必依赖业务字段是否「看起来合理」。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把 MD5 或 SHA-1 当作足够强的完整性依据，或在数据库只存摘要却不存被保护原文，导致无法复算。另一误区是摘要与业务字段分两处更新，出现「库内金额已改、摘要未改」的窗口。工程代价是误报风暴与漏报对账：弱算法在合规面直接不合格；摘要孤儿列无法举证。自测：构造固定测试向量，两端用同一字节边界哈希，改一个字节后比对必须失败；改回后必须一致。若把 hex 当输入再哈希，自测会表现为「双方都对但永远对不上」，应立刻检查编码层。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-ca9bf927ad555d.html">消息认证与签名</a> · <a href="n-58831081f14504.html">TLS 证书验证</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ca9bf927ad555d.html">消息认证与签名</a><a href="n-58831081f14504.html">TLS 证书验证</a></div></div><div><h3>引用本文</h3><div><a href="n-ca9bf927ad555d.html">消息认证与签名</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f8aa561cce05d3.html">口令存储与验证</a><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a></section>
+<div class="adj"><a href="n-02486a342c463a.html">← 上一篇<b>对称加密与认证标签</b></a><a href="n-ca9bf927ad555d.html">下一篇 →<b>消息认证与签名</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="对账文件拉取失败后团队为“提高成功率”把同一任务的同步重试改为 5 次且两次尝试间隔固定 100 毫秒，结果白天成功率略升、整点批处理时下游连接数与 CPU 突刺，数据库连接池等待时间同步恶化。重试放大源于失败样本的相关性：超时、连接被拒绝"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e34f8de9fafa71.html"><meta property="og:type" content="article"><meta property="og:title" content="重试放大与退避 · MyCsNotes"><meta property="og:description" content="对账文件拉取失败后团队为“提高成功率”把同一任务的同步重试改为 5 次且两次尝试间隔固定 100 毫秒，结果白天成功率略升、整点批处理时下游连接数与 CPU 突刺，数据库连接池等待时间同步恶化。重试放大源于失败样本的相关性：超时、连接被拒绝"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e34f8de9fafa71.html"><title>重试放大与退避 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-e34f8de9fafa71.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N08 网络工程与排障</div><h1>重试放大与退避</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-e34f8de9fafa71.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>对账文件拉取失败后团队为“提高成功率”把同一任务的同步重试改为 5 次且两次尝试间隔固定 100 毫秒，结果白天成功率略升、整点批处理时下游连接数与 CPU 突刺，数据库连接池等待时间同步恶化。重试放大源于失败样本的相关性：超时、连接被拒绝、503 往往同时表明依赖已过载或网络分区，立即密集重试会把同一笔压力乘以尝试次数，且各实例重试相位若对齐会产生毫秒级同步脉冲。退避的作用是给对端恢复排队与熔断开窗时间，并把客户端尝试在时间上摊开；还需要总尝试上限与与截止时间一致，避免无限放大。</p>
+<h2 id="s3">过程推演</h2>
+<p>单实例对查询接口配置最大 4 次尝试，初始退避 200 毫秒，乘数 2，封顶 2000 毫秒，并加 0 至 50 毫秒均匀抖动。第 1 次在 0 毫秒发出，假设 readTimeout 触发失败；第 2 次等待约 200 加抖动后发出；第 3 次约 400 加抖动；第 4 次约 800 加抖动。若 4 次均失败，总占用约 200+400+800 加等待与单次超时之和，若单次 read 为 1000 毫秒则理论串行可超 5 秒，必须与业务 deadline 比较并可能减少次数。10 个实例若全无抖动且同时对齐失败，会在 200、400、800 毫秒形成尖锐重试峰；加抖动后峰值请求率近似摊平。仅对幂等读或带明确幂等键的写启用重试，非幂等支付提交应依赖业务查单而非盲目重复 POST。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把重试放在连接池已耗尽之后仍循环 sleep 再取连接，表面是退避实则线程占满。代价是依赖方在已故障时更快崩溃且难以区分根因。自测可用可控桩返回前三次连接重置、第四次成功：无退避时可在亚秒内连发四次；有退避与抖动时尝试间隔应呈递增且带随机散布，第四次成功总耗时明显大于单次 RTT。正确预期是重试指标单独计数，失败类型中 timeout 与 connection refused 的占比在退避启用后不应伴随下游 QPS 同步乘以重试因子。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-84cd1878e8570b.html">推理超时与重试</a> · <a href="n-98951fbeac5710.html">工具幂等与重试</a> · <a href="n-7f0f9b5b91f3b4.html">跨服务截止时间</a> · <a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a> · <a href="n-6227a286900a96.html">网络延迟排障实验</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0807">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0807.java</summary><p>将源码保存为 N0807.java，在文件所在目录用 JDK 17 执行 java N0807.java。</p><pre><code>import java.util.*;
+
+public class N0807 {
+  static int serve(int failsLeft) {
+    return failsLeft &gt; 0 ? 503 : 200;
+  }
+  static void out(String act, String who, String val, String why) {
+    System.out.println(act + &quot;｜&quot; + who + &quot;｜&quot; + val + &quot;｜&quot; + why);
+  }
+  public static void main(String[] args) {
+    int clients = 3;
+    int failsLeft = 2;
+    int round = 0;
+    int peakBurst = 0;
+    int totalBurst = 0;
+    out(&quot;初始化&quot;, &quot;网关&quot;, &quot;客户端数=&quot; + clients, &quot;前两次单请求视为过载503&quot;);
+    while (round &lt; clients) {
+      round++;
+      int concurrent = clients;
+      totalBurst += concurrent;
+      if (concurrent &gt; peakBurst) peakBurst = concurrent;
+      int code = serve(failsLeft);
+      if (code == 503) failsLeft--;
+      out(&quot;齐射重试&quot;, &quot;第&quot; + round + &quot;轮&quot;, &quot;并发=&quot; + concurrent + &quot;累计=&quot; + totalBurst, &quot;无退避时同拍齐射放大风浪&quot;);
+    }
+    failsLeft = 2;
+    int peakSpread = 0;
+    int horizon = clients * clients;
+    int[] atSlot = new int[horizon];
+    int[] backoffSlot = new int[clients];
+    for (int c = 0; c &lt; clients; c++) {
+      backoffSlot[c] = (1 &lt;&lt; c) - 1;
+      atSlot[backoffSlot[c]]++;
+    }
+    for (int n : atSlot) {
+      if (n &gt; peakSpread) peakSpread = n;
+    }
+    for (int t = 0; t &lt; horizon; t++) {
+      if (atSlot[t] == 0) continue;
+      for (int k = 0; k &lt; atSlot[t]; k++) {
+        int code = serve(failsLeft);
+        if (code == 503) failsLeft--;
+      }
+    }
+    out(&quot;退避重试&quot;, &quot;指数槽位&quot;, &quot;峰值并发=&quot; + peakSpread, &quot;槽位0、1、3错开抵达抑峰&quot;);
+    out(&quot;结论&quot;, &quot;对比&quot;, &quot;齐射峰值=&quot; + peakBurst + &quot;错峰峰值=&quot; + peakSpread, &quot;假设一槽一拨，退避可消同刻齐射&quot;);
+    if (peakBurst != clients || peakSpread != 1 || totalBurst != clients * clients) throw new AssertionError();
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>网关</span> · <span>客户端数=3</span> · <span>前两次单请求视为过载503</span></li><li><span>齐射重试</span> · <span>第1轮</span> · <span>并发=3累计=3</span> · <span>无退避时同拍齐射放大风浪</span></li><li><span>齐射重试</span> · <span>第2轮</span> · <span>并发=3累计=6</span> · <span>无退避时同拍齐射放大风浪</span></li><li><span>齐射重试</span> · <span>第3轮</span> · <span>并发=3累计=9</span> · <span>无退避时同拍齐射放大风浪</span></li><li><span>退避重试</span> · <span>指数槽位</span> · <span>峰值并发=1</span> · <span>槽位0、1、3错开抵达抑峰</span></li><li><span>结论</span> · <span>对比</span> · <span>齐射峰值=3错峰峰值=1</span> · <span>假设一槽一拨，退避可消同刻齐射</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-84cd1878e8570b.html">推理超时与重试</a><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-7f0f9b5b91f3b4.html">跨服务截止时间</a><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-6227a286900a96.html">网络延迟排障实验</a></div></div><div><h3>引用本文</h3><div><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-7f0f9b5b91f3b4.html">跨服务截止时间</a><a href="n-84cd1878e8570b.html">推理超时与重试</a><a href="n-98951fbeac5710.html">工具幂等与重试</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-65fe9ee009787f.html">四层与七层负载分配</a><a href="n-cb1900f41ea416.html">正向代理与反向代理</a><a href="n-184d79e262eb35.html">空闲连接回收</a><a href="n-479b064bcf59fc.html">连接与读取超时</a><a href="n-c457bbdb7b7263.html">连接池租借等待</a></section>
+<div class="adj"><a href="n-c457bbdb7b7263.html">← 上一篇<b>连接池租借等待</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

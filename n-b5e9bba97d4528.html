@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单中台把热销商品的库存变更通过 TCP 推给搜索索引服务，索引节点冷启动时堆内队列暴涨而 TCP 并未断连，本质是接收端应用读不过来时内核仍会收包，但只能有限缓存，必须通过接收窗口告诉对端“我还能再收多少”。接收窗口来自接收缓冲区的空闲容"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b5e9bba97d4528.html"><meta property="og:type" content="article"><meta property="og:title" content="接收窗口与流量控制 · MyCsNotes"><meta property="og:description" content="订单中台把热销商品的库存变更通过 TCP 推给搜索索引服务，索引节点冷启动时堆内队列暴涨而 TCP 并未断连，本质是接收端应用读不过来时内核仍会收包，但只能有限缓存，必须通过接收窗口告诉对端“我还能再收多少”。接收窗口来自接收缓冲区的空闲容"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b5e9bba97d4528.html"><title>接收窗口与流量控制 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-b5e9bba97d4528.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N05 可靠传输与拥塞</div><h1>接收窗口与流量控制</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-b5e9bba97d4528.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单中台把热销商品的库存变更通过 TCP 推给搜索索引服务，索引节点冷启动时堆内队列暴涨而 TCP 并未断连，本质是接收端应用读不过来时内核仍会收包，但只能有限缓存，必须通过接收窗口告诉对端“我还能再收多少”。接收窗口来自接收缓冲区的空闲容量，流量控制的因果是：对端用 ACK 里的窗口字段限制发送方在途上限，使到达速率与接收能力匹配，而不是靠对本端无限调大 SO_RCVBUF 单方面硬扛。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设接收缓冲总容量 65535 字节，已交付应用未读走 50000 字节，则空闲 15535，通告接收窗口即为 15535。发送方据此将有效发送上限压到 15535，在途接近该值时停止发送。应用每秒再读走 20000 字节后，空闲升至 35535，下一 ACK 应携带 35535，发送方可把在途上限提高到 35535。若读走过慢导致空闲降至 0，则窗口为 0，对端必须停发；恢复读走后窗口重新变大，对端才可继续。有效窗口始终取发送方拥塞窗口与对端通告接收窗口的较小者，瓶颈在哪一侧决定了谁在等。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误做法是把接收缓冲调到极大却从未对接收线程与业务消费做背压，表面 TCP 窗口更新通告 很宽裕，实则进程内队列仍无限增长直到 OOM。另一类是对端通告很小却仍按本机拥塞窗口猛发，触发对端丢弃或零窗口，徒增重传与同步成本。应在每次读走数据后及时更新可读空间并让协议栈通告，并监控“窗口长期偏小”与读延迟的相关性。自测时让消费线程按固定字节速率 drain，观察对端在途是否被压制在通告窗口附近；停止 drain 后应看到窗口趋近 0、对端发送停滞，恢复 drain 后发送恢复，且数值与缓冲区占用演算相符。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-fea6ec585a8b53.html">发送窗口与在途字节</a> · <a href="n-07325a74b17ad4.html">零窗口与持续计时器</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-fea6ec585a8b53.html">发送窗口与在途字节</a><a href="n-07325a74b17ad4.html">零窗口与持续计时器</a></div></div><div><h3>引用本文</h3><div><a href="n-fea6ec585a8b53.html">发送窗口与在途字节</a><a href="n-07325a74b17ad4.html">零窗口与持续计时器</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-5351f20777efcd.html">乱序与选择确认</a><a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-2d5256563ec92d.html">快速重传与重复确认</a><a href="n-758e51821b82e1.html">拥塞窗口与慢启动</a></section>
+<div class="adj"><a href="n-33740335613d7f.html">← 上一篇<b>拥塞避免与乘性减小</b></a><a href="n-07325a74b17ad4.html">下一篇 →<b>零窗口与持续计时器</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

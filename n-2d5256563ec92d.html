@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="TCP 的确认号表示接收方下一次期望的字节序号。若中间一段迟迟未到，后面即使有连续数据到达，累计确认号也不能跨过这个缺口。重复确认可以提示发送端在重传计时器到期之前补发缺失段。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2d5256563ec92d.html"><meta property="og:type" content="article"><meta property="og:title" content="快速重传与重复确认 · MyCsNotes"><meta property="og:description" content="TCP 的确认号表示接收方下一次期望的字节序号。若中间一段迟迟未到，后面即使有连续数据到达，累计确认号也不能跨过这个缺口。重复确认可以提示发送端在重传计时器到期之前补发缺失段。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2d5256563ec92d.html"><title>快速重传与重复确认 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-2d5256563ec92d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N05 可靠传输与拥塞</div><h1>快速重传与重复确认</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-2d5256563ec92d.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>TCP 的确认号表示接收方下一次期望的字节序号。若中间一段迟迟未到，后面即使有连续数据到达，累计确认号也不能跨过这个缺口。重复确认可以提示发送端在重传计时器到期之前补发缺失段。</p>
+<h2 id="s3">过程推演</h2>
+<p>约定每个数据段承载 100 字节，接收方已经确认到 1000，表示期待序号 1000。现在区间 1000 至 1099 的段丢失，随后起点为 1100、1200、1300 的三个段依次到达。接收方缓存乱序段，并分别回复确认号 1000。经典快速重传在第三个符合条件的重复确认到来后重传起点为 1000 的段。补齐后，累计确认号可以一次跃升至 1400。</p>
+<h2 id="s9">边界与自测</h2>
+<p>若缺失段只是绕路迟到，重复确认也可能出现。把测试改成先到两个乱序段、再收到缺失段，就会观察到确认直接推进到 1300，尚未达到上述阈值。这里讨论的是经典算法，三个重复确认不是所有现代协议栈唯一的丢包判据。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a> · <a href="n-f63e8e52349620.html">序号与累计确认</a> · <a href="n-5351f20777efcd.html">乱序与选择确认</a> · <a href="n-758e51821b82e1.html">拥塞窗口与慢启动</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-f63e8e52349620.html">序号与累计确认</a><a href="n-5351f20777efcd.html">乱序与选择确认</a><a href="n-758e51821b82e1.html">拥塞窗口与慢启动</a></div></div><div><h3>引用本文</h3><div><a href="n-f63e8e52349620.html">序号与累计确认</a><a href="n-5351f20777efcd.html">乱序与选择确认</a><a href="n-feb1eb9b10e128.html">快速恢复与超时恢复</a><a href="n-758e51821b82e1.html">拥塞窗口与慢启动</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-fea6ec585a8b53.html">发送窗口与在途字节</a><a href="n-378b80ff87ce5f.html">往返时间与吞吐上限</a><a href="n-33740335613d7f.html">拥塞避免与乘性减小</a><a href="n-b5e9bba97d4528.html">接收窗口与流量控制</a><a href="n-07325a74b17ad4.html">零窗口与持续计时器</a></section>
+<div class="adj"><a href="n-feb1eb9b10e128.html">← 上一篇<b>快速恢复与超时恢复</b></a><a href="n-758e51821b82e1.html">下一篇 →<b>拥塞窗口与慢启动</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

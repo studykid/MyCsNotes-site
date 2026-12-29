@@ -508,3 +508,100 @@ for(const lab of document.querySelectorAll('.java-run')){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
  draw(0)
 }
+
+for(const lab of document.querySelectorAll('.walk[data-lab]')){
+ const find=s=>lab.querySelector(s), rail=find('.walk-rail'),plot=find('.walk-plot')
+ const [prev,play,next,reset]=lab.querySelectorAll('.walk-controls button')
+ const steps=Array.from(lab.querySelectorAll('ol li'),li=>Array.from(li.querySelectorAll('span'),x=>x.textContent))
+ let current=0,timer
+ const make=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
+ const buttons=steps.map(([action],i)=>{
+  const b=make('button',action)
+  b.prepend(make('span',String(i+1).padStart(2,'0')))
+  b.onclick=()=>{pause();show(i)}
+  rail.append(b)
+  return b
+ })
+ function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+ function show(i){
+  current=i
+  const [action,who,value,note]=steps[i]
+  buttons.forEach((b,j)=>{
+   b.setAttribute('aria-current',i===j?'step':'false')
+   b.classList.toggle('seen',j<i)
+  })
+  find('output').textContent=(i+1)+' / '+steps.length
+  find('.walk-view small').textContent=who+' · '+action
+  find('.walk-view strong').textContent=value
+  find('.walk-view p').textContent=note
+  plot.replaceChildren()
+  const numbers=value.match(/-?\d+(?:\.\d+)?/g)?.map(Number)??[]
+  const key=lab.dataset.lab
+  const history=steps.slice(0,i+1)
+  function series(samples,maximum){
+   const max=maximum||Math.max(...samples.map(x=>x[1]),1)
+   for(const [tag,n] of samples){
+    const bar=make('span',tag+' · '+n)
+    bar.style.setProperty('--pct',Math.min(100,n/max*100)+'%')
+    plot.append(bar)
+   }
+  }
+  if(key==='N0506'){
+   series(history.filter(r=>r[0]==='发送').map((r,j)=>['第 '+(j+1)+' 轮',parseInt(r[2])]),8)
+  }else if(key==='N0308'){
+   series(history.filter(r=>r[2].startsWith('TTL=')).map(r=>[r[1],+r[2].slice(4)]),4)
+  }else if(key==='N0501'){
+   const used=Number(history.map(r=>r[2].match(/在途=(\d+)/)?.[1]).filter(Boolean).at(-1))
+   series([['在途字节',used],['窗口余额',4000-used]],4000)
+  }else if(key==='N0303'){
+   series(history.filter(r=>r[0]==='命中候选').map(r=>[r[2]+' · 前缀位数',+r[1].split('/')[1]]),32)
+  }else if(key==='N0806'){
+   series(history.filter(r=>r[0]==='转发').map(r=>[r[1]+' 剩余',Number(r[2].match(/\d+/)[0])]),100)
+  }else if(key==='A0514'||key==='A0609'||key==='A0504'){
+   for(const [j,r] of steps.entries()){
+    if(key==='A0514'&&!r[1].startsWith('第')||key==='A0609'&&r[0]!=='就绪'||key==='A0504'&&r[0]!=='滑动切分')continue
+    const b=make('i',j<=i?(key==='A0504'?r[2]:r[1]):'···')
+    if(j<=i&&r[2]!=='无关')b.className='selected'
+    plot.append(b)
+   }
+  }else if(key==='A0407'){
+   const focus=Number(value.split(' → ').at(-1))
+   for(const n of [0,2,4,7,9,12]){
+    const node=make('i',String(n))
+    if(n===focus)node.className='selected'
+    plot.append(node)
+   }
+  }else if(key==='A0808'){
+   const ratio=history.map(r=>r[2].match(/^(\d+)\/(\d+)$/)).filter(Boolean).at(-1)
+   if(ratio)series([['通过',+ratio[1]],['总任务',+ratio[2]]],10)
+  }else if(['A0108','A0101','A0104','A0105','A0402','A0403','A0405','A0408'].includes(key)&&numbers.length>=2&&numbers.length<=8){
+   const max=Math.max(...numbers.map(Math.abs),1e-9)
+   for(const n of numbers){
+    const bar=make('span',String(n))
+    bar.style.setProperty('--pct',Math.abs(n)/max*100+'%')
+    bar.classList.toggle('negative',n<0)
+    plot.append(bar)
+   }
+  }else if(['N0404','N0406','N0606','S0304','N0601','A0603','N0707','A0714','N0405','N0607','N0703'].includes(lab.dataset.lab)){
+   for(const [j,row] of steps.entries()){
+    const hop=make('i',row[1])
+    if(i===j)hop.className='selected'
+    plot.append(hop)
+   }
+  }
+  prev.disabled=i===0
+  next.disabled=i===steps.length-1
+  if(next.disabled)pause()
+ }
+ prev.onclick=()=>{pause();show(current-1)}
+ next.onclick=()=>{pause();show(current+1)}
+ reset.onclick=()=>{pause();show(0)}
+ play.onclick=()=>{
+  if(timer){pause();return}
+  if(next.disabled)show(0)
+  play.textContent='暂停'
+  timer=setInterval(()=>show(current+1),1800)
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ show(0)
+}

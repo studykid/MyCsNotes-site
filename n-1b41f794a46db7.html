@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单履约系统在把客户工单交给大模型做摘要时，会把数据库查出的字段整包塞进提示词，结果模型在回答里复述了手机号后四位和内部网点编码。根因不是模型故意泄密，而是检索与编排层把敏感属性当作普通上下文一并可见；一旦进入上下文窗口，生成阶段就没有可靠"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1b41f794a46db7.html"><meta property="og:type" content="article"><meta property="og:title" content="模型上下文脱敏 · MyCsNotes"><meta property="og:description" content="订单履约系统在把客户工单交给大模型做摘要时，会把数据库查出的字段整包塞进提示词，结果模型在回答里复述了手机号后四位和内部网点编码。根因不是模型故意泄密，而是检索与编排层把敏感属性当作普通上下文一并可见；一旦进入上下文窗口，生成阶段就没有可靠"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1b41f794a46db7.html"><title>模型上下文脱敏 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1b41f794a46db7.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S10 AI 安全</div><h1>模型上下文脱敏</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-1b41f794a46db7.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单履约系统在把客户工单交给大模型做摘要时，会把数据库查出的字段整包塞进提示词，结果模型在回答里复述了手机号后四位和内部网点编码。根因不是模型故意泄密，而是检索与编排层把敏感属性当作普通上下文一并可见；一旦进入上下文窗口，生成阶段就没有可靠的“事后遗忘”。工程上的约束应当前移到数据面：在组装发往推理服务的载荷之前，按字段级策略做识别、替换或剥离，使模型从未读到原始值，而不是依赖提示里写“请勿输出隐私”。</p>
+<h2 id="s3">过程推演</h2>
+<p>设想一条售后记录经 JSON 反序列化后含 contact_mobile 为字符串 手机号样例甲、site_internal_code 为 WH-SH-07。脱敏规则对手机号保留前三后四、中间掩码，对内部编码整段替换为固定占位 internal_site_redacted。处理器在写入聊天历史前遍历 Map，contact_mobile 变为 138****8000，site_internal_code 变为 internal_site_redacted；随后序列化进请求体，模型可见的仅是掩码与占位符。用户问“请复述完整手机号”时，依据上下文只能答出掩码形态；问“仓库编码”时只能引用占位语义。审计日志对发往模型的载荷做同样规则后再落盘，避免运维排障时二次扩散明文。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只在 UI 遮罩展示却向模型传明文，或仅脱敏用户消息却保留系统注入的原始查询结果。另一误区是把整段对话原文打进向量索引，召回时绕过脱敏链路。代价是合规事件、密钥轮转与客户解约。自测可构造含固定手机号的测试工单，经脱敏管道后抓包或读出站日志，确认无明文字段；再对模型发起复述类问题，应答应只含掩码或拒绝说明上下文不足。变更规则后重跑同一夹具，预期掩码形态与占位符随策略表一致，且业务库中的真值未被改写。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a> · <a href="n-87e4cf84b5ea94.html">模型链路追踪</a> · <a href="n-151485903a31bc.html">模型输出安全校验</a> · <a href="n-307f756d4d75fb.html">高风险工具审批</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">延伸阅读 · OWASP 提示注入防护</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a><a href="n-87e4cf84b5ea94.html">模型链路追踪</a><a href="n-151485903a31bc.html">模型输出安全校验</a><a href="n-307f756d4d75fb.html">高风险工具审批</a></div></div><div><h3>引用本文</h3><div><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a><a href="n-151485903a31bc.html">模型输出安全校验</a><a href="n-307f756d4d75fb.html">高风险工具审批</a><a href="n-a49ea1889500f6.html">AI 服务观测与告警</a><a href="n-81cd546e061757.html">AI 质量基线</a><a href="n-bcd251794378e3.html">Agent 成功率评估</a><a href="n-0e73337869684c.html">Docker 推理服务部署</a><a href="n-00949bd167308f.html">响应缓存与租户隔离</a><a href="n-c0116e410a6bd9.html">并发队列与背压</a><a href="n-d475e0a3bdeca2.html">推理成本预算</a><a href="n-d15e0d81576415.html">模型升级回归</a><a href="n-d86871ca820406.html">模型故障切换</a><a href="n-87e4cf84b5ea94.html">模型链路追踪</a><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-07ca1d706cf4d6.html">工具参数白名单</a><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-230f69eb7ffabb.html">检索权限前置过滤</a></section>
+<div class="adj"><a href="n-230f69eb7ffabb.html">← 上一篇<b>检索权限前置过滤</b></a><a href="n-151485903a31bc.html">下一篇 →<b>模型输出安全校验</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="移动应用或单页前端在授权码流程里常把客户端标识注册为公共类型，授权码一旦在网络中间环节被截获，攻击者即可用同一码向令牌端点兑换访问令牌，因为传统流程只校验重定向地址与客户端标识是否匹配，而无法证明兑换请求来自最初发起授权的那次会话。PKCE"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6aa9d6cecb2580.html"><meta property="og:type" content="article"><meta property="og:title" content="PKCE 与请求绑定 · MyCsNotes"><meta property="og:description" content="移动应用或单页前端在授权码流程里常把客户端标识注册为公共类型，授权码一旦在网络中间环节被截获，攻击者即可用同一码向令牌端点兑换访问令牌，因为传统流程只校验重定向地址与客户端标识是否匹配，而无法证明兑换请求来自最初发起授权的那次会话。PKCE"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6aa9d6cecb2580.html"><title>PKCE 与请求绑定 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6aa9d6cecb2580.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S03 身份认证</div><h1>PKCE 与请求绑定</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-6aa9d6cecb2580.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>移动应用或单页前端在授权码流程里常把客户端标识注册为公共类型，授权码一旦在网络中间环节被截获，攻击者即可用同一码向令牌端点兑换访问令牌，因为传统流程只校验重定向地址与客户端标识是否匹配，而无法证明兑换请求来自最初发起授权的那次会话。PKCE 通过在授权请求里附带 code_challenge、在兑换时提交与之对应的 code_verifier，把授权码与一次不可预测的口令绑定；服务端用事先约定的变换算法核对二者，码被复用时因缺少正确 verifier 而失败。其因果在于：泄露的码不再等价于完整凭据，绑定关系把“持有码”提升为“持有码且知道本次会话生成的秘密”。</p>
+<h2 id="s3">过程推演</h2>
+<p>设客户端在本地生成 code_verifier 为四十三字节随机串的 Base64URL 形式，记其值为一个不含填充的字符串 V。对 V 做 SHA-256 后再 Base64URL 编码得到 code_challenge，方法记为 S256，在请求授权时携带 challenge 与 method。用户同意后授权服务器返回码 C 至登记过的重定向地址。随后客户端向令牌端点提交 grant_type 为 authorization_code、码 C、重定向地址及 verifier V，不再依赖客户端密钥。服务端存储或在下发码时关联 C 与挑战值，收到兑换请求后计算 SHA256(V) 的 Base64URL 并与授权阶段记录的 challenge 比较，一致则签发令牌，不一致则返回 invalid_grant。若 method 为 plain，则 challenge 等于 verifier，强度较弱，生产环境应固定 S256。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是前端把 verifier 放进可被其他脚本读取的持久化存储，或在授权回调页面通过日志和错误上报把 V 与 C 一并外泄，绑定形同虚设。另一误区是服务端只校验码未过期，却不持久化 challenge，任意 verifier 试探通过。工程上须在令牌端点对失败兑换做限流并审计，授权端点拒绝缺失 challenge 的公共客户端请求。自测时用具 PKCE 的公共客户端完成一次登录，抓包可见授权 URL 含 challenge 与 method，兑换 body 含 verifier；故意提交错误 verifier，应得 invalid_grant 且无 access_token；提交正确 V 则应返回令牌且授权码不可二次兑换。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-f2c71deae7dcfa.html">OAuth2 授权码流程</a> · <a href="n-2d4b202ef31fd2.html">OIDC 身份令牌</a> · <a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">延伸阅读 · OWASP 会话指南</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-f2c71deae7dcfa.html">OAuth2 授权码流程</a><a href="n-2d4b202ef31fd2.html">OIDC 身份令牌</a><a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></div></div><div><h3>引用本文</h3><div><a href="n-f2c71deae7dcfa.html">OAuth2 授权码流程</a><a href="n-2d4b202ef31fd2.html">OIDC 身份令牌</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-29f76fe72bc8db.html">JWT 声明校验</a><a href="n-0f2ade82a5edd6.html">令牌与会话选择</a><a href="n-1d0d81882225f2.html">会话与 Cookie 属性</a><a href="n-0800ff50bb1453.html">刷新令牌生命周期</a><a href="n-59439d9241ce3d.html">单点登录与登出</a></section>
+<div class="adj"><a href="n-2d4b202ef31fd2.html">← 上一篇<b>OIDC 身份令牌</b></a><a href="n-0f2ade82a5edd6.html">下一篇 →<b>令牌与会话选择</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

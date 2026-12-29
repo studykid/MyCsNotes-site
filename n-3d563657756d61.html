@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="促销流量高峰时连接池每隔几分钟集体重建，若每次重建都伴随大批 ARP 与短暂不可达，往往是邻居缓存老化策略与业务探测间隔未对齐，而不是数据库本身。IPv4 邻居表项会随时间从REACHABLE 进入 STALE，再在未使用前老化删除；Lin"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-3d563657756d61.html"><meta property="og:type" content="article"><meta property="og:title" content="地址缓存老化 · MyCsNotes"><meta property="og:description" content="促销流量高峰时连接池每隔几分钟集体重建，若每次重建都伴随大批 ARP 与短暂不可达，往往是邻居缓存老化策略与业务探测间隔未对齐，而不是数据库本身。IPv4 邻居表项会随时间从REACHABLE 进入 STALE，再在未使用前老化删除；Lin"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-3d563657756d61.html"><title>地址缓存老化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-3d563657756d61.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N02 局域网与交换</div><h1>地址缓存老化</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-3d563657756d61.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>促销流量高峰时连接池每隔几分钟集体重建，若每次重建都伴随大批 ARP 与短暂不可达，往往是邻居缓存老化策略与业务探测间隔未对齐，而不是数据库本身。IPv4 邻居表项会随时间从REACHABLE 进入 STALE，再在未使用前老化删除；Linux 等实现在 STALE 仍可先发包，由 REACHABILITY 确认决定是否续约，但确认失败会退回 FAILED 并触发重新 ARP。交换机侧的 MAC 表也有独立老化时间，两者不同步时会出现“IP 认为邻居有效、交换泛洪或错端口”的短时窗口。掌握老化节奏，才能在容量规划里预估广播占比，并在网关替换后验证表项是否全网刷新。</p>
+<h2 id="s3">过程推演</h2>
+<p>初始时刻 t0，主机已学到网关 172.30.1.1 对应 MAC m1，状态 REACHABLE。经过数十秒无流量，状态变为 STALE，但缓存条目仍保留，下一次发往外网的 SYN 仍直接用 m1 封装，不会无故广播。若数分钟无任何指向该邻居的报文，条目可能被删除；t1 时刻新建连接时缓存 miss，发 ARP 请求，平均等待一个 RTT 量级才恢复转发，这段时间内的 SYN 可能重传。设 base reachable time 约三十秒、gc 周期更长，STALE 后探测成功则回到 REACHABLE 并刷新 used 标记。对比交换机 MAC 表三百秒老化：在主机长连接 idle 超过网关侧老化但主机仍持旧条目的极端配置下，首包可能被错误泛洪，随后单播恢复，表现为毫秒级抖动。运维记录应同时包含邻居表 show 与接口计数器里的 arp 与 broadcast increment。</p>
+<h2 id="s9">边界与自测</h2>
+<p>为避免故障，不要随意把 ARP 缓存时间调到极大，脏 MAC 会长期占位，安全事件后难以自动洗净。也不要把交换机 MAC 老化设得过短于业务心跳，否则长尾连接虽不断，但其它 MAC 被踢出引发不必要泛洪，占用上行带宽。合理工程是在网关变更后主动触发一轮受控 ping 或业务冒烟，使全网邻居与 MAC 表同步学习；自测脚本可每两分钟对默认网关做一次 UDP 或 ICMP 探测，观察 neighbors 状态在 STALE 与 REACHABLE 间周期性变化且业务无感知。若探测失败，先查条目是否 FAILED 再查物理链路，不应先重启应用。预期是：短暂 STALE 不断连；条目删除后首次访问仅多一次 ARP 往返；网关漂移后在小于一个老化周期内全网目的 MAC 一致指向新设备。将这些问题纳入发布验收，可显著降低“只有冷启动才报错”类隐蔽缺陷。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-befa85b1240206.html">ARP 与下一跳</a> · <a href="n-92612fc21085e0.html">交换机学习表</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-92612fc21085e0.html">交换机学习表</a></div></div><div><h3>引用本文</h3><div><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-92612fc21085e0.html">交换机学习表</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-475db01a61467a.html">MAC 地址与网卡</a><a href="n-88f1296441a12d.html">二层环路与生成树</a><a href="n-a8e95d254a952f.html">以太网帧</a><a href="n-5d9594b7f51fa5.html">广播域与 VLAN</a><a href="n-53567cf2e38cc5.html">接入口与干道</a></section>
+<div class="adj"><a href="n-a8e95d254a952f.html">← 上一篇<b>以太网帧</b></a><a href="n-5d9594b7f51fa5.html">下一篇 →<b>广播域与 VLAN</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="会员营销要按用户画像生成短信文案，团队若在各 Service 里散落 LangChain4j 的 ChatLanguageModel 构造，单元测试只能 mock 静态工具类，A/B 换模型要把 if-else 写进业务流程，失败时也没有统"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ebd6d0feee87a8.html"><meta property="og:type" content="article"><meta property="og:title" content="LangChain4j 服务接口 · MyCsNotes"><meta property="og:description" content="会员营销要按用户画像生成短信文案，团队若在各 Service 里散落 LangChain4j 的 ChatLanguageModel 构造，单元测试只能 mock 静态工具类，A/B 换模型要把 if-else 写进业务流程，失败时也没有统"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ebd6d0feee87a8.html"><title>LangChain4j 服务接口 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ebd6d0feee87a8.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A02 大模型调用封装</div><h1>LangChain4j 服务接口</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-ebd6d0feee87a8.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>会员营销要按用户画像生成短信文案，团队若在各 Service 里散落 LangChain4j 的 ChatLanguageModel 构造，单元测试只能 mock 静态工具类，A/B 换模型要把 if-else 写进业务流程，失败时也没有统一「熔断到模板句」的入口。把 LangChain4j 能力收进独立 Service 接口，例如 AiCopywritingService 只暴露 generateBrief、streamReply 这类领域方法，内部再委托 AiServices 生成的代理去绑 chatModel 与 @Tool 检索优惠，因果是网关实现该接口即可替换 Ollama、OpenAI 兼容端点或内网推理，而调用方只看见领域契约与 Result 封装。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演一例：接口方法 generateBrief(profileId, tone) 在实现里用 PromptTemplate 填入 tone=正式、sku 摘要长度 40 字；chatModel 经网关转发时请求标签 route=lc4j-prod，首包前若检测到模型健康分低于 0.6，则不发流式调用而返回本地缓存的 DEFAULT_BRIEF，中间态 healthScore=0.55、degraded=true；正常路径下模型返回约 28 字标题与 60 字正文，服务层封装为 CopyResult(success=true, latencyMs=420)。集成层用接口类型注入，切换实现只需改 @Primary 的 Lc4jGatewayCopywritingService 为 StubCopywritingService，无需改活动编排代码。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是在接口实现里直接 new OpenAiChatModel.builder().apiKey(...).build()，密钥进仓库且无法对 generateBrief 做契约测试。工程代价是生产泄漏密钥、降级路径从未被覆盖，大促时单点超时拖垮线程池。自测应用 Testcontainers 起兼容 OpenAPI 的 mock 推理端点，或用手写 FakeChatLanguageModel 固定返回「测试文案」；用 @SpringBootTest 只加载 copywriting 配置，先让 mock 延迟 5 秒并断言触发超时后 CopyResult.degraded 为 true 且正文等于 DEFAULT_BRIEF，再让 mock 立刻 200 断言 success 与 latencyMs 在阈值内。错误预期：未把 LangChain4j 的异常映射为领域错误码时，调用方会收到裸 RuntimeException，应在实现层统一捕获并写入结构化日志字段 intent=copywriting、outcome=degraded，便于与 Spring AI 客户端侧的指标在同一看板对比。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-ae161f24331cfd.html">模型接口与适配器</a> · <a href="n-3f71672df420c3.html">Spring AI 对话客户端</a> · <a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ae161f24331cfd.html">模型接口与适配器</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></div></div><div><h3>引用本文</h3><div><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-ae161f24331cfd.html">模型接口与适配器</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-d443a44e256048.html">JSON Schema 输出契约</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a></section>
+<div class="adj"><a href="n-d443a44e256048.html">← 上一篇<b>JSON Schema 输出契约</b></a><a href="n-f588eb03060f94.html">下一篇 →<b>Ollama 本地推理接口</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

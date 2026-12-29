@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="合同要素抽取若允许模型自由发挥标点与字段名，下游 Java DTO 绑定会在金额单位、日期格式处批量失败，JSON Schema 输出契约是把“可解析”提前为网关与模型共同遵守的结构约束。因果是：仅靠提示词描述格式，温度略高即多字段或少逗号"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d443a44e256048.html"><meta property="og:type" content="article"><meta property="og:title" content="JSON Schema 输出契约 · MyCsNotes"><meta property="og:description" content="合同要素抽取若允许模型自由发挥标点与字段名，下游 Java DTO 绑定会在金额单位、日期格式处批量失败，JSON Schema 输出契约是把“可解析”提前为网关与模型共同遵守的结构约束。因果是：仅靠提示词描述格式，温度略高即多字段或少逗号"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d443a44e256048.html"><title>JSON Schema 输出契约 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d443a44e256048.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A02 大模型调用封装</div><h1>JSON Schema 输出契约</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-d443a44e256048.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>合同要素抽取若允许模型自由发挥标点与字段名，下游 Java DTO 绑定会在金额单位、日期格式处批量失败，JSON Schema 输出契约是把“可解析”提前为网关与模型共同遵守的结构约束。因果是：仅靠提示词描述格式，温度略高即多字段或少逗号；在网关侧用 Schema 校验失败样本并触发一次受控重试或规则降级，比事后洗数据成本低。契约应写清 type、required、enum、pattern 与 additionalProperties 为 false，避免影子字段潜入。</p>
+<h2 id="s3">过程推演</h2>
+<p>例子：要求输出 {&quot;partyA&quot;:string,&quot;amount&quot;:number,&quot;signDate&quot;:string}，signDate 匹配 ^\d{4}-\d{2}-\d{2}$，amount 最小 0。模型首答为 {&quot;partyA&quot;:&quot;甲公司&quot;,&quot;amount&quot;:&quot; Twelve&quot;,&quot;signDate&quot;:&quot;2026/1/1&quot;}。网关校验中间值：partyA 通过，amount 类型错误，signDate 模式失败，共两处违规。紧凑修复提示仅列违规路径与期望类型，二答为 {&quot;partyA&quot;:&quot;甲公司&quot;,&quot;amount&quot;:12000,&quot;signDate&quot;:&quot;2026-01-01&quot;}，校验通过后方才映射 DTO。若二次仍失败，网关应落日志并返回预定义兜底结构或拒答码，而不是把脏 JSON 交给业务线程池。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是把 Schema 校验放在业务消费端，坏数据已进入 MQ 重试队列；或 Schema 过宽允许 additionalProperties，模型添加 explain 字段导致反序列化忽略策略与真实字段不一致。另一反例是无上限重试放大 token 账单。自测准备三组固定字符串：全合法、单字段类型错、日期格式错；预期合法一次通过、错误组触发且仅触发限定次数重试、终态要么合规 JSON 要么明确拒答，且校验耗时在网关同步路径可接受范围内可重复测量。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-826fac00b9077d.html">输入约束与规范化</a> · <a href="n-151485903a31bc.html">模型输出安全校验</a> · <a href="n-823a740d433ad0.html">函数调用往返</a> · <a href="n-ffad4e7b9b8f0d.html">模型路由与降级</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-826fac00b9077d.html">输入约束与规范化</a><a href="n-151485903a31bc.html">模型输出安全校验</a><a href="n-823a740d433ad0.html">函数调用往返</a><a href="n-ffad4e7b9b8f0d.html">模型路由与降级</a></div></div><div><h3>引用本文</h3><div><a href="n-826fac00b9077d.html">输入约束与规范化</a><a href="n-151485903a31bc.html">模型输出安全校验</a><a href="n-823a740d433ad0.html">函数调用往返</a><a href="n-ffad4e7b9b8f0d.html">模型路由与降级</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a></section>
+<div class="adj"><a href="n-367e7d19c2a286.html">← 上一篇<b>DeepSeek 接口适配</b></a><a href="n-ebd6d0feee87a8.html">下一篇 →<b>LangChain4j 服务接口</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

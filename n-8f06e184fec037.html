@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="补货建议生成若每次让模型自由构造 SQL，轻则扫全表拖垮只读实例，重则越权访问未授权 schema。受权限约束的任务循环必须把“可调用的工具集合、参数模式、单次配额与累计配额”与任务状态绑定，并在执行前由策略层校验，而不是把连接串交给模型自"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8f06e184fec037.html"><meta property="og:type" content="article"><meta property="og:title" content="Agent 工具调用 · MyCsNotes"><meta property="og:description" content="补货建议生成若每次让模型自由构造 SQL，轻则扫全表拖垮只读实例，重则越权访问未授权 schema。受权限约束的任务循环必须把“可调用的工具集合、参数模式、单次配额与累计配额”与任务状态绑定，并在执行前由策略层校验，而不是把连接串交给模型自"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8f06e184fec037.html"><title>Agent 工具调用 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-8f06e184fec037.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A06 Agent 与流程编排</div><h1>Agent 工具调用</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-8f06e184fec037.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>补货建议生成若每次让模型自由构造 SQL，轻则扫全表拖垮只读实例，重则越权访问未授权 schema。受权限约束的任务循环必须把“可调用的工具集合、参数模式、单次配额与累计配额”与任务状态绑定，并在执行前由策略层校验，而不是把连接串交给模型自行拼接。工具调用不是聊天附件，而是带副作用的外部动作入口；没有白名单与审计字段，就无法在事后解释某次库存锁定究竟来自哪一步、哪次重试。</p>
+<h2 id="s3">过程推演</h2>
+<p>任务 T-5521 处于执行中，策略允许的工具仅为 querySkuSales 与 submitReplenish，日调用上限分别为 200 与 1。调度器收到模型输出的调用意图后，先解析为结构化请求：工具名 querySkuSales，参数 skuId=SKU-09，时间窗 7 日。校验通过则占用一次查询配额，记录调用序号 3 与请求哈希，转发至适配层拿到销量均值 42；再把结果作为观察写回状态并触发下一轮推理。当模型意图调用 submitReplenish 且 quantity=120 时，校验库存快照版本与操作者角色通过后执行，返回业务单号 RP-771；若同一意图因超时重投且请求哈希相同，适配层应返回同一单号而非新建。配额耗尽时状态应转入暂停并提示次日窗口，而非静默失败。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把工具结果只存在 WebSocket 推送里不落库，恢复后模型重复调用 submitReplenish 造成重复下单。另一反例是在策略层之外由前端直接触发工具，绕过任务态与审计链。工程代价是联调时难以区分“模型胡编参数”与“适配层真故障”。自测可构造越权工具名与超限频率的请求，预期全部被拒绝且拒绝原因写入审计；对 submitReplenish 连续两次发送相同请求哈希，第二次应命中幂等返回且业务侧仅一条有效单据。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-a0b95272699310.html">DAG 工作流调度</a> · <a href="n-641f6ddd40a326.html">Agent 工作流实战</a> · <a href="n-ba9559e3903ca6.html">Agent 任务状态</a> · <a href="n-633ec9eba09c34.html">ReAct 观察与终止</a> · <a href="n-07ca1d706cf4d6.html">工具参数白名单</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a><a href="n-07ca1d706cf4d6.html">工具参数白名单</a></div></div><div><h3>引用本文</h3><div><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-4bd75619469aca.html">上下文压缩与摘要偏差</a><a href="n-f740d242a65c65.html">多智能体分工</a><a href="n-f787d384a1fc69.html">审批与自动验收</a><a href="n-98951fbeac5710.html">工具幂等与重试</a></section>
+<div class="adj"><a href="n-ba9559e3903ca6.html">← 上一篇<b>Agent 任务状态</b></a><a href="n-a0b95272699310.html">下一篇 →<b>DAG 工作流调度</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

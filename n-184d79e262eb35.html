@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务调用 Redis 使用 Lettuce 或 Jedis 池化客户端，凌晨低峰出现每隔数分钟 bursts 的 connect 超时，白天正常，常让人怀疑机房网络抖动。空闲连接回收是池与客户端对长期无数据交互的 TCP 挥手或标记废弃，"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-184d79e262eb35.html"><meta property="og:type" content="article"><meta property="og:title" content="空闲连接回收 · MyCsNotes"><meta property="og:description" content="微服务调用 Redis 使用 Lettuce 或 Jedis 池化客户端，凌晨低峰出现每隔数分钟 bursts 的 connect 超时，白天正常，常让人怀疑机房网络抖动。空闲连接回收是池与客户端对长期无数据交互的 TCP 挥手或标记废弃，"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-184d79e262eb35.html"><title>空闲连接回收 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-184d79e262eb35.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N08 网络工程与排障</div><h1>空闲连接回收</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-184d79e262eb35.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>微服务调用 Redis 使用 Lettuce 或 Jedis 池化客户端，凌晨低峰出现每隔数分钟 bursts 的 connect 超时，白天正常，常让人怀疑机房网络抖动。空闲连接回收是池与客户端对长期无数据交互的 TCP 挥手或标记废弃，避免复用到已被中间设备或服务端单方面关闭的半开连接。防火墙与云厂商 NLB 常对 idle 超过五分钟至十五分钟的会话发 RST 或不再转发；若客户端仍把该套接字放进池，下一次 borrow 后首次命令才会失败或卡在重连，表象像随机 read 或 connect 超时。</p>
+<h2 id="s3">过程推演</h2>
+<p>池设置 maxIdle 为十、timeBetweenEvictionRunsMillis 为六十秒、minEvictableIdleTimeMillis 为三百秒，Redis 服务端 timeout 为三百秒，中间防火墙 idle 为六百秒。某连接在 T0 最后一次成功 PING 后进入空闲，T0 加三百六十秒服务端因 timeout 关闭，客户端未探测仍保留在池内；T0 加四百秒 borrow 该连接执行 GET，首包遭遇 RST，客户端若未配置 testOnBorrow 则首次操作失败并触发新建连接，新建耗时一百二十毫秒。若 eviction 周期过长，池中可能积压多条已死连接，连续请求会各自撞上一次失败。将 minEvictableIdleTimeMillis 调到略小于防火墙 idle，并启用借出前验证或定期 PING，可在复用前淘汰，把失败摊到后台线程。</p>
+<h2 id="s9">边界与自测</h2>
+<p>错误做法是完全关闭回收以“减少开销”，或 eviction 间隔长达半小时却要求毫秒级 SLA。也有只调大客户端 timeout 却不缩短空闲寿命，导致故障被拉长。自测可在测试 Redis 上将 timeout 设为三十秒，客户端 minEvictableIdleTime 设为六十秒且借出前执行 PING，空闲四十秒后手工 borrow 应拿到新物理连接而非复用旧 fd；抓连接计数应先稳后在新 borrow 时单步上升。正确预期是低峰长时间无流量后的第一次操作最多增加一次验证或重建的延迟，不应出现连续多次超时；若仍周期性 connect 超时，应核对 DNS 与新建连接路径，而非仅改空闲参数。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c457bbdb7b7263.html">连接池租借等待</a> · <a href="n-479b064bcf59fc.html">连接与读取超时</a> · <a href="n-6227a286900a96.html">网络延迟排障实验</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c457bbdb7b7263.html">连接池租借等待</a><a href="n-479b064bcf59fc.html">连接与读取超时</a><a href="n-6227a286900a96.html">网络延迟排障实验</a></div></div><div><h3>引用本文</h3><div><a href="n-479b064bcf59fc.html">连接与读取超时</a><a href="n-c457bbdb7b7263.html">连接池租借等待</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-65fe9ee009787f.html">四层与七层负载分配</a><a href="n-cb1900f41ea416.html">正向代理与反向代理</a><a href="n-7f0f9b5b91f3b4.html">跨服务截止时间</a><a href="n-e34f8de9fafa71.html">重试放大与退避</a></section>
+<div class="adj"><a href="n-cb1900f41ea416.html">← 上一篇<b>正向代理与反向代理</b></a><a href="n-7f0f9b5b91f3b4.html">下一篇 →<b>跨服务截止时间</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

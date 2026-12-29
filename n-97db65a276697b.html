@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上支付对账任务在测试环境能通过，合并到主干后却在预发编译失败，报错指向某 DTO 上新增了校验注解但引用的分组接口未被任何 Bean 实现类注册到校验上下文。根因往往不是语法错误，而是编译器、注解处理器与静态分析在打包前就把契约不一致暴露"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-97db65a276697b.html"><meta property="og:type" content="article"><meta property="og:title" content="编译与静态校验 · MyCsNotes"><meta property="og:description" content="线上支付对账任务在测试环境能通过，合并到主干后却在预发编译失败，报错指向某 DTO 上新增了校验注解但引用的分组接口未被任何 Bean 实现类注册到校验上下文。根因往往不是语法错误，而是编译器、注解处理器与静态分析在打包前就把契约不一致暴露"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-97db65a276697b.html"><title>编译与静态校验 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-97db65a276697b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A07 AI 辅助开发</div><h1>编译与静态校验</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-97db65a276697b.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>线上支付对账任务在测试环境能通过，合并到主干后却在预发编译失败，报错指向某 DTO 上新增了校验注解但引用的分组接口未被任何 Bean 实现类注册到校验上下文。根因往往不是语法错误，而是编译器、注解处理器与静态分析在打包前就把契约不一致暴露出来；Maven 或 Gradle 的 compile 阶段会核对类型、泛型边界与过时 API，配合 IDE 与 CI 的同一套 classpath，能在不启动 JVM 业务逻辑的情况下拦住“能保存但不能构建”的变更。把业务需求落成 Java 变更时，应以完整模块编译与静态检查作为第一道可验证门槛，早于集成测试。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设需求是在订单创建请求体上增加“企业客户税号”字段，非空且长度不超过二十。工程师在实体类加字段与约束注解，并在服务接口参数上声明校验分组。本地只改了单个文件并热重载，未执行 mvn compile。CI 执行时编译通过，但 test-compile 阶段失败：测试工厂仍用旧构造器生成样例，缺少新字段导致类型不匹配；同时某模块开启的错误级别检查将未处理的 Optional.get 标为失败。修正后全量 compile、test-compile 与 checkstyle 或 spotbugs 一并绿灯，才表示静态层面与需求字段契约一致。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是只跑单个测试类或依赖 IDE 增量编译，遗漏多模块依赖顺序，导致“本机绿、流水线红”。工程代价是反复合码与排障时间，以及错误合并后阻断他人构建。自测可复现：在干净工作区执行与 CI 相同的 compile 与静态规则目标（含 -q 与 fail on error），预期零编译错误、零被配置的静态规则违规；故意留一个未使用的 import 或违反命名约定的测试类，应在本机即可复现失败信息并与 CI 日志一致，从而确认静态校验通道有效。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-5de9b5a36410d9.html">结构化需求规格</a> · <a href="n-9e8880990555ee.html">AI 开发助手实战</a> · <a href="n-62eae35efa80de.html">代码差异审查</a> · <a href="n-bee0d1ab81e7d8.html">覆盖率与断言质量</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-5de9b5a36410d9.html">结构化需求规格</a><a href="n-9e8880990555ee.html">AI 开发助手实战</a><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-bee0d1ab81e7d8.html">覆盖率与断言质量</a></div></div><div><h3>引用本文</h3><div><a href="n-62eae35efa80de.html">代码差异审查</a><a href="n-5de9b5a36410d9.html">结构化需求规格</a><a href="n-bee0d1ab81e7d8.html">覆盖率与断言质量</a><a href="n-9e8880990555ee.html">AI 开发助手实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-eed93e29367769.html">JUnit 边界测试生成</a><a href="n-37661a59437732.html">Mockito 依赖隔离</a><a href="n-8778b3205aab78.html">SQL 建议与执行计划</a><a href="n-20a884c06273b8.html">失败反馈与修复闭环</a><a href="n-f1c79dcb821c0c.html">接口与 DTO 生成</a></section>
+<div class="adj"><a href="n-5de9b5a36410d9.html">← 上一篇<b>结构化需求规格</b></a><a href="n-563e1d7929fa70.html">下一篇 →<b>自然语言转业务工作流</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

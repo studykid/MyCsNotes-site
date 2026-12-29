@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="接受 JSON 或 JDK 序列化却未限制可实例化的类型，等价于把对象图的构造权交给客户端；历史上利用 gadget 链在反序列化阶段触发意外方法调用，根因是类型多态边界过宽。防御侧应坚持：只反序列化到显式 DTO 或白名单类型，禁用默认类"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-973180faee8bb6.html"><meta property="og:type" content="article"><meta property="og:title" content="反序列化类型约束 · MyCsNotes"><meta property="og:description" content="接受 JSON 或 JDK 序列化却未限制可实例化的类型，等价于把对象图的构造权交给客户端；历史上利用 gadget 链在反序列化阶段触发意外方法调用，根因是类型多态边界过宽。防御侧应坚持：只反序列化到显式 DTO 或白名单类型，禁用默认类"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-973180faee8bb6.html"><title>反序列化类型约束 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-973180faee8bb6.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S06 Java 安全开发</div><h1>反序列化类型约束</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-973180faee8bb6.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>接受 JSON 或 JDK 序列化却未限制可实例化的类型，等价于把对象图的构造权交给客户端；历史上利用 gadget 链在反序列化阶段触发意外方法调用，根因是类型多态边界过宽。防御侧应坚持：只反序列化到显式 DTO 或白名单类型，禁用默认类型信息；若必须用多态，用受控的 type id 映射到有限子类，并在输入校验层拒绝未知 type。测试关注“合法 payload 能映射”与“多一类、少一类、错字段类型”的稳定失败，而非构造 exploit。</p>
+<h2 id="s3">过程推演</h2>
+<p>推演 Jackson 场景：ObjectMapper 未 enableDefaultTyping，POST body 为 {&quot;amount&quot;:100,&quot;currency&quot;:&quot;CNY&quot;}，目标类 PaymentRequest 仅有这两字段，反序列化后 amount 为 BigDecimal(100)，未知属性 configure FAIL_ON_UNKNOWN_PROPERTIES 时为 400。若有人误开 activateDefaultTyping，同一 body 可被包装为数组形式携带 @class 元数据，中间解析器会尝试加载攻击者指定的类名——白名单做法是 @JsonTypeInfo(use=Id.NAME) 且 @JsonSubTypes 只列 PaymentRequest、RefundRequest。Java 原生序列化更严：ObjectInputStream 应替换为 filter 实现，allowedPattern 例如 com.myapp.dto.*，读入类名 com.myapp.dto.OrderDto 通过，com.sun.rowset.JdbcRowSetImpl 在 filter 中 reject，流在读类描述符阶段终止。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是为省事 ObjectMapper.setVisibility 全开、Yaml 解析用 SnakeYAML 默认构造器、或 Redis cache value 用 JDK 序列化且未 filter。代价是单测只用简单 JSON 永远测不出多态洞。自测应准备 Fixtures：合法最小 JSON、带未知字段、带非法 type 字段、数值溢出字符串；断言 HTTP 400 或业务校验错误且服务端日志无 ClassNotFound 之外的 Unexpected token；对原生序列化用单元测试向 ByteArrayOutputStream 写入被拒类名，预期 InvalidClassException 或 filter 统计计数增加。禁止在文档或测试注释中编写逐步攻击链；正向目标是证明约束在边界生效且回归可自动化。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-09c69164161258.html">方法级授权</a> · <a href="n-4d25917e432d07.html">Java 日志安全</a> · <a href="n-819628f7a4837d.html">Java的序列化</a></p>
+<p><a rel="noreferrer" href="https://docs.spring.io/spring-security/reference/servlet/architecture.html">延伸阅读 · Spring Security 架构</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-09c69164161258.html">方法级授权</a><a href="n-4d25917e432d07.html">Java 日志安全</a><a href="n-819628f7a4837d.html">Java的序列化</a></div></div><div><h3>引用本文</h3><div><a href="n-4d25917e432d07.html">Java 日志安全</a><a href="n-09c69164161258.html">方法级授权</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-2e5993da3fa999.html">Spring Security 过滤链</a><a href="n-6a60bb77141835.html">异常响应最小化</a><a href="n-4eff1f71e9ccf7.html">请求匹配与默认拒绝</a></section>
+<div class="adj"><a href="n-2e5993da3fa999.html">← 上一篇<b>Spring Security 过滤链</b></a><a href="n-6a60bb77141835.html">下一篇 →<b>异常响应最小化</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

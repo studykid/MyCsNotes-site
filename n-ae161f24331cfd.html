@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="业务里常要同时接多家模型厂商：今天用云端 GPT 类服务做客服，明天把敏感问答切到私有化推理，而产品层只认统一的“发提示词、收文本流”这一套操作。若在 Controller 或 Service 里直接写 HTTP 客户端与各家 JSON 字"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ae161f24331cfd.html"><meta property="og:type" content="article"><meta property="og:title" content="模型接口与适配器 · MyCsNotes"><meta property="og:description" content="业务里常要同时接多家模型厂商：今天用云端 GPT 类服务做客服，明天把敏感问答切到私有化推理，而产品层只认统一的“发提示词、收文本流”这一套操作。若在 Controller 或 Service 里直接写 HTTP 客户端与各家 JSON 字"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ae161f24331cfd.html"><title>模型接口与适配器 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ae161f24331cfd.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A02 大模型调用封装</div><h1>模型接口与适配器</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-ae161f24331cfd.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>业务里常要同时接多家模型厂商：今天用云端 GPT 类服务做客服，明天把敏感问答切到私有化推理，而产品层只认统一的“发提示词、收文本流”这一套操作。若在 Controller 或 Service 里直接写 HTTP 客户端与各家 JSON 字段，换供应商就要改业务代码，单元测试也只能 Mock 整段 RestTemplate，观测点（耗时、token、错误码）会散落在各处。模型接口与适配器模式把“业务语义”和“传输细节”切开：网关对外暴露稳定的领域接口，例如按 requestId 发起补全、订阅增量片段、在超时或限流时返回可解释的失败；每家厂商实现一个适配器，负责把领域对象映射成厂商协议、把响应还原成统一的事件或结果类型。因果上，可替换性来自依赖倒置——业务只依赖接口；可观测性可在适配器边界统一埋点；可降级可在接口层定义 fallback 链而不污染调用方。</p>
+<h2 id="s3">过程推演</h2>
+<p>设领域请求携带 modelAlias 为 prod-chat、prompt 长度为 1200 字、maxTokens 为 512、temperature 为 0.3；网关路由表把 prod-chat 解析为供应商 A 的模型名 gpt-4o-mini。适配器读取配置后构造出站体：messages 一条 user 角色、stream 为 true；收到首包前 elapsed 为 0 ms，首 token 到达记为 180 ms，累计 content 片段 “您好，” “关于订单” 直至 finish_reason 为 stop，usage 回报 promptTokens 310、completionTokens 89。适配器将片段映射为统一的 StreamChunk(sequence=1..n, textDelta, done=false)，末包 done=true 并附带 UsageSnapshot；若供应商返回 429，适配器抛出 RateLimitedException(retryAfterSeconds=2) 而非裸 IOException，上层降级器即可按策略切换备用别名或返回缓存答复。整条链路输入输出均在领域类型内闭合，业务只看见别名与统一异常。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把“OpenAI 形态 DTO”当作领域模型到处传递，导致换 DeepSeek 或 Ollama 时业务层也要改字段名。另一类是适配器内吞掉 HTTP 状态码，一律包装成“未知错误”，使降级规则无法区分可重试与不可重试。还有在接口上暴露厂商专有参数（如某家 reasoning 开关），破坏可替换边界。工程代价是每次上新模型都要动核心业务，回归面扩大，线上故障定位只能翻原始响应体。自测可在本地用假实现 ModelClient：注入固定三段 chunk 与一次 RateLimitedException，断言网关聚合后的完整文本与 metrics 标签 modelAlias、vendor、latencyMs 一致；对真实适配器用录制好的 JSON 样例做契约测试，修改厂商字段时测试应失败而非静默丢字段。正确预期是换适配器实现不改业务编译，观测指标在适配器入口出口各打一条 span，降级仅由接口契约中的异常类型驱动。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a> · <a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a> · <a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a> · <a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a></div></div><div><h3>引用本文</h3><div><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-d443a44e256048.html">JSON Schema 输出契约</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a></section>
+<div class="adj"><a href="n-84cd1878e8570b.html">← 上一篇<b>推理超时与重试</b></a><a href="n-ffad4e7b9b8f0d.html">下一篇 →<b>模型路由与降级</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

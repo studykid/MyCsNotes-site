@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="工具调用的参数由服务端重新验证。先限制允许的工具，再校验字段集合、类型、长度和枚举，最后使用会话主体校验资源。模型不能自己选择所属租户或直接授予写权限。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-07ca1d706cf4d6.html"><meta property="og:type" content="article"><meta property="og:title" content="工具参数白名单 · MyCsNotes"><meta property="og:description" content="工具调用的参数由服务端重新验证。先限制允许的工具，再校验字段集合、类型、长度和枚举，最后使用会话主体校验资源。模型不能自己选择所属租户或直接授予写权限。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-07ca1d706cf4d6.html"><title>工具参数白名单 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-07ca1d706cf4d6.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S10 AI 安全</div><h1>工具参数白名单</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-07ca1d706cf4d6.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>工具调用的参数由服务端重新验证。先限制允许的工具，再校验字段集合、类型、长度和枚举，最后使用会话主体校验资源。模型不能自己选择所属租户或直接授予写权限。</p>
+<h2 id="s3">过程推演</h2>
+<p>例如订单预览只接受动作 preview 和订单编号。传入 O-1234 时通过格式检查，再向当前租户的订单服务查询。若查不到对应订单，返回统一的不可用结果。传入 publish 或额外字段时，在调用服务之前拒绝。</p>
+<h2 id="s9">边界与自测</h2>
+<p>使用假服务记录调用次数。未知动作和多余参数都应为零次，格式合法但不属于用户的请求只能执行授权检查，不能触发写操作。为已授权操作单独设置预算和幂等键，并记录经过脱敏的决策理由。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-531aeaee6ad240.html">角色权限矩阵</a> · <a href="n-09c69164161258.html">方法级授权</a> · <a href="n-230f69eb7ffabb.html">检索权限前置过滤</a> · <a href="n-151485903a31bc.html">模型输出安全校验</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">延伸阅读 · OWASP 提示注入防护</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S1003">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S1003.java</summary><p>将源码保存为 S1003.java，在文件所在目录用 JDK 17 执行 java S1003.java。</p><pre><code>import java.util.*;
+
+public class S1003 {
+    static Map&lt;String, Set&lt;String&gt;&gt; buildWhitelist() {
+        Map&lt;String, Set&lt;String&gt;&gt; w = new HashMap&lt;&gt;();
+        w.put(&quot;read_file&quot;, new HashSet&lt;&gt;(Arrays.asList(&quot;path&quot;, &quot;encoding&quot;)));
+        w.put(&quot;list_dir&quot;, new HashSet&lt;&gt;(Arrays.asList(&quot;path&quot;)));
+        return w;
+    }
+
+    static String validate(String tool, Map&lt;String, String&gt; params, Map&lt;String, Set&lt;String&gt;&gt; white) {
+        Set&lt;String&gt; allowed = white.get(tool);
+        if (allowed == null) return &quot;未知工具&quot;;
+        for (String key : params.keySet()) {
+            if (!allowed.contains(key)) return &quot;非法参数:&quot; + key;
+        }
+        if (&quot;read_file&quot;.equals(tool) &amp;&amp; !params.containsKey(&quot;path&quot;)) return &quot;缺少path&quot;;
+        return &quot;通过&quot;;
+    }
+
+    public static void main(String[] args) {
+        // 简化：白名单仅校验参数名，不校验路径内容
+        Map&lt;String, Set&lt;String&gt;&gt; white = buildWhitelist();
+        Map&lt;String, String&gt; call = new LinkedHashMap&lt;&gt;();
+        call.put(&quot;path&quot;, &quot;/data/report.txt&quot;);
+        call.put(&quot;encoding&quot;, &quot;utf-8&quot;);
+        System.out.println(&quot;准备｜工具调用｜read_file｜构造待校验的两项参数&quot;);
+        String r1 = validate(&quot;read_file&quot;, call, white);
+        System.out.println(&quot;校验｜第一轮｜&quot; + r1 + &quot;｜键名均在白名单且必填齐全&quot;);
+        call.put(&quot;shell&quot;, &quot;true&quot;);
+        String r2 = validate(&quot;read_file&quot;, call, white);
+        System.out.println(&quot;拦截｜增参shell｜&quot; + r2 + &quot;｜未登记键拒绝以防扩大攻击面&quot;);
+        if (!&quot;通过&quot;.equals(r1) || !r2.startsWith(&quot;非法参数&quot;))
+            throw new AssertionError();
+        call.remove(&quot;shell&quot;);
+        String r3 = validate(&quot;list_dir&quot;, call, white);
+        if (!r3.contains(&quot;非法参数&quot;)) throw new AssertionError();
+        System.out.println(&quot;结论｜放行策略｜仅合法键｜白名单先于执行绑定工具能力&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>准备</span> · <span>工具调用</span> · <span>read_file</span> · <span>构造待校验的两项参数</span></li><li><span>校验</span> · <span>第一轮</span> · <span>通过</span> · <span>键名均在白名单且必填齐全</span></li><li><span>拦截</span> · <span>增参shell</span> · <span>非法参数:shell</span> · <span>未登记键拒绝以防扩大攻击面</span></li><li><span>结论</span> · <span>放行策略</span> · <span>仅合法键</span> · <span>白名单先于执行绑定工具能力</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-531aeaee6ad240.html">角色权限矩阵</a><a href="n-09c69164161258.html">方法级授权</a><a href="n-230f69eb7ffabb.html">检索权限前置过滤</a><a href="n-151485903a31bc.html">模型输出安全校验</a></div></div><div><h3>引用本文</h3><div><a href="n-531aeaee6ad240.html">角色权限矩阵</a><a href="n-09c69164161258.html">方法级授权</a><a href="n-230f69eb7ffabb.html">检索权限前置过滤</a><a href="n-151485903a31bc.html">模型输出安全校验</a><a href="n-ba9559e3903ca6.html">Agent 任务状态</a><a href="n-8f06e184fec037.html">Agent 工具调用</a><a href="n-a0b95272699310.html">DAG 工作流调度</a><a href="n-c0b4e6b30b9e60.html">MCP 工具接入</a><a href="n-633ec9eba09c34.html">ReAct 观察与终止</a><a href="n-4bd75619469aca.html">上下文压缩与摘要偏差</a><a href="n-f740d242a65c65.html">多智能体分工</a><a href="n-f787d384a1fc69.html">审批与自动验收</a><a href="n-98951fbeac5710.html">工具幂等与重试</a><a href="n-df720c14f7d42c.html">循环预算与取消</a><a href="n-43fbe1fcabe901.html">技能注册与工具发现</a><a href="n-75c1075a97cab8.html">检查点与失败恢复</a><a href="n-8ad991f33c6060.html">短期状态与长期记忆</a><a href="n-f65759d913bb74.html">计划拆解与执行</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-1b41f794a46db7.html">模型上下文脱敏</a><a href="n-307f756d4d75fb.html">高风险工具审批</a></section>
+<div class="adj"><span></span><a href="n-d53577ce7b4f09.html">下一篇 →<b>提示注入与指令隔离</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

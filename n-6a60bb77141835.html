@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="注册与登录若分别返回“邮箱已占用”和“密码错误”，调用方无需突破口令存储即可批量判断账号是否存在，从而缩小后续尝试范围。异常与错误响应是客户端可见面，文案、字段集合与状态码组合会改变对外信息熵；服务端约束应把反馈压到稳定、含混、可断言的最小"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6a60bb77141835.html"><meta property="og:type" content="article"><meta property="og:title" content="异常响应最小化 · MyCsNotes"><meta property="og:description" content="注册与登录若分别返回“邮箱已占用”和“密码错误”，调用方无需突破口令存储即可批量判断账号是否存在，从而缩小后续尝试范围。异常与错误响应是客户端可见面，文案、字段集合与状态码组合会改变对外信息熵；服务端约束应把反馈压到稳定、含混、可断言的最小"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6a60bb77141835.html"><title>异常响应最小化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6a60bb77141835.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S06 Java 安全开发</div><h1>异常响应最小化</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-6a60bb77141835.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>注册与登录若分别返回“邮箱已占用”和“密码错误”，调用方无需突破口令存储即可批量判断账号是否存在，从而缩小后续尝试范围。异常与错误响应是客户端可见面，文案、字段集合与状态码组合会改变对外信息熵；服务端约束应把反馈压到稳定、含混、可断言的最小集合，把能区分用户状态的事实只写入受控服务端日志，并绑定同一 traceId。</p>
+<h2 id="s3">过程推演</h2>
+<p>模拟登录：提交 示例用户甲，库中无该邮箱时内部记 userLookup=MISS；存在但摘要不匹配时记 userLookup=HIT 且 digestMatch=false。两种情形对外统一 HTTP 401，JSON 固定为 code=AUTH_FAILED、message=凭据无效，且不返回剩余次数等可变字段；服务端各写一条 WARN，含 traceId 与内部 reason。自测对两类输入各请求一次，比较规范化后的响应键序与 message 字面，预期完全一致；再查日志，reason 分别为 MISS 与 digestMatch 为假，而面向客户端的日志流中不出现能单独判定邮箱是否存在的语句。</p>
+<h2 id="s9">边界与自测</h2>
+<p>反例是在全局处理器里直接返回 e.getMessage()，使唯一约束名落到客户端，或对“用户不存在”与“资源不存在”混用 404 与 401。后果是枚举面扩大、前端分支膨胀与告警噪声。可脚本化自测：同一租户对不存在账号与存在账号错口令各请求五次，统计对外 message 去重后数量预期为 1，状态码集合预期仅含 401；并对未捕获持久化异常做单元测试，断言对外 DTO 不含 cause 与 SQL 片段字段。预期客户端面恒定，内里仍可追因。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-4d25917e432d07.html">Java 日志安全</a> · <a href="n-819628f7a4837d.html">Java的序列化</a></p>
+<p><a rel="noreferrer" href="https://docs.spring.io/spring-security/reference/servlet/architecture.html">延伸阅读 · Spring Security 架构</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4d25917e432d07.html">Java 日志安全</a><a href="n-819628f7a4837d.html">Java的序列化</a></div></div><div><h3>引用本文</h3><div><a href="n-4d25917e432d07.html">Java 日志安全</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-2e5993da3fa999.html">Spring Security 过滤链</a><a href="n-973180faee8bb6.html">反序列化类型约束</a><a href="n-09c69164161258.html">方法级授权</a><a href="n-4eff1f71e9ccf7.html">请求匹配与默认拒绝</a></section>
+<div class="adj"><a href="n-973180faee8bb6.html">← 上一篇<b>反序列化类型约束</b></a><a href="n-09c69164161258.html">下一篇 →<b>方法级授权</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

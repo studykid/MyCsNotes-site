@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单系统在需求评审阶段若只写「要安全、要加密」，上线后往往出现支付回调验签有了、运营导出却明文带出收货电话，或退款接口未纳入与下单同等授权模型。安全需求验收是把资产清单与信任边界上的每条义务变成可判定、可重复的通过准则，而不是渗透测试愿做就"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c02f2aa1e144ab.html"><meta property="og:type" content="article"><meta property="og:title" content="安全需求验收 · MyCsNotes"><meta property="og:description" content="订单系统在需求评审阶段若只写「要安全、要加密」，上线后往往出现支付回调验签有了、运营导出却明文带出收货电话，或退款接口未纳入与下单同等授权模型。安全需求验收是把资产清单与信任边界上的每条义务变成可判定、可重复的通过准则，而不是渗透测试愿做就"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c02f2aa1e144ab.html"><title>安全需求验收 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c02f2aa1e144ab.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S01 安全设计基础</div><h1>安全需求验收</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-c02f2aa1e144ab.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单系统在需求评审阶段若只写「要安全、要加密」，上线后往往出现支付回调验签有了、运营导出却明文带出收货电话，或退款接口未纳入与下单同等授权模型。安全需求验收是把资产清单与信任边界上的每条义务变成可判定、可重复的通过准则，而不是渗透测试愿做就做。与功能验收不同，它强调在指定角色、指定入口、指定数据粒度下，系统必须拒绝什么、必须记录什么、必须在多少时间窗内失效什么；这些准则应在设计阶段与订单状态机、金额字段、幂等策略一并冻结，避免开发各自理解「已鉴权即可任意改单」。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：需求条目为「仅订单所属用户或持有客服工单号且经二次审批的角色可查询完整收货地址」。验收输入为用户甲的会话令牌、订单号属于用户乙、无工单号；中间步骤为经网关鉴权通过后访问订单详情接口；预期结果为HTTP层返回授权失败或返回脱敏地址且不包含街道门牌，审计表出现拒绝或脱敏访问记录。换一组输入为客服角色令牌、工单号与订单匹配且审批状态为通过；预期允许完整地址且操作人与工单号写入审计。再验「商户后台按子账号只能看本店订单」：子账号令牌、他店订单号，中间值核对数据范围过滤器是否施加在SQL或仓储层；结果应为列表与详情均不可见他店主键。每条准则对应一条可脚本化的正向用例与一条越权负向用例，负向用例只断言拒绝与无泄漏，不演练攻击链。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把安全验收合并进「冒烟通过即可」，只测登录成功一次，不测水平越权与水平重复提交。工程代价是生产第一批客诉才发现导出接口无范围限制，返工要改查询层与多处BFF。另一错误是验收标准随迭代口头变更，文档仍写旧规则，评审与测试各执一词。还有团队只收集「无高危漏洞」扫描报告，却不验收业务幂等与金额锁定是否与需求一致。自测清单建议在冻结需求表上逐条勾选：每条是否写明前置身份、资源标识、期望允许或拒绝、必落审计字段；在CI中跑固定账号夹具的越权用例，失败即阻断发布。正确预期是未满足条目的需求不得标为完成，补测后同一输入输出可稳定复现，与订单系统资产边界图上的每一条跨界箭头都能追溯到至少一条验收准则。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-60b6dfc2af8beb.html">纵深防御</a> · <a href="n-757c15eb9a1300.html">沙箱环境与安全性 (Security &amp; Sandbox)</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">延伸阅读 · OWASP 授权指南</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-60b6dfc2af8beb.html">纵深防御</a><a href="n-757c15eb9a1300.html">沙箱环境与安全性 (Security &amp; Sandbox)</a></div></div><div><h3>引用本文</h3><div><a href="n-60b6dfc2af8beb.html">纵深防御</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-2b2f78e85aceff.html">数据流威胁建模</a><a href="n-defd8451812a4f.html">最小权限与默认拒绝</a><a href="n-b368bce1346bc0.html">机密性完整性与可用性</a><a href="n-82e06afb336e12.html">资产与信任边界</a></section>
+<div class="adj"><span></span><a href="n-2b2f78e85aceff.html">下一篇 →<b>数据流威胁建模</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

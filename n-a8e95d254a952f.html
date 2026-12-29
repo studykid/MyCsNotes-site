@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单服务与库存服务原先共机，拆分后需要跨机调用，运维在交换机上抓到大量二层报文，却分不清哪条业务流对应哪次 HTTP 超时。弄清以太网帧的作用，才能理解“主机发出去的那一截”究竟携带了什么、交换机按什么字段转发，也才能和上层 IP 路由里“"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a8e95d254a952f.html"><meta property="og:type" content="article"><meta property="og:title" content="以太网帧 · MyCsNotes"><meta property="og:description" content="订单服务与库存服务原先共机，拆分后需要跨机调用，运维在交换机上抓到大量二层报文，却分不清哪条业务流对应哪次 HTTP 超时。弄清以太网帧的作用，才能理解“主机发出去的那一截”究竟携带了什么、交换机按什么字段转发，也才能和上层 IP 路由里“"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a8e95d254a952f.html"><title>以太网帧 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-a8e95d254a952f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N02 局域网与交换</div><h1>以太网帧</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a8e95d254a952f.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>订单服务与库存服务原先共机，拆分后需要跨机调用，运维在交换机上抓到大量二层报文，却分不清哪条业务流对应哪次 HTTP 超时。弄清以太网帧的作用，才能理解“主机发出去的那一截”究竟携带了什么、交换机按什么字段转发，也才能和上层 IP 路由里“下一跳”的概念对齐。以太网帧在数据链路层封装上层载荷，以太网类型字段区分承载的是 IPv4、IPv6 还是 ARP 等协议；目的 MAC 决定同一广播域内下一台直接相连的转发对象，源 MAC 标识本机接口在局域网上的身份。交换机学习源 MAC 与入端口的对应关系，查表用目的 MAC 做单播转发，未知或广播则泛洪，这一过程与 IP 是否跨网段无关，却在每次跨二层链路时都会发生。</p>
+<h2 id="s3">过程推演</h2>
+<p>设主机 A 的接口 MAC 为 aa-aa-aa-aa-aa-01，要发往同网段主机 B，B 的 MAC 为 bb-bb-bb-bb-bb-02，上层已组好 IPv4 载荷。驱动在出口构造帧：目的 MAC 填 bb-bb-bb-bb-bb-02，源 MAC 填 aa-aa-aa-aa-aa-01，类型 0x0800，随后附上 IP 报文。帧进入接入交换机端口 P1，交换机记录“aa-aa… 来自 P1”，查目的 bb-bb… 若表项指向 P2 则只从 P2 发出；若表项不存在则所有端口泛洪除 P1。B 网卡校验目的 MAC 命中后上交协议栈，若目的 MAC 并非本机且非组播订阅，硬件直接丢弃，业务侧看到的是连接超时而非“帧已到 CPU”。用 tcpdump 在 A 的 eth0 抓包应能看到上述 MAC 与类型，与交换机 MAC 表、出端口一致，可交叉验证转发路径。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见误区是把“能 ping 通 IP”等同于“帧构造一定正确”。若默认网关配错但 ARP 仍指向旧设备，可能出现偶发回包，抓包却显示目的 MAC 并非当前网关，排障会拉长数小时。另一种是在 VLAN 或 trunk 场景忽略帧仍带 VLAN 标签的事实，同一 MAC 在不同 VLAN 内是不同转发表项，误配会导致单向通。工程上应在变更交换机 ACL 或端口模式后，固定用已知 MAC 的测试机发固定长度的 ping，对比接入侧与学习表项、目的端口日志；预期是单播表项稳定、泛洪比例随学习完成迅速下降。将网卡 MAC 克隆或硬编码为与他人重复，会导致表项抖动和丢包，属于部署规范问题而非应用层重试能解决。自测可在 lab 内两台 VM 同网段互 ping，同时在第三台接镜像口核对目的 MAC 与教材推演一致，异常时先查 ARP 与 VLAN 再查应用端口。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-475db01a61467a.html">MAC 地址与网卡</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-475db01a61467a.html">MAC 地址与网卡</a></div></div><div><h3>引用本文</h3><div><a href="n-475db01a61467a.html">MAC 地址与网卡</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-befa85b1240206.html">ARP 与下一跳</a><a href="n-88f1296441a12d.html">二层环路与生成树</a><a href="n-92612fc21085e0.html">交换机学习表</a><a href="n-3d563657756d61.html">地址缓存老化</a><a href="n-5d9594b7f51fa5.html">广播域与 VLAN</a></section>
+<div class="adj"><a href="n-92612fc21085e0.html">← 上一篇<b>交换机学习表</b></a><a href="n-3d563657756d61.html">下一篇 →<b>地址缓存老化</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

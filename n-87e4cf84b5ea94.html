@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某金融风控团队在灰度上线多步 RAG 加 rerank 的拒贷解释服务后，客户投诉同一笔申请在不同时刻得到的理由措辞不一致，值班同学却只能从网关日志里看到总耗时与 HTTP 200，无法判断是检索召回漂移、重排模型分支不同，还是最终生成模型"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-87e4cf84b5ea94.html"><meta property="og:type" content="article"><meta property="og:title" content="模型链路追踪 · MyCsNotes"><meta property="og:description" content="某金融风控团队在灰度上线多步 RAG 加 rerank 的拒贷解释服务后，客户投诉同一笔申请在不同时刻得到的理由措辞不一致，值班同学却只能从网关日志里看到总耗时与 HTTP 200，无法判断是检索召回漂移、重排模型分支不同，还是最终生成模型"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-87e4cf84b5ea94.html"><title>模型链路追踪 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-87e4cf84b5ea94.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A08 AI 应用生产化</div><h1>模型链路追踪</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-87e4cf84b5ea94.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>某金融风控团队在灰度上线多步 RAG 加 rerank 的拒贷解释服务后，客户投诉同一笔申请在不同时刻得到的理由措辞不一致，值班同学却只能从网关日志里看到总耗时与 HTTP 200，无法判断是检索召回漂移、重排模型分支不同，还是最终生成模型温度策略被切换。模型链路追踪的本质，是把一次对外推理请求在系统内映射为可串联的 span 树：每个节点记录阶段名、上下游标识、开始结束时间、输入输出的摘要哈希与关键维度（如 topK、模型版本、策略 ID），并与统一的 traceId 贯穿 Java 服务、消息队列与 GPU 推理进程。因果上，缺少链路时你只能优化“黑盒平均延迟”；有了链路才能把质量回归绑定到具体策略变更，并把时延劣化定位到单段 P99。</p>
+<h2 id="s3">过程推演</h2>
+<p>一次请求中嵌入用 12 毫秒，召回 45 毫秒，重排 28 毫秒，模型生成 1800 毫秒，其他步骤 15 毫秒。完全串行时总计 1900 毫秒，生成占 94.7%。即使重排时间减半，也只能节省 14 毫秒。</p>
+<h2 id="s9">边界与自测</h2>
+<p>如果两路召回并行，不能把各个子跨度的时间相加当作端到端耗时。记录同一追踪号下各步骤起止时间，先看关键路径。日志保留模型版本、Token 数和状态，避免把用户正文与检索原文写入公共追踪系统。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a> · <a href="n-1b41f794a46db7.html">模型上下文脱敏</a> · <a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a><a href="n-1b41f794a46db7.html">模型上下文脱敏</a><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a></div></div><div><h3>引用本文</h3><div><a href="n-38281ad68c539c.html">字段脱敏与展示授权</a><a href="n-1b41f794a46db7.html">模型上下文脱敏</a><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-a49ea1889500f6.html">AI 服务观测与告警</a><a href="n-81cd546e061757.html">AI 质量基线</a><a href="n-bcd251794378e3.html">Agent 成功率评估</a><a href="n-0e73337869684c.html">Docker 推理服务部署</a><a href="n-00949bd167308f.html">响应缓存与租户隔离</a></section>
+<div class="adj"><a href="n-d86871ca820406.html">← 上一篇<b>模型故障切换</b></a><a href="n-1853a00ee864da.html">下一篇 →<b>首令牌延迟与吞吐</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

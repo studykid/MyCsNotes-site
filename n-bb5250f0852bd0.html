@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务间既有「用户持票访问 API」的鉴别需求，也有「财务系统确认发票由开票服务签发」的来源需求；若把一切非对称操作都塞进同一把 RSA 密钥，会把加密、签名、TLS 证书混为一谈，轮换时牵一发而动全身。非对称密钥的工程划分因果是：公钥可分"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bb5250f0852bd0.html"><meta property="og:type" content="article"><meta property="og:title" content="非对称密钥用途 · MyCsNotes"><meta property="og:description" content="微服务间既有「用户持票访问 API」的鉴别需求，也有「财务系统确认发票由开票服务签发」的来源需求；若把一切非对称操作都塞进同一把 RSA 密钥，会把加密、签名、TLS 证书混为一谈，轮换时牵一发而动全身。非对称密钥的工程划分因果是：公钥可分"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bb5250f0852bd0.html"><title>非对称密钥用途 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-bb5250f0852bd0.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S02 数据保护与密钥</div><h1>非对称密钥用途</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-bb5250f0852bd0.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>微服务间既有「用户持票访问 API」的鉴别需求，也有「财务系统确认发票由开票服务签发」的来源需求；若把一切非对称操作都塞进同一把 RSA 密钥，会把加密、签名、TLS 证书混为一谈，轮换时牵一发而动全身。非对称密钥的工程划分因果是：公钥可分发用于验签或密钥封装，私钥仅驻 HSM 或短时缓存用于签名或解密；加密场景下常用公钥加密随机对称密钥（密钥传输），签名场景下私钥对消息摘要签名、公钥验签；二者密钥对应关系相同但用法不同，混用会导致把签名密钥当加密密钥触犯算法填充限制或把加密密钥当签名缺失长期归档策略。</p>
+<h2 id="s3">过程推演</h2>
+<p>设开票服务持有 RSA-2048 签名密钥对，发票 canonical 字节串哈希为 32 字节摘要 d。私钥对 d 做 PSS 填充签名得 256 字节 σ，随发票 ID 发布；下游用公钥验签，仅当 σ 有效才导入总账。另一路径是合作方需上传大文件：用我方 RSA 公钥加密 256 位一次性 AES 密钥，再用 AES 加密文件体，公钥侧不承担大数据运算，私钥仅解密小密钥包。Java 工程里应分别为 tls-signing、document-signing、key-encapsulation 建立不同别名与用途标记，证书扩展字段 keyUsage 与 extendedKeyUsage 与代码调用一致，避免用 CA 中间证书去做应用层报文签名。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是长期用同一 RSA 密钥既做 TLS 又做业务签名，或在日志打印公钥模数当成秘密。工程代价是合规审计不通过与轮换雪崩：一处泄露导致证书与业务证据链同时作废。自测：生成测试密钥对，对固定消息摘要签名并验签通过；换消息一字节验签失败；用加密公钥尝试验签应失败；用签名私钥尝试解密密钥包若算法不允许应明确拒绝。轮换自测：新密钥签发新文档、旧文档仍用旧公钥验签通过，新公钥验旧签名应失败，证明版本绑定正确。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-02486a342c463a.html">对称加密与认证标签</a> · <a href="n-ff3d8a138c782b.html">证书链与信任锚</a> · <a href="n-58831081f14504.html">TLS 证书验证</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-58831081f14504.html">TLS 证书验证</a></div></div><div><h3>引用本文</h3><div><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f8aa561cce05d3.html">口令存储与验证</a><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-32b8b11014dc63.html">摘要与完整性校验</a><a href="n-ca9bf927ad555d.html">消息认证与签名</a></section>
+<div class="adj"><a href="n-ff3d8a138c782b.html">← 上一篇<b>证书链与信任锚</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

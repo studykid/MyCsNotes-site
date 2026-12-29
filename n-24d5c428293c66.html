@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="推荐要在两百毫秒预算内从千万向量里出两百条候选，精确暴力最近邻在单次查询上常超时，产品接受略丢真邻近换取稳定延迟，这就是近似召回与延迟的权衡。召回率可定义为：若真 TopK 集合为 G、近似结果为 A，则"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-24d5c428293c66.html"><meta property="og:type" content="article"><meta property="og:title" content="近似召回与延迟 · MyCsNotes"><meta property="og:description" content="推荐要在两百毫秒预算内从千万向量里出两百条候选，精确暴力最近邻在单次查询上常超时，产品接受略丢真邻近换取稳定延迟，这就是近似召回与延迟的权衡。召回率可定义为：若真 TopK 集合为 G、近似结果为 A，则"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-24d5c428293c66.html"><title>近似召回与延迟 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-24d5c428293c66.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A04 向量检索与存储</div><h1>近似召回与延迟</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-24d5c428293c66.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s21">关联知识</a></details>
+<div class="body"><p>推荐要在两百毫秒预算内从千万向量里出两百条候选，精确暴力最近邻在单次查询上常超时，产品接受略丢真邻近换取稳定延迟，这就是近似召回与延迟的权衡。召回率可定义为：若真 TopK 集合为 G、近似结果为 A，则</p>
+<p>G∩A</p>
+<p>/</p>
+<p>G</p>
+<p>；延迟包含向量加载、图或聚类跳转、距离计算与合并。参数越激进（更大 ef、更多探测簇）通常延迟升、召回升；索引构建更重则写入与重建成本升。工程要在 SLA、召回指标与索引刷新频率之间定契约，而不是只追单次 QPS。</p>
+<p>对同一查询用全量扫描得到精确前五名 A、B、C、D、E，近似检索返回 B、C、E、F、G。交集有三个，Recall@5 等于 3/5 即 0.6。提高搜索预算后若返回 A、B、C、D、G，召回升到 0.8。</p>
+<p>在同一数据快照上测量多组查询的召回与 P95 延迟，记录参数和资源限制。若精确搜索也找不到人工标注的相关文档，应先调查嵌入模型和切分方式，扩大近似检索范围不能解决表示问题。</p>
+<h2 id="s21">关联知识</h2>
+<p><a href="n-4c57e88bac0837.html">TopK 堆检索</a> · <a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a> · <a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4c57e88bac0837.html">TopK 堆检索</a><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-32479c8a335cff.html">向量检索如何减少重复计算</a></div></div><div><h3>引用本文</h3><div><a href="n-0543eb56b7c5c1.html">HNSW 分层导航</a><a href="n-4c57e88bac0837.html">TopK 堆检索</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-09b2f4f84a7485.html">IVF 倒排聚类</a><a href="n-10bc3ea3cdd25c.html">Milvus 与 Qdrant 选型</a><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-025c6e7e1d5c02.html">元数据与过滤顺序</a><a href="n-7a68425b341bfb.html">内积与欧氏距离</a></section>
+<div class="adj"><a href="n-8256f18861cc2c.html">← 上一篇<b>精确近邻搜索</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s21">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="客服知识库检索要把 query 与每条文档编码成同维向量，用相似度排序而不是逐字匹配。余弦相似度只看夹角不看长度，因而能减弱“长文档词频偏高”带来的偏置；其数学骨架是点积除以两向量 L2 范数之积，取值落在负一到一，越接近一越同向。工程选型"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9c00b75ad2a405.html"><meta property="og:type" content="article"><meta property="og:title" content="向量与余弦相似度 · MyCsNotes"><meta property="og:description" content="客服知识库检索要把 query 与每条文档编码成同维向量，用相似度排序而不是逐字匹配。余弦相似度只看夹角不看长度，因而能减弱“长文档词频偏高”带来的偏置；其数学骨架是点积除以两向量 L2 范数之积，取值落在负一到一，越接近一越同向。工程选型"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9c00b75ad2a405.html"><title>向量与余弦相似度 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-9c00b75ad2a405.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A01 模型与数学基础</div><h1>向量与余弦相似度</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-9c00b75ad2a405.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>客服知识库检索要把 query 与每条文档编码成同维向量，用相似度排序而不是逐字匹配。余弦相似度只看夹角不看长度，因而能减弱“长文档词频偏高”带来的偏置；其数学骨架是点积除以两向量 L2 范数之积，取值落在负一到一，越接近一越同向。工程选型时要先固定嵌入维度与归一化策略，再谈阈值，否则 PM 要求的 0.85 分数线在不同模型上不可比。</p>
+<h2 id="s3">过程推演</h2>
+<p>令 a 为 1、0，b 为 1、1。c 为 1、0、1，d 为 0、1、1 不可直接算余弦，须先同维，否则点积无定义。对 a、b：点积 1，范数分别为 1 与根号 2，相似度约 0.707。若 b 放大十倍为 10、10，余弦仍为 0.707，说明尺度不变。对 c、d：点积 1，范数皆为根号 2，相似度 0.5。若某维缺失用 0 填充，短 query 与长文档比较会系统性偏低，需要在建库与查询侧采用同一填充与截断规则并记录版本。</p>
+<h2 id="s9">边界与自测</h2>
+<p>把欧氏距离当语义相似是高频误区：a 为 0、0，b 为 3、4，距离为 5，但与原点同向的 6、8 距离更大却余弦为 1。未归一化点积会偏向长文本，召回偏移。上线前应准备三对向量：同向、正交、反向，手算余弦分别约为 1、0、负 1，容忍浮点误差约 1e-6。批处理时对零向量必须单独分支返回 0 或跳过并记日志，不能除以零；监控应统计范数近零样本占比，异常升高说明嵌入服务或缓存损坏。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-a889a09a30cbb3.html">向量维度与归一化</a> · <a href="n-7a68425b341bfb.html">内积与欧氏距离</a> · <a href="n-9e7ca439278842.html">线性代数与矩阵乘法</a> · <a href="n-7dc0a8f218cd7d.html">Python 数据处理与样本切分</a> · <a href="n-f352d6aaf420db.html">概率基础</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0102">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0102.java</summary><p>将源码保存为 A0102.java，在文件所在目录用 JDK 17 执行 java A0102.java。</p><pre><code>import java.util.*;
+
+public class A0102 {
+  static double dot(double[] u, double[] v) {
+    double s = 0;
+    for (int i = 0; i &lt; u.length; i++) s += u[i] * v[i];
+    return s;
+  }
+
+  static double norm(double[] u) {
+    return Math.sqrt(dot(u, u));
+  }
+
+  public static void main(String[] args) {
+    double[] a = { 1.0, 2.0, 2.0 };
+    double[] b = { 2.0, 1.0, 2.0 };
+    double expectCos = 8.0 / 9.0;
+    double eps = 1e-9;
+
+    System.out.println(&quot;载入｜向量a｜1,2,2｜三维实向量，分量固定&quot;);
+    System.out.println(&quot;载入｜向量b｜2,1,2｜与a求夹角余弦&quot;);
+    double d = dot(a, b);
+    System.out.println(&quot;点积｜a·b｜&quot; + d + &quot;｜同名坐标乘积之和&quot;);
+    double na = norm(a), nb = norm(b);
+    System.out.println(&quot;范数｜||a||与||b||｜&quot; + na + &quot;,&quot; + nb + &quot;｜欧氏长度，分母用于归一&quot;);
+    double cos = d / (na * nb);
+    if (Math.abs(cos - expectCos) &gt; eps) throw new AssertionError();
+    System.out.println(&quot;相似｜余弦值｜&quot; + cos + &quot;｜dot/(||a||·||b||)，1为同向&quot;);
+    System.out.println(&quot;结论｜检索排序｜cos=&quot; + cos + &quot;｜余弦越大语义越接近（教学简化）&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>载入</span> · <span>向量a</span> · <span>1,2,2</span> · <span>三维实向量，分量固定</span></li><li><span>载入</span> · <span>向量b</span> · <span>2,1,2</span> · <span>与a求夹角余弦</span></li><li><span>点积</span> · <span>a·b</span> · <span>8.0</span> · <span>同名坐标乘积之和</span></li><li><span>范数</span> · <span>||a||与||b||</span> · <span>3.0,3.0</span> · <span>欧氏长度，分母用于归一</span></li><li><span>相似</span> · <span>余弦值</span> · <span>0.8888888888888888</span> · <span>dot/(||a||·||b||)，1为同向</span></li><li><span>结论</span> · <span>检索排序</span> · <span>cos=0.8888888888888888</span> · <span>余弦越大语义越接近（教学简化）</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-a889a09a30cbb3.html">向量维度与归一化</a><a href="n-7a68425b341bfb.html">内积与欧氏距离</a><a href="n-9e7ca439278842.html">线性代数与矩阵乘法</a><a href="n-7dc0a8f218cd7d.html">Python 数据处理与样本切分</a><a href="n-f352d6aaf420db.html">概率基础</a></div></div><div><h3>引用本文</h3><div><a href="n-7dc0a8f218cd7d.html">Python 数据处理与样本切分</a><a href="n-9e7ca439278842.html">线性代数与矩阵乘法</a><a href="n-7a68425b341bfb.html">内积与欧氏距离</a><a href="n-a889a09a30cbb3.html">向量维度与归一化</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-89bd0e83e0f5b6.html">Token 与分词</a><a href="n-0ff53b962dba6a.html">Transformer 残差与归一化</a><a href="n-00b55af0a765a9.html">上下文窗口与 KV 缓存</a><a href="n-74d146f3b5b06e.html">损失函数与梯度下降</a><a href="n-1fe1d7da02eb13.html">模型幻觉与能力边界</a></section>
+<div class="adj"><a href="n-00b55af0a765a9.html">← 上一篇<b>上下文窗口与 KV 缓存</b></a><a href="n-74d146f3b5b06e.html">下一篇 →<b>损失函数与梯度下降</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

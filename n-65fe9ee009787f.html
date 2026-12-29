@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="支付回调入口前面通常先挂四层负载再挂七层负载，Java 网关团队报“间歇性 502 且上游连接已建立”，需要判断是 SYN 被丢弃还是 HTTP Host 与路由规则不一致。四层设备按源目 IP 与端口做等价转发，不解析 TLS 内文，会话"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-65fe9ee009787f.html"><meta property="og:type" content="article"><meta property="og:title" content="四层与七层负载分配 · MyCsNotes"><meta property="og:description" content="支付回调入口前面通常先挂四层负载再挂七层负载，Java 网关团队报“间歇性 502 且上游连接已建立”，需要判断是 SYN 被丢弃还是 HTTP Host 与路由规则不一致。四层设备按源目 IP 与端口做等价转发，不解析 TLS 内文，会话"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-65fe9ee009787f.html"><title>四层与七层负载分配 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-65fe9ee009787f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N08 网络工程与排障</div><h1>四层与七层负载分配</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-65fe9ee009787f.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>支付回调入口前面通常先挂四层负载再挂七层负载，Java 网关团队报“间歇性 502 且上游连接已建立”，需要判断是 SYN 被丢弃还是 HTTP Host 与路由规则不一致。四层设备按源目 IP 与端口做等价转发，不解析 TLS 内文，会话粘连常靠一致性哈希或源地址保持；七层在终止或透传 TLS 后按 Host、路径、Header 选后端，能做健康检查与慢启动。超时表象相同，但四层不均衡时表现为某些实例连接数飙高而其它空闲，七层误配时表现为只有特定 URL 或特定 Content-Type 极慢。</p>
+<h2 id="s3">过程推演</h2>
+<p>某集群三台实例权重均为一百，四层采用源 IP 哈希，七层在实例前按路径前缀 /notify 转发。客户端 NAT 出口较少时，四层可能把八成新连接打向实例 A；七层若再按最少连接调度，可能把 /notify 流量纠偏到 B。一次回调 POST 体八百字节，客户端总超时八秒：T0 发起，T0 加五十毫秒与 VIP 完成 TCP，T0 加一百八十毫秒完成 TLS 且收到七层 100 Continue，T0 加六秒网关日志仍显示“等待上游响应”。若四层会话黏在已 CPU 饱和的 A，而七层健康检查探活路径是轻量 GET /health，会出现探活正常但 POST 处理排队，表现为 read 超时而非 connect 超时。调整权重或把长耗时路径与探活路径解耦后，同样负载下 P99 首字节应从秒级回到与单实例压测相当的数百毫秒。</p>
+<h2 id="s9">边界与自测</h2>
+<p>误区包括在四层与七层同时做互斥的会话保持却不核对键来源，导致粘连失效或过度粘连；或在七层终止 TLS 后未向后端传递真实客户端地址，速率限制误伤同机多 Pod。代价是排障时只看应用线程 dump 却找不到根因，反复扩容无效。自测可用两台下挂客户端以不同出口 IP 各发一千次相同 POST，统计各实例连接数与 5xx 比例；四层源哈希场景下同一出口 IP 的后端分布应高度集中，更换为轮询后分布应接近均匀且总超时率下降。正确预期是 connect 超时指向 VIP 或网络，502 且上游已连通常指向七层到后端的首包或响应超时，而非浏览器到 VIP 的握手失败。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-cb1900f41ea416.html">正向代理与反向代理</a> · <a href="n-c457bbdb7b7263.html">连接池租借等待</a> · <a href="n-6227a286900a96.html">网络延迟排障实验</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-cb1900f41ea416.html">正向代理与反向代理</a><a href="n-c457bbdb7b7263.html">连接池租借等待</a><a href="n-6227a286900a96.html">网络延迟排障实验</a></div></div><div><h3>引用本文</h3><div><a href="n-cb1900f41ea416.html">正向代理与反向代理</a><a href="n-c457bbdb7b7263.html">连接池租借等待</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-cffdfe9a7a0977.html">DNS 到首字节分段诊断</a><a href="n-184d79e262eb35.html">空闲连接回收</a><a href="n-7f0f9b5b91f3b4.html">跨服务截止时间</a><a href="n-479b064bcf59fc.html">连接与读取超时</a><a href="n-e34f8de9fafa71.html">重试放大与退避</a></section>
+<div class="adj"><a href="n-cffdfe9a7a0977.html">← 上一篇<b>DNS 到首字节分段诊断</b></a><a href="n-cb1900f41ea416.html">下一篇 →<b>正向代理与反向代理</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

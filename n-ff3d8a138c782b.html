@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务对外提供 HTTPS 时，客户端不仅要确认连接到的主机名与证书中的主体一致，还要判断该证书是否由本单位认可的机构签发。若只校验 leaf 证书自身的签名而忽略中间颁发者与根证书，攻击者可用自签证书冒充网关，业务侧表现为间歇性握手失败或"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ff3d8a138c782b.html"><meta property="og:type" content="article"><meta property="og:title" content="证书链与信任锚 · MyCsNotes"><meta property="og:description" content="微服务对外提供 HTTPS 时，客户端不仅要确认连接到的主机名与证书中的主体一致，还要判断该证书是否由本单位认可的机构签发。若只校验 leaf 证书自身的签名而忽略中间颁发者与根证书，攻击者可用自签证书冒充网关，业务侧表现为间歇性握手失败或"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ff3d8a138c782b.html"><title>证书链与信任锚 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-ff3d8a138c782b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S02 数据保护与密钥</div><h1>证书链与信任锚</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-ff3d8a138c782b.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">关联知识</a></details>
+<div class="body"><p>微服务对外提供 HTTPS 时，客户端不仅要确认连接到的主机名与证书中的主体一致，还要判断该证书是否由本单位认可的机构签发。若只校验 leaf 证书自身的签名而忽略中间颁发者与根证书，攻击者可用自签证书冒充网关，业务侧表现为间歇性握手失败或错误地建立了到钓鱼端点的连接。证书链是把终端实体证书、若干中间 CA 证书直至信任锚串起来的有序集合；信任锚是本地 trust store 中显式标记为可信的根或策略允许的固定公钥，验证过程从 leaf 向上逐张用上级公钥验下级签名，直到某张证书的颁发者与主题相同自签，且该自签公钥哈希落在信任锚集合内才算成功。因果上，主机名校验解决「连的是谁」，链与锚解决「这张证是否在本组织信任域内签发」。</p>
+<p>假设 leaf 主题为 api.example.com，有效期未过期，由 Intermediate-A 签发；Intermediate-A 由 Root-R 签发；Root-R 自签且其 SPKI 指纹已预置在 JVM cacerts 或运维下发的 trust bundle 中。验证时先用 Intermediate-A 的公钥验证 leaf 的签名通过，再用 Root-R 公钥验证 Intermediate-A 通过，最后比对 Root-R 自签证书的公钥指纹与 trust store 中条目一致。若运维误把仅含 leaf 的 PEM 配进服务端而未附带链，部分客户端仍能连上，另一些因缺中间证而报 PKIX path building failed。正向自测：用 openssl 或 keytool 导出服务端当前 fullchain，在独立 JVM 进程仅加载生产 trust bundle、不加载系统默认库，对 api.example.com 发起连接；预期握手成功且 getPeerCertificates 链长度至少为二，最末级 issuer 与 subject 相同。常见错误是把商业 CA 的中间证省略、把过期根仍留在锚库、或在多台机器上使用不一致的 trust bundle，代价是灰度环境偶发失败、告警难以关联到证书物料缺失。</p>
+<h2 id="s6">关联知识</h2>
+<p><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a> · <a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a> · <a href="n-bb5250f0852bd0.html">非对称密钥用途</a> · <a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a> · <a href="n-58831081f14504.html">TLS 证书验证</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-58831081f14504.html">TLS 证书验证</a></div></div><div><h3>引用本文</h3><div><a href="n-1f1fecfdd34169.html">HTTPS 连接时序</a><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a><a href="n-de85cd27f5374f.html">双向 TLS 服务身份</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f8aa561cce05d3.html">口令存储与验证</a><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-32b8b11014dc63.html">摘要与完整性校验</a><a href="n-ca9bf927ad555d.html">消息认证与签名</a></section>
+<div class="adj"><a href="n-ca9bf927ad555d.html">← 上一篇<b>消息认证与签名</b></a><a href="n-bb5250f0852bd0.html">下一篇 →<b>非对称密钥用途</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s6">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

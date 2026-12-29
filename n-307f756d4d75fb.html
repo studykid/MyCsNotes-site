@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="客服智能体不仅能读知识库，还能通过封装接口创建退款单、改配送地址、冻结账户。某次误触发把一笔未核实订单批量退款，复盘发现模型在一次工具调用链里连续执行了查询与写操作，中间没有人类确认，且调用方把工具描述写得过于宽泛，模型把“帮我处理这笔投诉"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-307f756d4d75fb.html"><meta property="og:type" content="article"><meta property="og:title" content="高风险工具审批 · MyCsNotes"><meta property="og:description" content="客服智能体不仅能读知识库，还能通过封装接口创建退款单、改配送地址、冻结账户。某次误触发把一笔未核实订单批量退款，复盘发现模型在一次工具调用链里连续执行了查询与写操作，中间没有人类确认，且调用方把工具描述写得过于宽泛，模型把“帮我处理这笔投诉"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-307f756d4d75fb.html"><title>高风险工具审批 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-307f756d4d75fb.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S10 AI 安全</div><h1>高风险工具审批</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-307f756d4d75fb.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>客服智能体不仅能读知识库，还能通过封装接口创建退款单、改配送地址、冻结账户。某次误触发把一笔未核实订单批量退款，复盘发现模型在一次工具调用链里连续执行了查询与写操作，中间没有人类确认，且调用方把工具描述写得过于宽泛，模型把“帮我处理这笔投诉”理解成可直接动账。目标是在策略层把“能读的数据”和“能执行的动作”拆开：只读检索默认开放，具有资金或身份影响的写操作必须绑定审批闸门，未获批准前编排器不得把对应工具 schema 暴露给模型，也不得代填参数发起调用。</p>
+<h2 id="s3">过程推演</h2>
+<p>定义工具 refund_create，风险标签为 financial_write，审批策略要求同一工单号与退款金额在二十四小时内须有人工 approve_ticket 记录且 actor 非发起会话的服务账号。会话上下文已有 order_id ord-8821、amount_cent 19900。模型输出工具调用意图后，网关先校验审批表：若无匹配 approve_ticket，则响应给编排层的状态为 PENDING_APPROVAL，不向支付下游转发；值班员在控制台核对后写入 approve_ticket，绑定 ord-8821 与 19900。二次校验通过，网关才组装幂等键并调用下游；若金额被改为 29900 而与批准快照不一致，校验失败，状态 REJECTED_PARAM_MISMATCH，不产生写副作用。只读工具 order_get 始终可走快车道，因其风险标签为 read_only。</p>
+<h2 id="s9">边界与自测</h2>
+<p>典型失误是用布尔开关全局关闭工具却未分级，导致合法只读也瘫痪；或审批通过后不冻结参数快照，模型在下一轮改金额仍被放过。把审批做成仅弹窗不设服务端闸门，攻击面虽不在本题范围，但工程上等于未防御。代价是误扣误退、工单积压与值班负担飙升。自测在沙箱注册 refund_create 与 order_get，无 approve_ticket 时模拟模型调用退款工具，预期网关返回待审批且支付侧无单号；补录一致金额的批准后重试应成功且幂等键重复提交不产生第二笔。刻意篡改批准后金额字段，预期拒绝且审计链记录不匹配原因。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-1b41f794a46db7.html">模型上下文脱敏</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">延伸阅读 · OWASP 提示注入防护</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-1b41f794a46db7.html">模型上下文脱敏</a></div></div><div><h3>引用本文</h3><div><a href="n-1b41f794a46db7.html">模型上下文脱敏</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-07ca1d706cf4d6.html">工具参数白名单</a><a href="n-d53577ce7b4f09.html">提示注入与指令隔离</a><a href="n-230f69eb7ffabb.html">检索权限前置过滤</a><a href="n-151485903a31bc.html">模型输出安全校验</a></section>
+<div class="adj"><a href="n-151485903a31bc.html">← 上一篇<b>模型输出安全校验</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

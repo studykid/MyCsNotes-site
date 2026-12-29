@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="电商站点在用户完成账号密码校验后，需要在后续 dozens 个 HTTP 请求里反复确认“仍是刚才那位已登录用户”，而不能每次再让用户输入口令。浏览器与会话存储之间的契约主要由 Cookie 承载：服务端在 Set-Cookie 中写入会话"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d0d81882225f2.html"><meta property="og:type" content="article"><meta property="og:title" content="会话与 Cookie 属性 · MyCsNotes"><meta property="og:description" content="电商站点在用户完成账号密码校验后，需要在后续 dozens 个 HTTP 请求里反复确认“仍是刚才那位已登录用户”，而不能每次再让用户输入口令。浏览器与会话存储之间的契约主要由 Cookie 承载：服务端在 Set-Cookie 中写入会话"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d0d81882225f2.html"><title>会话与 Cookie 属性 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1d0d81882225f2.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S03 身份认证</div><h1>会话与 Cookie 属性</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-1d0d81882225f2.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>电商站点在用户完成账号密码校验后，需要在后续 dozens 个 HTTP 请求里反复确认“仍是刚才那位已登录用户”，而不能每次再让用户输入口令。浏览器与会话存储之间的契约主要由 Cookie 承载：服务端在 Set-Cookie 中写入会话标识，并辅以属性约束浏览器何时、何地、以何种方式送回该标识。Name 与 Value 本身往往只是不透明句柄，真正的授权状态在服务端会话表中；而 Path、Domain、Max-Age 或 Expires 决定标识的生命周期与可见范围。Secure 要求仅在 HTTPS 上传输，降低明文信道泄露风险；HttpOnly 阻止脚本读取，缩小跨站脚本窃取面；SameSite 控制跨站导航或嵌入场景下是否附带 Cookie，与 CSRF 策略相互补充。属性组合不当会导致“登录成功但下一跳又变访客”或“子域可共享、兄弟域却拿不到”的割裂体验，本质是客户端存储语义与服务端会话边界未对齐。</p>
+<h2 id="s3">过程推演</h2>
+<p>假定登录接口在校验通过后生成会话主键 sid 等于 7f3a9c2e，在响应头写入 Set-Cookie：名称 SESSIONID，值 7f3a9c2e，Path 为斜杠，Max-Age 为 1800 秒，Secure 与 HttpOnly 为真，SameSite 为 Lax。浏览器收到后仅在当前注册域保存该 Cookie。用户三分钟后请求个人中心路径 /account/profile，浏览器因 Path 匹配且未过期，自动在请求头附带 Cookie SESSIONID 等于 7f3a9c2e。网关把 Cookie 转发到应用，应用用 7f3a9c2e 查会话存储，命中则得到用户编号 10086 与角色 retail，请求继续；若会话表无此键或已过期，则返回未认证并清理无效 Cookie。若 SameSite 为 Strict，从外部邮件链接首次进入时可能不带 Cookie，用户会看到需再次登录，这是属性与产品跳转路径的因果结果。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是在全站 HTTPS 却未设 Secure，导致中间代理或混用页面场景下 Cookie 仍可能以明文送出；或为方便前端调试去掉 HttpOnly，使任何一处脚本注入都能读走会话句柄。另一类是把 Domain 设得过宽，使未受控子域上的应用也能收到同一会话标识，扩大横向影响面。工程上表现为间歇性掉线、仅部分路径有登录态、或安全扫描持续报 Cookie 属性不合规。自测可本地起 HTTPS，登录后检查响应 Set-Cookie 是否含 Secure、HttpOnly 与预期 SameSite；用浏览器开发者工具查看存储项是否在 Max-Age 内；对受保护接口带 Cookie 请求应稳定返回已登录内容，删除会话表对应键后同 Cookie 应得到未认证，且服务端宜下发 Max-Age 为零的同名 Cookie 以促浏览器删除。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-f76a5d47007586.html">HTTP 方法与语义</a> · <a href="n-0d415c5b4c405d.html">跨站请求防护</a> · <a href="n-0f2ade82a5edd6.html">令牌与会话选择</a> · <a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></p>
+<p><a rel="noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">延伸阅读 · OWASP 会话指南</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S0301">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S0301.java</summary><p>将源码保存为 S0301.java，在文件所在目录用 JDK 17 执行 java S0301.java。</p><pre><code>import java.util.*;
+
+public class S0301 {
+  static final String SESSION_ID = &quot;SID7f3a9c&quot;;
+  static final int MAX_AGE_SEC = 1800;
+
+  static String buildSetCookie(String sid, boolean secureCtx) {
+    String base = &quot;session=&quot; + sid + &quot;; Path=/; Max-Age=&quot; + MAX_AGE_SEC;
+    base += &quot;; HttpOnly; SameSite=Lax&quot;;
+    if (secureCtx) base += &quot;; Secure&quot;;
+    return base;
+  }
+
+  static boolean acceptCookie(String cookieLine, boolean https) {
+    boolean httpOnly = cookieLine.contains(&quot;HttpOnly&quot;);
+    boolean secure = cookieLine.contains(&quot;Secure&quot;);
+    boolean hasSid = cookieLine.startsWith(&quot;session=&quot; + SESSION_ID);
+    int maxAge = 0;
+    for (String p : cookieLine.split(&quot;;&quot;)) {
+      String t = p.trim();
+      if (t.startsWith(&quot;Max-Age=&quot;)) maxAge = Integer.parseInt(t.substring(8));
+    }
+    if (secure &amp;&amp; !https) return false;
+    return hasSid &amp;&amp; httpOnly &amp;&amp; maxAge == MAX_AGE_SEC;
+  }
+
+  static void out(String a, String b, String c, String d) {
+    System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+  }
+
+  public static void main(String[] args) {
+    String cookie = buildSetCookie(SESSION_ID, true);
+    out(&quot;构造&quot;, &quot;Set-Cookie&quot;, &quot;含HttpOnly与Max-Age&quot;, &quot;服务端绑定会话标识&quot;);
+
+    boolean okHttps = acceptCookie(cookie, true);
+    if (!okHttps) throw new AssertionError(&quot;HTTPS 下应接受&quot;);
+    out(&quot;校验&quot;, &quot;HTTPS请求&quot;, &quot;接受&quot;, &quot;Secure仅在加密链路生效&quot;);
+
+    boolean okHttp = acceptCookie(cookie, false);
+    if (okHttp) throw new AssertionError(&quot;明文HTTP应拒绝Secure&quot;);
+    out(&quot;拦截&quot;, &quot;HTTP请求&quot;, &quot;拒绝&quot;, &quot;缺少安全上下文不匹配Secure&quot;);
+
+    Map&lt;String, String&gt; store = new LinkedHashMap&lt;&gt;();
+    store.put(&quot;session&quot;, SESSION_ID);
+    store.put(&quot;cart&quot;, &quot;2&quot;);
+    if (!SESSION_ID.equals(store.get(&quot;session&quot;))) throw new AssertionError(&quot;会话ID常量不符&quot;);
+    out(&quot;存储&quot;, &quot;服务端会话表&quot;, store.toString(), &quot;Cookie仅携带句柄不存敏感逻辑&quot;);
+
+    out(&quot;结论&quot;, &quot;会话模型&quot;, &quot;SID+属性约束传输&quot;, &quot;HttpOnly防脚本、Secure限HTTPS、SameSite抑跨站&quot;);
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>构造</span> · <span>Set-Cookie</span> · <span>含HttpOnly与Max-Age</span> · <span>服务端绑定会话标识</span></li><li><span>校验</span> · <span>HTTPS请求</span> · <span>接受</span> · <span>Secure仅在加密链路生效</span></li><li><span>拦截</span> · <span>HTTP请求</span> · <span>拒绝</span> · <span>缺少安全上下文不匹配Secure</span></li><li><span>存储</span> · <span>服务端会话表</span> · <span>{session=SID7f3a9c, cart=2}</span> · <span>Cookie仅携带句柄不存敏感逻辑</span></li><li><span>结论</span> · <span>会话模型</span> · <span>SID+属性约束传输</span> · <span>HttpOnly防脚本、Secure限HTTPS、SameSite抑跨站</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-0d415c5b4c405d.html">跨站请求防护</a><a href="n-0f2ade82a5edd6.html">令牌与会话选择</a><a href="n-dc4a9116cf8dd2.html">身份认证与授权</a></div></div><div><h3>引用本文</h3><div><a href="n-f76a5d47007586.html">HTTP 方法与语义</a><a href="n-0f2ade82a5edd6.html">令牌与会话选择</a><a href="n-0d415c5b4c405d.html">跨站请求防护</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-29f76fe72bc8db.html">JWT 声明校验</a><a href="n-f2c71deae7dcfa.html">OAuth2 授权码流程</a><a href="n-2d4b202ef31fd2.html">OIDC 身份令牌</a><a href="n-6aa9d6cecb2580.html">PKCE 与请求绑定</a><a href="n-0800ff50bb1453.html">刷新令牌生命周期</a></section>
+<div class="adj"><a href="n-0f2ade82a5edd6.html">← 上一篇<b>令牌与会话选择</b></a><a href="n-0800ff50bb1453.html">下一篇 →<b>刷新令牌生命周期</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

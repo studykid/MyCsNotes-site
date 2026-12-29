@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="请求级授权首先要明确路径范围、HTTP 方法和规则顺序。将具体规则放在宽泛规则前面，保留兜底拒绝，再用请求矩阵验证。请求匹配不负责核对订单归属，业务层仍需要做对象授权。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4eff1f71e9ccf7.html"><meta property="og:type" content="article"><meta property="og:title" content="请求匹配与默认拒绝 · MyCsNotes"><meta property="og:description" content="请求级授权首先要明确路径范围、HTTP 方法和规则顺序。将具体规则放在宽泛规则前面，保留兜底拒绝，再用请求矩阵验证。请求匹配不负责核对订单归属，业务层仍需要做对象授权。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4eff1f71e9ccf7.html"><title>请求匹配与默认拒绝 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4eff1f71e9ccf7.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S06 Java 安全开发</div><h1>请求匹配与默认拒绝</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-4eff1f71e9ccf7.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>请求级授权首先要明确路径范围、HTTP 方法和规则顺序。将具体规则放在宽泛规则前面，保留兜底拒绝，再用请求矩阵验证。请求匹配不负责核对订单归属，业务层仍需要做对象授权。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设第一条仅允许匿名读取健康状态，第二条要求管理路径具备管理员角色，最后拒绝所有其他请求。普通用户访问管理页时会命中第二条并被拒绝，不会再尝试最后一条。向健康端点提交写请求也不会命中第一条。</p>
+<h2 id="s9">边界与自测</h2>
+<p>若把通配规则放在最前面，后续规则可能永远没有机会执行。回归测试至少覆盖允许、拒绝、身份缺失、未知路径和同路径的其他请求方法。多个安全过滤链还需要单独核对链选择顺序。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-2e5993da3fa999.html">Spring Security 过滤链</a> · <a href="n-09c69164161258.html">方法级授权</a> · <a href="n-819628f7a4837d.html">Java的序列化</a></p>
+<p><a rel="noreferrer" href="https://docs.spring.io/spring-security/reference/servlet/architecture.html">延伸阅读 · Spring Security 架构</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="S0602">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · S0602.java</summary><p>将源码保存为 S0602.java，在文件所在目录用 JDK 17 执行 java S0602.java。</p><pre><code>import java.util.*;
+
+public class S0602 {
+  static final String DENY = &quot;拒绝&quot;;
+  static final String ALLOW = &quot;允许&quot;;
+
+  static String decide(List&lt;String[]&gt; rules, String path, String verb) {
+    for (String[] r : rules) {
+      if (path.equals(r[0]) &amp;&amp; verb.equals(r[1])) return ALLOW;
+    }
+    return DENY;
+  }
+
+  public static void main(String[] args) {
+  List&lt;String[]&gt; rules = Arrays.asList(
+      new String[]{&quot;/api/user&quot;, &quot;GET&quot;},
+      new String[]{&quot;/api/user&quot;, &quot;POST&quot;}
+    );
+  String path = &quot;/api/admin&quot;;
+  String verb = &quot;DELETE&quot;;
+  String result = decide(rules, path, verb);
+  System.out.println(&quot;初始化｜规则表｜&quot; + rules.size() + &quot;条｜仅列出的路径与方法可放行&quot;);
+  System.out.println(&quot;匹配｜&quot; + verb + &quot; &quot; + path + &quot;｜无规则｜逐条比对路径与方法均须一致&quot;);
+  System.out.println(&quot;判定｜请求｜&quot; + result + &quot;｜未命中任何规则，启用默认拒绝&quot;);
+  System.out.println(&quot;结论｜默认拒绝｜&quot; + result + &quot;｜安全策略：未明确允许即拒绝&quot;);
+  if (!DENY.equals(result)) throw new AssertionError();
+  }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>规则表</span> · <span>2条</span> · <span>仅列出的路径与方法可放行</span></li><li><span>匹配</span> · <span>DELETE /api/admin</span> · <span>无规则</span> · <span>逐条比对路径与方法均须一致</span></li><li><span>判定</span> · <span>请求</span> · <span>拒绝</span> · <span>未命中任何规则，启用默认拒绝</span></li><li><span>结论</span> · <span>默认拒绝</span> · <span>拒绝</span> · <span>安全策略：未明确允许即拒绝</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-2e5993da3fa999.html">Spring Security 过滤链</a><a href="n-09c69164161258.html">方法级授权</a><a href="n-819628f7a4837d.html">Java的序列化</a></div></div><div><h3>引用本文</h3><div><a href="n-2e5993da3fa999.html">Spring Security 过滤链</a><a href="n-09c69164161258.html">方法级授权</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-4d25917e432d07.html">Java 日志安全</a><a href="n-973180faee8bb6.html">反序列化类型约束</a><a href="n-6a60bb77141835.html">异常响应最小化</a></section>
+<div class="adj"><a href="n-09c69164161258.html">← 上一篇<b>方法级授权</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="CIDR 的斜线后是网络前缀位数。IPv4 共 32 位，给定 /26 时还剩 6 位主机位，因此每个块有 64 个地址，掩码最后一字节为 11000000，即 192。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-abd48b6c6ef1b7.html"><meta property="og:type" content="article"><meta property="og:title" content="CIDR 与子网边界 · MyCsNotes"><meta property="og:description" content="CIDR 的斜线后是网络前缀位数。IPv4 共 32 位，给定 /26 时还剩 6 位主机位，因此每个块有 64 个地址，掩码最后一字节为 11000000，即 192。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-abd48b6c6ef1b7.html"><title>CIDR 与子网边界 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-abd48b6c6ef1b7.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N03 寻址与路由</div><h1>CIDR 与子网边界</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-abd48b6c6ef1b7.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>CIDR 的斜线后是网络前缀位数。IPv4 共 32 位，给定 /26 时还剩 6 位主机位，因此每个块有 64 个地址，掩码最后一字节为 11000000，即 192。</p>
+<h2 id="s3">过程推演</h2>
+<p>取文档示例地址 203.0.113.77/26。最后一字节 77 与 192 按位与得到 64，网络地址为 203.0.113.64，广播为 203.0.113.127。普通广播子网中可分配地址为 65 至 126，共 62 个。再划两个 /27，边界分别为 64 和 96。</p>
+<h2 id="s9">边界与自测</h2>
+<p>判断 126 和 128 是否同网段时，分别做按位与，结果是 64 和 128。只比较前三个字节会误判。每段减二的规则不能机械套用到点对点 /31 或单地址 /32。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a> · <a href="n-220b0008f13072.html">最长前缀匹配</a> · <a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="N0302">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · N0302.java</summary><p>将源码保存为 N0302.java，在文件所在目录用 JDK 17 执行 java N0302.java。</p><pre><code>import java.util.*;
+
+public class N0302 {
+    static void row(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+
+    static int parseIp(String s) {
+        String[] p = s.split(&quot;\\.&quot;);
+        return Integer.parseInt(p[0]) &lt;&lt; 24 | Integer.parseInt(p[1]) &lt;&lt; 16
+            | Integer.parseInt(p[2]) &lt;&lt; 8 | Integer.parseInt(p[3]);
+    }
+
+    static String ipStr(int ip) {
+        return ((ip &gt;&gt; 24) &amp; 255) + &quot;.&quot; + ((ip &gt;&gt; 16) &amp; 255) + &quot;.&quot;
+            + ((ip &gt;&gt; 8) &amp; 255) + &quot;.&quot; + (ip &amp; 255);
+    }
+
+    public static void main(String[] args) {
+        String cidr = &quot;172.30.10.0/26&quot;;
+        int prefix = 26;
+        int ip = parseIp(&quot;172.30.10.0&quot;);
+        int mask = prefix == 0 ? 0 : 0xFFFFFFFF &lt;&lt; (32 - prefix);
+        int network = ip &amp; mask;
+        int broadcast = network | ~mask;
+        int firstHost = network + 1;
+        int lastHost = broadcast - 1;
+        int hostCount = (broadcast - network - 1);
+        row(&quot;输入&quot;, &quot;CIDR&quot;, cidr, &quot;前缀长度决定掩码连续1的个数&quot;);
+        row(&quot;算掩码&quot;, &quot;/26&quot;, ipStr(mask), &quot;主机位32-26=6位&quot;);
+        row(&quot;网络地址&quot;, &quot;与运算&quot;, ipStr(network), &quot;IP与掩码得子网起点&quot;);
+        row(&quot;广播地址&quot;, &quot;或运算&quot;, ipStr(broadcast), &quot;主机位全1为定向广播&quot;);
+        row(&quot;可用主机&quot;, &quot;范围&quot;, ipStr(firstHost) + &quot;~&quot; + ipStr(lastHost),
+            &quot;首尾各保留网络号与广播&quot;);
+        if (network != parseIp(&quot;172.30.10.0&quot;)) throw new AssertionError();
+        if (hostCount != 62) throw new AssertionError();
+        row(&quot;结论&quot;, &quot;N0302&quot;, &quot;共&quot; + hostCount + &quot;个可用地址&quot;, &quot;子网边界由掩码位划分而非第四段直觉&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>输入</span> · <span>CIDR</span> · <span>172.30.10.0/26</span> · <span>前缀长度决定掩码连续1的个数</span></li><li><span>算掩码</span> · <span>/26</span> · <span>255.255.255.192</span> · <span>主机位32-26=6位</span></li><li><span>网络地址</span> · <span>与运算</span> · <span>172.30.10.0</span> · <span>IP与掩码得子网起点</span></li><li><span>广播地址</span> · <span>或运算</span> · <span>172.30.10.63</span> · <span>主机位全1为定向广播</span></li><li><span>可用主机</span> · <span>范围</span> · <span>172.30.10.1~172.30.10.62</span> · <span>首尾各保留网络号与广播</span></li><li><span>结论</span> · <span>N0302</span> · <span>共62个可用地址</span> · <span>子网边界由掩码位划分而非第四段直觉</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a><a href="n-220b0008f13072.html">最长前缀匹配</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a></div></div><div><h3>引用本文</h3><div><a href="n-ae86a6a98467fa.html">IPv4 地址划分</a><a href="n-220b0008f13072.html">最长前缀匹配</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-3bca64fb25b5fb.html">ICMP 与生存时间</a><a href="n-1304360d1252a9.html">IPv6 地址与前缀</a><a href="n-a8a13560554048.html">IPv6 邻居发现</a><a href="n-22aade4ba5bcd4.html">NAT 映射</a><a href="n-2ba174c14fd5df.html">路径 MTU 发现</a></section>
+<div class="adj"><span></span><a href="n-3bca64fb25b5fb.html">下一篇 →<b>ICMP 与生存时间</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

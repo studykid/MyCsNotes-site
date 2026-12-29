@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上多台应用实例挂在四层负载均衡后面，运维把某台实例从池中摘掉后，仍有用户报告旧连接不断请求该实例，排查发现客户端与均衡器之间会话保持依据的是目的地址加端口与源地址加端口等四元组。四元组是协议栈用来区分两条并发连接的身份标签：源 IP、源端"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d3c456013b8da7.html"><meta property="og:type" content="article"><meta property="og:title" content="端口与四元组 · MyCsNotes"><meta property="og:description" content="线上多台应用实例挂在四层负载均衡后面，运维把某台实例从池中摘掉后，仍有用户报告旧连接不断请求该实例，排查发现客户端与均衡器之间会话保持依据的是目的地址加端口与源地址加端口等四元组。四元组是协议栈用来区分两条并发连接的身份标签：源 IP、源端"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d3c456013b8da7.html"><title>端口与四元组 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d3c456013b8da7.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络　/　N04 传输与连接</div><h1>端口与四元组</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-d3c456013b8da7.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>线上多台应用实例挂在四层负载均衡后面，运维把某台实例从池中摘掉后，仍有用户报告旧连接不断请求该实例，排查发现客户端与均衡器之间会话保持依据的是目的地址加端口与源地址加端口等四元组。四元组是协议栈用来区分两条并发连接的身份标签：源 IP、源端口、目的 IP、目的端口在 TCP 与 UDP 中共同构成一条流在四层上的主键。端口是 16 位本地抽象，内核在套接字绑定时从可用区间分配或由应用显式指定；同一 IP 上不同服务靠不同目的端口区分。负载均衡做 DNAT 或代理时可能只改目的 IP 而保留端口，也可能连同源端口一起重写，若四元组碰撞或映射表过期策略不当，流量会落到错误后端或重复计入半关闭连接，Java 侧表现为偶发连错实例、长连接漂移或监控里同一客户端端口对应多条后端记录。</p>
+<h2 id="s3">过程推演</h2>
+<p>假设客户端 172.30.1.10 发起连接，内核为其分配临时源端口 52341，访问 VIP 172.16.0.100 的 443，四元组记为 172.30.1.10:52341 到 172.16.0.100:443。均衡器将目的改为真实节点 172.16.1.5:8443，若采用全 NAT 且对外仍表现为 172.16.0.100:443，则连接表项保存内外四元组映射；第二条并发连接若源端口为 52342，则映射独立。服务端 accept 后本地可见四元组为源 172.30.1.10:52341 与目的为本机地址端口；若均衡器同时改写源和目的，后端看到源为均衡器地址，需用 PROXY 类扩展字段才能把原始四元组传给业务日志。会话保持若按四元组哈希，52341 与 52342 可能落到不同节点；若按客户端 IP 聚合，则同一 NAT 后多个用户可能粘到同一节点。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把“端口可复用”理解为连接关闭后立刻可被另一连接占用且与旧会话等价，或忽略 TIME_WAIT 下四元组仍被占用导致短重连 bind 失败。工程代价包括连接风暴时临时端口耗尽、日志里无法对齐用户与后端、以及错误会话保持加剧热点。自测可在本机用两个出站连接访问同一目的端口，用操作系统连接查看命令核对源端口不同且四元组唯一；关闭其一后立即用相同本地四元组重连，在 TIME_WAIT 未结束前应观察到无法绑定或需开启地址复用选项后的不同行为。关闭负载均衡一侧映射后，已建立 TCP 连接应仍在原后端直到 FIN 完成，新连接的四元组映射应符合均衡器配置的预期节点，而不是仍指向已摘流实例。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-22aade4ba5bcd4.html">NAT 映射</a> · <a href="n-5d792b346da9cb.html">防火墙规则顺序</a> · <a href="n-b0225f22b7693a.html">UDP 数据报边界</a> · <a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></p>
+<p><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9293.html">延伸阅读 · TCP 规范</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-22aade4ba5bcd4.html">NAT 映射</a><a href="n-5d792b346da9cb.html">防火墙规则顺序</a><a href="n-b0225f22b7693a.html">UDP 数据报边界</a><a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a></div></div><div><h3>引用本文</h3><div><a href="n-22aade4ba5bcd4.html">NAT 映射</a><a href="n-b0225f22b7693a.html">UDP 数据报边界</a><a href="n-5d792b346da9cb.html">防火墙规则顺序</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-468ad5c228f5df.html">TCP 字节流与粘包</a><a href="n-1d5fe4e6908845.html">TIME_WAIT 与端口复用</a><a href="n-9f7104d603f94b.html">三次握手状态机</a><a href="n-bfaf03e46ce629.html">半关闭与四次挥手</a><a href="n-f63e8e52349620.html">序号与累计确认</a></section>
+<div class="adj"><a href="n-f63e8e52349620.html">← 上一篇<b>序号与累计确认</b></a><a href="n-a73003a4952d71.html">下一篇 →<b>连接重置与正常关闭</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

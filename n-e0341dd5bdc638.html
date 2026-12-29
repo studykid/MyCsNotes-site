@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微服务在一次版本发布后因日志组件默认开启的调试开关，把接口入参中的证件号片段写进集中日志，合规抽检在三天内开出整改单；同时同一仓库里密钥曾以明文出现在配置样例并被合并，说明安全若只靠上线前人工翻 diff，无法在需求、设计、编码、测试、发布"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e0341dd5bdc638.html"><meta property="og:type" content="article"><meta property="og:title" content="安全开发生命周期 · MyCsNotes"><meta property="og:description" content="微服务在一次版本发布后因日志组件默认开启的调试开关，把接口入参中的证件号片段写进集中日志，合规抽检在三天内开出整改单；同时同一仓库里密钥曾以明文出现在配置样例并被合并，说明安全若只靠上线前人工翻 diff，无法在需求、设计、编码、测试、发布"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e0341dd5bdc638.html"><title>安全开发生命周期 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-e0341dd5bdc638.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S09 交付与运营安全</div><h1>安全开发生命周期</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-e0341dd5bdc638.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>微服务在一次版本发布后因日志组件默认开启的调试开关，把接口入参中的证件号片段写进集中日志，合规抽检在三天内开出整改单；同时同一仓库里密钥曾以明文出现在配置样例并被合并，说明安全若只靠上线前人工翻 diff，无法在需求、设计、编码、测试、发布各环节形成一致约束。安全开发生命周期把威胁建模、安全需求、静态与动态检查、密钥与权限治理写进里程碑：架构评审先回答数据分级、信任边界和鉴权失败时的默认拒绝；编码阶段用评审清单约束序列化边界、SQL 参数化与异常信息外泄；测试阶段用正向用例验证未登录、越权、过期令牌均被拒绝且业务码稳定；发布阶段核对环境隔离、最小权限与回滚预案。因果上，左移降低缺陷修复成本，关口化把组织知识沉淀为可重复的交付规则，事件响应则依赖同一套追溯与变更记录缩短定位时间。</p>
+<h2 id="s3">过程推演</h2>
+<p>某订单域计划在季度大促前接入新的消息推送。立项时安全需求写明：推送正文不得包含完整手机号，日志字段须脱敏，管理端接口须角色校验。设计评审画出调用链：网关鉴权、业务服务、消息适配器、下游推送平台；判定外部推送平台为不可信展示面，契约只允许订单号与掩码手机号。编码合并前流水线执行静态规则：检出配置仓库中疑似密钥模式、依赖已知高危组件版本；动态测试在预发对管理端接口用合法令牌、过期令牌、低权限角色各请求一次，记录 HTTP 状态与业务错误码。输入为三类令牌与两个角色，中间值为网关与服务的判定分支，预期结果为过期与低权限均失败且不返回订单明细，合法管理角色仅返回授权范围内列表。发布单关联变更号与扫描报告编号，值班手册写明若出现大面积鉴权失败先核对证书轮换任务是否误触。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把安全开发生命周期等同为年底渗透测试或仅购买扫描工具却不改门禁：高危项可以开幕但无负责人与截止日期，下迭代照样复现。另一种是威胁模型写成泛泛“A 防黑客”，无法映射到具体接口与数据字段，测试无法覆盖。还有团队把密钥扫描误报当成噪音长期忽略，真实泄漏与样例混在一起。工程代价是整改停课、复测窗口挤占发布列车，以及对外承诺的合规审计反复举证。自测可在个人分支故意加入一条符合规则的假密钥字符串与一处日志打印完整手机号的草案，提交合并请求，正确预期是静态阶段至少一处被拦截或评审被强制标注，且全链路不得将明文敏感字段写入标准输出；撤销草案后同类真实改动应被同一规则捕获。真正有效的生命周期标志是每次发版都能回答谁批准了例外、例外何时失效、扫描与测试证据挂在哪次构建上。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c65b3ba512febe.html">依赖清单与 SBOM</a> · <a href="n-4540024c357898.html">审计日志与告警</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c65b3ba512febe.html">依赖清单与 SBOM</a><a href="n-4540024c357898.html">审计日志与告警</a></div></div><div><h3>引用本文</h3><div><a href="n-c65b3ba512febe.html">依赖清单与 SBOM</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-7e4e08aa6e9231.html">事件处置与复盘</a><a href="n-07543c40348444.html">依赖升级与兼容性</a><a href="n-fb1a9ecc2f4f95.html">制品来源验证</a><a href="n-4b30a724375070.html">安全告警聚合</a></section>
+<div class="adj"><a href="n-4b30a724375070.html">← 上一篇<b>安全告警聚合</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

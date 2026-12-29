@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="售后知识库里某错误码既以数字形式出现又以中文描述出现，纯向量检索容易被表述变体拉近却漏掉必须精确匹配的数字；纯关键词检索又无法覆盖“内存不足导致启动失败”与“堆空间耗尽”的语义等同。混合检索的因果是稠密向量捕捉释义与上下文，稀疏词项保证专名"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c1dad60908972d.html"><meta property="og:type" content="article"><meta property="og:title" content="关键词与向量混合检索 · MyCsNotes"><meta property="og:description" content="售后知识库里某错误码既以数字形式出现又以中文描述出现，纯向量检索容易被表述变体拉近却漏掉必须精确匹配的数字；纯关键词检索又无法覆盖“内存不足导致启动失败”与“堆空间耗尽”的语义等同。混合检索的因果是稠密向量捕捉释义与上下文，稀疏词项保证专名"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c1dad60908972d.html"><title>关键词与向量混合检索 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-c1dad60908972d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>关键词与向量混合检索</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-c1dad60908972d.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>售后知识库里某错误码既以数字形式出现又以中文描述出现，纯向量检索容易被表述变体拉近却漏掉必须精确匹配的数字；纯关键词检索又无法覆盖“内存不足导致启动失败”与“堆空间耗尽”的语义等同。混合检索的因果是稠密向量捕捉释义与上下文，稀疏词项保证专名、错误码、型号与规章编号的可证明命中，融合阶段若只取两路并集而不重打分，会出现高频噪声词项把相关条目标到并集前端的现象。工程上常用对数计权词项分与向量余弦分归一化后加权求和，或在向量 topK 与关键词 topK 内做互易排名融合，权重应随查询意图检测调整，含六位以上连续数字或固定格式编号时提高稀疏通道权重。</p>
+<h2 id="s3">过程推演</h2>
+<p>查询为“错误码 E1204 启动失败”，关键词通道在倒排索引命中三条含 E1204 的文档，最佳 BM25 分一点八二；向量通道 top 文档相似度零点七一但不含 E1204 字符串。归一化后词项分零点九一、向量分零点七一，按零点六与零点四加权得综合分零点八三对含码文档、零点七一对纯语义文档，正确条目应排在首位。若仅取向量 top5，含码文档可能落在第十五位之后造成漏召回。自测构建二百条查询集，其中四十条含专码、六十条为自然语言描述，分别测纯向量、纯关键词与混合的 recall@10 与 nDCG@10，混合在专码子集上 recall 应不低于关键词单独，在自然语言子集上 nDCG 应不低于向量单独。上线后监控两路为空的比例，避免索引不同步导致假阴性。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是把两套索引建在异步管道两侧而版本戳不一致，向量已是新文档而倒排仍是旧文档，融合结果出现幽灵条目或丢失刚发布通告。另一错误对中文采用过度切词使错误码被拆开，E1204 无法作为整词命中。还有融合权重全年不调，业务季节性强依赖型号表时稀疏分被压制。工程代价是双索引运维、双写失败补偿与查询延迟略增。自测应在发布一条仅改错误码别名不改正文语义的通知后，分别在五分钟内用码与用语义句能检索到同一条目。正确预期是专码查询首位引用与倒排最高分文档一致，语义查询在不含码时仍能通过向量路进入前三且引用段落可封闭回答。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a> · <a href="n-ffc83522f80514.html">知识库 RAG 实战</a> · <a href="n-5ab721a1484383.html">批量嵌入与缓存</a> · <a href="n-f2466e4db14fb4.html">排名融合与去重</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
+</div><section class="walk" aria-label="实验回放" data-lab="A0508">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0508.java</summary><p>将源码保存为 A0508.java，在文件所在目录用 JDK 17 执行 java A0508.java。</p><pre><code>import java.util.*;
+
+public class A0508 {
+    static void out(String a, String b, String c, String d) {
+        System.out.println(a + &quot;｜&quot; + b + &quot;｜&quot; + c + &quot;｜&quot; + d);
+    }
+    static double dot(double[] u, double[] v) {
+        if (u.length != v.length) throw new AssertionError();
+        double s = 0;
+        for (int i = 0; i &lt; u.length; i++) s += u[i] * v[i];
+        return s;
+    }
+    /** 模拟假设：字符命中 + 整句包含 + 前缀对齐加分；向量为教具内积（非归一化余弦）。 */
+    static int keywordScore(String query, String doc) {
+        int kw = 0;
+        for (int i = 0; i &lt; query.length(); i++)
+            if (doc.indexOf(query.charAt(i)) &gt;= 0) kw++;
+        if (doc.contains(query)) kw += query.length();
+        if (doc.startsWith(query)) kw += query.length();
+        return kw;
+    }
+
+    public static void main(String[] args) {
+        String query = &quot;神经网络&quot;;
+        String[] docs = {&quot;卷积神经网络图解&quot;, &quot;神经网络基础&quot;, &quot;数据库索引优化&quot;};
+        double[] qv = {1, 1, 0};
+        double[][] dv = {{1, 1, 0.2}, {1, 0.8, 0}, {0, 0, 1}};
+        double alpha = 0.6;
+        out(&quot;初始化&quot;, &quot;查询&quot;, query, &quot;关键词命中分与向量点积加权混合（简化）&quot;);
+        String best = &quot;&quot;;
+        double bestScore = -1;
+        for (int i = 0; i &lt; docs.length; i++) {
+            int kw = keywordScore(query, docs[i]);
+            double vec = dot(qv, dv[i]);
+            double mix = alpha * kw + (1 - alpha) * vec;
+            out(&quot;计分&quot;, docs[i], String.format(&quot;%.2f&quot;, mix),
+                    &quot;关键词&quot; + kw + &quot;分，向量&quot; + String.format(&quot;%.2f&quot;, vec));
+            if (mix &gt; bestScore) {
+                bestScore = mix;
+                best = docs[i];
+            }
+        }
+        if (!best.equals(&quot;神经网络基础&quot;)) throw new AssertionError();
+        out(&quot;结论&quot;, &quot;最佳文档&quot;, best, &quot;前缀对齐加分，混合分最高&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>查询</span> · <span>神经网络</span> · <span>关键词命中分与向量点积加权混合（简化）</span></li><li><span>计分</span> · <span>卷积神经网络图解</span> · <span>5.60</span> · <span>关键词8分，向量2.00</span></li><li><span>计分</span> · <span>神经网络基础</span> · <span>7.92</span> · <span>关键词12分，向量1.80</span></li><li><span>计分</span> · <span>数据库索引优化</span> · <span>0.00</span> · <span>关键词0分，向量0.00</span></li><li><span>结论</span> · <span>最佳文档</span> · <span>神经网络基础</span> · <span>前缀对齐加分，混合分最高</span></li></ol></details>
+ </section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a><a href="n-5ab721a1484383.html">批量嵌入与缓存</a><a href="n-f2466e4db14fb4.html">排名融合与去重</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-ab2c7c76276956.html">PostgreSQL 与 pgvector</a><a href="n-5ab721a1484383.html">批量嵌入与缓存</a><a href="n-f2466e4db14fb4.html">排名融合与去重</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-e49364f1ac6856.html">RAG 引用评估</a><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a></section>
+<div class="adj"><a href="n-35e81ac400c3d8.html">← 上一篇<b>上下文压缩与证据编号</b></a><a href="n-9c0636713ccbc3.html">下一篇 →<b>固定窗口与重叠切分</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

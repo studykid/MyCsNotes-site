@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="用户登录若将明文口令写入业务表或仅以单轮 MD5 无盐哈希存储，数据库只读副本泄露或内部误导出即可离线批量猜测弱口令，进而撞库同一用户在其它系统的习惯密码。防御目标是让服务端在不能恢复明文的前提下验证「用户此次输入是否与注册时一致」，且相同"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f8aa561cce05d3.html"><meta property="og:type" content="article"><meta property="og:title" content="口令存储与验证 · MyCsNotes"><meta property="og:description" content="用户登录若将明文口令写入业务表或仅以单轮 MD5 无盐哈希存储，数据库只读副本泄露或内部误导出即可离线批量猜测弱口令，进而撞库同一用户在其它系统的习惯密码。防御目标是让服务端在不能恢复明文的前提下验证「用户此次输入是否与注册时一致」，且相同"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f8aa561cce05d3.html"><title>口令存储与验证 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f8aa561cce05d3.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　应用安全　/　S02 数据保护与密钥</div><h1>口令存储与验证</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-f8aa561cce05d3.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">关联知识</a></details>
+<div class="body"><p>用户登录若将明文口令写入业务表或仅以单轮 MD5 无盐哈希存储，数据库只读副本泄露或内部误导出即可离线批量猜测弱口令，进而撞库同一用户在其它系统的习惯密码。防御目标是让服务端在不能恢复明文的前提下验证「用户此次输入是否与注册时一致」，且相同口令在不同用户、不同站点上的存储表示不同，计算成本可配置以压制高频在线尝试。通行做法是每用户随机盐与自适应工作因子下的专用口令哈希，注册与改密时只持久化盐与哈希摘要，登录时对提交口令做同参数哈希后与库中常量时间比较。因果上，盐消除 rainbow 表与跨用户相同摘要，工作因子抬高单次验证耗时从而限制每秒尝试次数。</p>
+<p>用户注册口令 UserPass9，系统生成 16 字节随机盐 S 并设定工作因子 cost 为 12，计算 digest 为 H，库中存字段 salt=S、hash=H、cost=12。登录提交同一口令时读取该用户 salt 与 cost，重算 H'，用恒定时间比较 H 与 H'，相等则认证通过。若 cost 设为 4 则单次验证约数毫秒，设为 12 则约数百毫秒，应在压测中确认线程池与超时阈值可承受峰值登录 QPS。正向自测：用与生产相同参数对固定口令生成一组 salt 与 hash，写入测试库；分别以正确口令、差一字节口令、空串调用验证接口，预期仅正确口令返回成功且耗时落在 cost 对应数量级；将库中 hash 篡改一位后重试正确口令，预期失败且无异常堆栈泄露字段内容。常见错误是把盐硬编码为应用级常量、升级库时未迁移 cost 导致新旧用户强度不一致、或在日志与异常消息中打印提交口令或计算中的中间值；代价是合规审计不通过与一次拖库后大量账号可被批量还原弱口令。</p>
+<h2 id="s6">关联知识</h2>
+<p><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a> · <a href="n-58831081f14504.html">TLS 证书验证</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a><a href="n-58831081f14504.html">TLS 证书验证</a></div></div><div><h3>引用本文</h3><div><a href="n-9c8ce3785b1b61.html">密钥轮换与版本</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-02486a342c463a.html">对称加密与认证标签</a><a href="n-32b8b11014dc63.html">摘要与完整性校验</a><a href="n-ca9bf927ad555d.html">消息认证与签名</a><a href="n-ff3d8a138c782b.html">证书链与信任锚</a><a href="n-bb5250f0852bd0.html">非对称密钥用途</a></section>
+<div class="adj"><span></span><a href="n-9c8ce3785b1b61.html">下一篇 →<b>密钥轮换与版本</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s6">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

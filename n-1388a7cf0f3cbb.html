@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="多团队共用一套提示模板时，常出现“A组改了占位符默认值却未通知B组”，B组的批量导出任务仍用旧参数名，运行时不报错但静默少填一列，直到对账发现百万行缺字段。提示模板管理实战要把模板当作与接口契约同级的配置制品：每次变更产生语义化版本、不可变"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1388a7cf0f3cbb.html"><meta property="og:type" content="article"><meta property="og:title" content="提示模板管理实战 · MyCsNotes"><meta property="og:description" content="多团队共用一套提示模板时，常出现“A组改了占位符默认值却未通知B组”，B组的批量导出任务仍用旧参数名，运行时不报错但静默少填一列，直到对账发现百万行缺字段。提示模板管理实战要把模板当作与接口契约同级的配置制品：每次变更产生语义化版本、不可变"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1388a7cf0f3cbb.html"><title>提示模板管理实战 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-1388a7cf0f3cbb.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A03 Prompt 工程与版本管理</div><h1>提示模板管理实战</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-1388a7cf0f3cbb.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>多团队共用一套提示模板时，常出现“A组改了占位符默认值却未通知B组”，B组的批量导出任务仍用旧参数名，运行时不报错但静默少填一列，直到对账发现百万行缺字段。提示模板管理实战要把模板当作与接口契约同级的配置制品：每次变更产生语义化版本、不可变内容寻址、与环境无关的纯文本本体，以及指向评测通过与发布窗口的元数据。选可回滚版本时，不是凭印象挑“上周那个挺好”，而是在版本台账里按评测任务ID筛出locally_passed为真且gate指标满足记录的候选，再把生产别名prod_stable从旧哈希原子切换到新哈希，并保留至少一代previous_hash供一键回退。</p>
+<h2 id="s3">过程推演</h2>
+<p>举例：模板仓库中order_extract/v3.2.0正文哈希为h7a，关联评测RUN-881在固定八十题上json_valid_rate为1.0、required_fields_recall为0.94；v3.1.5哈希h6c在同集上recall为0.95。按业务规则优先字段完整率，则prod_stable应留在h6c；若v3.2.0在另一批hold-out三十题上错误代价更低且通过常务评审，可发canary别名仅绑定百分之五流量对应的任务配置，仍不移动prod_stable。中间台账记录diff摘要：v3.2.0把“金额”说明从中文改成中英双语，占位符currency_default从CNY改为读取任务参数。发布动作是更新配置中心键template.order_extract.prod_stable等于h7a或保持h6c，同时写入changelog与RUN编号。回滚时把别名指回h6c，无需改业务代码，因运行时按哈希拉取正文。</p>
+<h2 id="s9">边界与自测</h2>
+<p>常见错误是多人直接覆盖名叫latest的单文件，无哈希无评测关联，出问题时无法对应到哪次编辑；或在模板里写死环境特有网关地址，导致回滚后跨环境复现失败。代价是灰度期间难以对齐指标与文本，Incident时分钟级无法恢复。自测可初始化两版本正文与一条假aliases表：模拟门禁未通过后别名不变；模拟通过后别名更新且get_by_alias返回正文与哈希一致；再执行回滚，上一轮的错误模板正文仍能通过旧哈希 Fetch 到。正确预期是任何发布接口拒绝未带评测RUN且RUN数据集快照与登记不符的哈希，审计日志能列出从v3.1.5到v3.2.0的同一评测集指标对比，而不是仅有“已更新”字样。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-84c8ba8d7975a7.html">示例选择与污染</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-84c8ba8d7975a7.html">示例选择与污染</a></div></div><div><h3>引用本文</h3><div><a href="n-84c8ba8d7975a7.html">示例选择与污染</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d5d1b19982b533.html">Prompt 回归评测</a><a href="n-5d1e219b9d8a88.html">任务拆分与上下文组织</a><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a><a href="n-c593dac5ef553b.html">提示词对照实验</a><a href="n-af9289acdb19f1.html">模板注册与不可变版本</a></section>
+<div class="adj"><a href="n-b7c99b7d637d9e.html">← 上一篇<b>提示模板与必填变量</b></a><a href="n-c593dac5ef553b.html">下一篇 →<b>提示词对照实验</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

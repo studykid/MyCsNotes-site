@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="线上把客户工单的意图分类提示从模板二点一改到二点二后，运营报表里“退款类”被误判成“咨询类”的比例在一周内从百分之三升到百分之十一。根因往往不是大模型本身换代，而是提示里一行约束被删、示例顺序被调换、或占位符默认值变了，导致同一批输入在批量"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d5d1b19982b533.html"><meta property="og:type" content="article"><meta property="og:title" content="Prompt 回归评测 · MyCsNotes"><meta property="og:description" content="线上把客户工单的意图分类提示从模板二点一改到二点二后，运营报表里“退款类”被误判成“咨询类”的比例在一周内从百分之三升到百分之十一。根因往往不是大模型本身换代，而是提示里一行约束被删、示例顺序被调换、或占位符默认值变了，导致同一批输入在批量"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d5d1b19982b533.html"><title>Prompt 回归评测 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d5d1b19982b533.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A03 Prompt 工程与版本管理</div><h1>Prompt 回归评测</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-d5d1b19982b533.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<div class="body"><p>线上把客户工单的意图分类提示从模板二点一改到二点二后，运营报表里“退款类”被误判成“咨询类”的比例在一周内从百分之三升到百分之十一。根因往往不是大模型本身换代，而是提示里一行约束被删、示例顺序被调换、或占位符默认值变了，导致同一批输入在批量任务里的输出分布整体偏移。Prompt回归评测要做的，是把模板当成可版本化的发布物：在合并或上线前，用一份长期冻结、带金标答案的固定样本集，对候选版本与当前基线版本跑同一推理配置，用同一套可自动计算的指标做对比，只有不差于基线或达到事先约定的门槛才允许晋升为主版本，否则停留在分支或触发回滚指针。</p>
+<h2 id="s3">过程推演</h2>
+<p>固定 80 条脱敏工单，基线宏平均 F1 为 0.91。发布要求下降不超过 0.02，且无法分类的样本不超过 5%。候选版本得分 0.89，有 3 条无法分类，占 3.75%。两项都通过，第一项恰好在边界。</p>
+<h2 id="s9">边界与自测</h2>
+<p>再让两条变成无法分类，此时 5 除以 80 为 6.25%，应拒绝发布。比较指标时保持模型版本、检索快照、采样参数一致。高风险场景还要设单独的阻断用例，不能让少数严重错误被平均分抵消。</p>
+<h2 id="s15">关联知识</h2>
+<p><a href="n-c593dac5ef553b.html">提示词对照实验</a> · <a href="n-bf62436d254c64.html">Prompt 管理中心实战</a> · <a href="n-84c8ba8d7975a7.html">示例选择与污染</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-c593dac5ef553b.html">提示词对照实验</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a><a href="n-84c8ba8d7975a7.html">示例选择与污染</a></div></div><div><h3>引用本文</h3><div><a href="n-c593dac5ef553b.html">提示词对照实验</a><a href="n-84c8ba8d7975a7.html">示例选择与污染</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-5d1e219b9d8a88.html">任务拆分与上下文组织</a><a href="n-b7c99b7d637d9e.html">提示模板与必填变量</a><a href="n-1388a7cf0f3cbb.html">提示模板管理实战</a><a href="n-af9289acdb19f1.html">模板注册与不可变版本</a><a href="n-42e8a8c73a9e77.html">模板灰度与回滚</a></section>
+<div class="adj"><span></span><a href="n-5d1e219b9d8a88.html">下一篇 →<b>任务拆分与上下文组织</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
