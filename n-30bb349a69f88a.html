@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="输入 1甲、1乙、2，只按数值区分排列，为什么六种下标排列只产生三种结果？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-30bb349a69f88a.html"><meta property="og:type" content="article"><meta property="og:title" content="回溯与同层去重 · MyCsNotes"><meta property="og:description" content="输入 1甲、1乙、2，只按数值区分排列，为什么六种下标排列只产生三种结果？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-30bb349a69f88a.html"><title>回溯与同层去重 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-30bb349a69f88a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>回溯与同层去重</h1>
+<div class="info">约 1 分钟阅读 <a id="explore" href="index.html?v=graph&amp;n=n-30bb349a69f88a.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先确定不变量</a><a href="#s9">手算一遍</a><a href="#s15">反例与代价</a><a href="#s21">换个输入</a><a href="#s32">关联阅读</a></details>
+<div class="body"><p>输入 1甲、1乙、2，只按数值区分排列，为什么六种下标排列只产生三种结果？</p>
+<h2 id="s3">先确定不变量</h2>
+<p>先排序，让相同值相邻。每层挑一个未使用的位置。若当前值与左邻相同且左邻尚未使用，就跳过当前分支。退出分支时撤销选择。</p>
+<h2 id="s9">手算一遍</h2>
+<p>第一层选 1甲 后，第二层可以用 1乙，因为左邻已经在路径上。回到第一层再选 1乙 则会重复。最终得到 112、121、211。</p>
+<h2 id="s15">反例与代价</h2>
+<p>全局禁止重复值会把第二个 1 也丢掉。若所有值都不同，输出 n! 个长度 n 的排列本身就要 Θ(n·n!) 时间。对照实验用小输入枚举后去重。</p>
+<h2 id="s21">换个输入</h2>
+<p>把输入变成 1、1、1，应该输出几条？</p>
+<blockquote>
+<p><strong>核对</strong>　每层只有最左侧未使用的 1 可选，最终只输出一条。</p>
+</blockquote>
+<h2 id="s32">关联阅读</h2>
+<p><a href="n-029c1a8d2ccb7f.html">深度优先</a> · <a href="n-e16aa6ea94635c.html">动态规划</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-029c1a8d2ccb7f.html">深度优先</a></div></div><div><h3>路线下一篇</h3><div><a href="n-464800b0ec018f.html">广度优先</a></div></div><div><h3>文中引用</h3><div><a href="n-029c1a8d2ccb7f.html">深度优先</a><a href="n-e16aa6ea94635c.html">动态规划</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a><a href="n-055e76da81f2d2.html">前缀树</a></section>
+<div class="adj"><a href="n-1e5459f9d6d57b.html">← 上一篇<b>回文链表与结构恢复</b></a><a href="n-ee7fe91feb95fc.html">下一篇 →<b>堆排序</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先确定不变量</a><a href="#s9">手算一遍</a><a href="#s15">反例与代价</a><a href="#s21">换个输入</a><a href="#s32">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

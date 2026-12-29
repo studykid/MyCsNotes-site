@@ -248,3 +248,15 @@ aside{
 @media(max-width:380px){#links a::before{display:none}}
 
 .hero+.tracks{margin-top:22px}
+
+.algo-trace{padding:1rem;border:1px solid var(--line);border-radius:14px;margin:1.5rem 0;background:var(--panel)}
+.trace-cells,.trace-controls{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.trace-cells{margin-top:.7rem;justify-content:center}
+.trace-cells span{min-width:2.25rem;text-align:center}
+.trace-cells small{display:block;height:1.65rem;color:var(--muted)}
+.trace-cells b{display:block;border:1px solid var(--line);background:var(--bg);padding:.25rem;border-radius:6px}
+.trace-cells .focus-cell b{border:2px solid var(--accent);color:var(--accent);background:var(--soft)}
+.trace-controls button{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:.4rem .55rem;cursor:pointer}
+.trace-controls button:disabled{opacity:.45;cursor:default}
+.trace-controls output{min-width:4rem;text-align:center}
+.trace-controls button:last-child{margin-left:auto}

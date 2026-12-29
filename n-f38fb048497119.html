@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程 1 先于 0 和 2，课程 3 要等 0 与 2 都完成。怎样判断所有课能否排完？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f38fb048497119.html"><meta property="og:type" content="article"><meta property="og:title" content="拓扑排序与先修依赖 · MyCsNotes"><meta property="og:description" content="课程 1 先于 0 和 2，课程 3 要等 0 与 2 都完成。怎样判断所有课能否排完？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f38fb048497119.html"><title>拓扑排序与先修依赖 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-f38fb048497119.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>拓扑排序与先修依赖</h1>
+<div class="info">约 1 分钟阅读 <a id="explore" href="index.html?v=graph&amp;n=n-f38fb048497119.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先确定不变量</a><a href="#s9">手算一遍</a><a href="#s15">反例与代价</a><a href="#s21">换个输入</a><a href="#s32">关联阅读</a></details>
+<div class="body"><p>课程 1 先于 0 和 2，课程 3 要等 0 与 2 都完成。怎样判断所有课能否排完？</p>
+<h2 id="s3">先确定不变量</h2>
+<p>把先修课指向后续课。入度记录尚未完成的前置条件数量。把全部零入度节点放入队列，每取出一个就消去它的出边。</p>
+<h2 id="s9">手算一遍</h2>
+<p>入度依次为 1、0、1、2。先取 1，0 与 2 都可学。取 0 后，3 仍需等待。再取 2，3 才能入队。0 和 2 可以交换顺序。</p>
+<h2 id="s15">反例与代价</h2>
+<p>补一条 3 指向 1 的边，队列初始就为空。完成数小于节点数说明有环，剩余节点也可能只是受环阻塞。孤立点同样要计入。邻接表实现平均 O(V+E)。</p>
+<h2 id="s21">换个输入</h2>
+<p>再加入一门与其他课没有依赖关系的课程，它何时可以学？</p>
+<blockquote>
+<p><strong>核对</strong>　初始入度就是零，可以立即学习，也可以放在任意合法顺序中的任意位置。</p>
+</blockquote>
+<h2 id="s32">关联阅读</h2>
+<p><a href="n-9260fac243c94f.html">循环队列</a> · <a href="n-464800b0ec018f.html">广度优先</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-c524cd139246ed.html">岛屿计数与连通分量</a></div></div><div><h3>路线下一篇</h3><div><a href="n-6bafb125ba0e62.html">最短路径</a></div></div><div><h3>文中引用</h3><div><a href="n-9260fac243c94f.html">循环队列</a><a href="n-464800b0ec018f.html">广度优先</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a><a href="n-055e76da81f2d2.html">前缀树</a></section>
+<div class="adj"><a href="n-ca674081069862.html">← 上一篇<b>快速排序与分区</b></a><a href="n-f0c0616b37e64a.html">下一篇 →<b>数据抽象的逻辑结构</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先确定不变量</a><a href="#s9">手算一遍</a><a href="#s15">反例与代价</a><a href="#s21">换个输入</a><a href="#s32">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

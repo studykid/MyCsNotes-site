@@ -296,3 +296,20 @@ function drawGraph(focus){
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{})
 })()
 
+
+for(const panel of document.querySelectorAll('.algo-trace')){
+ const frames=panel.querySelectorAll('[data-frame]')
+ const [prev,next,reset]=panel.querySelectorAll('button')
+ let at=0
+ function show(i){
+  frames[at].hidden=true
+  at=Math.max(0,Math.min(frames.length-1,i))
+  frames[at].hidden=false
+  panel.querySelector('output').textContent=(at+1)+' / '+frames.length
+  prev.disabled=at===0
+  next.disabled=at===frames.length-1
+ }
+ prev.onclick=()=>show(at-1)
+ next.onclick=()=>show(at+1)
+ reset.onclick=()=>show(0)
+}

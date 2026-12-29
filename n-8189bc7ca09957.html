@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="价格为 1、2、3、0、2。每次卖出后隔一天才能买，最多同时持有一股，最终最多赚多少？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8189bc7ca09957.html"><meta property="og:type" content="article"><meta property="og:title" content="股票交易与冷冻期 · MyCsNotes"><meta property="og:description" content="价格为 1、2、3、0、2。每次卖出后隔一天才能买，最多同时持有一股，最终最多赚多少？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8189bc7ca09957.html"><title>股票交易与冷冻期 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-8189bc7ca09957.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法</div><h1>股票交易与冷冻期</h1>
+<div class="info">约 1 分钟阅读 <a id="explore" href="index.html?v=graph&amp;n=n-8189bc7ca09957.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先确定不变量</a><a href="#s9">手算一遍</a><a href="#s15">反例与代价</a><a href="#s21">换个输入</a><a href="#s32">关联阅读</a></details>
+<div class="body"><p>价格为 1、2、3、0、2。每次卖出后隔一天才能买，最多同时持有一股，最终最多赚多少？</p>
+<h2 id="s3">先确定不变量</h2>
+<p>每天结束时记录持股、刚卖出、空闲三种最优现金余额。持股可延续或从昨日空闲买入。卖出必须从昨日持股转来。空闲可从昨日空闲或刚卖出转来。</p>
+<h2 id="s9">手算一遍</h2>
+<p>按上述顺序，第一天为 (−1,不可达,0)，随后为 (−1,1,0)、(−1,2,1)、(1,−1,2)、(1,3,2)。第 1 天买、第 2 天卖，第 3 天休息，再低买高卖，共赚 3。</p>
+<h2 id="s15">反例与代价</h2>
+<p>若允许从昨日刚卖出直接买入，会算出 4。实验对 1024 种五日价格序列逐个枚举可行交易，与三状态实现对照。滚动更新用 O(n) 时间、O(1) 空间。</p>
+<h2 id="s21">换个输入</h2>
+<p>若只允许一次完整交易，原序列最多赚多少？</p>
+<blockquote>
+<p><strong>核对</strong>　第 1 天买第 3 天卖，或第 4 天买第 5 天卖，都赚 2。</p>
+</blockquote>
+<h2 id="s32">关联阅读</h2>
+<p><a href="n-e16aa6ea94635c.html">动态规划</a> · <a href="n-d1991819a5943c.html">零一背包与滚动数组</a></p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-ba2ca5009b0830.html">树形动态规划</a></div></div><div><h3>文中引用</h3><div><a href="n-e16aa6ea94635c.html">动态规划</a><a href="n-d1991819a5943c.html">零一背包与滚动数组</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-c09a1be3ec128a.html">二分查找</a><a href="n-a92f8058aba17c.html">二叉树遍历</a><a href="n-1f35421f2bb886.html">从遍历序列重建二叉树</a><a href="n-233d67631ea936.html">内存布局与访问模式（Physical Reality）</a><a href="n-055e76da81f2d2.html">前缀树</a></section>
+<div class="adj"><a href="n-44ffddad0f6e05.html">← 上一篇<b>网格路径与障碍</b></a><a href="n-0e2b5626137490.html">下一篇 →<b>贪心与找零反例</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先确定不变量</a><a href="#s9">手算一遍</a><a href="#s15">反例与代价</a><a href="#s21">换个输入</a><a href="#s32">关联阅读</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
