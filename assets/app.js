@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
-const {catalog:notes,routes,graph,stats}=window.catalog
+const {catalog:notes,routes,tracks,graph,stats}=window.catalog
 const map=new Map(notes.map(n=>[n.id,n])),id=document.body.dataset.id,home=id==='index.html'
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 const set=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}}
@@ -104,12 +104,62 @@ if(!home){
  let full,rev=0
  function load(){return full??=new Promise((ok,fail)=>{const s=el('script');s.src='assets/full.js';s.onload=()=>{for(const [key,t] of window.full)if(map.has(key))map.get(key).plain=t;ok()};s.onerror=()=>{full=null;fail()};document.head.append(s)})}
  const intro=$('#intro'),list=$('#listing')
- function routeCards(){
- const section=el('section','','routes')
- routes.forEach((r,i)=>{
- const a=link('index.html?route='+i,'','route')
- a.append(el('small',String(i+1).padStart(2,'0')+'　/　'+r.ids.length+' 篇'),el('b',r.title),el('span',r.desc),el('i','↗'));section.append(a)
- });return section
+ function topicLinksFor(indices){
+  const box=el('div','','track-topics')
+  for(const i of indices)box.append(link('index.html?route='+i,routes[i].title))
+  return box
+ }
+ const completed=()=>new Set([].concat(read('cs-finished',[])).filter(k=>map.has(k)))
+ function meter(track,done){
+  const ids=track.stages.flatMap(stage=>stage.ids)
+  const bar=el('progress'),label=el('em')
+  bar.max=ids.length
+  bar.setAttribute('aria-label',track.title+' 完成进度')
+  function update(){
+   bar.value=ids.filter(id=>done.has(id)).length
+   label.textContent=bar.value+' / '+bar.max+' 篇已完成'
+  }
+  update()
+  return {bar,label,update}
+ }
+ function trackCards(){
+  const grid=el('section','','routes tracks'),done=completed()
+  for(const track of tracks){
+   const card=link('index.html?track='+track.id,'','route track')
+   const {bar,label}=meter(track,done)
+   card.append(el('small',track.id.slice(1)+'　/　'+track.stages.length+' 个阶段'),el('b',track.title),el('span',track.desc),bar,label)
+   grid.append(card)
+  }
+  return grid
+ }
+ function showTrack(track){
+  const head=el('section','','track-head'),done=completed()
+  const {bar,label,update}=meter(track,done)
+  head.append(link(view('paths'),'← 全部学习路线'),el('h1',track.title),el('p',track.desc),bar,label,el('small','完成后勾选文章。进度保存在当前浏览器，同一篇文章在各路线共享。'))
+  intro.append(head)
+  track.stages.forEach(({title,goal,ids},i)=>{
+   const phase=el('section','','phase')
+   phase.append(el('h2',String(i+1).padStart(2,'0')+'　'+title),el('p',goal))
+   for(const key of ids){
+    const note=map.get(key),row=el('div','','lesson'),box=el('input')
+    box.type='checkbox'
+    box.checked=done.has(key)
+    box.setAttribute('aria-label','已完成 '+note.title)
+    box.onchange=()=>{
+     const latest=completed()
+     if(box.checked)latest.add(key);else latest.delete(key)
+     set('cs-finished',[...latest])
+     done.clear();for(const k of latest)done.add(k)
+     update()
+    }
+    const a=link(key,'','row')
+    a.append(el('h3',note.title))
+    row.append(box,a,el('span',note.minutes+' 分钟'))
+    phase.append(row)
+   }
+   list.append(phase)
+  })
+  if(track.specials.length)list.append(el('h2','延伸专题'),topicLinksFor(track.specials))
  }
  function mark(text,terms){
  const frag=document.createDocumentFragment()
@@ -276,7 +326,7 @@ if(!home){
  }
  function drawUpdates(seen){
  const box=el('section','','stats')
- for(const [label,value] of [['公开笔记',stats?.notes||notes.length],['已关联',stats?.connected||0],['学习路线',stats?.routes||routes.length],['最近更新',stats?.updated||'—']]){
+ for(const [label,value] of [['公开笔记',stats?.notes||notes.length],['已关联',stats?.connected||0],['学习路线',tracks.length],['最近更新',stats?.updated||'—']]){
   const card=el('div');card.append(el('b',String(value)),el('span',label));box.append(card)
  }
  intro.append(el('h2','内容更新'),el('p','统计只覆盖已审核公开的笔记。日期来自对应文件的最近提交。','search-notice'),box)
@@ -287,19 +337,20 @@ if(!home){
  if(limit<data.length){const b=el('button','加载更多 ↓','more');b.onclick=()=>{const p=params();p.set('limit',limit+30);history.replaceState(null,'','?'+p);draw()};list.append(b)}
  }
  async function draw(){
- const n=++rev,p=params(),v=p.get('v')||'home',q=p.get('q')||'',r=routes[p.get('route')],isHome=v==='home'&&!q&&!r
+ const n=++rev,p=params(),v=p.get('v')||'home',q=p.get('q')||'',r=routes[p.get('route')],track=tracks.find(t=>t.id===p.get('track')),isHome=v==='home'&&!q&&!r&&!track
  input.value=q;intro.replaceChildren();list.replaceChildren()
- all('#links a').forEach(a=>{const on=a.dataset.key===(r?'paths':q?'':v);a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+ all('#links a').forEach(a=>{const on=a.dataset.key===(r||track?'paths':q?'':v);a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
  const recent=window.CSProgress?.recent()||[],seen=new Map(recent.map(x=>[x.id,x.percent]))
  let data=notes.filter(x=>!['课程笔记','面试题'].includes(x.cat))
+ if(track&&!q)return showTrack(track)
  if(isHome){
  const hero=el('section','','hero'),box=el('div')
  box.append(el('small','STUDYKID   /   CS LIBRARY'),el('h1','计算机知识库'),el('p',data.length+' 篇专题　·　'+notes.filter(x=>x.cat==='课程笔记').length+' 篇课程笔记　·　'+notes.filter(x=>x.cat==='面试题').length+' 道面试题'))
  const last=map.get(recent[0]?.id)
  box.append(link(last?last.id:view('paths'),last?'继续阅读 · '+last.title+' →':'选择学习路线 →','cta'));hero.append(box);intro.append(hero)
  }
- if((isHome||v==='paths')&&!q&&!r)intro.append(el('h2','学习路线'),routeCards())
- if(v==='paths'&&!q&&!r)return
+ if((isHome||v==='paths')&&!q&&!r)intro.append(el('h2','学习路线'),trackCards())
+ if(v==='paths'&&!q&&!r){intro.append(el('h2','专题练习'),topicLinksFor(routes.map((_,i)=>i)));return}
  if(!q&&!r&&v==='graph'){drawGraph(p.get('n'));return}
  if(!q&&!r&&v==='review'){drawReview(seen);return}
  if(!q&&!r&&v==='wrong'){drawWrong(seen);return}

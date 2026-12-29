@@ -53,3 +53,49 @@ header{height:66px;padding:0 3vw;border-bottom:1px solid var(--line);position:st
 .course-group strong{color:var(--muted);font-weight:650;font-size:13px;margin-right:2px}
 @media(max-width:610px){.course-nav{padding:10px;gap:8px;font-size:13px}.course-nav>a,.course-group a{padding:4px 8px}}
 @media(max-width:540px){.course-group{flex-basis:100%}.course-group strong{flex-basis:100%}}
+.routes.tracks{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+a.route.track{display:flex;flex-direction:column;gap:8px;min-width:0;padding:18px 18px 16px;background:var(--panel);color:var(--ink)}
+a.route.track:nth-child(4n+1){border-top-color:#41a48c}
+a.route.track:nth-child(4n+2){border-top-color:#e7ab53}
+a.route.track:nth-child(4n+3){border-top-color:#699bd0}
+a.route.track:nth-child(4n+4){border-top-color:#a490cb}
+a.route.track:hover{color:var(--ink);transform:translateY(-3px);border-color:var(--accent)}
+a.route.track:hover b{color:var(--accent)}
+a.route.track:hover span,a.route.track:hover em{color:var(--muted)}
+.route.track small{font-size:14px}
+.route.track b{margin:0;font-size:18px;line-height:1.35}
+.route.track span{flex:1;font-size:15px;line-height:1.55}
+.route.track em{font-style:normal;font-size:14px;color:var(--muted)}
+.route.track progress,.track-head progress{width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--line);accent-color:var(--accent)}
+.route.track progress::-webkit-progress-bar,.track-head progress::-webkit-progress-bar{background:var(--line)}
+.route.track progress::-webkit-progress-value,.track-head progress::-webkit-progress-value{background:var(--accent);border-radius:99px}
+.route.track progress::-moz-progress-bar,.track-head progress::-moz-progress-bar{background:var(--accent)}
+.track-head{display:grid;gap:10px;margin:8px 0 28px;min-width:0}
+.track-head a{width:fit-content;color:var(--accent);font-size:15px;font-weight:650}
+.track-head h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.25;letter-spacing:-.4px}
+.track-head p{margin:0;max-width:46em;color:var(--muted);font-size:16px}
+.phase{margin:0 0 22px;padding:20px 20px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);min-width:0}
+.phase h2{margin:0 0 6px;font-size:20px;line-height:1.35}
+.phase>p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.lesson{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px 0;border-top:1px solid var(--line)}
+.lesson input[type=checkbox]{appearance:auto;width:18px;height:18px;flex:0 0 18px;margin-top:3px;accent-color:var(--accent);cursor:pointer}
+.lesson .row{flex:1;min-width:0;gap:0}
+.lesson .row h3{margin:0;font-size:16px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.lesson a.row:hover h3{color:var(--accent)}
+.lesson>span{flex:0 0 auto;color:var(--muted);font-size:14px;line-height:1.7;white-space:nowrap}
+.track-topics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 28px;min-width:0}
+.track-topics a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-size:15px}
+.track-topics a:hover{border-color:var(--accent);color:var(--accent)}
+html[data-mode=dark] a.route.track:nth-child(4n+1){border-top-color:#76dfbe}
+html[data-mode=dark] a.route.track:nth-child(4n+2){border-top-color:#e7c07a}
+html[data-mode=dark] a.route.track:nth-child(4n+3){border-top-color:#8eb6e0}
+html[data-mode=dark] a.route.track:nth-child(4n+4){border-top-color:#c0b0e0}
+@media(max-width:980px){.routes.tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.routes.tracks{grid-template-columns:minmax(0,1fr)}.phase{padding:16px 14px 8px}.lesson{gap:8px}.lesson>span{font-size:14px}.track-head h1{font-size:26px}}
+
+.phase .lesson .row{padding:0;border:0;border-radius:0}
+.phase .lesson .row h3{white-space:normal}
+.track-head em,.track-head small{font-style:normal;font-size:14px;color:var(--muted)}
+.lesson:has(input:checked) h3{color:var(--accent)}
+#listing .phase h2{margin:0 0 5px}
+@media(min-width:981px) and (max-width:1130px){.routes.tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
