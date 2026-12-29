@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单编号是 7，浏览器请求摘要视图。地址末尾还带有页面片段 #details。服务器会收到哪些内容？返回的 JSON 明明只有 21 个 JavaScript 字符串长度单位，为什么 Content-Length 却写着 25？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-fe313ebc4b193e.html"><meta property="og:type" content="article"><meta property="og:title" content="HTTP 报文 · MyCsNotes"><meta property="og:description" content="订单编号是 7，浏览器请求摘要视图。地址末尾还带有页面片段 #details。服务器会收到哪些内容？返回的 JSON 明明只有 21 个 JavaScript 字符串长度单位，为什么 Content-Length 却写着 25？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-fe313ebc4b193e.html"><title>HTTP 报文 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-fe313ebc4b193e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　计算机网络</div><h1>HTTP 报文</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-fe313ebc4b193e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">顺着 HTTP/1.1 读一次</a><a href="#s17">运行本机实验</a><a href="#s27">换一个值再算</a><a href="#s36">来源</a></details>
+<div class="body"><p>订单编号是 7，浏览器请求摘要视图。地址末尾还带有页面片段 #details。服务器会收到哪些内容？返回的 JSON 明明只有 21 个 JavaScript 字符串长度单位，为什么 Content-Length 却写着 25？</p>
+<h2 id="s3">顺着 HTTP/1.1 读一次</h2>
+<p>完成<a href="n-710b0ea7076f57.html">DNS 解析</a>并建立连接后，直接向源站请求时，请求行通常包含方法、路径与查询串、HTTP 版本。以下只列出与实验有关的字段。</p>
+<pre><code class="language-http">GET /orders/7?view=brief HTTP/1.1
+Host: orders.example
+
+</code></pre>
+<p>Host 标明目标主机，必要时还带端口。问号后的查询串参与请求，#details 是客户端使用的片段，不进入请求目标。请求头以空行结束。本例的 GET 没有请求正文。</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 25
+
+{&quot;id&quot;:7,&quot;state&quot;:&quot;已付&quot;}
+</code></pre>
+<p>状态行之后是响应头、空行和正文。这里正文末尾没有额外换行。Content-Length 的计量单位是字节，头字段和分隔空行都不在这 25 字节里。这里没有使用内容压缩。</p>
+<h2 id="s17">运行本机实验</h2>
+<p>保存为 message.mjs，使用 Node.js 24 执行 node message.mjs。程序只监听本机回环地址，由系统分配临时端口。输出取自服务端和客户端解析后的字段，省略了无关头部。</p>
+<pre><code class="language-js">import http from 'node:http'
+import { once } from 'node:events'
+
+const body = JSON.stringify({ id: 7, state: '已付' })
+const server = http.createServer((req, res) =&gt; {
+  console.log(req.method, req.url, 'HTTP/' + req.httpVersion)
+  console.log('Host:', req.headers.host)
+  res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body)
+  })
+  res.end(body)
+})
+server.listen(0, '127.0.0.1')
+try {
+  await once(server, 'listening')
+  const { port } = server.address()
+  const url = new URL('/orders/7?view=brief#details', 'http://127.0.0.1:' + port)
+  const request = http.get(url, { agent: false })
+  const [response] = await once(request, 'response')
+  console.log('HTTP/' + response.httpVersion, response.statusCode, response.statusMessage)
+  console.log('Content-Length:', response.headers['content-length'])
+  let text = ''
+  response.setEncoding('utf8')
+  for await (const chunk of response) text += chunk
+  console.log(text, text.length, Buffer.byteLength(text))
+} finally {
+  server.close()
+}
+</code></pre>
+<p>服务端打印的请求目标没有 #details。Host 会显示回环地址及本次端口。最后一行的两个数分别是 21 和 25。正文中有 19 个 ASCII 字符，另有两个汉字。每个汉字在这里占一个 UTF-16 代码单元、三个 UTF-8 字节，所以两种计数相差 4。</p>
+<h2 id="s27">换一个值再算</h2>
+<p>把已付替换成 paid，其他内容不变。此时正文全是 ASCII，两种长度都应为 23。若用字符串长度代替字节数，纯英文测试可能一直通过，换成中文才暴露错误。</p>
+<p>HTTP/1.1 可以复用连接，不能从请求条数直接推断建连次数。HTTP/2 和 HTTP/3 的传输表示也不同，不要把本文的文本行格式照搬过去。若页面读到 200 而服务器记录 304，参见<a href="n-135e25fb3c18ee.html">HTTP 缓存</a>。</p>
+<h2 id="s36">来源</h2>
+<ul>
+<li>《趣谈网络协议》第 14 讲《HTTP 协议》，PDF 第 3–8 页。</li>
+<li><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9112.html#section-2.1">RFC 9112 · HTTP/1.1 消息格式</a></li>
+<li><a rel="noreferrer" href="https://www.rfc-editor.org/rfc/rfc9110.html#section-8.6">RFC 9110 · Content-Length</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-710b0ea7076f57.html">DNS 解析</a><a href="n-135e25fb3c18ee.html">HTTP 缓存</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bc54ceaf724db9.html">传输层的“承诺” (TCP vs UDP)</a><a href="n-3e3fcdca9d339f.html">协议栈的代价</a><a href="n-a5c7fca4eeac8f.html">同源策略</a><a href="n-74ae6af08b5d8c.html">寻址与路由 (Addressing &amp; Routing)</a><a href="n-6524641b488d48.html">应用层协议的设计模式 (Application Layer)</a></section>
+<div class="adj"><a href="n-710b0ea7076f57.html">← 上一篇<b>DNS 解析</b></a><a href="n-bc54ceaf724db9.html">下一篇 →<b>传输层的“承诺” (TCP vs UDP)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">顺着 HTTP/1.1 读一次</a><a href="#s17">运行本机实验</a><a href="#s27">换一个值再算</a><a href="#s36">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
