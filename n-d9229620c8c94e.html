@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="在 Linux 中，TCP 套接字有两类常见状态。LISTEN 表示服务正在等待新连接；ESTAB 表示三次握手已完成、双方正在收发数据。ss 的 Recv-Q、Send-Q 在这两种状态下统计的对象不同，不能混读。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d9229620c8c94e.html"><meta property="og:type" content="article"><meta property="og:title" content="Linux Socket 队列 · MyCsNotes"><meta property="og:description" content="在 Linux 中，TCP 套接字有两类常见状态。LISTEN 表示服务正在等待新连接；ESTAB 表示三次握手已完成、双方正在收发数据。ss 的 Recv-Q、Send-Q 在这两种状态下统计的对象不同，不能混读。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d9229620c8c94e.html"><title>Linux Socket 队列 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-d9229620c8c94e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　性能优化</div><h1>Linux Socket 队列</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-d9229620c8c94e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">监听套接字与已连接套接字的队列含义</a><a href="#s6">先看状态，再看单位</a><a href="#s64">请求卡在哪一段</a><a href="#s73">来源</a></details>
+<div class="body"><h2 id="s0">监听套接字与已连接套接字的队列含义</h2>
+<p>在 Linux 中，TCP 套接字有两类常见状态。<code>LISTEN</code> 表示服务正在等待新连接；<code>ESTAB</code> 表示三次握手已完成、双方正在收发数据。<code>ss</code> 的 Recv-Q、Send-Q 在这两种状态下统计的对象不同，不能混读。</p>
+<h2 id="s6">先看状态，再看单位</h2>
+<p>在运行服务的网络命名空间中执行。这里假设订单服务监听 18080 端口。</p>
+<pre><code class="language-bash">ss -lnt 'sport = :18080'
+ss -nt state established 'sport = :18080'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模拟状态</th>
+<th style="text-align:right">Recv-Q</th>
+<th style="text-align:right">Send-Q</th>
+<th>如何理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LISTEN</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">128</td>
+<td>2 个已完成握手的连接等候 accept，队列上限显示为 128</td>
+</tr>
+<tr>
+<td>ESTAB</td>
+<td style="text-align:right">65536</td>
+<td style="text-align:right">0</td>
+<td>64 KiB 等待本地应用读取，发送侧当前没有积压</td>
+</tr>
+</tbody>
+</table>
+<p>Linux TCP 监听套接字通过 inet_diag 报告当前和最大 accept backlog。不要用 128 推断正在握手的连接数。已建立连接的两列按字节计，发送侧包括尚未确认的数据。</p>
+<h2 id="s64">请求卡在哪一段</h2>
+<p>若监听队列连续接近上限，检查进程接收连接的速度和调度延迟。若监听队列很短而许多已建立连接的接收队列持续增长，查工作线程是否被阻塞、应用是否主动暂停读取。若发送队列增长，对照对端消费速度、网络往返时间和重传。单次突发不足以判定故障。</p>
+<p>练习：监听队列只有 2 个，已经建立的 10 条连接各有 65536 字节未读，可以说有 12 个订单吗？不能。未读合计 640 KiB，TCP 字节流没有订单边界。结合 <a href="n-fe313ebc4b193e.html">HTTP 报文</a> 和 <a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a> 继续追踪。</p>
+<h2 id="s73">来源</h2>
+<ul>
+<li>倪朋飞《Linux性能优化实战》第 34 讲第 4 页，套接字队列。</li>
+<li><a rel="noreferrer" href="https://raw.githubusercontent.com/torvalds/linux/master/net/ipv4/tcp_diag.c">Linux TCP 诊断实现 tcp_diag.c</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-fe313ebc4b193e.html">HTTP 报文</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></div></div><div><h3>引用本文</h3><div><a href="n-5b3a5d002b1a27.html">Linux 主机性能排查</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a><a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a></section>
+<div class="adj"><span></span><a href="n-f90808f9c7b428.html">下一篇 →<b>Linux 磁盘延迟与队列</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">监听套接字与已连接套接字的队列含义</a><a href="#s6">先看状态，再看单位</a><a href="#s64">请求卡在哪一段</a><a href="#s73">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

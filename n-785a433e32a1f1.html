@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="以下是订单服务的模拟压测。假设请求能均匀分配，所有副本规格一致，且共享依赖暂时没有成为瓶颈。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-785a433e32a1f1.html"><meta property="og:type" content="article"><meta property="og:title" content="容量规划 · MyCsNotes"><meta property="og:description" content="以下是订单服务的模拟压测。假设请求能均匀分配，所有副本规格一致，且共享依赖暂时没有成为瓶颈。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-785a433e32a1f1.html"><title>容量规划 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-785a433e32a1f1.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">进阶专题　/　架构与设计模式</div><h1>容量规划</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-785a433e32a1f1.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">副本数推演</a><a href="#s24">多一次重试，会多买几个副本</a><a href="#s30">连接预算会反过来限制扩容</a><a href="#s39">复算练习</a><a href="#s46">来源</a></details>
+<div class="body"><p>以下是订单服务的模拟压测。假设请求能均匀分配，所有副本规格一致，且共享依赖暂时没有成为瓶颈。</p>
+<p>订单服务在促销峰值需稳定承接 <strong>1200 req/s</strong>，且必须在既定延迟 SLO 内完成。压测结论：单副本在满足延迟目标时，上限约为 <strong>250 req/s</strong>。规划时不应以压测峰值作为日常运行水位，而应以 <strong>70% 预算</strong> 作为单副本可承诺吞吐，并为 <strong>任意 1 个副本失效</strong> 仍能满足峰值留有余量。</p>
+<h2 id="s6">副本数推演</h2>
+<p>单副本预算吞吐：<code>C_budget = 250 × 0.7 = 175 req/s</code>。</p>
+<p>允许损失 1 副本后，剩余 <code>N−1</code> 个副本承担全部峰值：</p>
+<p><code>(N − 1) × C_budget ≥ Q_peak</code></p>
+<p>代入：<code>N − 1 ≥ 1200 ÷ 175 ≈ 6.86</code>，故 <strong>N ≥ 8</strong>（向上取整）。</p>
+<p>校验：常态 8 副本时每副本平均 <code>1200÷8 = 150 req/s &lt; 175</code>；少 1 副本时剩余容量 <code>7×175 = 1225 req/s ≥ 1200</code>。</p>
+<h2 id="s24">多一次重试，会多买几个副本</h2>
+<p>假设峰值指原始请求，其中 10% 会在入口额外尝试一次，重试成本与首次相同。实际到达 1320 次/秒，原来故障时的 1225 次/秒已经不够。按 175 次/秒向上取整后再加一个冗余副本，需要 9 个。如果入口计数已经包含重试，不能重复放大。结合 <a href="n-de7c2371fdd17b.html">指数退避</a> 与 <a href="n-7e2a368a088c54.html">幂等键</a>，分别控制集中重试与重复写入。</p>
+<h2 id="s30">连接预算会反过来限制扩容</h2>
+<p>假设数据库为本服务预留 100 个连接，每副本连接池上限为 12。9 个副本最多需要 108 个连接，可能挤爆预算。若滚动更新还允许多一个副本，10 个池的上限应控制在每池 10 个以内，实际还要为旧连接退出留余量。对照 <a href="n-4200befaca3394.html">Kubernetes 工作负载</a> 判断发布期峰值。</p>
+<p>假设每次尝试只借一次连接，平均持有 20 ms。稳态平均并发占用约 1320 × 0.020 = 26.4 个连接。这个平均数没有覆盖突发和长事务，也不能拿整个接口延迟代替持有时间。压测应同时记录借连接等待、超时、P99 和实际吞吐。</p>
+<h2 id="s39">复算练习</h2>
+<pre><code class="language-js">function replicas(qps, extra, limit, budget, lost) {
+  return Math.ceil(qps * (1 + extra) / (limit * budget)) + lost
+}
+console.log(replicas(1200, 0, 250, 0.7, 1))
+console.log(replicas(1200, 0.1, 250, 0.7, 1))
+console.log(replicas(1200, 0.1, 250, 0.7, 2))
+</code></pre>
+<p>三个结果依次为 8、9、10。最后一行模拟同时失去两个副本。如果是整个可用区故障，应按部署分布重新计算损失数量，再做 <a href="n-3158289571a08a.html">灾难恢复演练</a>。</p>
+<h2 id="s46">来源</h2>
+<ul>
+<li>陈皓《左耳听风》第 47 讲第 1 页，重试设计。</li>
+<li><a rel="noreferrer" href="https://sre.google/sre-book/service-best-practices/">Google SRE 容量规划与过载处理</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-de7c2371fdd17b.html">指数退避</a><a href="n-7e2a368a088c54.html">幂等键</a><a href="n-4200befaca3394.html">Kubernetes 工作负载</a><a href="n-3158289571a08a.html">灾难恢复演练</a></div></div><div><h3>引用本文</h3><div><a href="n-3158289571a08a.html">灾难恢复演练</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-894403fa1666cd.html">应对变化的“金科玉律” (Core Principles)</a><a href="n-c396ed7ac91922.html">架构中的权衡 (The Art of Trade-offs)</a><a href="n-a8687434b8eeaa.html">架构演进的维度 (Architectural Styles)</a><a href="n-c904089ae208ea.html">设计模式的本质：三种套路 (The Trinity of Patterns)</a></section>
+<div class="adj"><span></span><a href="n-894403fa1666cd.html">下一篇 →<b>应对变化的“金科玉律” (Core Principles)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s6">副本数推演</a><a href="#s24">多一次重试，会多买几个副本</a><a href="#s30">连接预算会反过来限制扩容</a><a href="#s39">复算练习</a><a href="#s46">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

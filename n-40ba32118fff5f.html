@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="在 Bash 里，命令1 | 命令2 把命令1的标准输出接到命令2的标准输入。整条管道是否“看起来成功”，和每一个环节的退出码不是一回事。订单场景里常见写法是：从只读日志里筛某类记录再计数，例如 grep 'ORDER-' app.log "><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-40ba32118fff5f.html"><meta property="og:type" content="article"><meta property="og:title" content="Bash 管道与退出状态 · MyCsNotes"><meta property="og:description" content="在 Bash 里，命令1 | 命令2 把命令1的标准输出接到命令2的标准输入。整条管道是否“看起来成功”，和每一个环节的退出码不是一回事。订单场景里常见写法是：从只读日志里筛某类记录再计数，例如 grep 'ORDER-' app.log "><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-40ba32118fff5f.html"><title>Bash 管道与退出状态 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-40ba32118fff5f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　shell</div><h1>Bash 管道与退出状态</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-40ba32118fff5f.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">管道在做什么</a><a href="#s6">让失败可见</a><a href="#s16">为什么定时任务总是零</a><a href="#s25">来源</a></details>
+<div class="body"><h2 id="s0">管道在做什么</h2>
+<p>在 Bash 里，<code>命令1 | 命令2</code> 把命令1的标准输出接到命令2的标准输入。整条管道是否“看起来成功”，和<strong>每一个</strong>环节的退出码不是一回事。订单场景里常见写法是：从只读日志里筛某类记录再计数，例如 <code>grep 'ORDER-' app.log | wc -l</code>。当 <code>grep</code> 没有任何匹配时，它往往以退出码 <strong>1</strong> 结束（表示“未找到”，不一定是程序崩溃）；<code>wc -l</code> 仍会读到空输入并正常退出 <strong>0</strong>。</p>
+<h2 id="s6">让失败可见</h2>
+<p>在干净的 Bash 中运行下面的固定输入。小括号创建子 Shell，退出后不会改变当前会话的设置。</p>
+<pre><code class="language-bash">(
+  set +e
+  set +o pipefail
+  printf '%s\n' A B | grep ORDER | wc -l
+  printf 'status=%s stages=%s\n' &quot;$?&quot; &quot;${PIPESTATUS[*]}&quot;
+  set -o pipefail
+  printf '%s\n' A B | grep ORDER | wc -l
+  printf 'status=%s stages=%s\n' &quot;$?&quot; &quot;${PIPESTATUS[*]}&quot;
+  (exit 2) | (exit 7) | cat
+  printf 'status=%s stages=%s\n' &quot;$?&quot; &quot;${PIPESTATUS[*]}&quot;
+)
+</code></pre>
+<p>前两次计数都为 0，分段结果都是 0 1 0。默认取最后一段，整体为 0。打开 pipefail 后取最右侧非零状态，整体为 1。第三组特意让两段失败，结果是 7。必须在同一条命令中展开两个变量，先打印其中一个就会覆盖上一次的状态。</p>
+<h2 id="s16">为什么定时任务总是零</h2>
+<p>订单日志如果不可读，GNU grep 通常返回 2，下游依然可能输出零。把“零条订单”和“读取失败”分开处理。用服务身份核实文件读权限、父目录搜索权限、工作目录与 PATH。systemd 的 ExecStart 默认不会按交互式 Bash 解析管道，依赖 PIPESTATUS 的脚本要明确由 Bash 执行。</p>
+<p>练习：状态为 0 2 0 时是否可以发布零订单报表？不能，先查筛选步骤的标准错误。继续阅读 <a href="n-7c253963c6a4af.html">shell小技巧</a> 和 <a href="n-604d079d3a3999.html">从 read 到系统调用</a>。</p>
+<h2 id="s25">来源</h2>
+<ul>
+<li>刘超《趣谈Linux操作系统》第 04 讲，第 9 页，命令管道。</li>
+<li><a rel="noreferrer" href="https://www.gnu.org/software/bash/manual/bash.html">GNU Bash 管道与退出状态</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-7c253963c6a4af.html">shell小技巧</a><a href="n-604d079d3a3999.html">从 read 到系统调用</a></div></div></section>
+
+<div class="adj"><span></span><a href="n-7c253963c6a4af.html">下一篇 →<b>shell小技巧</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">管道在做什么</a><a href="#s6">让失败可见</a><a href="#s16">为什么定时任务总是零</a><a href="#s25">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

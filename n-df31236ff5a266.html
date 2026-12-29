@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="容器里能看到八个 CPU，为什么订单服务在半个核心的吞吐附近就开始抖动？先分清可见范围和允许消耗的时间。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-df31236ff5a266.html"><meta property="og:type" content="article"><meta property="og:title" content="命名空间与 CPU 配额 · MyCsNotes"><meta property="og:description" content="容器里能看到八个 CPU，为什么订单服务在半个核心的吞吐附近就开始抖动？先分清可见范围和允许消耗的时间。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-df31236ff5a266.html"><title>命名空间与 CPU 配额 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-df31236ff5a266.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　性能优化</div><h1>命名空间与 CPU 配额</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-df31236ff5a266.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">确认观察对象</a><a href="#s13">时间预算如何耗尽</a><a href="#s19">计算一次限流</a><a href="#s29">来源</a></details>
+<div class="body"><p>容器里能看到八个 CPU，为什么订单服务在半个核心的吞吐附近就开始抖动？先分清可见范围和允许消耗的时间。</p>
+<h2 id="s3">确认观察对象</h2>
+<p>PID、挂载和网络命名空间分别改变进程看到的进程号、文件系统挂载和网络资源。cgroup 则负责资源记账与控制。下面以当前 Shell 为例，检查应用时应在同一观察环境用目标 PID 替换 $$。</p>
+<pre><code class="language-bash">readlink /proc/$$/ns/pid
+readlink /proc/$$/ns/net
+cat /proc/$$/cgroup
+findmnt -t cgroup2 -o TARGET,FSROOT
+</code></pre>
+<p>在统一层级中找 0:: 后的路径。假设挂载根为 /，挂载点为 /sys/fs/cgroup，目标路径为 /orders.slice，则在 /sys/fs/cgroup/orders.slice 查看 cpu.max 和 cpu.stat。容器可能只挂载子树，若映射不清或没有权限，停止推断。根组也可能没有 cpu.max。</p>
+<h2 id="s13">时间预算如何耗尽</h2>
+<p>假设普通调度策略、无额外突发额度，cpu.max 为 <code>50000 100000</code>。每 100000 微秒合计可运行 50000 微秒，折合 0.5 个 CPU。两个线程在两个核上同时满速运行，理论上约 25 ms 就可能用尽当期预算。配额是上限，不保证最低份额。还要检查祖先组约束。</p>
+<h2 id="s19">计算一次限流</h2>
+<p>模拟两次 cpu.stat：</p>
+<pre><code class="language-text">nr_periods    1000 -&gt; 1100
+nr_throttled   200 -&gt; 230
+usage_usec 8000000 -&gt; 12500000
+</code></pre>
+<p>10 秒内使用 4.5 CPU 秒，平均占用 0.45 个核。100 个统计周期中有 30 个发生限流，不能说丢失了 30% 的 CPU 时间。若计数下降，先确认组是否重建。把增量与 <a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a> 和 <a href="n-4200befaca3394.html">Kubernetes 工作负载</a> 的延迟窗口对齐。</p>
+<h2 id="s29">来源</h2>
+<ul>
+<li>刘超《趣谈Linux操作系统》第 57、58 讲第 1 页，隔离与资源控制。</li>
+<li><a rel="noreferrer" href="https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html">Linux cgroup v2 CPU 控制器</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a><a href="n-4200befaca3394.html">Kubernetes 工作负载</a></div></div><div><h3>引用本文</h3><div><a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a><a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a><a href="n-5b3a5d002b1a27.html">Linux 主机性能排查</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d9229620c8c94e.html">Linux Socket 队列</a><a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a></section>
+<div class="adj"><a href="n-f90808f9c7b428.html">← 上一篇<b>Linux 磁盘延迟与队列</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">确认观察对象</a><a href="#s13">时间预算如何耗尽</a><a href="#s19">计算一次限流</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

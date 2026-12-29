@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="CPU 相关问题，可以使用 top、vmstat、pidstat、ps 等工具排查；内存相关问题，可以使用 free、top、ps、vmstat、cachestat、sar 等工具排查；IO 相关问题，可以使用 lsof、iostat、pi"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5b3a5d002b1a27.html"><meta property="og:type" content="article"><meta property="og:title" content="Linux 主机性能排查 · MyCsNotes"><meta property="og:description" content="CPU 相关问题，可以使用 top、vmstat、pidstat、ps 等工具排查；内存相关问题，可以使用 free、top、ps、vmstat、cachestat、sar 等工具排查；IO 相关问题，可以使用 lsof、iostat、pi"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5b3a5d002b1a27.html"><title>Linux 主机性能排查 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单接口 P99 从 120 ms 涨到 980 ms，主机 CPU 只有 20%。先记录受影响的副本、时间范围和请求量。重启会丢掉部分现场，先做只读采样。以下数据为教学模拟。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5b3a5d002b1a27.html"><meta property="og:type" content="article"><meta property="og:title" content="Linux 主机性能排查 · MyCsNotes"><meta property="og:description" content="订单接口 P99 从 120 ms 涨到 980 ms，主机 CPU 只有 20%。先记录受影响的副本、时间范围和请求量。重启会丢掉部分现场，先做只读采样。以下数据为教学模拟。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5b3a5d002b1a27.html"><title>Linux 主机性能排查 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-5b3a5d002b1a27.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,21 +6,74 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　排查主机问题</div><h1>Linux 主机性能排查</h1>
-<div class="info">约 1 分钟阅读 · 更新于 2026-12-19 <a id="explore" href="index.html?v=graph&amp;n=n-5b3a5d002b1a27.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-5b3a5d002b1a27.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">常用脚本排查方法</a></details>
-<div class="body"><p>CPU 相关问题，可以使用 top、vmstat、pidstat、ps 等工具排查；内存相关问题，可以使用 free、top、ps、vmstat、cachestat、sar 等工具排查；IO 相关问题，可以使用 lsof、iostat、pidstat、sar、iotop、df、du 等工具排查；网络相关问题，可以使用 ifconfig、ip、nslookup、dig、ping、tcpdump、iptables 等工具排查。</p>
-<h3 id="s3">常用脚本排查方法</h3>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">在同一个窗口收集证据</a><a href="#s85">尝试推翻第一个猜想</a><a href="#s105">用反例检验结论</a><a href="#s114">来源</a></details>
+<div class="body"><p>订单接口 P99 从 120 ms 涨到 980 ms，主机 CPU 只有 20%。先记录受影响的副本、时间范围和请求量。重启会丢掉部分现场，先做只读采样。以下数据为教学模拟。</p>
+<h2 id="s3">在同一个窗口收集证据</h2>
+<p>假设目标进程是 12840。将其替换为当前主机上的真实订单进程号。在不同终端同步采集前三项，并反复查看线程状态。iostat 和 pidstat 由 sysstat 提供。</p>
+<pre><code class="language-bash">vmstat 1 6
+iostat -xz -y 1 5
+pidstat -d -u -r -p 12840 1 5
+ps -L -p 12840 -o tid,stat,wchan:28,comm
+</code></pre>
+<p>跳过 vmstat 首行的开机以来速率。若只看到容器内部信息，不能把宿主机所有设备的活动归给这个容器。</p>
+<table>
+<thead>
+<tr>
+<th>观察</th>
+<th style="text-align:right">正常</th>
+<th style="text-align:right">变慢时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每秒订单请求</td>
+<td style="text-align:right">500</td>
+<td style="text-align:right">500</td>
+</tr>
+<tr>
+<td>vmstat 的 b</td>
+<td style="text-align:right">0–1</td>
+<td style="text-align:right">4–8</td>
+</tr>
+<tr>
+<td>数据盘写等待 w_await</td>
+<td style="text-align:right">3 ms</td>
+<td style="text-align:right">55 ms</td>
+</tr>
+<tr>
+<td>订单进程写入速率</td>
+<td style="text-align:right">2 MiB/s</td>
+<td style="text-align:right">90 MiB/s</td>
+</tr>
+<tr>
+<td>P99</td>
+<td style="text-align:right">120 ms</td>
+<td style="text-align:right">980 ms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s85">尝试推翻第一个猜想</h2>
+<ol>
+<li>主机空闲不能排除单个热点线程或容器限流。按 <a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a> 检查目标组，若限流增量为零，再看每线程 CPU。</li>
+<li>若多个订单线程反复处于 D 状态，检查等待位置。D 也可能来自远程文件系统。确认数据目录确实落在被观察设备上，按 <a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a> 对照写入方向。</li>
+<li>若出现持续换页，沿 <a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a> 判断回收是否引发额外 I/O。若设备无明显变化，查 <a href="n-d9229620c8c94e.html">Linux Socket 队列</a> 和下游耗时。</li>
+</ol>
+<h2 id="s105">用反例检验结论</h2>
+<p>在隔离环境重放相同请求，保持订单数据持久化策略不变，只切换额外诊断日志的详细程度。模拟三轮结果：详细日志 980 ms，恢复常规日志 135 ms，再次开启详细日志 960 ms。若写入量和等待时间同步变化，诊断日志造成写入竞争的假说得到支持。若延迟仍高，就要回到其他依赖继续排查。</p>
+<p>最后对照 <a href="n-05588be385fb7d.html">Prometheus 指标</a> 检查错误率和请求量。只看 P99 降低可能漏掉被拒绝的请求。</p>
+<h2 id="s114">来源</h2>
 <ul>
-<li>使用 <code>is_exist</code> 函数检查应用进程状态</li>
-<li>通过 <code>status</code> 函数查看服务运行状态</li>
-<li>自动化重启流程：<code>stop -&gt; sleep -&gt; start</code></li>
+<li>倪朋飞《Linux性能优化实战》第 07 讲第 2 页、第 27 讲第 1 页。</li>
+<li><a rel="noreferrer" href="https://man7.org/linux/man-pages/man8/vmstat.8.html">vmstat(8)</a></li>
+<li><a rel="noreferrer" href="https://man7.org/linux/man-pages/man1/iostat.1.html">iostat(1)</a></li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a><a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a><a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a><a href="n-d9229620c8c94e.html">Linux Socket 队列</a><a href="n-05588be385fb7d.html">Prometheus 指标</a></div></div><div><h3>引用本文</h3><div><a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a><a href="n-f90808f9c7b428.html">Linux 磁盘延迟与队列</a></div></div></section>
 
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">常用脚本排查方法</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">在同一个窗口收集证据</a><a href="#s85">尝试推翻第一个猜想</a><a href="#s105">用反例检验结论</a><a href="#s114">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

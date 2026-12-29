@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="四核订单主机的一分钟负载升到 9，CPU 却还有一半空闲。先弄清楚负载在统计哪些任务，再决定是否扩容。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4f67d3b5aae246.html"><meta property="og:type" content="article"><meta property="og:title" content="Linux 平均负载与上下文切换 · MyCsNotes"><meta property="og:description" content="四核订单主机的一分钟负载升到 9，CPU 却还有一半空闲。先弄清楚负载在统计哪些任务，再决定是否扩容。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4f67d3b5aae246.html"><title>Linux 平均负载与上下文切换 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4f67d3b5aae246.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统　/　linux　/　进程与线程模型</div><h1>Linux 平均负载与上下文切换</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-4f67d3b5aae246.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">两种等待</a><a href="#s9">对齐采样</a><a href="#s16">同样的负载，不同的下一步</a><a href="#s79">来源</a></details>
+<div class="body"><p>四核订单主机的一分钟负载升到 9，CPU 却还有一半空闲。先弄清楚负载在统计哪些任务，再决定是否扩容。</p>
+<h2 id="s3">两种等待</h2>
+<p>Linux 的 1、5、15 分钟平均负载是指数平滑值。运行中、等待 CPU 的可运行任务，以及计入负载的不可中断睡眠任务都可能贡献负载。前两者对应 vmstat 的 r，b 则关注等待 I/O 的阻塞任务。D 状态也可出现在网络文件系统和驱动等待中。一次快照的 r 加 b 不能精确还原一分钟负载。</p>
+<h2 id="s9">对齐采样</h2>
+<pre><code class="language-bash">uptime
+vmstat 2 5
+pidstat -w -t -p 42831 2 4
+ps -L -p 42831 -o pid,tid,stat,wchan:24,comm
+</code></pre>
+<p>将 42831 换成订单进程号。pidstat 来自 sysstat。比较同一窗口时在不同终端同时启动，跳过 vmstat 第一行自开机以来的速率均值。pidstat 的 cswch/s 是自愿切换速率，常见于等待输入或锁。nvcswch/s 是非自愿切换速率，可能来自时间片耗尽或抢占。对照 <a href="n-8cb774e91a3ace.html">进程与线程模型</a> 按线程定位，整机 cs 不能直接归到某个应用。</p>
+<h2 id="s16">同样的负载，不同的下一步</h2>
+<table>
+<thead>
+<tr>
+<th>模拟窗口</th>
+<th style="text-align:right">r</th>
+<th style="text-align:right">b</th>
+<th style="text-align:right">CPU 空闲</th>
+<th>优先调查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2%</td>
+<td>运行队列和热点线程</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">55%</td>
+<td>阻塞线程的等待位置和设备延迟</td>
+</tr>
+</tbody>
+</table>
+<p>如果 B 的非自愿切换很少，能排除 CPU 限制吗？还不能。主机空闲时容器仍可能触发 <a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a> 中的限流。检查配额增量，再沿 <a href="n-5b3a5d002b1a27.html">Linux 主机性能排查</a> 验证 I/O 假说。</p>
+<h2 id="s79">来源</h2>
+<ul>
+<li>倪朋飞《Linux性能优化实战》第 02 讲第 2 页、第 04 讲第 2 页。</li>
+<li><a rel="noreferrer" href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">proc_loadavg(5)</a></li>
+<li><a rel="noreferrer" href="https://man7.org/linux/man-pages/man8/vmstat.8.html">vmstat(8)</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a><a href="n-5b3a5d002b1a27.html">Linux 主机性能排查</a></div></div><div><h3>引用本文</h3><div><a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a></div></div></section>
+
+<div class="adj"><span></span><a href="n-8cb774e91a3ace.html">下一篇 →<b>进程与线程模型</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">两种等待</a><a href="#s9">对齐采样</a><a href="#s16">同样的负载，不同的下一步</a><a href="#s79">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
