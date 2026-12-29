@@ -167,7 +167,7 @@ public abstract class Trace {
     }
     static String snapshot(Object value, int depth) {
         if (value == null) return &quot;\&quot;null\&quot;&quot;;
-        if (depth &gt;= 3) return &quot;\&quot;…\&quot;&quot;;
+        if (depth &gt;= 4) return &quot;\&quot;…\&quot;&quot;;
         if (value.getClass().isArray() || value instanceof Iterable&lt;?&gt;) {
             List&lt;String&gt; parts = new ArrayList&lt;&gt;();
             if (value instanceof Iterable&lt;?&gt; list) {

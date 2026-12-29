@@ -21,7 +21,7 @@
 <h2 id="s24">关联知识</h2>
 <p><a href="n-b9c4e7e89e2ada.html">快速选择与第 k 大</a> · <a href="n-d62c65996c6586.html">归并排序与稳定性</a> · <a href="n-b3c4af3a5456e0.html">练习 21 · 排序与区间应用</a></p>
 <p><a rel="noreferrer" href="https://leetcode-cn.com/problems/merge-intervals/">查看原题</a> · 题单仅提供题名与链接，采用上面的输入输出约定</p>
-</div><section class="java-run" data-key="Q21_05" data-steps="[{&quot;line&quot;:16,&quot;group&quot;:0,&quot;action&quot;:&quot;按左端点排序&quot;,&quot;values&quot;:[[[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;],[&quot;…&quot;,&quot;…&quot;]]],&quot;statement&quot;:&quot;step(\&quot;按左端点排序\&quot;, (Object) intervals);&quot;},{&quot;line&quot;:19,&quot;group&quot;:0,&quot;action&quot;:&quot;并入首个区间&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;3&quot;],&quot;statement&quot;:&quot;step(\&quot;并入首个区间\&quot;, intervals[0][0], intervals[0][1]);&quot;},{&quot;line&quot;:25,&quot;group&quot;:0,&quot;action&quot;:&quot;重叠扩右端&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;6&quot;,[&quot;2&quot;,&quot;6&quot;]],&quot;statement&quot;:&quot;step(\&quot;重叠扩右端\&quot;, last[0], last[1], cur);&quot;},{&quot;line&quot;:28,&quot;group&quot;:0,&quot;action&quot;:&quot;不相交新开一段&quot;,&quot;values&quot;:[&quot;8&quot;,&quot;10&quot;],&quot;statement&quot;:&quot;step(\&quot;不相交新开一段\&quot;, cur[0], cur[1]);&quot;},{&quot;line&quot;:28,&quot;group&quot;:0,&quot;action&quot;:&quot;不相交新开一段&quot;,&quot;values&quot;:[&quot;15&quot;,&quot;18&quot;],&quot;statement&quot;:&quot;step(\&quot;不相交新开一段\&quot;, cur[0], cur[1]);&quot;}]" aria-label="Java 算法推演">
+</div><section class="java-run" data-key="Q21_05" data-steps="[{&quot;line&quot;:16,&quot;group&quot;:0,&quot;action&quot;:&quot;按左端点排序&quot;,&quot;values&quot;:[[[&quot;1&quot;,&quot;3&quot;],[&quot;2&quot;,&quot;6&quot;],[&quot;8&quot;,&quot;10&quot;],[&quot;15&quot;,&quot;18&quot;]]],&quot;statement&quot;:&quot;step(\&quot;按左端点排序\&quot;, (Object) intervals);&quot;},{&quot;line&quot;:19,&quot;group&quot;:0,&quot;action&quot;:&quot;并入首个区间&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;3&quot;],&quot;statement&quot;:&quot;step(\&quot;并入首个区间\&quot;, intervals[0][0], intervals[0][1]);&quot;},{&quot;line&quot;:25,&quot;group&quot;:0,&quot;action&quot;:&quot;重叠扩右端&quot;,&quot;values&quot;:[&quot;1&quot;,&quot;6&quot;,[&quot;2&quot;,&quot;6&quot;]],&quot;statement&quot;:&quot;step(\&quot;重叠扩右端\&quot;, last[0], last[1], cur);&quot;},{&quot;line&quot;:28,&quot;group&quot;:0,&quot;action&quot;:&quot;不相交新开一段&quot;,&quot;values&quot;:[&quot;8&quot;,&quot;10&quot;],&quot;statement&quot;:&quot;step(\&quot;不相交新开一段\&quot;, cur[0], cur[1]);&quot;},{&quot;line&quot;:28,&quot;group&quot;:0,&quot;action&quot;:&quot;不相交新开一段&quot;,&quot;values&quot;:[&quot;15&quot;,&quot;18&quot;],&quot;statement&quot;:&quot;step(\&quot;不相交新开一段\&quot;, cur[0], cur[1]);&quot;}]" aria-label="Java 算法推演">
  <div class="jr-head"><strong>执行过程</strong><small>Java 17 · 4 项断言通过</small></div>
  <div class="jr-status" aria-live="polite"></div>
  <div class="jr-state"></div>
@@ -114,7 +114,7 @@ public abstract class Trace {
     }
     static String snapshot(Object value, int depth) {
         if (value == null) return &quot;\&quot;null\&quot;&quot;;
-        if (depth &gt;= 3) return &quot;\&quot;…\&quot;&quot;;
+        if (depth &gt;= 4) return &quot;\&quot;…\&quot;&quot;;
         if (value.getClass().isArray() || value instanceof Iterable&lt;?&gt;) {
             List&lt;String&gt; parts = new ArrayList&lt;&gt;();
             if (value instanceof Iterable&lt;?&gt; list) {

@@ -360,7 +360,9 @@ for(const lab of document.querySelectorAll('.java-run')){
    Q19_11:['温度','今天','已结算','等待天数','栈顶 → 栈底'],
    Q18_06:['已反转 · 从新头开始','未处理 · 从当前节点开始'],
    Q22_01:['有序数组','左界','右界','中点','目标'],
-   Q28_06:['课程入度','就绪队列'],
+   Q28_06:['入度 · 按课号排列','就绪队列','','已完成'],
+   Q24_08:['','','本层剩余','当前行'],
+   Q29_05:['实心为当前格，虚线为可选前驱，浅色为原始代价','','','最优来源'],
    Q28_04:['网格 · 1 为待访问陆地','行','列','岛屿数']
   }[lab.dataset.key]
   const key=lab.dataset.key
@@ -378,7 +380,51 @@ for(const lab of document.querySelectorAll('.java-run')){
    state.append(out)
    return out
   }
+  if(key==='Q24_08'||key==='Q28_06'){
+   const tree=key==='Q24_08'
+   const title=tree?'高亮当前层 · 第 '+(+values[1]+1)+' 层':'先修 → 后续 · 实心已完成，粗边已就绪'
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   svg.setAttribute('viewBox','0 0 280 170')
+   svg.setAttribute('class','jr-network')
+   svg.setAttribute('role','img')
+   svg.setAttribute('aria-label',title)
+   function shape(tag,attrs,text=''){
+    const el=document.createElementNS(svg.namespaceURI,tag)
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+    el.textContent=text
+    svg.append(el)
+   }
+   const points=new Map(),edges=[]
+   if(tree){
+    for(const [id,label] of values[0]){
+     const level=Math.floor(Math.log2(+id)),size=2**level
+     points.set(+id,{x:280*(id-size+.5)/size,y:24+level*60,label,on:level===+values[1]})
+     if(+id>1)edges.push([Math.floor(id/2),+id])
+    }
+   }else{
+    values[0].forEach((degree,i)=>{
+     const angle=i*2*Math.PI/values[0].length
+     points.set(i,{x:140-105*Math.cos(angle),y:85-62*Math.sin(angle),label:i,on:values[3].includes(String(i)),ready:values[1].includes(String(i))})
+    })
+    for(const [to,from] of values[2])edges.push([+from,+to])
+   }
+   for(const [a,b] of edges){
+    const u=points.get(a),v=points.get(b)
+    const rad=Math.atan2(v.y-u.y,v.x-u.x),dx=Math.cos(rad),dy=Math.sin(rad)
+    const x=v.x-20*dx,y=v.y-20*dy
+    const hot=!tree&&a===+values[4]&&b===+values[5]
+    const color=hot?'var(--accent)':'var(--muted)'
+    shape('line',{x1:u.x,y1:u.y,x2:x,y2:y,stroke:color,'stroke-width':hot?3:1.5})
+    if(!tree)shape('path',{d:'M0 0L-9 -4L-9 4Z',fill:color,transform:'translate('+x+' '+y+') rotate('+rad*180/Math.PI+')'})
+   }
+   for(const {x,y,label,on,ready} of points.values()){
+    shape('circle',{cx:x,cy:y,r:17,fill:on?'var(--accent)':'var(--bg)',stroke:ready||on?'var(--accent)':'var(--muted)','stroke-width':ready?4:1})
+    shape('text',{x,y:y+5,'text-anchor':'middle',fill:on?'var(--bg)':'var(--ink)'},label)
+   }
+   block(title).append(svg)
+  }
   values.forEach((v,j)=>{
+   if(key==='Q24_08'&&j<2||key==='Q28_06'&&(j===2||j>3)||key==='Q29_05'&&(j===1||j===2))return
    const old=change?.[j]
    const name=labels?.[j]
    const pool=Array.isArray(v)
@@ -419,6 +465,12 @@ for(const lab of document.querySelectorAll('.java-run')){
      for(const [c,num] of line.entries()){
       const cell=make('jr-cell',num)
       if(!old||old[r]?.[c]!==num)cell.classList.add('jr-delta')
+      if(key==='Q29_05'){
+       const i=+values[1],k=+values[2]
+       if(r===i&&c===k)cell.classList.add('jr-visit')
+       else if(r===i-1&&c===k||r===i&&c===k-1)cell.classList.add('jr-parent')
+       else if(!(c===0&&(k>0||r<=i)||r===0&&k>0&&(i>0||c<=k)||k>0&&i>0&&(r<i||r===i&&c<k)))cell.classList.add('jr-future')
+      }
       if(key==='Q28_04'&&r===+values[1]&&c===+values[2])cell.classList.add('jr-visit')
       group.append(cell)
      }
