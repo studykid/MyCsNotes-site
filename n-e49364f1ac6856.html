@@ -6,16 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A05 RAG 知识库工程</div><h1>RAG 引用评估</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-e49364f1ac6856.html">在图谱中探索 ↗</a></div>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-e49364f1ac6856.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">实验：把标题改成真实问题</a><a href="#s27">两个没有命中的问题</a><a href="#s45">关联知识</a></details>
 <div class="body"><p>生成答案附「依据段落」时，评估不仅要答对，还要引对：同一问句若引用的是旧版或相邻主题的块，审计会判为合规失败。RAG 引用评估在检索指标之上增加一层对齐：预测引用集合与标注支持块之间比命中率、多余引用与漏引。因果链上，检索 Recall 不足会导致根本没引用可写；排序差会使模型拿到次优上下文仍胡乱标注页码；切块过粗会把半相关段整段送进引用字段。工程应定义 citation 粒度与 doc_id、chunk_id、revision 三元组一致，并在评估流水线里禁止用生成文本模糊匹配反哺「算引用对了」。</p>
 <h2 id="s3">过程推演</h2>
 <p>设标注支持块为 S1、S2，模型输出引用列表为 S1、S3。严格集合比较下命中数为 1，precision 为 0.5，recall 为 0.5，F1 为 0.5。若业务允许「答对且至少一条支持」的宽松规则，仍应单独报告严格 F1，以免团队为通过率把宽相片段都标成引用。另一条问句检索 top3 为 S1、S2、T，生成只引 T，则引用 recall 为 0 但答案可能仍对，说明必须把「无依据正确」与「有据正确」分型统计。版本场景下标注绑定 revision=5，索引若仍含 revision=4 的 S1，引用 ID 对但 revision 错，评估应记为版本违规而非命中。</p>
 <h2 id="s9">边界与自测</h2>
 <p>常见错误仅用字符重叠率衡量引用，或评估集引用标注与切块边界不一致导致假阴性；还有在提示里要求「必须引用」却未给 chunk 边界，模型编造出处。代价是上线后法务抽查全盘否决且无法区分检索与生成责任。自测：准备十条问句，每条标注支持块 ID 与期望 revision，跑固定检索加生成配置；预期严格引用 F1 在黄金集上不低于事先记录的检索 Recall@K 对应的理论上限，且任意一条预测引用的 revision 等于当前发布指针；人为注入一条过期 revision 的块进 topK，评估脚本应百分之百报版本违规，而修订增量更新修复后同一用例 strict F1 回升至修复前基线以上。</p>
-<h2 id="s15">关联知识</h2>
+<h2 id="s15">实验：把标题改成真实问题</h2>
+<p>先冻结索引与目标文章。例如用户想从最后一个保存点继续执行，可以将 <a href="n-75c1075a97cab8.html">检查点与失败恢复</a> 设为目标。第一路直接检索，第二路只根据问题中的业务词补充检索概念。将两路依次交错，按片段编号去重后截取前五名。重写器不能读取测试表里的目标标题。</p>
+<p>在一次本机笔记库对照中，原查询在 26 条开发样例上命中 22 条，加入扩展后命中 26 条。开发组有不少标题原词，需要单独看改写过的提问。六条保留问题的命中数从一条升到四条，平均倒数排名从 0.167 升到 0.458。样本很小，不能据此推断实际用户的命中率。</p>
+<p>命中后还要验证引用。使用返回的片段编号向证据接口重新取文，逐项比较文档编号、标题和正文，并确认有引用标签。四个命中的保留问题都通过了这项核对。这一步只能验证找回了同一段证据，仍需检查回答是否真的得到证据支持。</p>
+<h2 id="s27">两个没有命中的问题</h2>
+<ul>
+<li>关于 Java 通道部分写入的问题没有找回 <a href="n-7f059ca2937be5.html">非阻塞写与剩余数据</a>。业务问法描述的是现象，标题描述的是机制。</li>
+<li>关于推理服务差异计费的问题没有找回 <a href="n-550ee425ff797e.html">Token 账本与费用估算</a>。费用概念和计价单位需要对齐。</li>
+</ul>
+<p>若根据这两条调整检索词，它们就成了开发样例。下一轮应用新问题评估泛化，并记录改写后原本命中的文章是否被挤出前五名。</p>
+<h2 id="s45">关联知识</h2>
 <p><a href="n-ffdcc65b066d78.html">文档增量更新</a> · <a href="n-ffc83522f80514.html">知识库 RAG 实战</a> · <a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a> · <a href="n-09d13c00112be6.html">倒排索引</a></p>
 </div><section class="walk" aria-label="实验回放" data-lab="A0516">
  <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
@@ -60,9 +70,9 @@ public class A0516 {
 </code></pre></details>
  <details><summary>完整预期结果</summary><ol><li><span>初始化</span> · <span>RAG引用评估</span> · <span>语料3段</span> · <span>单段命中一词即支撑、合并覆盖全关键词</span></li><li><span>核对引用</span> · <span>段0</span> · <span>支撑</span> · <span>单段至少含一个答案可核关键词即有效引用</span></li><li><span>核对引用</span> · <span>段2</span> · <span>支撑</span> · <span>单段至少含一个答案可核关键词即有效引用</span></li><li><span>算精确率</span> · <span>引用命中</span> · <span>1.00</span> · <span>每条引用是否真正支撑陈述</span></li><li><span>算覆盖率</span> · <span>关键词</span> · <span>1.00</span> · <span>答案要点被引用语料托住比例</span></li><li><span>结论</span> · <span>综合分</span> · <span>1.00</span> · <span>引用全准且要点全覆盖则为1</span></li></ol></details>
  </section>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-75c1075a97cab8.html">检查点与失败恢复</a><a href="n-7f059ca2937be5.html">非阻塞写与剩余数据</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-09d13c00112be6.html">倒排索引</a></div></div><div><h3>引用本文</h3><div><a href="n-55ac37356c4f0b.html">NDCG 分级相关性</a><a href="n-ffdcc65b066d78.html">文档增量更新</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-40ab6c986f1c96.html">Recall 与 MRR</a><a href="n-35e81ac400c3d8.html">上下文压缩与证据编号</a><a href="n-c1dad60908972d.html">关键词与向量混合检索</a><a href="n-9c0636713ccbc3.html">固定窗口与重叠切分</a><a href="n-098ab96e038534.html">多源文档接入</a></section>
 <div class="adj"><a href="n-55ac37356c4f0b.html">← 上一篇<b>NDCG 分级相关性</b></a><a href="n-40ab6c986f1c96.html">下一篇 →<b>Recall 与 MRR</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">实验：把标题改成真实问题</a><a href="#s27">两个没有命中的问题</a><a href="#s45">关联知识</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

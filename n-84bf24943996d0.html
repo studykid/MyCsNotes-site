@@ -9,18 +9,78 @@
 <div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-84bf24943996d0.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s15">边界与自测</a><a href="#s27">关联知识</a></details>
 <div class="body"><p>订单审核助手若等整段 JSON 结束才转发，用户会长时间空白屏，且网关内存随生成长度线性膨胀。上游以 text/event-stream 推送，语义边界是空行分隔的事件帧，而非 TCP 读到的字节块；帧内可出现 event、id、retry 及以 data: 开头的多行载荷。因果链是：把任意 read 切片当作可解析 JSON，会在分片切断转义串或括号时触发解析失败并中断会话；先按空行重组事件、再对单行 data 载荷做增量字段提取，才能稳定得到 content 片段并向上游维持长连接。</p>
 <h2 id="s3">过程推演</h2>
-<p>管道自测可写入三段字节且人为控制 flush 时机。第一段末尾为 data: {&quot;choices&quot;:[{&quot;delta&quot;:{&quot;content&quot;:&quot;您&quot;}，第二段为}]}}\n\n，第三段为 data: [DONE]\n\n。缓冲区追加后仅以双换行切帧，剥除 data: 前缀与续行前导空格，得到首帧单行 JSON；在右括号未配对前应返回 incomplete 而不抛业务异常。闭合后中间值 delta.content 为“您”，可转发序号 1。第二帧载荷为 [DONE]，应发出流结束信号并停止读取，已下发序号为 1、连接状态 closed。</p>
-<h2 id="s9">边界与自测</h2>
-<p>反例是把固定 4KB 读缓冲直接透传，前端可见断裂的 data 行；或在首次出现左花括号即整对象反序列化，分片落在字符串内部时必现偶发 500。代价是生产上难复现的解析错误与客户端重连放大流量。正确自测断言：incomplete 阶段 HTTP 仍为 200 且无错误体、聚合后内容与预期一致、DONE 后无挂起读线程；若网关做幂等转发，同一事件序号不得重复下发。</p>
-<h2 id="s15">关联知识</h2>
+<p>把响应视作连续的 UTF-8 字节流，先用有状态的解码器还原字符，再处理 CRLF、单个 CR 或 LF 结束的行。一个汉字在网络中可以分两次到达，不能把每批字节各自解码后拼接。开头的字节顺序标记只忽略一次。</p>
+<p>样例发送两行 data，内容分别为“你”和“好”，随后是空行。解析器只交付一个事件，两个字之间保留换行。字段冒号之后最多跳过一个空格。收到以冒号开头的心跳注释时不交付数据。</p>
+<p>模型适配层收到完整事件后才解析约定的 JSON 增量。例如只有消息角色的首帧不应在界面显示空指针。某些兼容接口用 [DONE] 作为结束标记，它属于提供方的约定，不能假设所有 SSE 服务都使用它。</p>
+<h2 id="s15">边界与自测</h2>
+<p>下方实验枚举每一种双片切分位置，断言事件内容与顺序相同。连接结束前若最后一条消息缺少终止空行，按 SSE 规则丢弃该残帧。应用层若没收到预期完成信号，应将该轮标为中断，而非成功。</p>
+<p>示例只解析 data，不实现事件编号、断线重连或完整资源限制。生产环境还需要限制单行字节数、事件大小和空闲时长，并在客户端取消时关闭上游连接。</p>
+<p><a rel="noreferrer" href="https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation">事件流解析规范</a></p>
+<h2 id="s27">关联知识</h2>
 <p><a href="n-9ccd87958a3034.html">SSE 与事件重连</a> · <a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a> · <a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a> · <a href="n-550ee425ff797e.html">Token 账本与费用估算</a> · <a href="n-f588eb03060f94.html">Ollama 本地推理接口</a> · <a href="n-77dce350fa6e53.html">多轮对话裁剪</a></p>
-</div>
+</div><section class="walk" aria-label="实验回放" data-lab="A0205">
+ <div class="walk-top"><strong>动手实验 · Java 17</strong><output></output></div>
+ <div class="walk-body"><div class="walk-rail" aria-label="选择步骤"></div>
+ <div class="walk-view" aria-live="polite"><small></small><strong></strong><div class="walk-plot"></div><p></p></div></div>
+ <div class="walk-controls"><button>上一步</button><button>播放</button><button>下一步</button><button>重置</button></div>
+ <p class="walk-caption">回放来自固定样例的实际输出。选择步骤查看状态，或展开源码修改输入后在本地重跑。</p>
+ <details><summary>实验源码 · A0205.java</summary><p>将源码保存为 A0205.java，在文件所在目录用 JDK 17 执行 java A0205.java。</p><pre><code>import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.function.Consumer;
+
+/** 从已建立的 HTTP 响应体提取 SSE data。仅用于教学，不实现事件重连。 */
+public class A0205 {
+    static void read(InputStream stream,Consumer&lt;String&gt; onEvent) throws IOException {
+        BufferedReader reader=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8));
+        StringBuilder data=new StringBuilder();
+        boolean first=true;
+        for(String line;(line=reader.readLine())!=null;){
+            if(first &amp;&amp; line.startsWith(&quot;\uFEFF&quot;))line=line.substring(1);
+            first=false;
+            if(line.isEmpty()){
+                if(data.length()&gt;0){
+                    onEvent.accept(data.substring(0,data.length()-1));
+                    data.setLength(0);
+                }
+                continue;
+            }
+            int colon=line.indexOf(':');
+            String field=colon&lt;0?line:line.substring(0,colon);
+            if(!field.equals(&quot;data&quot;))continue;
+            String value=colon&lt;0?&quot;&quot;:line.substring(colon+1);
+            if(value.startsWith(&quot; &quot;))value=value.substring(1);
+            if(data.length()+value.length()&gt;65536)throw new IOException(&quot;事件过大&quot;);
+            data.append(value).append('\n');
+        }
+        // EOF 不补出空行。未完成的事件不交付给调用方。
+    }
+    public static void main(String[] args)throws IOException {
+        String wire=&quot;\uFEFF: ping\r\ndata: 你\r\ndata: 好\r\n\r\ndata:  保留空格\r\rdata: [DONE]\n\ndata: 未完成&quot;;
+        var bytes=wire.getBytes(StandardCharsets.UTF_8);
+        var expected=List.of(&quot;你\n好&quot;,&quot; 保留空格&quot;,&quot;[DONE]&quot;);
+        for(int i=0;i&lt;=bytes.length;i++){
+            var parts=new SequenceInputStream(new ByteArrayInputStream(bytes,0,i),
+                    new ByteArrayInputStream(bytes,i,bytes.length-i));
+            var seen=new ArrayList&lt;String&gt;();
+            read(parts,seen::add);
+            if(!seen.equals(expected))throw new AssertionError(&quot;切分位置 &quot;+i);
+        }
+        System.out.println(&quot;分片｜UTF-8｜&quot;+(bytes.length+1)+&quot; 种切法｜枚举所有双片边界，包括汉字中间&quot;);
+        System.out.println(&quot;组帧｜首个事件｜两行数据｜CRLF 也可分片，空行到达后合并 data&quot;);
+        System.out.println(&quot;空格｜第二个事件｜保留一个｜字段分隔符后最多去掉一个空格&quot;);
+        System.out.println(&quot;结束｜共三个事件｜残帧丢弃｜结束标记由模型适配层识别，SSE 层只交付数据&quot;);
+    }
+}
+</code></pre></details>
+ <details><summary>完整预期结果</summary><ol><li><span>分片</span> · <span>UTF-8</span> · <span>86 种切法</span> · <span>枚举所有双片边界，包括汉字中间</span></li><li><span>组帧</span> · <span>首个事件</span> · <span>两行数据</span> · <span>CRLF 也可分片，空行到达后合并 data</span></li><li><span>空格</span> · <span>第二个事件</span> · <span>保留一个</span> · <span>字段分隔符后最多去掉一个空格</span></li><li><span>结束</span> · <span>共三个事件</span> · <span>残帧丢弃</span> · <span>结束标记由模型适配层识别，SSE 层只交付数据</span></li></ol></details>
+ </section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-9ccd87958a3034.html">SSE 与事件重连</a><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-77dce350fa6e53.html">多轮对话裁剪</a></div></div><div><h3>引用本文</h3><div><a href="n-9ccd87958a3034.html">SSE 与事件重连</a><a href="n-f588eb03060f94.html">Ollama 本地推理接口</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-77dce350fa6e53.html">多轮对话裁剪</a><a href="n-1853a00ee864da.html">首令牌延迟与吞吐</a><a href="n-67f5fe3bc948dc.html">Java 模型网关实战</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-367e7d19c2a286.html">DeepSeek 接口适配</a><a href="n-d443a44e256048.html">JSON Schema 输出契约</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-885bf1fd33ad24.html">OpenAI 兼容请求</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a></section>
 <div class="adj"><a href="n-885bf1fd33ad24.html">← 上一篇<b>OpenAI 兼容请求</b></a><a href="n-3f71672df420c3.html">下一篇 →<b>Spring AI 对话客户端</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s15">边界与自测</a><a href="#s27">关联知识</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
