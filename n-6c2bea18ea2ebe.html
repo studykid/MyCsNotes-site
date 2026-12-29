@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Kubernetes 工作负载 里的新副本已就绪，订单失败率却突然升高。探针只能证明它检查的路径可用。回滚前要回答三个问题：故障集中在哪个版本、上一个可用模板是哪一个、旧代码还能读写当前数据吗？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6c2bea18ea2ebe.html"><meta property="og:type" content="article"><meta property="og:title" content="发布回滚 · MyCsNotes"><meta property="og:description" content="Kubernetes 工作负载 里的新副本已就绪，订单失败率却突然升高。探针只能证明它检查的路径可用。回滚前要回答三个问题：故障集中在哪个版本、上一个可用模板是哪一个、旧代码还能读写当前数据吗？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6c2bea18ea2ebe.html"><title>发布回滚 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-6c2bea18ea2ebe.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">进阶专题　/　工程化与工具　/　后端项目</div><h1>发布回滚</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-6c2bea18ea2ebe.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先还原分母</a><a href="#s60">将修订号对上镜像</a><a href="#s70">可以退回去吗</a><a href="#s83">来源</a></details>
+<div class="body"><p><a href="n-4200befaca3394.html">Kubernetes 工作负载</a> 里的新副本已就绪，订单失败率却突然升高。探针只能证明它检查的路径可用。回滚前要回答三个问题：故障集中在哪个版本、上一个可用模板是哪一个、旧代码还能读写当前数据吗？</p>
+<h2 id="s3">先还原分母</h2>
+<p>假设相同五分钟内两个版本接收了可比的业务流量，且每个请求只计一次。</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th style="text-align:right">请求</th>
+<th style="text-align:right">失败</th>
+<th style="text-align:right">失败占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1</td>
+<td style="text-align:right">900</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">1%</td>
+</tr>
+<tr>
+<td>v2</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12%</td>
+</tr>
+</tbody>
+</table>
+<p>总体为 21 / 1000 = 2.1%，两个百分比直接平均得到的 6.5% 没有按流量加权。再按接口和下游依赖拆分，排除新版恰好接到更多困难请求的可能。<a href="n-05588be385fb7d.html">Prometheus 指标</a> 的样例只输出 code，需要额外关联抓取目标与 Pod 模板版本才能做这张表。不能凭总体曲线猜版本。</p>
+<h2 id="s60">将修订号对上镜像</h2>
+<p>以下命令只用于独立演练集群。先确认上下文，示例命名空间 orders-lab 需已存在。假设上一次成功发布为修订 4，当前为 5。</p>
+<pre><code class="language-bash">kubectl config current-context
+kubectl -n orders-lab get rs -l app=orders -o wide
+kubectl -n orders-lab rollout history deployment/orders
+kubectl -n orders-lab rollout history deployment/orders --revision=4
+kubectl -n orders-lab rollout history deployment/orders --revision=5
+</code></pre>
+<p>比对模板中的镜像、环境变量引用、探针和发布记录中的摘要。镜像标签 v1 和修订号 4 没有固定换算关系。若历史已经清理，需从版本库和镜像仓库恢复已验证的模板与摘要。</p>
+<h2 id="s70">可以退回去吗</h2>
+<p><strong>练习</strong>：v2 已经删掉 v1 启动必读的列，即使修订 4 仍在，能直接退吗？不能。Deployment 回退的是 Pod 模板，不会恢复数据库，也不会还原同名 ConfigMap 的内容。先恢复兼容性或前向修复。以后将新增字段、双写与回填、切换读取、删除旧列拆成多次发布，为回退留出窗口。</p>
+<p>只有在隔离环境确认修订 4 可用、数据兼容且没有其他发布在推进时，才演练以下变更：</p>
+<pre><code class="language-bash">kubectl -n orders-lab rollout undo deployment/orders --to-revision=4
+kubectl -n orders-lab rollout status deployment/orders --timeout=180s
+kubectl -n orders-lab rollout history deployment/orders
+</code></pre>
+<p>回退会形成新的发布历史。再次核对实际运行的镜像摘要、就绪副本和订单读写结果。等待完整五分钟窗口并确认样本充足，再比较失败率和延迟。若两版同时恶化，优先查共享依赖，避免反复切换版本。</p>
+<h2 id="s83">来源</h2>
+<ul>
+<li>张磊《深入剖析 Kubernetes》第 17 讲，第 12 页，版本回退。</li>
+<li><a rel="noreferrer" href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployment 修订历史</a></li>
+<li><a rel="noreferrer" href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/">kubectl rollout undo</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4200befaca3394.html">Kubernetes 工作负载</a><a href="n-05588be385fb7d.html">Prometheus 指标</a></div></div><div><h3>引用本文</h3><div><a href="n-4200befaca3394.html">Kubernetes 工作负载</a><a href="n-05588be385fb7d.html">Prometheus 指标</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d97fe7ea141d9a.html">持续集成与交付 CICD Pipeline 1</a><a href="n-6118737f26759e.html">构建系统与依赖图谱 (Build &amp; Dependency)</a><a href="n-d32cae7fe9204a.html">版本控制与协作模式 (VCS &amp; Branching)</a><a href="n-28a44917401cfa.html">环境一致性与隔离 (Environment &amp; Isolation)</a><a href="n-3050eed5b550be.html">观测性与反馈 (Observability)</a></section>
+<div class="adj"><a href="n-05588be385fb7d.html">← 上一篇<b>Prometheus 指标</b></a><a href="n-d97fe7ea141d9a.html">下一篇 →<b>持续集成与交付 CICD Pipeline 1</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">先还原分母</a><a href="#s60">将修订号对上镜像</a><a href="#s70">可以退回去吗</a><a href="#s83">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

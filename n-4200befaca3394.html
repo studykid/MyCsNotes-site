@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单 API 要有两个常驻副本。终止一个 Pod 后，谁来补齐？换版本后，谁来决定何时缩掉旧副本？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4200befaca3394.html"><meta property="og:type" content="article"><meta property="og:title" content="Kubernetes 工作负载 · MyCsNotes"><meta property="og:description" content="订单 API 要有两个常驻副本。终止一个 Pod 后，谁来补齐？换版本后，谁来决定何时缩掉旧副本？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4200befaca3394.html"><title>Kubernetes 工作负载 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-4200befaca3394.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　容器与编排</div><h1>Kubernetes 工作负载</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-4200befaca3394.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s67">读一份滚动更新清单</a><a href="#s77">推演一次卡住的更新</a><a href="#s106">来源</a></details>
+<div class="body"><p>订单 API 要有两个常驻副本。终止一个 Pod 后，谁来补齐？换版本后，谁来决定何时缩掉旧副本？</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>你关心什么</th>
+<th>它不解决什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod</td>
+<td>容器怎么跑、探针、资源</td>
+<td>副本数、滚动更新</td>
+</tr>
+<tr>
+<td>ReplicaSet</td>
+<td>副本数、标签匹配</td>
+<td>版本历史、策略化发布</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>期望状态、滚动/回滚</td>
+<td>集群外客户端如何稳定访问</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>集群内稳定入口、负载均衡</td>
+<td>业务逻辑本身</td>
+</tr>
+</tbody>
+</table>
+<p>ReplicaSet 根据标签和期望副本数补齐 Pod。Deployment 在 Pod 模板变化时管理新旧 ReplicaSet 的扩缩。普通 ClusterIP Service 通过自己的选择器找到后端，选择器不会自动继承 Deployment 的设置。</p>
+<h2 id="s67">读一份滚动更新清单</h2>
+<p>沿用 <a href="n-3085d592611f44.html">Docker 镜像构建</a> 的服务。以下是纸面演练，示例镜像地址是占位符。实操需在隔离集群中换成节点可拉取的镜像。先让 v1 的两个副本就绪，再把模板切换到 v2，才能观察新旧并存。</p>
+<pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: orders
+  template:
+    metadata:
+      labels:
+        app: orders
+    spec:
+      containers:
+        - name: orders
+          image: registry.example.com/orders:v2
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+spec:
+  selector:
+    app: orders
+  ports:
+    - port: 80
+      targetPort: 8080
+</code></pre>
+<p>从 Service 的 80 端口沿 targetPort 找到 Pod 的 8080。就绪探针直接访问 Pod 的 8080。若只把 Service 的选择器写错，Pod 可以全部 Ready，但这个 Service 没有匹配后端。</p>
+<h2 id="s77">推演一次卡住的更新</h2>
+<p>假设旧副本健康、资源充足，新镜像能启动，但 /readyz 持续返回 503。</p>
+<ol>
+<li>允许多建一个副本，因而可以有两个旧 Pod 和一个新 Pod 同时运行。</li>
+<li>新 Pod 的容器在运行，Ready 仍为假。正常情况下，Service 不向该未就绪端点发送新流量。就绪失败本身不会触发容器重启。</li>
+<li>可用副本不能低于两个，控制器此时不能主动缩掉旧副本。即便 Service 仍有两个就绪端点，发布也可能已经停滞。超过进度期限可以看到 ProgressDeadlineExceeded，控制器不会因此自动回滚。</li>
+</ol>
+<p><strong>练习</strong>：把 maxSurge 设为 0、maxUnavailable 改为 1 呢？控制器可以先缩掉一个旧副本，再创建新版。若新版始终不就绪，只剩一个旧副本承载流量。用 <a href="n-05588be385fb7d.html">Prometheus 指标</a> 检查业务结果，再决定是否 <a href="n-6c2bea18ea2ebe.html">发布回滚</a>。</p>
+<p>每天一次的对账可让 CronJob 创建 Job，按完成条件退出。需要稳定序号和每个副本独立持久卷的服务再考虑 StatefulSet。</p>
+<h2 id="s106">来源</h2>
+<ul>
+<li>张磊《深入剖析 Kubernetes》第 17 讲，第 1 页，滚动更新。</li>
+<li><a rel="noreferrer" href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployment 控制器</a></li>
+<li><a rel="noreferrer" href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">就绪与存活探针</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-3085d592611f44.html">Docker 镜像构建</a><a href="n-05588be385fb7d.html">Prometheus 指标</a><a href="n-6c2bea18ea2ebe.html">发布回滚</a></div></div><div><h3>引用本文</h3><div><a href="n-3085d592611f44.html">Docker 镜像构建</a><a href="n-6c2bea18ea2ebe.html">发布回滚</a></div></div></section>
+
+<div class="adj"><a href="n-3085d592611f44.html">← 上一篇<b>Docker 镜像构建</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s67">读一份滚动更新清单</a><a href="#s77">推演一次卡住的更新</a><a href="#s106">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
