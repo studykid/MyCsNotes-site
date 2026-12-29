@@ -1,38 +1,36 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="这张图片是对静态内部类与普通内部类在静态成员支持上的区别的补充说明，核心是 JDK 版本带来的变化："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-89303a0f245298.html"><meta property="og:type" content="article"><meta property="og:title" content="JDK版本导致的用法的区别 · MyCsNotes"><meta property="og:description" content="这张图片是对静态内部类与普通内部类在静态成员支持上的区别的补充说明，核心是 JDK 版本带来的变化："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-89303a0f245298.html"><title>JDK版本导致的用法的区别 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="静态嵌套类与非静态成员内部类需要分开看。前者不要求外围实例。后者创建实例时一般需要外围实例，但这和它能否声明静态成员是两个问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-89303a0f245298.html"><meta property="og:type" content="article"><meta property="og:title" content="内部类静态成员的版本差异 · MyCsNotes"><meta property="og:description" content="静态嵌套类与非静态成员内部类需要分开看。前者不要求外围实例。后者创建实例时一般需要外围实例，但这和它能否声明静态成员是两个问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-89303a0f245298.html"><title>内部类静态成员的版本差异 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-89303a0f245298.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　JDK版本演变</div><h1>JDK版本导致的用法的区别</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-03-12 <a id="explore" href="index.html?v=graph&amp;n=n-89303a0f245298.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　JDK版本演变</div><h1>内部类静态成员的版本差异</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-89303a0f245298.html">在图谱中探索 ↗</a></div>
 
 
-
-<div class="body"><p>这张图片是对<strong>静态内部类与普通内部类在静态成员支持上的区别</strong>的补充说明，核心是 JDK 版本带来的变化：</p>
-<ol>
-<li>
-<p><strong>传统规则（JDK 16 之前）</strong></p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">哪些嵌套类可以声明静态成员</a><a href="#s9">用同一份源码比较两个级别</a><a href="#s19">来源</a></details>
+<div class="body"><h2 id="s0">哪些嵌套类可以声明静态成员</h2>
+<p>静态嵌套类与非静态成员内部类需要分开看。前者不要求外围实例。后者创建实例时一般需要外围实例，但这和它能否声明静态成员是两个问题。</p>
+<p>Java 16 之前，内部类可以声明编译期常量变量，不能声明其他静态成员或静态初始化块。Java 16 起放宽了这项限制。静态方法依然没有当前实例可用。见 <a href="n-db868c5eea3126.html">内部类</a> 与 <a href="n-cb66f1cc033447.html">Java-static关键字</a>。</p>
+<h2 id="s9">用同一份源码比较两个级别</h2>
+<p>将下列代码保存为 Outer.java，在 JDK 17 练习目录依次执行 javac --release 11 Outer.java 和 javac --release 17 Outer.java。</p>
+<pre><code class="language-java">class Outer {
+    class Member {
+        static final int LIMIT = 10;
+        static int calls;
+    }
+}
+</code></pre>
+<p>11 模式下，calls 的声明会导致编译失败。只保留 LIMIT 后，两个级别都能通过。注意 --release 决定编译时使用的语言规则，不能用它模拟旧版 JVM 的全部运行时表现。对照 <a href="n-2a5f8df718897b.html">方法区的不同 JVM 实现与 JDK 版本变化</a> 区分语言变化和实现变化。</p>
+<h2 id="s19">来源</h2>
 <ul>
-<li><strong>静态内部类</strong>：可以包含静态变量和静态方法。这是因为它本质上是一个独立的类，不依赖外部类的实例，因此可以拥有自己的静态成员。</li>
-<li><strong>普通内部类（非静态内部类）</strong>：不允许包含静态变量和静态方法。这是因为普通内部类的实例必须依附于外部类的一个实例，而静态成员属于类本身，这在逻辑上存在矛盾。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.1.3">JLS 8.1.3 内部类与外围实例</a></li>
 </ul>
-</li>
-<li>
-<p><strong>JDK 16 的变化</strong></p>
-<ul>
-<li>在 JDK 16 及之后的版本中，这个限制被放宽了。普通内部类现在也可以包含静态变量和静态方法。</li>
-<li>这一改变是为了提升语言的灵活性，但在实际开发中，从设计和可读性的角度考虑，静态成员仍然更适合放在静态内部类或顶级类中。</li>
-<li></li>
-</ul>
-</li>
-</ol>
-<p><strong>JDK 版本差异</strong>：JDK8 底层基于<code>char[]</code>实现，包含<code>value</code>（存储字符）、<code>hash</code>（缓存哈希值）两个核心属性；JDK9 优化为<code>byte[]</code>存储，新增<code>coder</code>属性标识编码类型，JDK6 还包含<code>offset</code>、<code>count</code>属性。</p>
 </div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-db868c5eea3126.html">内部类</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-2a5f8df718897b.html">方法区的不同 JVM 实现与 JDK 版本变化</a></div></div></section>
 
-<section class="related"><h2>关联阅读</h2><a href="n-2a5f8df718897b.html">方法区的不同 JVM 实现与 JDK 版本变化</a></section>
 <div class="adj"><span></span><a href="n-2a5f8df718897b.html">下一篇 →<b>方法区的不同 JVM 实现与 JDK 版本变化</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s0">哪些嵌套类可以声明静态成员</a><a href="#s9">用同一份源码比较两个级别</a><a href="#s19">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

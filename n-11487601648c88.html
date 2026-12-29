@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="树化条件：JDK8 中，当链表节点数≥8 且数组大小≥64 时，链表转为红黑树，将操作时间复杂度从 O (n) 降至 O (logn)；若数组大小 &lt; 64，链表过长仅触发扩容而非树化。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-11487601648c88.html"><meta property="og:type" content="article"><meta property="og:title" content="HashMap在不同JDK版本的进化历程 · MyCsNotes"><meta property="og:description" content="树化条件：JDK8 中，当链表节点数≥8 且数组大小≥64 时，链表转为红黑树，将操作时间复杂度从 O (n) 降至 O (logn)；若数组大小 &lt; 64，链表过长仅触发扩容而非树化。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-11487601648c88.html"><title>HashMap在不同JDK版本的进化历程 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="某电商订单服务在JDK8与JDK17混部，出现相同订单量下内存与扩容日志不一致。架构师要求梳理HashMap版本差异，统一本地缓存键值结构与并发读路径，避免灰度期间统计偏移。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-11487601648c88.html"><meta property="og:type" content="article"><meta property="og:title" content="HashMap在不同JDK版本的进化历程 · MyCsNotes"><meta property="og:description" content="某电商订单服务在JDK8与JDK17混部，出现相同订单量下内存与扩容日志不一致。架构师要求梳理HashMap版本差异，统一本地缓存键值结构与并发读路径，避免灰度期间统计偏移。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-11487601648c88.html"><title>HashMap在不同JDK版本的进化历程 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-11487601648c88.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,34 +6,27 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　集合</div><h1>HashMap在不同JDK版本的进化历程</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-11487601648c88.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-11487601648c88.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
 
-<div class="body"><p><strong>链表树化</strong></p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>某电商订单服务在JDK8与JDK17混部，出现相同订单量下内存与扩容日志不一致。架构师要求梳理HashMap版本差异，统一本地缓存键值结构与并发读路径，避免灰度期间统计偏移。</p>
+<h2 id="s3">关键约束</h2>
+<p>JDK 8 引入在严重冲突时使用平衡树的实现优化。触发转换还取决于表容量等实现条件。不要用某个版本的桶顺序作为业务顺序，也不要把实现阈值当作跨版本 API 承诺。</p>
+<h2 id="s9">订单练习</h2>
+<p>同一批订单编号在升级后遍历顺序不同，能否认定丢单？</p>
+<h2 id="s15">推导与验证</h2>
+<p>先比对键值集合。<a href="n-7df2d00476f010.html">HashMap</a> 不承诺遍历顺序，按插入顺序输出可考虑 <a href="n-9442532a45768d.html">LinkedHashMap</a>。若存在并发写，还要重新检查同步策略。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><strong>树化条件</strong>：JDK8 中，当链表节点数≥8 且数组大小≥64 时，链表转为红黑树，将操作时间复杂度从 O (n) 降至 O (logn)；若数组大小 &lt; 64，链表过长仅触发扩容而非树化。</li>
-<li><strong>反树化条件</strong>：红黑树节点数降至 [2,6] 区间时触发，将红黑树转回链表，避免维护红黑树平衡的高成本；树化阈值 8 与反树化阈值 [2,6] 不相等，防止节点数在阈值附近波动导致频繁的树化 / 反树化。</li>
-<li>扩容时红黑树会拆分为 lt（下标不变）和 ht（下标改变）两个结构，若拆分后节点数≤6，会转为链表存储。</li>
-</ul>
-<p><strong>扩容机制补充</strong>：</p>
-<ul>
-<li>JDK1.7 中 HashMap 扩容通过遍历链表元素重新计算下标并交换，存在头插法导致的死循环风险 。</li>
-<li>JDK1.8 采用尾插法，减少遍历消耗，并在链表长度≥8 时转为红黑树，降低查询时间复杂度 。</li>
-</ul>
-<p><strong>性能优化补充</strong>：</p>
-<ul>
-<li>链表转红黑树后查询效率提升显著，尤其在节点数增多时 。</li>
-<li>通过重写 key 的 hashCode() 方法可降低哈希冲突，减少链表产生 。</li>
-</ul>
-<p><strong>负载因子说明</strong>：</p>
-<ul>
-<li>默认负载因子 0.75 是平衡时间和空间成本的折中值，与泊松分布的冲突概率特性相关 。</li>
+<li>《Java性能调优实战》第 07 讲第 1 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashMap.html">Java · hash</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/8/docs/technotes/guides/collections/changes8.html">Java · tree</a></li>
 </ul>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-7df2d00476f010.html">HashMap</a><a href="n-9442532a45768d.html">LinkedHashMap</a><a href="n-d4ea0195531767.html">集合框架的物理结构 (Collections)</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-7df2d00476f010.html">HashMap</a><a href="n-9442532a45768d.html">LinkedHashMap</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-327d04df8fa21e.html">迭代器与结构修改</a><a href="n-d4ea0195531767.html">集合框架的物理结构 (Collections)</a></section>
 <div class="adj"><a href="n-7df2d00476f010.html">← 上一篇<b>HashMap</b></a><a href="n-9442532a45768d.html">下一篇 →<b>LinkedHashMap</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

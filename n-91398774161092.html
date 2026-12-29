@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单接口的两个方法使用同一个代理处理器，处理器都抛出 IOException。为什么调用者的捕获方式却不同？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-91398774161092.html"><meta property="og:type" content="article"><meta property="og:title" content="代理异常与接口契约 · MyCsNotes"><meta property="og:description" content="订单接口的两个方法使用同一个代理处理器，处理器都抛出 IOException。为什么调用者的捕获方式却不同？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-91398774161092.html"><title>代理异常与接口契约 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-91398774161092.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>代理异常与接口契约</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-91398774161092.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a></details>
+<div class="body"><p>订单接口的两个方法使用同一个代理处理器，处理器都抛出 IOException。为什么调用者的捕获方式却不同？</p>
+<h2 id="s3">JDK 17 实验</h2>
+<p>将程序保存为 <code>ProxyContract.java</code>，在该目录执行 <code>java ProxyContract.java</code>。先预测输出，再对照运行结果。</p>
+<pre><code class="language-java">import java.io.IOException;
+import java.lang.reflect.Proxy;
+import java.lang.reflect.UndeclaredThrowableException;
+
+public class ProxyContract {
+    interface Orders {
+        void read() throws IOException;
+        void count();
+    }
+    public static void main(String[] args) {
+        Orders api = (Orders) Proxy.newProxyInstance(Orders.class.getClassLoader(),
+            new Class&lt;?&gt;[]{Orders.class}, (proxy, method, params) -&gt; {
+                throw new IOException(method.getName());
+            });
+        try { api.read(); }
+        catch (IOException e) { System.out.println(e.getMessage()); }
+        try { api.count(); }
+        catch (UndeclaredThrowableException e) {
+            System.out.println(e.getCause().getMessage());
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">read
+count
+</code></pre>
+<h2 id="s14">结果与边界</h2>
+<p>read 声明了 IOException，可以按声明直接捕获。count 没有声明这类受检异常，代理会用 UndeclaredThrowableException 包装异常。第二个输出取自其原因。</p>
+<p>这与反射调用目标方法时产生的 InvocationTargetException 不是同一层包装。转发处理器应先弄清目标异常，再决定按接口声明透传还是转换成有业务含义的错误。</p>
+<p>练习：若处理器直接抛 IllegalStateException，两个方法都可以传播这个运行时异常。结合 <a href="n-efb98517468614.html">动态代理</a> 和 <a href="n-46193858d755d9.html">异常的优雅处理方式</a> 追踪调用方能看到的类型。</p>
+<h2 id="s26">来源</h2>
+<ul>
+<li>《程序员内功修炼》文件 23、25。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/reflect/InvocationHandler.html">Java SE 17 · proxy</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-c1ba9893ed03fd.html">Spring 事务代理与内部调用</a></div></div><div><h3>文中引用</h3><div><a href="n-efb98517468614.html">动态代理</a><a href="n-46193858d755d9.html">异常的优雅处理方式</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
+<div class="adj"><a href="n-819628f7a4837d.html">← 上一篇<b>Java的序列化</b></a><a href="n-db868c5eea3126.html">下一篇 →<b>内部类</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

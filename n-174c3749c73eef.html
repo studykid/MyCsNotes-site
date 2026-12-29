@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="这是 Java “自动管理内存”背后的真相，决定了应用的稳定性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-174c3749c73eef.html"><meta property="og:type" content="article"><meta property="og:title" content="JVM 内存布局与管理 (Memory Management) · MyCsNotes"><meta property="og:description" content="这是 Java “自动管理内存”背后的真相，决定了应用的稳定性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-174c3749c73eef.html"><title>JVM 内存布局与管理 (Memory Management) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单中台在 JDK17 容器限 2Gi 内存时常 Full GC，接口超时；需弄清堆、栈、元空间与 GC 如何共同决定单次下单链路的内存峰值。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-174c3749c73eef.html"><meta property="og:type" content="article"><meta property="og:title" content="JVM 内存布局与管理 (Memory Management) · MyCsNotes"><meta property="og:description" content="订单中台在 JDK17 容器限 2Gi 内存时常 Full GC，接口超时；需弄清堆、栈、元空间与 GC 如何共同决定单次下单链路的内存峰值。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-174c3749c73eef.html"><title>JVM 内存布局与管理 (Memory Management) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-174c3749c73eef.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,63 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　内存模型　/　JMM</div><h1>JVM 内存布局与管理 (Memory Management)</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-174c3749c73eef.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-174c3749c73eef.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">一、JVM 核心内存分区及核心作用</a><a href="#s60">三、关键细节补充</a><a href="#s66">四、课后思考题及答疑精华</a><a href="#s69">思考题</a><a href="#s75">核心解答</a><a href="#s90">热门疑问解答</a><a href="#s104">五、补充内容（新增）</a><a href="#s107">JVM性能监控工具</a><a href="#s125">对象分配示例</a><a href="#s138">内存管理算法与STW问题</a></details>
-<div class="body"><p>这是 Java “自动管理内存”背后的真相，决定了应用的稳定性。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>订单中台在 JDK17 容器限 2Gi 内存时常 Full GC，接口超时；需弄清堆、栈、元空间与 GC 如何共同决定单次下单链路的内存峰值。</p>
+<h2 id="s3">关键约束</h2>
+<p>规范描述堆、方法区、每线程的 JVM 栈及程序计数器等运行时区域。实现还会消耗直接内存、代码缓存和本地线程资源。<a href="n-fdfc7b66ced8e8.html">JMM</a> 讨论线程间读写语义，不能拿来计算内存预算。</p>
+<h2 id="s9">订单练习</h2>
+<p>容器上限 2048 MiB，假设堆实际占 1400 MiB、直接缓冲占 300 MiB，其他互不重叠的已计费内存占 400 MiB。仅看堆是否可靠？</p>
+<h2 id="s15">推导与验证</h2>
+<p>合计 2100 MiB，预算超出 52 MiB。不要把保留虚拟地址和实际计费内存相加。对照 <a href="n-e45dd794706a01.html">云时代的问题</a>、<a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a> 和 <a href="n-712acb091985ec.html">堆内存增长排查</a>。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><strong>元知识点：</strong> <strong>堆 (Heap) 与 栈 (Stack)</strong> 的区别，以及 <strong>元空间 (Metaspace)</strong>。</li>
-<li>**程序员关注点：
-<ul>
-<li><strong>垃圾回收 (GC) 机制</strong>：理解吞吐量优先（Parallel）与响应时间优先（G1/ZGC）的取舍。</li>
-<li><strong>对象生命周期</strong>：为什么大对象直接进入老年代？如何避免频繁的 Full GC 导致系统卡顿。</li>
+<li>《深入拆解Java虚拟机》第 10 讲第 1 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html">Java · jvm</a></li>
 </ul>
-</li>
-</ul>
-<h2 id="s27">一、JVM 核心内存分区及核心作用</h2>
-<p>JVM 将内存划分为<strong>方法区、程序计数器、堆、虚拟机栈、本地方法栈</strong>五大核心分区，各分区各司其职，且部分分区为线程私有、部分为线程共享。</p>
-<ol>
-<li><strong>方法区</strong>：存储类加载后的相关数据，是 JVM 规范的抽象分区；包含类信息、方法信息、静态变量、运行时常量池、字符串常量池、JIT 编译代码缓存；字符串常量池为类之间共享，其余如运行时常量池为每个类独有。</li>
-<li><strong>程序计数器</strong>：线程私有，存储下一条要执行的字节码地址；与 CPU 的 PC 寄存器不同，其位于内存、成本低，线程独享可提升线程切换速度。</li>
-<li><strong>堆</strong>：线程共享，主要存储 Java 对象，是垃圾回收器的核心工作区域；为配合垃圾回收，堆又细分为年轻代（Eden 区、From/To Survivor 区）和老年代。</li>
-<li><strong>虚拟机栈</strong>：线程私有，也叫函数调用栈 / 线程栈，存储函数调用的局部变量、参数、返回地址等信息。</li>
-<li><strong>本地方法栈</strong>：线程私有，服务于 Java 的 native 方法调用，与虚拟机栈功能基本一致；HotSpot JVM 中将其与虚拟机栈合并，可通过<code>-Xss</code>参数自定义栈大小，栈大小影响线程创建数量和栈溢出风险。</li>
-</ol>
-<h2 id="s60">三、关键细节补充</h2>
-<p>字符串常量池的存储易产生误区：池中存储的是<strong>String 对象</strong>，而非字符串字面量；通过<code>String s = &quot;abc&quot;</code>创建对象时，编译器会将运行时常量池的字面量拷贝至字符串常量池对应 String 对象的<code>char value[]</code>成员变量中。</p>
-<h2 id="s66">四、课后思考题及答疑精华</h2>
-<h3 id="s69">思考题</h3>
-<p>final 类型变量的存储位置？</p>
-<h3 id="s75">核心解答</h3>
-<ol>
-<li>按变量类型分：静态 final 变量存方法区，实例 final 变量作为对象一部分存堆，局部 final 变量存虚拟机栈；</li>
-<li>按 JDK 版本分：Java7 前静态 final 变量在方法区（永久代），Java7 及之后随静态变量整体移至堆中。</li>
-</ol>
-<h3 id="s90">热门疑问解答</h3>
-<p>Java7 后运行时常量池和字符串常量池的存储位置？</p>
-<blockquote>
-<p>字符串常量池移至堆中，<strong>运行时常量池始终存于方法区</strong>（Java7 前为永久代，Java7 后为元空间）。</p>
-</blockquote>
-<p>此外，有答疑补充：JDK1.3-JDK1.6 中静态变量存永久代的类元数据末尾；JDK7 及之后存堆中类的镜像（java.lang.Class 实例）末尾。</p>
-<h2 id="s104">五、补充内容（新增）</h2>
-<h3 id="s107">JVM性能监控工具</h3>
-<p>按功能分为 3 类，覆盖 GC 统计、日志分析、内存快照分析全流程，是排查 JVM 问题的基础工具：</p>
-<ol>
-<li><strong>GC 统计信息监控</strong>：jstat（命令行，核心）、JConsole/VisualVM（可视化，可监控 CPU、线程等）；jstat 通过<code>jstat -gcutil [vmid] [time-interval]</code>执行，输出 S0/S1/E/O/M 使用率、YGC/FGC 次数及耗时等核心指标，可判断 GC 整体状态。</li>
-<li><strong>GC 详细日志分析</strong>：通过 JVM 参数<code>-XX:+PrintGCDetails</code>（打印日志）+<code>-Xloggc…</code></li>
-</ol>
-<h3 id="s125">对象分配示例</h3>
-<p>main 线程，执行 main 方法，开始执行第一行代码。此时堆内存中会创建一个 student 对象，对象引用 student 就存放在栈中。</p>
-<ol start="6">
-<li>此时再次创建一个 JVMCase 对象，调用 sayHello 非静态方法，sayHello 方法属于对象 JVMCase，此时 sayHello 方法入栈，并通过栈中的 student 引用调用堆中的 Student 对象；之后，调用静态方…</li>
-</ol>
-<h3 id="s138">内存管理算法与STW问题</h3>
-<p>学习内存管理算法，能够让我们正确地使用各种不同的语言，例如在 Python 和 Swift 中你要注意解循环引用等等。而且，你还可以通过学习原理处理各种现实的问题，例如我们前面提到的 Java 程序的 STW 问题，等等。</p>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-fdfc7b66ced8e8.html">JMM</a><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-09a2f19a2b39d8.html">有序性</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-fdfc7b66ced8e8.html">JMM</a><a href="n-e45dd794706a01.html">容器中的 JVM 资源预算</a><a href="n-82d21b5770953f.html">Linux 内存压力与 OOM</a><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div><div><h3>引用本文</h3><div><a href="n-95445151f654b8.html">对象布局与引用大小</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-09a2f19a2b39d8.html">有序性</a></section>
 <div class="adj"><a href="n-fdfc7b66ced8e8.html">← 上一篇<b>JMM</b></a><a href="n-761c46b5b8a13a.html">下一篇 →<b>可见性</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s27">一、JVM 核心内存分区及核心作用</a><a href="#s60">三、关键细节补充</a><a href="#s66">四、课后思考题及答疑精华</a><a href="#s69">思考题</a><a href="#s75">核心解答</a><a href="#s90">热门疑问解答</a><a href="#s104">五、补充内容（新增）</a><a href="#s107">JVM性能监控工具</a><a href="#s125">对象分配示例</a><a href="#s138">内存管理算法与STW问题</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

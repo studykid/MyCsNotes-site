@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="实现接口：implements BlockingQueue&lt;E&gt;, java.io.Serializable"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-eea1e0c95e7e59.html"><meta property="og:type" content="article"><meta property="og:title" content="LinkedBlockingQueue · MyCsNotes"><meta property="og:description" content="实现接口：implements BlockingQueue&lt;E&gt;, java.io.Serializable"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-eea1e0c95e7e59.html"><title>LinkedBlockingQueue · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="跨境平台订单异步落库，生产者峰谷悬殊；链式节点队列默认上界极大，要用有界构造与背压，避免堆耗尽并配合线程池队列选型。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-eea1e0c95e7e59.html"><meta property="og:type" content="article"><meta property="og:title" content="LinkedBlockingQueue · MyCsNotes"><meta property="og:description" content="跨境平台订单异步落库，生产者峰谷悬殊；链式节点队列默认上界极大，要用有界构造与背压，避免堆耗尽并配合线程池队列选型。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-eea1e0c95e7e59.html"><title>LinkedBlockingQueue · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-eea1e0c95e7e59.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,65 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　阻塞队列</div><h1>LinkedBlockingQueue</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-eea1e0c95e7e59.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-eea1e0c95e7e59.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">LinkedBlockingQueue 核心特性</a><a href="#s25">相关队列对比</a><a href="#s89">内部实现原理</a><a href="#s109">Java 21 使用要点</a><a href="#s115">来源</a></details>
-<div class="body"><h3 id="s0">LinkedBlockingQueue 核心特性</h3>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>跨境平台订单异步落库，生产者峰谷悬殊；链式节点队列默认上界极大，要用有界构造与背压，避免堆耗尽并配合线程池队列选型。</p>
+<h2 id="s3">关键约束</h2>
+<p>链式节点按 FIFO 连接。不传容量时，上限为 Integer.MAX_VALUE，内存往往先耗尽。显式设置容量可以控制排队长度。remainingCapacity 是观察值，不应先检查再假设下一次 offer 一定成功。</p>
+<h2 id="s9">订单练习</h2>
+<p>每个任务独占约 64 KiB 的请求体，队列积压 4096 项。只给缓存留 128 MiB 合适吗？</p>
+<h2 id="s15">推导与验证</h2>
+<p>仅请求体约 256 MiB，已经超过预算，尚未计算节点、线程和正在处理的任务。先缩小排队载荷，再结合 <a href="n-712acb091985ec.html">堆内存增长排查</a> 测实际存活量。需要固定槽位时比较 <a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a>。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li>实现接口：<code>implements BlockingQueue&lt;E&gt;, java.io.Serializable</code></li>
-<li>默认容量：构造函数 <code>public LinkedBlockingQueue()</code> 设置容量为 <code>Integer#MAX_VALUE</code></li>
-<li>线程安全机制：基于链表结构，使用 ReentrantLock 和 Condition 实现线程安全</li>
-<li>并发处理特性：支持生产者消费者模式，通过显式加锁避免锁冲突</li>
-</ul>
-<h3 id="s25">相关队列对比</h3>
-<table>
-<thead>
-<tr>
-<th>队列类型</th>
-<th>特点说明</th>
-<th>性能对比</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LinkedBlockingQueue</td>
-<td>基于链表的阻塞队列，FIFO 排序</td>
-<td>性能低于 SynchronousQueue</td>
-</tr>
-<tr>
-<td>PriorityBlockingQueue</td>
-<td>支持优先级出队，基于二叉堆结构</td>
-<td>无界容量（最大 Integer.MAX_VALUE - 8）</td>
-</tr>
-<tr>
-<td>DelayQueue</td>
-<td>支持延时出队</td>
-<td>需配合 Delayed 接口使用</td>
-</tr>
-<tr>
-<td>SynchronousQueue</td>
-<td>线程间直接传递对象，无需缓冲区</td>
-<td>性能优于 LinkedBlockingQueue</td>
-</tr>
-</tbody>
-</table>
-<h3 id="s89">内部实现原理</h3>
-<ul>
-<li>插入操作：通过 CAS 操作保证线程安全</li>
-<li>删除操作：采用标记删除法（先逻辑删除再物理删除）解决并发冲突</li>
-<li>双端阻塞队列：<code>LinkedBlockingDeque</code> 实现双端操作</li>
-</ul>
-<h2 id="s109">Java 21 使用要点</h2>
-<p>无参构造的容量上限为 <code>Integer.MAX_VALUE</code>。若消费速度长期落后，建议显式设置容量并处理队列满的情况。</p>
-<h2 id="s115">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html">Oracle Java 21 · LinkedBlockingQueue 使用要点依据</a></li>
+<li>《Java并发编程实战》第 20 讲第 1 页，《程序员内功修炼》文件 48。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html">Java · LinkedBlockingQueue</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a></div></div><div><h3>路线下一篇</h3><div><a href="n-b08e228958b57a.html">SynchronousQueue</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a></div></div><div><h3>路线下一篇</h3><div><a href="n-b08e228958b57a.html">SynchronousQueue</a></div></div><div><h3>文中引用</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a></div></div><div><h3>引用本文</h3><div><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a></section>
 <div class="adj"><a href="n-ad28af201238f1.html">← 上一篇<b>LinkedBlockingDeque</b></a><a href="n-e8eba8612ce0ec.html">下一篇 →<b>LinkedTransferQueue</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">LinkedBlockingQueue 核心特性</a><a href="#s25">相关队列对比</a><a href="#s89">内部实现原理</a><a href="#s109">Java 21 使用要点</a><a href="#s115">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="版本提示 CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 GC 日志判读。 Oracle 迁移指南"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a5b1281e2b87b5.html"><meta property="og:type" content="article"><meta property="og:title" content="Java 垃圾回收算法知识点总结 · MyCsNotes"><meta property="og:description" content="版本提示 CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 GC 日志判读。 Oracle 迁移指南"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a5b1281e2b87b5.html"><title>Java 垃圾回收算法知识点总结 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单流量相同，两批对象的存活比例却相差很大。要解释回收成本，先区分如何判断存活与怎样回收空间。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-a5b1281e2b87b5.html"><meta property="og:type" content="article"><meta property="og:title" content="Java 垃圾回收算法知识点总结 · MyCsNotes"><meta property="og:description" content="订单流量相同，两批对象的存活比例却相差很大。要解释回收成本，先区分如何判断存活与怎样回收空间。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-a5b1281e2b87b5.html"><title>Java 垃圾回收算法知识点总结 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-a5b1281e2b87b5.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,104 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　垃圾回收</div><h1>Java 垃圾回收算法知识点总结</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-19 <a id="explore" href="index.html?v=graph&amp;n=n-a5b1281e2b87b5.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-a5b1281e2b87b5.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">一、基础垃圾回收算法</a><a href="#s105">二、分代垃圾回收算法核心逻辑</a><a href="#s130">三、年轻代与 YoungGC</a><a href="#s165">四、老年代与 FullGC</a><a href="#s207">五、课后思考题解答</a></details>
-<div class="body"><blockquote>
-<p><strong>版本提示</strong> CMS 已在 HotSpot JDK 14 移除。下文涉及 CMS 的配置仅用于理解旧系统，JDK 17 实验见 <a href="n-d984263382b660.html">GC 日志判读</a>。 <a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/15/migrate/index.html">Oracle 迁移指南</a></p>
-</blockquote>
-<h2 id="s5">一、基础垃圾回收算法</h2>
-<p>所有基础算法第一步均为<strong>标记</strong>（通过可达性分析标记死亡对象），核心差异在后续处理环节，各算法特性对比如下：</p>
-<p>表格</p>
-<table>
-<thead>
-<tr>
-<th>算法</th>
-<th>垃圾回收速度</th>
-<th>内存碎片</th>
-<th>内存利用率</th>
-<th>内存分配效率</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>标记 - 清除</td>
-<td>快</td>
-<td>有</td>
-<td>低</td>
-<td>低</td>
-</tr>
-<tr>
-<td>标记 - 整理</td>
-<td>慢</td>
-<td>无</td>
-<td>高</td>
-<td>高</td>
-</tr>
-<tr>
-<td>标记 - 复制</td>
-<td>快</td>
-<td>无</td>
-<td>低</td>
-<td>高</td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li><strong>标记 - 清除</strong>：释放死亡对象内存并加入空闲列表，逻辑简单、回收快，但产生内存碎片，影响分配效率与利用率，CMS 垃圾回收器基于此改进。</li>
-<li><strong>标记 - 整理</strong>：标记存活对象并移动至内存一端，解决碎片问题，内存分配效率高，回收速度慢，Serial 垃圾回收器采用该算法。</li>
-<li><strong>标记 - 复制</strong>：将内存分为工作和备用区，存活对象复制至备用区后互换分区角色，无碎片、回收快，但内存利用率仅 50%，长存活对象反复复制会耗时。</li>
-</ol>
-<h2 id="s105">二、分代垃圾回收算法核心逻辑</h2>
-<ol>
-<li><strong>垃圾回收重点区域</strong>：JVM 内存中，程序计数器、虚拟机栈、本地方法栈随生命周期结束自动回收，<strong>堆</strong>是垃圾回收核心（存储共享对象，生命周期长），方法区也会回收无用类和无引用的 String 常量。</li>
-<li><strong>无用类判定条件</strong>：类的所有对象已回收、Class 对象无引用、加载该类的类加载器已卸载，三者需同时满足。</li>
-<li><strong>分代设计原因</strong>：根据对象生命周期差异划分区域，短生命周期对象高频率回收，长生命周期对象低频率回收，提升回收效率。</li>
-<li><strong>堆分区</strong>：分为<strong>年轻代</strong>（存储短生命周期对象）和<strong>老年代</strong>（存储长生命周期对象），针对不同分区使用不同基础垃圾回收算法。</li>
-</ol>
-<h2 id="s130">三、年轻代与 YoungGC</h2>
-<ol>
-<li><strong>回收算法</strong>：采用<strong>优化后的标记 - 复制算法</strong>，因年轻代对象存活率低，复制少量存活对象效率高。</li>
-<li><strong>年轻代分区</strong>：分为 1 个 Eden 区 + 2 个大小相等的 Survivor 区（From Survivor/To Survivor），Eden+From 为工作区，To 为备用区。</li>
-<li><strong>内存比例</strong>：默认动态调整，可通过<code>-XX:SurvivorRatio</code>设置固定比例（如 8:1 表示 Eden 占 80%，两个 Survivor 各占 10%），工作区利用率达 90%。</li>
-<li><strong>回收流程</strong>：工作区存满后，将存活对象复制至 To Survivor，回收后两个 Survivor 区角色互换。</li>
-<li><strong>空间分配担保</strong>：若 To Survivor 存不下存活对象，借用老年代空间存储；若老年代无足够空间，触发 FullGC，仍无空间则抛出 OOM 异常。</li>
-<li><strong>YoungGC 特点</strong>：仅针对年轻代回收，遍历和复制对象少，执行速度快，也被称为 MinorGC。</li>
-</ol>
-<h2 id="s165">四、老年代与 FullGC</h2>
-<ol>
-<li>
-<p><strong>进入老年代的对象类型</strong>：年轻代存不下的对象（空间分配担保）、大对象、长期存活对象。</p>
-</li>
-<li>
-<p><strong>大对象处理</strong>：默认在年轻代创建，可通过<code>-XX:PretenureSizeThreshold</code>设置阈值，超过阈值的大对象直接在老年代创建，避免反复复制。</p>
-</li>
-<li>
-<p><strong>长期存活对象处理</strong></p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>订单流量相同，两批对象的存活比例却相差很大。要解释回收成本，先区分如何判断存活与怎样回收空间。</p>
+<h2 id="s3">关键约束</h2>
+<p>标记清除保留存活对象位置但可能留下碎片。复制将存活对象迁入其他空间，代价与需要搬迁的对象有关。整理通过移动对象形成连续空间。具体收集器可以组合多种策略。</p>
+<h2 id="s9">订单练习</h2>
+<p>两批区域各 100 MiB，第一批存活 10 MiB，第二批存活 90 MiB。只按存活字节数估计，哪一批更适合优先疏散？</p>
+<h2 id="s15">推导与验证</h2>
+<p>假设其他成本相同，第一批搬 10 MiB 可净释放约 90 MiB。真实决策还要考虑引用扫描、目标空间和停顿目标。结合 <a href="n-d984263382b660.html">GC 日志判读</a> 和 <a href="n-c6da1d70d81885.html">可达性分析知识点总结</a> 判断。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li>基础规则：对象头记录 GC 年龄，每经历一次 YoungGC 年龄 + 1，默认年龄达 15 晋升老年代，可通过<code>-XX:MaxTenuringThreshold</code>设置阈值。</li>
-<li>动态年龄判定机制：统计 YoungGC 后各年龄对象占 To Survivor 的比例，从小到大累加，当累计比例超 50%（可通过<code>-XX:TargetSurvivorRatio</code>设置），≥该年龄的对象直接晋升老年代。</li>
+<li>《深入拆解Java虚拟机》第 11 讲第 1 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/gctuning/garbage-collector-implementation.html">Java · gc</a></li>
 </ul>
-</li>
-<li>
-<p><strong>老年代回收算法</strong>：采用标记 - 整理或标记 - 清除算法，因老年代对象存活率高，标记 - 复制算法复制成本过高。</p>
-</li>
-<li>
-<p><strong>FullGC 特点</strong>：主流虚拟机（如 HotSpot）中，FullGC 会同时回收年轻代、老年代、永久代 / 元空间，遍历和处理的对象多，执行速度慢，也被称为 MajorGC，这也是 FullGC 比 YoungGC 慢的核心原因。</p>
-</li>
-</ol>
-<h2 id="s207">五、课后思考题解答</h2>
-<p><code>-XX:MaxTenuringThreshold</code>参数值最大为 15，原因有二：</p>
-<ol>
-<li>JVM 内部仅用<strong>4 位</strong>表示对象的 GC 年龄，4 位二进制数的取值范围为 0-15，因此参数值受限于此。</li>
-<li>若对象存活超过 15 次 GC，基本判定为长期存活对象，应晋升老年代，避免占用年轻代空间。</li>
-</ol>
-<p>Scavenge 算法中使用碰撞指针（Bump-pointer）技术实现高效内存分配，新对象按顺序紧邻前一个对象分配，消除内存碎片。现代垃圾回收器综合多种算法优势，例如在 YoungGC 中结合标记-复制的高效率与标记-整理的低碎片特性。</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d984263382b660.html">GC 日志判读</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-c6da1d70d81885.html">可达性分析知识点总结</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-d984263382b660.html">GC 日志判读</a><a href="n-c6da1d70d81885.html">可达性分析知识点总结</a></div></div></section>
+
 <div class="adj"><span></span><a href="n-c6da1d70d81885.html">下一篇 →<b>可达性分析知识点总结</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">一、基础垃圾回收算法</a><a href="#s105">二、分代垃圾回收算法核心逻辑</a><a href="#s130">三、年轻代与 YoungGC</a><a href="#s165">四、老年代与 FullGC</a><a href="#s207">五、课后思考题解答</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

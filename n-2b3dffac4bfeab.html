@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="临界区：可能引发线程不安全的局部代码块，需同时满足两个特征"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2b3dffac4bfeab.html"><meta property="og:type" content="article"><meta property="og:title" content="临界区 · MyCsNotes"><meta property="og:description" content="临界区：可能引发线程不安全的局部代码块，需同时满足两个特征"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2b3dffac4bfeab.html"><title>临界区 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="双十一峰值时，订单中心多线程并发对同一订单做支付确认与库存扣减，日志偶发库存为负或已支付仍显示待付款，值班排查指向共享订单对象未互斥更新。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2b3dffac4bfeab.html"><meta property="og:type" content="article"><meta property="og:title" content="临界区 · MyCsNotes"><meta property="og:description" content="双十一峰值时，订单中心多线程并发对同一订单做支付确认与库存扣减，日志偶发库存为负或已支付仍显示待付款，值班排查指向共享订单对象未互斥更新。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2b3dffac4bfeab.html"><title>临界区 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-2b3dffac4bfeab.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,44 +6,27 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>临界区</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-2b3dffac4bfeab.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-2b3dffac4bfeab.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s44">Java 21 使用要点</a><a href="#s50">来源</a></details>
-<div class="body"><ol>
-<li>
-<p><strong>临界区</strong>：可能引发线程不安全的局部代码块，需同时满足两个特征</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>双十一峰值时，订单中心多线程并发对同一订单做支付确认与库存扣减，日志偶发库存为负或已支付仍显示待付款，值班排查指向共享订单对象未互斥更新。</p>
+<h2 id="s3">关键约束</h2>
+<p>临界区是维护共享状态约束的一段代码。只有所有参与者都遵守同一同步协议，锁才有意义。把检查库存和扣减分开加锁，仍然可能在两段之间被其他线程改变库存。</p>
+<h2 id="s9">订单练习</h2>
+<p>库存 1，两个工作线程各自锁住自己的处理器实例。能保证只卖一件吗？</p>
+<h2 id="s15">推导与验证</h2>
+<p>不能，两个实例可能使用不同的监视器。单 JVM 内按同一库存对象或稳定键协调完整的检查与扣减。跨实例时还需数据库条件更新等机制。使用 <a href="n-2a59313cb295c5.html">LOCK</a> 时把释放放到 finally，并检查 <a href="n-6c5d72cf162bbc.html">死锁</a> 风险。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li>访问<strong>共享资源</strong>（类成员变量、传入的共享对象等；仅访问线程独享的局部变量、仅对共享资源做读操作，一般无线程安全问题）；</li>
-<li>包含<strong>复合操作</strong>（非原子操作，如先检查再执行、先读取再修改后写入）。</li>
-</ul>
-</li>
-</ol>
-<p>补充内容：</p>
-<ol start="2">
-<li>
-<p><strong>竞态条件</strong>：两个线程竞争执行临界区的状态，此状态下代码存在执行出错的可能性 。</p>
-</li>
-<li>
-<p><strong>RMW操作</strong>：需要修改数据时，基本流程分成两步：读取-修改-写回（Read-Modify-Write）。当有多个客户端对同一份数据执行RMW操作时，需保证该操作的原子性。访问同一份数据的RMW操作代码即为临界区代码 。</p>
-</li>
-<li>
-<p><strong>典型场景</strong>：如库存更新操作，客户端执行读取(current)→修改（-1）→写回的三个步骤构成临界区。若无控制机制，多个客户端并发执行将导致数据错误。例如两个客户端A/B同时执行时，可能因中间状态覆盖导致最终值明显更新错 。</p>
-</li>
-<li>
-<p><strong>解决方案</strong>：通过锁将并行操作转为串行（互斥性），确保每次只有一个客户端持有锁进行修改。伪代码示例显示...</p>
-</li>
-</ol>
-<h2 id="s44">Java 21 使用要点</h2>
-<p>两个临界区只有使用同一个监视器才能通过该监视器互斥。若每次进入都创建一个新的锁对象，其他线程就可能同时进入。</p>
-<h2 id="s50">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
+<li>《Java并发编程实战》第 03 讲第 3 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html">Java · jmm</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/Lock.html">Java · locks</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-b9ca7647642b48.html">jstack</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-6c5d72cf162bbc.html">死锁</a></div></div><div><h3>引用本文</h3><div><a href="n-b42c8c7bc3d2d1.html">安全发布与 happens-before</a><a href="n-b9ca7647642b48.html">jstack</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
 <div class="adj"><a href="n-8ceedcf641f0d9.html">← 上一篇<b>volatile</b></a><a href="n-4941f6cb49e702.html">下一篇 →<b>信号量</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s44">Java 21 使用要点</a><a href="#s50">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

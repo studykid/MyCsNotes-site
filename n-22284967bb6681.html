@@ -1,15 +1,15 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="VM 模式： 你的虚拟机通常有固定的内网或外网 IP，第三方（如支付网关、短信平台）直接把这些 IP 加白。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-22284967bb6681.html"><meta property="og:type" content="article"><meta property="og:title" content="k8s的坑 · MyCsNotes"><meta property="og:description" content="VM 模式： 你的虚拟机通常有固定的内网或外网 IP，第三方（如支付网关、短信平台）直接把这些 IP 加白。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-22284967bb6681.html"><title>k8s的坑 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="VM 模式： 你的虚拟机通常有固定的内网或外网 IP，第三方（如支付网关、短信平台）直接把这些 IP 加白。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-22284967bb6681.html"><meta property="og:type" content="article"><meta property="og:title" content="Java 服务迁移到 Kubernetes 的排查清单 · MyCsNotes"><meta property="og:description" content="VM 模式： 你的虚拟机通常有固定的内网或外网 IP，第三方（如支付网关、短信平台）直接把这些 IP 加白。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-22284967bb6681.html"><title>Java 服务迁移到 Kubernetes 的排查清单 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-22284967bb6681.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>k8s的坑</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-03-13 <a id="explore" href="index.html?v=graph&amp;n=n-22284967bb6681.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>Java 服务迁移到 Kubernetes 的排查清单</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-22284967bb6681.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a><a href="#s164">练习：从容器定位到进程</a></details>
 <div class="body"><h3 id="s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</h3>
 <p>这是迁移后最常见的“首杀”事故。</p>
 <ul>
@@ -102,10 +102,13 @@
 <p><strong>解决：</strong> 检查并确保容器网卡的 MTU 与宿主机物理网卡及网络路径上的设备匹配（通常设置为 1450 或 1400）。</p>
 </li>
 </ul>
+<h2 id="s164">练习：从容器定位到进程</h2>
+<p>两个副本使用相同镜像，一个连接超时，另一个正常。先按 <a href="n-4200befaca3394.html">Kubernetes 工作负载</a> 核对标签、端点和就绪状态，再比较各自所在节点的网络路径。区分 Pod 地址、Service 入口和外部系统看到的源地址，这三者不一定相同。若延迟伴随限流，再按 <a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a> 验证增量。</p>
+<p>参考 <a rel="noreferrer" href="https://kubernetes.io/docs/concepts/services-networking/service/">Kubernetes Service</a>。</p>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-3432f6f6978b75.html">NullPointerException</a><a href="n-e45dd794706a01.html">云时代的问题</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">问题</a><a href="n-8065ba94438c2c.html">问题2</a></section>
-<div class="adj"><a href="n-3432f6f6978b75.html">← 上一篇<b>NullPointerException</b></a><a href="n-e45dd794706a01.html">下一篇 →<b>云时代的问题</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-4200befaca3394.html">Kubernetes 工作负载</a><a href="n-df31236ff5a266.html">命名空间与 CPU 配额</a></div></div><div><h3>引用本文</h3><div><a href="n-8065ba94438c2c.html">Java 线上排障：DNS、连接与堆外内存</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-3432f6f6978b75.html">NullPointerException</a><a href="n-e45dd794706a01.html">容器中的 JVM 资源预算</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">Java 版本迁移与常见 API 误区</a></section>
+<div class="adj"><a href="n-3432f6f6978b75.html">← 上一篇<b>NullPointerException</b></a><a href="n-e45dd794706a01.html">下一篇 →<b>容器中的 JVM 资源预算</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">1. 第三方接口的“白名单”失效（出口 IP 问题）</a><a href="#s31">2. 域名解析的“ndots”性能陷阱</a><a href="#s62">3. `/etc/hosts` 的硬编码清理</a><a href="#s90">4. 幽灵连接：长连接与 LoadBalancer 的超时</a><a href="#s118">5. 第三方回调（Webhook）的接入</a><a href="#s146">6. MTU 导致的“诡异大包丢包”</a><a href="#s164">练习：从容器定位到进程</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

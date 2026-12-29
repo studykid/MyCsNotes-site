@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="NullPointerException 是 Java 代码中最常见的异常，我将其最可能出现的场景归为以下 5 种：参数值是 Integer 等包装类型，使用时因为自动拆箱出现了空指针异常；字符串比较出现空指针异常；诸如 Concurren"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-3432f6f6978b75.html"><meta property="og:type" content="article"><meta property="og:title" content="NullPointerException · MyCsNotes"><meta property="og:description" content="NullPointerException 是 Java 代码中最常见的异常，我将其最可能出现的场景归为以下 5 种：参数值是 Integer 等包装类型，使用时因为自动拆箱出现了空指针异常；字符串比较出现空指针异常；诸如 Concurren"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-3432f6f6978b75.html"><title>NullPointerException · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单服务收到一条缺少优惠金额的记录。源码没有显式方法调用，为什么仍会出现空指针异常？"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-3432f6f6978b75.html"><meta property="og:type" content="article"><meta property="og:title" content="NullPointerException · MyCsNotes"><meta property="og:description" content="订单服务收到一条缺少优惠金额的记录。源码没有显式方法调用，为什么仍会出现空指针异常？"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-3432f6f6978b75.html"><title>NullPointerException · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-3432f6f6978b75.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,22 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>NullPointerException</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-3432f6f6978b75.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-3432f6f6978b75.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">Java 21 使用要点</a><a href="#s12">来源</a></details>
-<div class="body"><p>NullPointerException 是 Java 代码中最常见的异常，我将其最可能出现的场景归为以下 5 种：参数值是 Integer 等包装类型，使用时因为自动拆箱出现了空指针异常；字符串比较出现空指针异常；诸如 ConcurrentHashMap 这样的容器不支持 Key 和 Value 为 null，强行 put null 的 Key 或 Value 会出现空指针异常；A 对象包含了 B，在通过 A 对象的字段获得 B 之后，没有对字段判空就级联调用 B 的方法出现空指针异常；方法或远程服务返回的 List 不是空而是 null，没有进行判空就直接调用 List 的方法出现空指针异常。</p>
-<p>补充内容：此外，使用ConcurrentHashMap的putIfAbsent方法时，若键已存在且值为null，也会抛出NullPointerException</p>
-<h2 id="s6">Java 21 使用要点</h2>
-<p>调用空引用上的实例方法或读取空数组的长度都可能触发该异常。排查链式调用时，把各步骤拆开有助于定位首次出现空值的位置。</p>
-<h2 id="s12">来源</h2>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>订单服务收到一条缺少优惠金额的记录。源码没有显式方法调用，为什么仍会出现空指针异常？</p>
+<h2 id="s3">关键约束</h2>
+<p>引用为空时，实例调用、访问字段或自动拆箱都可能失败。先定义哪些字段必填，哪些缺失表示未知。不要在价格路径上把未知一律替换成零。</p>
+<h2 id="s9">订单练习</h2>
+<p>优惠金额是 Integer，接口允许缺失。账单代码把它赋给 int 后报错，哪里发生了访问？</p>
+<h2 id="s15">推导与验证</h2>
+<p>自动拆箱需要读取包装对象的值。先在边界验证字段，只有业务约定无优惠等于零时才提供默认值，其他情况返回明确的校验错误。结合 <a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a> 和 <a href="n-c14d5a4c6651c4.html">异常</a> 排查。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html">Oracle Java 21 · NullPointerException 使用要点依据</a></li>
+<li>《Java业务开发常见错误100例》第 11 讲。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/NullPointerException.html">Java · npe</a></li>
 </ul>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-22284967bb6681.html">k8s的坑</a><a href="n-e45dd794706a01.html">云时代的问题</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">问题</a><a href="n-8065ba94438c2c.html">问题2</a></section>
-<div class="adj"><span></span><a href="n-22284967bb6681.html">下一篇 →<b>k8s的坑</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s6">Java 21 使用要点</a><a href="#s12">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a><a href="n-c14d5a4c6651c4.html">异常</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-22284967bb6681.html">Java 服务迁移到 Kubernetes 的排查清单</a><a href="n-e45dd794706a01.html">容器中的 JVM 资源预算</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">Java 版本迁移与常见 API 误区</a><a href="n-8065ba94438c2c.html">Java 线上排障：DNS、连接与堆外内存</a></section>
+<div class="adj"><span></span><a href="n-22284967bb6681.html">下一篇 →<b>Java 服务迁移到 Kubernetes 的排查清单</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

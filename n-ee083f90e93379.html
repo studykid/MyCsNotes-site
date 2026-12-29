@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="延迟阻塞无界队列，底层基于优先级队列 PriorityQueue（小顶堆）实现，支持动态扩容；"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ee083f90e93379.html"><meta property="og:type" content="article"><meta property="og:title" content="DelayQueue · MyCsNotes"><meta property="og:description" content="延迟阻塞无界队列，底层基于优先级队列 PriorityQueue（小顶堆）实现，支持动态扩容；"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ee083f90e93379.html"><title>DelayQueue · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="生鲜订单出库后需按承诺签收时效分批发送催签短信，仅当延迟到期才可触发；调度线程从队列取到期任务，生产端不断登记未来时刻，要求阻塞安全、到期有序且无忙等。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ee083f90e93379.html"><meta property="og:type" content="article"><meta property="og:title" content="DelayQueue · MyCsNotes"><meta property="og:description" content="生鲜订单出库后需按承诺签收时效分批发送催签短信，仅当延迟到期才可触发；调度线程从队列取到期任务，生产端不断登记未来时刻，要求阻塞安全、到期有序且无忙等。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ee083f90e93379.html"><title>DelayQueue · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-ee083f90e93379.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,47 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　阻塞队列</div><h1>DelayQueue</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-ee083f90e93379.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-ee083f90e93379.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a><a href="#s36">Java 21 使用要点</a><a href="#s42">来源</a></details>
-<div class="body"><h2 id="s0">三、特殊阻塞并发队列实现与用法</h2>
-<h3 id="s3">1. DelayQueue</h3>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>生鲜订单出库后需按承诺签收时效分批发送催签短信，仅当延迟到期才可触发；调度线程从队列取到期任务，生产端不断登记未来时刻，要求阻塞安全、到期有序且无忙等。</p>
+<h2 id="s3">关键约束</h2>
+<p>元素实现 Delayed，排序应与剩余延迟一致。只有到期元素可以被 poll 或 take 取出。peek 能观察尚未到期的队首，size 也包含未来任务。队列不提供有界背压或重启恢复。</p>
+<h2 id="s9">订单练习</h2>
+<p>在同一时刻放入延迟 2 秒和 5 秒的两单。经过 1 秒时，size、peek、poll 分别返回什么？</p>
+<h2 id="s15">推导与验证</h2>
+<p>假设没有其他操作，size 为 2，peek 指向第一单，poll 返回 null。到第 3 秒时 poll 可取第一单。执行前仍要核对订单状态并按 <a href="n-7e2a368a088c54.html">幂等键</a> 去重。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><strong>延迟阻塞无界队列</strong>，底层基于优先级队列 PriorityQueue（小顶堆）实现，支持动态扩容；</li>
-<li>存储元素必须实现<strong>Delayed 接口</strong>，通过<code>getDelay()</code>提供延迟时间，按延迟时间排序，堆顶元素最先出队；</li>
-<li>核心阻塞方法<code>take()</code>采用<strong>leader-follower 模式</strong>：首个调用线程为 leader 线程，按延迟时间调用<code>awaitNanos()</code>阻塞，其余为 follower 线程直接 await；leader 线程唤醒后校验元素是否到期，未到期则重新阻塞，到期则出队并唤醒下一个 follower 线程成为新 leader；</li>
-<li>存在<strong>插队行为</strong>：若有线程执行 take () 时发现队首元素已到期，可直接读取，因此 leader 线程唤醒后需重新检查元素状态；</li>
-<li>典型应用：实现任务延迟执行框架。</li>
-</ul>
-<p>delayQueue.poll()
-}
-} finally {
-// 释放写锁
-writeLock.unlock()
-}
-true
-} else {
-false
-}
-}
- 复制代码
-advanceClock 方法要做的事情，就是遍历 delayQueue 中的所有 Bucket，并将时间轮的时
-钟依次推进到它们的过期时间点，令它们过期。然后，再将这些 Bucket 下的所有定时任务全
-部重新插入回时间轮。
-我用一张图来说明这个重新插入过程。
-从这张图中，我们可以看到，在 T0 时刻，任务①存放在 Level 0 的时间轮上，而任务②和③
-存放在 Level 1 的时间轮上。…</p>
-<h2 id="s36">Java 21 使用要点</h2>
-<p>队列中可以已有元素而 <code>poll()</code> 仍返回 null，因为队首延迟尚未到期。<code>size()</code> 也会计入未到期元素。</p>
-<h2 id="s42">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/DelayQueue.html">Oracle Java 21 · DelayQueue 使用要点依据</a></li>
+<li>《Java并发编程实战》第 20 讲第 1 页，《程序员内功修炼》文件 48。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/DelayQueue.html">Java · DelayQueue</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-b08e228958b57a.html">SynchronousQueue</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-b08e228958b57a.html">SynchronousQueue</a></div></div><div><h3>文中引用</h3><div><a href="n-7e2a368a088c54.html">幂等键</a></div></div><div><h3>引用本文</h3><div><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><a href="n-dfc75eb7512a83.html">← 上一篇<b>ArrayBlockingQueue</b></a><a href="n-0d29d0d055d543.html">下一篇 →<b>Java 阻塞并发队列知识点总结</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">三、特殊阻塞并发队列实现与用法</a><a href="#s3">1. DelayQueue</a><a href="#s36">Java 21 使用要点</a><a href="#s42">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

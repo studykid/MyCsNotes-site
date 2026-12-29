@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Java 序列化漏洞 = 攻击者构造恶意的二进制字节流 → 传给你的服务器 → 服务器执行 Java 原生反序列化 → 自动执行恶意代码（删库、挖矿、控制服务器）"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-172da089ffbc0a.html"><meta property="og:type" content="article"><meta property="og:title" content="Java序列化漏洞 · MyCsNotes"><meta property="og:description" content="Java 序列化漏洞 = 攻击者构造恶意的二进制字节流 → 传给你的服务器 → 服务器执行 Java 原生反序列化 → 自动执行恶意代码（删库、挖矿、控制服务器）"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-172da089ffbc0a.html"><title>Java序列化漏洞 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="旧仓储系统使用 Java 对象流交换订单。升级 JDK 后仍需明确消息边界、过滤规则与业务校验。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-172da089ffbc0a.html"><meta property="og:type" content="article"><meta property="og:title" content="Java序列化漏洞 · MyCsNotes"><meta property="og:description" content="旧仓储系统使用 Java 对象流交换订单。升级 JDK 后仍需明确消息边界、过滤规则与业务校验。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-172da089ffbc0a.html"><title>Java序列化漏洞 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-172da089ffbc0a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,54 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>Java序列化漏洞</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-172da089ffbc0a.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-172da089ffbc0a.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s7">二、核心原理（新手秒懂）</a><a href="#s50">三、漏洞为什么能触发？（3 个必要条件）</a><a href="#s77">四、攻击示例及风险</a><a href="#s90">五、替代方案建议</a></details>
-<div class="body"><p><strong>Java 序列化漏洞 = 攻击者构造恶意的二进制字节流 → 传给你的服务器 → 服务器执行 Java 原生反序列化 → 自动执行恶意代码（删库、挖矿、控制服务器）</strong></p>
-<p>它是 Java 后端<strong>最危险、最常见的高危漏洞之一</strong>。</p>
-<hr>
-<h1 id="s7">二、核心原理（新手秒懂）</h1>
-<p>我们之前学过：</p>
-<ol>
-<li><strong>序列化</strong>：对象 → 字节流</li>
-<li><strong>反序列化</strong>：字节流 → 对象</li>
-</ol>
-<p><strong>漏洞的根源：</strong>
-Java 原生反序列化机制 <strong>完全信任输入的字节流</strong>，<strong>不做任何安全检查</strong>。</p>
-<p>并且：</p>
-<blockquote>
-<p><strong>反序列化的过程中，会自动执行类里的 <code>readObject()</code> 等方法</strong></p>
-</blockquote>
-<p>如果攻击者构造一个<strong>包含恶意代码的字节流</strong>，你的服务器一旦调用：</p>
-<p>java</p>
-<p>运行</p>
-<pre><code>objectInputStream.readObject(); // 反序列化
-</code></pre>
-<p>✅ 正常情况：还原对象
-❌ 恶意情况：<strong>直接执行攻击者写的命令</strong></p>
-<hr>
-<h1 id="s50">三、漏洞为什么能触发？（3 个必要条件）</h1>
-<p>你的代码必须<strong>同时满足</strong>这 3 点，才会出现序列化漏洞：</p>
-<ol>
-<li><strong>使用了 Java 原生反序列化</strong>（<code>ObjectInputStream.readObject()</code>）</li>
-<li><strong>接收外部不可信的字节流</strong>（用户上传、网络传输、Redis 读取）</li>
-<li><strong>项目依赖了带 &quot;利用链&quot; 的库</strong>（如老版 CommonsCollections、Spring、Log4j）</li>
-</ol>
-<p>只要缺一个，就不会触发！</p>
-<hr>
-<h1 id="s77">四、攻击示例及风险</h1>
-<p>2015 年 FoxGlove Security 安全团队的 breenmachine 发布过一篇长博客，主要内容是：通过 Apache Commons Collections，Java 反序列化漏洞可以实现攻击。一度横扫了 WebLogic、WebSphere、JBoss、Jenkins、OpenNMS 的最新版，各大 Java Web Server 分纷纷躺枪 。</p>
-<p>攻击原理就是：Apache Commons Collections 允许链式的任意的类函数反射调用，攻击者通过&quot;实现了 Java 序列化协议&quot;的端口，把攻击代码上传到服务器上，再由 Apache Commons Collections 里的 TransformedMap 来执行 。</p>
-<p>此外，反序列化过程中可能引发栈溢出异常。例如循环对象链会导致 hashCode 方法被调用次数呈次方爆发式增长，从而触发栈溢出 。</p>
-<hr>
-<h1 id="s90">五、替代方案建议</h1>
-<p>SpringCloud 用的是 Json 序列化，Dubbo 虽然兼容了 Java 序列化，但默认使用的是 Hessian 序列化。这是为什么呢？因为 JSON/Hessian 等协议通过制定数据结构限制实例化范围，避免反序列化创建不确定的实例 。</p>
-<p>如今 Protobuf 等新型序列化协议因设计简单且安全，已广泛用于替代 Java 原生序列化 。</p>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>旧仓储系统使用 Java 对象流交换订单。升级 JDK 后仍需明确消息边界、过滤规则与业务校验。</p>
+<h2 id="s3">关键约束</h2>
+<p>处理外部数据优先采用字段明确的消息结构，限定长度、类型、数量和业务范围。历史 Java 对象流若暂时无法移除，应在读取前配置受限的对象输入过滤器，约束允许类型、对象图深度、引用数与数组大小。</p>
+<h2 id="s9">订单练习</h2>
+<p>仓库只需要订单号与数量。过滤器允许订单类后，是否就能直接按传入数量发货？</p>
+<h2 id="s15">推导与验证</h2>
+<p>不能。类型和对象图检查不能替代身份、归属、库存与数值范围校验。未知类型和超限输入应明确拒绝，记录受控原因码，避免记录原始数据。参看 <a href="n-819628f7a4837d.html">Java的序列化</a>、<a href="n-dc4a9116cf8dd2.html">身份认证与授权</a> 与 <a href="n-4540024c357898.html">审计日志与告警</a>。</p>
+<h2 id="s21">来源</h2>
+<ul>
+<li>《Java性能调优实战》第 09 讲第 1 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/core/serialization-filtering1.html">Java · filter</a></li>
+</ul>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-819628f7a4837d.html">Java的序列化</a><a href="n-db868c5eea3126.html">内部类</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-819628f7a4837d.html">Java的序列化</a><a href="n-dc4a9116cf8dd2.html">身份认证与授权</a><a href="n-4540024c357898.html">审计日志与告警</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-91398774161092.html">代理异常与接口契约</a><a href="n-db868c5eea3126.html">内部类</a></section>
 <div class="adj"><a href="n-3f2afefa8d7ace.html">← 上一篇<b>Java对象</b></a><a href="n-819628f7a4837d.html">下一篇 →<b>Java的序列化</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s7">二、核心原理（新手秒懂）</a><a href="#s50">三、漏洞为什么能触发？（3 个必要条件）</a><a href="#s77">四、攻击示例及风险</a><a href="#s90">五、替代方案建议</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

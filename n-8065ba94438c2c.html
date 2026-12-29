@@ -1,15 +1,15 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="事故现场： 云环境做数据库切换（Failover）或下游域名更换了 IP，虽然 DNS 已经生效，但你的 Java 应用依然在疯狂请求旧的 IP，导致全线报警。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8065ba94438c2c.html"><meta property="og:type" content="article"><meta property="og:title" content="问题2 · MyCsNotes"><meta property="og:description" content="事故现场： 云环境做数据库切换（Failover）或下游域名更换了 IP，虽然 DNS 已经生效，但你的 Java 应用依然在疯狂请求旧的 IP，导致全线报警。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8065ba94438c2c.html"><title>问题2 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="事故现场： 云环境做数据库切换（Failover）或下游域名更换了 IP，虽然 DNS 已经生效，但你的 Java 应用依然在疯狂请求旧的 IP，导致全线报警。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8065ba94438c2c.html"><meta property="og:type" content="article"><meta property="og:title" content="Java 线上排障：DNS、连接与堆外内存 · MyCsNotes"><meta property="og:description" content="事故现场： 云环境做数据库切换（Failover）或下游域名更换了 IP，虽然 DNS 已经生效，但你的 Java 应用依然在疯狂请求旧的 IP，导致全线报警。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8065ba94438c2c.html"><title>Java 线上排障：DNS、连接与堆外内存 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-8065ba94438c2c.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>问题2</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-03-13 <a id="explore" href="index.html?v=graph&amp;n=n-8065ba94438c2c.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>Java 线上排障：DNS、连接与堆外内存</h1>
+<div class="info">约 6 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-8065ba94438c2c.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. JVM 的 DNS 缓存之谜</a><a href="#s23">2. &quot;Too many open files&quot; 与句柄泄露</a><a href="#s48">3. ORM 的“N+1”查询与笛卡尔积</a><a href="#s67">4. 分布式锁的“看门狗”与时钟漂移</a><a href="#s90">5. Java 8 之后的“堆外内存”泄露</a><a href="#s108">6. 线程池的“默认拒绝策略”</a><a href="#s127">7. 枚举与序列化的“兼容性炸弹”</a><a href="#s142">8. CPU 100% 的常见元凶：死循环与不当的数据结构</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">1. JVM 的 DNS 缓存之谜</a><a href="#s23">2. &quot;Too many open files&quot; 与句柄泄露</a><a href="#s48">3. ORM 的“N+1”查询与笛卡尔积</a><a href="#s67">4. 分布式锁的“看门狗”与时钟漂移</a><a href="#s90">5. Java 8 之后的“堆外内存”泄露</a><a href="#s108">6. 线程池的“默认拒绝策略”</a><a href="#s127">7. 枚举与序列化的“兼容性炸弹”</a><a href="#s142">8. CPU 100% 的常见元凶：死循环与不当的数据结构</a><a href="#s160">复盘练习：切换后仍连到旧地址</a></details>
 <div class="body"><h3 id="s0">1. JVM 的 DNS 缓存之谜</h3>
 <p>这可能是最让人抓狂的生产事故之一。</p>
 <ul>
@@ -100,10 +100,13 @@
 <p><strong>自旋锁死循环：</strong> 在并发编程中过度依赖 <code>while(true)</code> 的 CAS 自旋，如果没有合理的退避策略（Backoff），在竞争激烈时会吃干所有 CPU。</p>
 </li>
 </ul>
+<h2 id="s160">复盘练习：切换后仍连到旧地址</h2>
+<p>同一主机上，命令行已解析到新地址，Java 服务却仍在复用原连接。先核对连接建立时间，再区分 JVM 的地址缓存和外部 <a href="n-710b0ea7076f57.html">DNS 解析</a> 缓存。已经建立的连接不因 DNS 变化自动切换。InetAddress 对成功查询和失败查询分别缓存，不要在不同发行版上一概假设固定时长。</p>
+<p>若只在迁入容器后出现，结合 <a href="n-22284967bb6681.html">k8s的坑</a> 检查服务入口与实际连接目标。参考 <a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/InetAddress.html">Java 17 InetAddress 缓存说明</a>。</p>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-3432f6f6978b75.html">NullPointerException</a><a href="n-22284967bb6681.html">k8s的坑</a><a href="n-e45dd794706a01.html">云时代的问题</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">问题</a></section>
-<div class="adj"><a href="n-740b160f63972a.html">← 上一篇<b>问题</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">1. JVM 的 DNS 缓存之谜</a><a href="#s23">2. &quot;Too many open files&quot; 与句柄泄露</a><a href="#s48">3. ORM 的“N+1”查询与笛卡尔积</a><a href="#s67">4. 分布式锁的“看门狗”与时钟漂移</a><a href="#s90">5. Java 8 之后的“堆外内存”泄露</a><a href="#s108">6. 线程池的“默认拒绝策略”</a><a href="#s127">7. 枚举与序列化的“兼容性炸弹”</a><a href="#s142">8. CPU 100% 的常见元凶：死循环与不当的数据结构</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-710b0ea7076f57.html">DNS 解析</a><a href="n-22284967bb6681.html">Java 服务迁移到 Kubernetes 的排查清单</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-3432f6f6978b75.html">NullPointerException</a><a href="n-e45dd794706a01.html">容器中的 JVM 资源预算</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">Java 版本迁移与常见 API 误区</a></section>
+<div class="adj"><a href="n-740b160f63972a.html">← 上一篇<b>Java 版本迁移与常见 API 误区</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">1. JVM 的 DNS 缓存之谜</a><a href="#s23">2. &quot;Too many open files&quot; 与句柄泄露</a><a href="#s48">3. ORM 的“N+1”查询与笛卡尔积</a><a href="#s67">4. 分布式锁的“看门狗”与时钟漂移</a><a href="#s90">5. Java 8 之后的“堆外内存”泄露</a><a href="#s108">6. 线程池的“默认拒绝策略”</a><a href="#s127">7. 枚举与序列化的“兼容性炸弹”</a><a href="#s142">8. CPU 100% 的常见元凶：死循环与不当的数据结构</a><a href="#s160">复盘练习：切换后仍连到旧地址</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

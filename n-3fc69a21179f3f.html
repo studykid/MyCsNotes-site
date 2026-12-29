@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="文件依次存放两个大端整数 42 和 7。程序只读映射第二个整数所在的四个字节。练习仅在临时目录新建一个小文件，结束时尝试删除。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-3fc69a21179f3f.html"><meta property="og:type" content="article"><meta property="og:title" content="文件映射与零拷贝 · MyCsNotes"><meta property="og:description" content="文件依次存放两个大端整数 42 和 7。程序只读映射第二个整数所在的四个字节。练习仅在临时目录新建一个小文件，结束时尝试删除。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-3fc69a21179f3f.html"><title>文件映射与零拷贝 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-3fc69a21179f3f.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　IO</div><h1>文件映射与零拷贝</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-3fc69a21179f3f.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a></details>
+<div class="body"><p>文件依次存放两个大端整数 42 和 7。程序只读映射第二个整数所在的四个字节。练习仅在临时目录新建一个小文件，结束时尝试删除。</p>
+<h2 id="s3">JDK 17 实验</h2>
+<p>将程序保存为 <code>MappedRead.java</code>，在该目录执行 <code>java MappedRead.java</code>。先预测输出，再对照运行结果。</p>
+<pre><code class="language-java">import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+
+public class MappedRead {
+    public static void main(String[] args) throws Exception {
+        var file = Files.createTempFile(&quot;order-frame&quot;, &quot;.bin&quot;);
+        try {
+            Files.write(file, new byte[] {0, 0, 0, 42, 0, 0, 0, 7});
+            try (var in = FileChannel.open(file, StandardOpenOption.READ)) {
+                var view = in.map(FileChannel.MapMode.READ_ONLY, 4, 4);
+                System.out.println(view.getInt());
+                System.out.println(in.position());
+            }
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">7
+0
+</code></pre>
+<h2 id="s14">结果与边界</h2>
+<p>映射视图的起点是文件偏移 4，第一次 getInt 读取第二个整数。视图自己的位置随读取推进，FileChannel 的位置仍为 0。关闭通道不会立即解除已有映射，部分系统可能因映射仍在而暂时不允许删除文件。</p>
+<p>映射允许程序按内存方式访问文件，首次访问仍可能触发缺页。若只是把文件原样交给其他通道，transferTo 有机会使用平台优化路径。两者都不能保证所有系统上没有数据移动。</p>
+<p>练习：把映射偏移改为 0，第一行变为 42。若用于订单归档，先区分随机读取和原样转发，再对照 <a href="n-7612cbb291aacf.html">Java-高速IO</a> 与 <a href="n-1c03d242f65fbb.html">缺页与内存回收</a>。</p>
+<h2 id="s26">来源</h2>
+<ul>
+<li>《程序员内功修炼》文件 19–21。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/channels/FileChannel.html">Java SE 17 · channel</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-819628f7a4837d.html">Java的序列化</a></div></div><div><h3>文中引用</h3><div><a href="n-7612cbb291aacf.html">Java-高速IO</a><a href="n-1c03d242f65fbb.html">缺页与内存回收</a></div></div><div><h3>引用本文</h3><div><a href="n-7612cbb291aacf.html">Java-高速IO</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-8b8b32f39525b3.html">Java-IO</a><a href="n-668de08a0a4557.html">Java-NIO</a></section>
+<div class="adj"><a href="n-7612cbb291aacf.html">← 上一篇<b>Java-高速IO</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

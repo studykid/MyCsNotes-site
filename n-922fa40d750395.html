@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="这是 Java 兼顾“跨平台”与“高性能”的秘密。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-922fa40d750395.html"><meta property="og:type" content="article"><meta property="og:title" content="字节码与 JIT 编译 (Bytecode &amp; JIT) · MyCsNotes"><meta property="og:description" content="这是 Java 兼顾“跨平台”与“高性能”的秘密。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-922fa40d750395.html"><title>字节码与 JIT 编译 (Bytecode &amp; JIT) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单计价热点方法在压测时 CPU 飙高，火焰图显示 interpret 占比大。需在 JDK17 下理解字节码如何经 C1/C2 分层编译加速，又不破坏可观测性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-922fa40d750395.html"><meta property="og:type" content="article"><meta property="og:title" content="字节码与 JIT 编译 (Bytecode &amp; JIT) · MyCsNotes"><meta property="og:description" content="订单计价热点方法在压测时 CPU 飙高，火焰图显示 interpret 占比大。需在 JDK17 下理解字节码如何经 C1/C2 分层编译加速，又不破坏可观测性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-922fa40d750395.html"><title>字节码与 JIT 编译 (Bytecode &amp; JIT) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-922fa40d750395.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,84 +6,27 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　编译执行</div><h1>字节码与 JIT 编译 (Bytecode &amp; JIT)</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-922fa40d750395.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-922fa40d750395.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
 
-<div class="body"><p>这是 Java 兼顾“跨平台”与“高性能”的秘密。</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>订单计价热点方法在压测时 CPU 飙高，火焰图显示 interpret 占比大。需在 JDK17 下理解字节码如何经 C1/C2 分层编译加速，又不破坏可观测性。</p>
+<h2 id="s3">关键约束</h2>
+<p>javac 生成类文件中的字节码。HotSpot 可以解释执行并采集运行信息，也可以为热点路径生成机器码。推测条件失效时可能去优化。分层编译策略取决于实现与运行参数。</p>
+<h2 id="s9">订单练习</h2>
+<p>同一服务首轮请求 80 ms，预热后 12 ms。能否断言 JIT 节省了 68 ms？</p>
+<h2 id="s15">推导与验证</h2>
+<p>不能。类初始化、连接建立和缓存填充也在变化。固定输入、并发和依赖，分离冷启动与稳态，结合 <a href="n-e01a1e2a817f2b.html">JIT 编译器</a>、<a href="n-06bb246f0b604d.html">平均延迟与 P99</a> 和编译事件再判断。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><strong>元知识点：</strong> <strong>Write Once, Run Anywhere</strong> 的本质。</li>
-<li>**程序员关注点：
-<ul>
-<li><strong>即时编译 (JIT)</strong>：理解热点代码探测。为什么 Java 程序刚启动时慢（预热阶段），运行一段时间后会变快。</li>
-<li><strong>泛型擦除</strong>：理解 Java 泛型只存在于编译期，运行时会被擦除，这决定了你不能直接通过 <code>new T()</code> 创建对象。 </li>
+<li>《深入拆解Java虚拟机》第 16 讲第 1 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/vm/java-hotspot-virtual-machine-performance-enhancements.html">Java · jit</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html">Java · jvm</a></li>
 </ul>
-</li>
-</ul>
-<ol>
-<li>
-<p><strong>Java 语言属性</strong>：属于混合型（半解释型）语言，融合编译型与解释型语言特点，兼顾可移植性和执行效率，其编译执行包含前端编译、类加载、解释执行、JIT 编译执行、AOT 编译 5 个核心部分。</p>
-</li>
-<li>
-<p><strong>前端编译</strong></p>
-<ul>
-<li>由 javac 编译器完成，将.java 文件编译为.class 字节码，需经过词法、语法、语义分析，区别于编译型语言直接生成机器码。</li>
-<li>核心特殊工作：支持 JSR269 规范的注解处理（如 Lombok 插件通过注解生成 getter/setter 等方法）；解析语法糖，将源码中的泛型、自动装箱拆箱、for-each、内部类等封装语法还原为基本语法，字节码中无语法糖。</li>
-</ul>
-</li>
-<li>
-<p><strong>类加载</strong></p>
-<ul>
-<li>字节码按需加载，类首次创建对象 / 调用方法时触发，过程含验证、准备、解析、初始化，遵从双亲委派规则。</li>
-<li>.class 文件包含魔数（0xCAFEBABE）、版本号、访问标志、类继承信息、常量池、字段表、方法表等，可通过 javap 工具反编译查看。</li>
-</ul>
-</li>
-<li>
-<p><strong>解释执行</strong></p>
-<ul>
-<li>字节码无法被 CPU 直接执行，由 JVM 逐条取出解释为机器指令再执行。</li>
-<li>执行时若发现类未加载，会先通过类加载器查找并加载对应.class 文件，再按类结构执行方法。</li>
-</ul>
-</li>
-<li>
-<p><strong>JIT 编译</strong></p>
-<ul>
-<li>为解决解释执行效率低的问题引入，针对多次执行的热点代码，运行时编译为机器码并缓存，后续直接执行，效率匹敌编译型语言。</li>
-<li>支持动态编译优化，可基于运行时统计信息做针对性优化（如移除低概率代码分支），是区别于 C/C++ 静态编译优化的核心优势。</li>
-<li>JVM 默认混合模式（解释 + JIT），可通过 - Xint（仅解释）、-Xcomp（仅 JIT）参数切换模式。</li>
-<li>HotSpot 虚拟机通过分层编译技术实现热点代码识别 。</li>
-</ul>
-</li>
-<li>
-<p><strong>AOT 编译</strong></p>
-<ul>
-<li>即提前编译，运行前将代码编译为机器码，C/C++ 采用此方式，Java 也支持但并不常用。</li>
-<li>Java AOT 由编译器负责可移植性，针对不同系统生成不同机器码，仍支持 “一次编写，到处运行”。</li>
-<li>Java 偏向 JIT 而非 AOT 的原因：JIT 的动态编译优化优势更显著，且 JVM 可执行多种语言生成的合规字节码，适配性更强。</li>
-</ul>
-</li>
-<li>
-<p><strong>Java 与 C/C++ 性能对比</strong></p>
-<ul>
-<li>Java 早期因解释执行效率低于 C/C++，引入 JIT 后差距大幅缩小，甚至可能因动态编译优化在部分场景超越。</li>
-<li>编程语言最终性能受编译优化、内存布局、内存访问方式、内存管理等多因素影响，并非仅由编译方式决定。</li>
-</ul>
-</li>
-<li>
-<p><strong>补充知识点</strong></p>
-<ul>
-<li>额外语法糖：字符串 + 拼接会被优化为 StringBuilder 实现。</li>
-<li>AOT 相关实践：Quarkus 框架采用 Java AOT 编译。</li>
-<li>JIT 编译核心机制包含可写可执行内存区域和基于采样的编译优化 。</li>
-<li>即时编译相比静态编译具有运行时动态优化特性，能针对不同硬件平台进行深度优化 。</li>
-<li>Spring 框架通过字节码生成实现强大的扩展性 。</li>
-</ul>
-</li>
-</ol>
 </div>
-
-<section class="related"><h2>关联阅读</h2><a href="n-e01a1e2a817f2b.html">JIT 编译器</a><a href="n-469fa7e7c1aedc.html">类加载机制 (Class Loading)</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-e01a1e2a817f2b.html">JIT 编译器</a><a href="n-06bb246f0b604d.html">平均延迟与 P99</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-469fa7e7c1aedc.html">类加载机制 (Class Loading)</a></section>
 <div class="adj"><a href="n-e01a1e2a817f2b.html">← 上一篇<b>JIT 编译器</b></a><a href="n-469fa7e7c1aedc.html">下一篇 →<b>类加载机制 (Class Loading)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="以常用的 HotSpot JVM 为例，方法区的实现随 JDK 版本迭代有显著调整，核心变化围绕永久代、元空间及内部数据的存储位置展开："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2a5f8df718897b.html"><meta property="og:type" content="article"><meta property="og:title" content="方法区的不同 JVM 实现与 JDK 版本变化 · MyCsNotes"><meta property="og:description" content="以常用的 HotSpot JVM 为例，方法区的实现随 JDK 版本迭代有显著调整，核心变化围绕永久代、元空间及内部数据的存储位置展开："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2a5f8df718897b.html"><title>方法区的不同 JVM 实现与 JDK 版本变化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="同一订单 WAR 在 JDK8 与 JDK17 两套镜像上类加载报错与元空间 OOM 表现不同，架构师需对齐方法区在各实现与版本中的存储内容与上限配置。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2a5f8df718897b.html"><meta property="og:type" content="article"><meta property="og:title" content="方法区的不同 JVM 实现与 JDK 版本变化 · MyCsNotes"><meta property="og:description" content="同一订单 WAR 在 JDK8 与 JDK17 两套镜像上类加载报错与元空间 OOM 表现不同，架构师需对齐方法区在各实现与版本中的存储内容与上限配置。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2a5f8df718897b.html"><title>方法区的不同 JVM 实现与 JDK 版本变化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-2a5f8df718897b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,24 +6,27 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　JDK版本演变</div><h1>方法区的不同 JVM 实现与 JDK 版本变化</h1>
-<div class="info">约 1 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-2a5f8df718897b.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-2a5f8df718897b.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
 
-<div class="body"><p>以常用的 HotSpot JVM 为例，方法区的实现随 JDK 版本迭代有显著调整，核心变化围绕永久代、元空间及内部数据的存储位置展开：</p>
-<ol>
-<li><strong>Java7 之前</strong>：方法区实现为<strong>永久代</strong>，包含字符串常量池、静态变量等全部核心数据。</li>
-<li><strong>Java7</strong>：永久代仍保留，<strong>字符串常量池和静态变量从永久代移除，放入堆中</strong>，方法区其余数据仍在永久代。</li>
-<li><strong>Java7 之后</strong>：<strong>永久代被元空间（MetaSpace）取代</strong>，元空间存储在本地内存，可根据类加载数量动态扩容，适配类的运行时动态加载需求；静态变量等从 Java7 开始便持续存储在堆中。</li>
-</ol>
-<p>【补充内容】</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>同一订单 WAR 在 JDK8 与 JDK17 两套镜像上类加载报错与元空间 OOM 表现不同，架构师需对齐方法区在各实现与版本中的存储内容与上限配置。</p>
+<h2 id="s3">关键约束</h2>
+<p>方法区是规范中的逻辑区域。HotSpot 从 JDK 8 起移除永久代，类元数据主要由本地内存中的元空间承载。不要把整个方法区等同于一个固定物理区域，也不要把所有静态字段和字符串都算进元空间。</p>
+<h2 id="s9">订单练习</h2>
+<p>测试环境热部署十次后，堆回收后水位平稳，已加载类数量却持续上升。应先扩大堆吗？</p>
+<h2 id="s15">推导与验证</h2>
+<p>先查旧类加载器是否仍被存活线程、注册表等引用。若类加载器无法卸载，扩大堆不能解除这条引用链。结合 <a href="n-469fa7e7c1aedc.html">类加载机制 (Class Loading)</a> 和历史案例 <a href="n-740b160f63972a.html">问题</a>。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><strong>JDK8 特殊情况</strong>：字符串常量池（String Constant Pool）已从永久代移至Java堆中，由java.lang.String类维护，且与类文件常量池、运行时常量池无直接关联 。</li>
+<li>《程序员内功修炼》文件 57。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html">Java · jvm</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/15/migrate/index.html">Java · meta</a></li>
 </ul>
 </div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-469fa7e7c1aedc.html">类加载机制 (Class Loading)</a><a href="n-740b160f63972a.html">Java 版本迁移与常见 API 误区</a></div></div><div><h3>引用本文</h3><div><a href="n-89303a0f245298.html">内部类静态成员的版本差异</a></div></div></section>
 
-<section class="related"><h2>关联阅读</h2><a href="n-89303a0f245298.html">JDK版本导致的用法的区别</a></section>
-<div class="adj"><a href="n-89303a0f245298.html">← 上一篇<b>JDK版本导致的用法的区别</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<div class="adj"><a href="n-89303a0f245298.html">← 上一篇<b>内部类静态成员的版本差异</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

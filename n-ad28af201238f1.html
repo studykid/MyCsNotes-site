@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="LinkedBlockingDeque是Java并发工具包(JUC)提供的双端阻塞队列实现，属于java.util.concurrent包。其核心特性包括："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ad28af201238f1.html"><meta property="og:type" content="article"><meta property="og:title" content="LinkedBlockingDeque · MyCsNotes"><meta property="og:description" content="LinkedBlockingDeque是Java并发工具包(JUC)提供的双端阻塞队列实现，属于java.util.concurrent包。其核心特性包括："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ad28af201238f1.html"><title>LinkedBlockingDeque · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="同城即时配送调度：骑手双向取派单，运营常在队首插紧急单又在队尾追加普通单；需要双端阻塞队列支撑工作窃取式分流。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ad28af201238f1.html"><meta property="og:type" content="article"><meta property="og:title" content="LinkedBlockingDeque · MyCsNotes"><meta property="og:description" content="同城即时配送调度：骑手双向取派单，运营常在队首插紧急单又在队尾追加普通单；需要双端阻塞队列支撑工作窃取式分流。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ad28af201238f1.html"><title>LinkedBlockingDeque · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-ad28af201238f1.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,34 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　阻塞队列</div><h1>LinkedBlockingDeque</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-ad28af201238f1.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-ad28af201238f1.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、LinkedBlockingDeque简介</a><a href="#s28">二、与其他阻塞队列对比</a><a href="#s48">Java 21 使用要点</a><a href="#s54">来源</a></details>
-<div class="body"><h2 id="s0">一、LinkedBlockingDeque简介</h2>
-<p>LinkedBlockingDeque是Java并发工具包(JUC)提供的双端阻塞队列实现，属于java.util.concurrent包。其核心特性包括：</p>
-<ol>
-<li>支持双向插入和删除操作，提供addFirst/removeLast等方法</li>
-<li>默认容量为Integer.MAX_VALUE（无界），可通过构造函数指定具体容量</li>
-<li>采用ReentrantLock+Condition实现线程安全，与LinkedBlockingQueue共享相同锁机制</li>
-<li>作为双端队列，可替代ArrayDeque在并发场景下的使用</li>
-</ol>
-<h2 id="s28">二、与其他阻塞队列对比</h2>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>同城即时配送调度：骑手双向取派单，运营常在队首插紧急单又在队尾追加普通单；需要双端阻塞队列支撑工作窃取式分流。</p>
+<h2 id="s3">关键约束</h2>
+<p>双端共享同一个容量。offerFirst 把任务放在头部，offerLast 放在尾部；takeFirst 从头部等待并取出。队满时即时 offer 不会自动腾出空间。若紧急任务持续插队，普通任务可能长期得不到处理。</p>
+<h2 id="s9">订单练习</h2>
+<p>容量 3，尾部依次放 A、B，头部放 C，再用 offerFirst 放 D。连续从头取会得到什么？</p>
+<h2 id="s15">推导与验证</h2>
+<p>D 入队返回 false，取出顺序为 C、A、B。若需要多级排序，可评估 <a href="n-db2d55988be49f.html">PriorityBlockingQueue</a>，但仍需要独立的容量控制和防饥饿策略。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li>性能方面：相比LinkedBlockingQueue，其双向操作特性更适合需要频繁两端操作的场景</li>
-<li>功能差异：不支持优先级排序（与PriorityBlockingQueue不同），不支持延迟出队（与DelayQueue不同）</li>
-<li>适用场景：常用于需要同时进行生产消费的双端数据处理场景</li>
-</ul>
-<h2 id="s48">Java 21 使用要点</h2>
-<p>从一端 <code>putLast</code>、另一端 <code>takeFirst</code> 可以构成先进先出的工作队列。改用 <code>takeLast</code> 后，消费顺序也会改变。</p>
-<h2 id="s54">来源</h2>
-<ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedBlockingDeque.html">Oracle Java 21 · LinkedBlockingDeque 使用要点依据</a></li>
+<li>《Java并发编程实战》第 20 讲第 1 页，《程序员内功修炼》文件 48。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/LinkedBlockingDeque.html">Java · LinkedBlockingDeque</a></li>
 </ul>
 </div>
-
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a></div></div><div><h3>引用本文</h3><div><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a><a href="n-0d29d0d055d543.html">Java 阻塞并发队列知识点总结</a><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a></section>
 <div class="adj"><a href="n-0d29d0d055d543.html">← 上一篇<b>Java 阻塞并发队列知识点总结</b></a><a href="n-eea1e0c95e7e59.html">下一篇 →<b>LinkedBlockingQueue</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、LinkedBlockingDeque简介</a><a href="#s28">二、与其他阻塞队列对比</a><a href="#s48">Java 21 使用要点</a><a href="#s54">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

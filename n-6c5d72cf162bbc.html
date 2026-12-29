@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="发生&quot;死锁&quot;后线程会互相等待且一直等待下去，技术表现是线程永久阻塞。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6c5d72cf162bbc.html"><meta property="og:type" content="article"><meta property="og:title" content="死锁 · MyCsNotes"><meta property="og:description" content="发生&quot;死锁&quot;后线程会互相等待且一直等待下去，技术表现是线程永久阻塞。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6c5d72cf162bbc.html"><title>死锁 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="跨境订单结算夜间批处理与日间在线支付共用账户余额与订单锁，某次上线后系统间歇卡死，线程Dump显示两组工作线程互相等待对方已持有的锁，重启后短时恢复。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6c5d72cf162bbc.html"><meta property="og:type" content="article"><meta property="og:title" content="死锁 · MyCsNotes"><meta property="og:description" content="跨境订单结算夜间批处理与日间在线支付共用账户余额与订单锁，某次上线后系统间歇卡死，线程Dump显示两组工作线程互相等待对方已持有的锁，重启后短时恢复。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6c5d72cf162bbc.html"><title>死锁 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-6c5d72cf162bbc.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,31 +6,27 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>死锁</h1>
-<div class="info">约 1 分钟阅读 · 更新于 2026-12-24 <a id="explore" href="index.html?v=graph&amp;n=n-6c5d72cf162bbc.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-6c5d72cf162bbc.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
 
-<div class="body"><p>【死锁概念】
-发生&quot;死锁&quot;后线程会互相等待且一直等待下去，技术表现是线程永久阻塞。</p>
-<p>【活锁案例】
-路人甲乙相撞后互相谦让却持续相撞的场景，本质是未发生阻塞但执行不下去的情况。解决方式：谦让时尝试等待随机时间，如Raft算法采用此方案。</p>
-<p>【MySQL死锁处理】</p>
-<ol>
-<li>等待超时策略：通过innodb_lock_wait_timeout参数设置超时时间</li>
-<li>死锁检测策略：主动回滚某事务实现解锁，需开启innodb_deadlock_detect参数</li>
-</ol>
-<p>【共享锁场景】
-案例：老公需等待老婆释放共享锁（生气状态）才能获取资源，而老婆又需要老公提供资源才能满足需求，形成死锁循环</p>
-<p>【避免死锁措施】</p>
-<ol>
-<li>两阶段锁机制：行锁在事务结束时释放，建议将易冲突的锁操作后置</li>
-<li>随机等待时间方案：用于活锁场景，降低持续谦让导致的循环等待概率</li>
-<li>锁兼容矩阵分析：通过查看锁兼容性避免冲突</li>
-</ol>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>跨境订单结算夜间批处理与日间在线支付共用账户余额与订单锁，某次上线后系统间歇卡死，线程Dump显示两组工作线程互相等待对方已持有的锁，重启后短时恢复。</p>
+<h2 id="s3">关键约束</h2>
+<p>A 持有账户锁等待订单锁，B 持有订单锁等待账户锁。若没有任何释放路径，两者都无法前进。单个 BLOCKED 状态不够，必须确认持有者和等待边构成闭环。</p>
+<h2 id="s9">订单练习</h2>
+<p>连续两份线程快照中，A 等 B，B 却在执行慢查询。可以立刻判定死锁吗？</p>
+<h2 id="s15">推导与验证</h2>
+<p>缺少反向等待证据。沿 <a href="n-b9ca7647642b48.html">jstack</a> 的锁标识确认依赖关系。多把锁按稳定全序获取，超时退出要释放已持有的锁。反复立即重试还可能导致 <a href="n-6ef121563ade33.html">活锁</a>。</p>
+<h2 id="s21">来源</h2>
+<ul>
+<li>《Java并发编程实战》第 05 讲第 3 页。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html">Java · jmm</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/Lock.html">Java · locks</a></li>
+</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-b9ca7647642b48.html">jstack</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-b9ca7647642b48.html">jstack</a><a href="n-6ef121563ade33.html">活锁</a></div></div><div><h3>引用本文</h3><div><a href="n-2b3dffac4bfeab.html">临界区</a><a href="n-b9ca7647642b48.html">jstack</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
-<div class="adj"><a href="n-4941f6cb49e702.html">← 上一篇<b>信号量</b></a><a href="n-6ef121563ade33.html">下一篇 →<b>活锁</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#">↑ 回到顶部</a></aside>
-<dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+<div class="adj"><a href="n-b42c8c7bc3d2d1.html">← 上一篇<b>安全发布与 happens-before</b></a><a href="n-6ef121563ade33.html">下一篇 →<b>活锁</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

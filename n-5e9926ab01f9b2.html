@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="ConcurrentSkipListSet 是 Java 并发包中提供的线程安全 Set 实现类，底层基于跳表（Skip List）数据结构。其核心特性如下："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5e9926ab01f9b2.html"><meta property="og:type" content="article"><meta property="og:title" content="ConcurrentSkipListSet · MyCsNotes"><meta property="og:description" content="ConcurrentSkipListSet 是 Java 并发包中提供的线程安全 Set 实现类，底层基于跳表（Skip List）数据结构。其核心特性如下："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5e9926ab01f9b2.html"><title>ConcurrentSkipListSet · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="履约系统要按优先级领取任务，还要按区间统计等待订单。排序规则同时决定哪些元素会被当作重复项。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5e9926ab01f9b2.html"><meta property="og:type" content="article"><meta property="og:title" content="ConcurrentSkipListSet · MyCsNotes"><meta property="og:description" content="履约系统要按优先级领取任务，还要按区间统计等待订单。排序规则同时决定哪些元素会被当作重复项。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5e9926ab01f9b2.html"><title>ConcurrentSkipListSet · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-5e9926ab01f9b2.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,36 +6,26 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　并发 SkipList</div><h1>ConcurrentSkipListSet</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-5e9926ab01f9b2.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-5e9926ab01f9b2.html">在图谱中探索 ↗</a></div>
 
-<p class="notice">来源待核 · 原稿中的引用编号缺少对应出处，请勿将本文作为已核验依据。</p>
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s28">Java 21 使用要点</a><a href="#s34">来源</a></details>
-<div class="body"><p>ConcurrentSkipListSet 是 Java 并发包中提供的线程安全 Set 实现类，底层基于跳表（Skip List）数据结构。其核心特性如下：</p>
-<ol>
-<li>
-<p><strong>有序性</strong>：与 ConcurrentSkipListMap 类似，ConcurrentSkipListSet 的元素默认按照自然顺序排列（或通过自定义 Comparator 指定排序规则），因此能保证元素的有序性 。</p>
-</li>
-<li>
-<p><strong>并发性能</strong>：跳表结构的插入、删除和查询操作平均时间复杂度为 O(log n)，且与并发线程数无关，适合高并发场景。相比 ConcurrentHashMap 的分段锁机制，其整体性能在极端并发下可能更优 。</p>
-</li>
-<li>
-<p><strong>使用限制</strong>：元素不能为空，否则会抛出 NullPointerException。该特性与其他并发容器（如 ConcurrentHashMap）保持一致 。</p>
-</li>
-<li>
-<p><strong>与 List 操作的关联</strong>：虽然 ConcurrentSkipListSet 属于 Set 接口，但其底层实现与 List 的子列表操作（subList）存在不同。例如，List 的 subList 方法可能因并发修改导致异常，而 ConcurrentSkipListSet 的有序性保证了元素访问的安全性 。</p>
-</li>
-</ol>
-<p>【补充说明】</p>
-<h2 id="s28">Java 21 使用要点</h2>
-<p><code>ceiling(x)</code> 允许返回 x 本身，<code>higher(x)</code> 只返回严格大于 x 的元素。实现游标翻页时要区分两者。</p>
-<h2 id="s34">来源</h2>
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
+<div class="body"><p>履约系统要按优先级领取任务，还要按区间统计等待订单。排序规则同时决定哪些元素会被当作重复项。</p>
+<h2 id="s3">关键约束</h2>
+<p>这是按自然顺序或比较器组织的并发集合。若比较器把两个对象判为相等，集合只保留一个。参与排序的字段要保持稳定，更新顺序时需考虑删除和重新加入之间的窗口。</p>
+<h2 id="s9">订单练习</h2>
+<p>订单 A、B 优先级都是 5，比较器只比较优先级。先后 add 两次，能否取到两单？</p>
+<h2 id="s15">推导与验证</h2>
+<p>不能。第二次添加返回 false。按优先级再按订单编号比较，才能保留两项。优先级数值较小者优先时可用 pollFirst，避免先查后删的 <a href="n-a0451b5b2af1c0.html">竞态</a>。</p>
+<h2 id="s21">来源</h2>
 <ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentSkipListSet.html">Oracle Java 21 · ConcurrentSkipListSet 使用要点依据</a></li>
+<li>《Java并发编程实战》第 20 讲第 1 页，《程序员内功修炼》文件 49。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentSkipListSet.html">Java · ConcurrentSkipListSet</a></li>
 </ul>
 </div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-a0451b5b2af1c0.html">竞态</a></div></div><div><h3>引用本文</h3><div><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a></div></div></section>
 
-<section class="related"><h2>关联阅读</h2><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a></section>
 <div class="adj"><a href="n-0b23943212f239.html">← 上一篇<b>ConcurrentSkipListMap</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s28">Java 21 使用要点</a><a href="#s34">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

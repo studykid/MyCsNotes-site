@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="两个任务各记录一千笔支付。ConcurrentHashMap 的单次读取与写入都线程安全，但把两次调用拼成一次自增仍会丢失更新。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2038ae4d7e091c.html"><meta property="og:type" content="article"><meta property="og:title" content="并发映射复合操作 · MyCsNotes"><meta property="og:description" content="两个任务各记录一千笔支付。ConcurrentHashMap 的单次读取与写入都线程安全，但把两次调用拼成一次自增仍会丢失更新。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2038ae4d7e091c.html"><title>并发映射复合操作 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-2038ae4d7e091c.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>并发映射复合操作</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-2038ae4d7e091c.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a></details>
+<div class="body"><p>两个任务各记录一千笔支付。ConcurrentHashMap 的单次读取与写入都线程安全，但把两次调用拼成一次自增仍会丢失更新。</p>
+<h2 id="s3">JDK 17 实验</h2>
+<p>将程序保存为 <code>KeyTotals.java</code>，在该目录执行 <code>java KeyTotals.java</code>。先预测输出，再对照运行结果。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+
+public class KeyTotals {
+    public static void main(String[] args) throws Exception {
+        var counts = new ConcurrentHashMap&lt;String, Integer&gt;();
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            Runnable add = () -&gt; {
+                for (int i = 0; i &lt; 1000; i++)
+                    counts.merge(&quot;paid&quot;, 1, Integer::sum);
+            };
+            var a = pool.submit(add);
+            var b = pool.submit(add);
+            a.get(5, TimeUnit.SECONDS);
+            b.get(5, TimeUnit.SECONDS);
+            System.out.println(counts.get(&quot;paid&quot;));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">2000
+</code></pre>
+<h2 id="s14">结果与边界</h2>
+<p>若两次 get 都读到 7，两次 put 都写入 8，最终只增加 1。这里用 merge 在同一个键上完成初始化或求和。两个任务结束后再读，预期是 2000。这个结果验证操作组合，不保证两个任务每次都会同时获得 CPU。</p>
+<p>合并函数应简短，避免执行远程请求。一个键的原子更新没有覆盖多个账户，也不会自动识别同一支付事件的重复投递。对照 <a href="n-a0451b5b2af1c0.html">竞态</a> 和 <a href="n-7e2a368a088c54.html">幂等键</a>。</p>
+<p>练习：若按时间范围扫描统计结果，比较 <a href="n-0b23943212f239.html">ConcurrentSkipListMap</a>。维护订阅者时，读多写少且集合较小可以评估 <a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a>。</p>
+<h2 id="s26">来源</h2>
+<ul>
+<li>《Java并发编程实战》第 20 讲第 1 页，《程序员内功修炼》文件 49。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html">Java SE 17 · ConcurrentHashMap</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div><div><h3>文中引用</h3><div><a href="n-a0451b5b2af1c0.html">竞态</a><a href="n-7e2a368a088c54.html">幂等键</a><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a><a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a></div></div><div><h3>引用本文</h3><div><a href="n-a0451b5b2af1c0.html">竞态</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a></section>
+<div class="adj"><a href="n-60c773eb9bfa78.html">← 上一篇<b>原子类</b></a><a href="n-2c288d8cd90bde.html">下一篇 →<b>累加器</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

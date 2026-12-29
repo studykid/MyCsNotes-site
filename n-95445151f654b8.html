@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="订单缓存有 100 个槽位，每个槽位都指向 1 KiB 数组。它是否一定占用 100 KiB 的数组内容？先把引用槽、被引用的对象和对象内部的数据分开计数。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-95445151f654b8.html"><meta property="og:type" content="article"><meta property="og:title" content="对象布局与引用大小 · MyCsNotes"><meta property="og:description" content="订单缓存有 100 个槽位，每个槽位都指向 1 KiB 数组。它是否一定占用 100 KiB 的数组内容？先把引用槽、被引用的对象和对象内部的数据分开计数。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-95445151f654b8.html"><title>对象布局与引用大小 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-95445151f654b8.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>对象布局与引用大小</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-95445151f654b8.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a></details>
+<div class="body"><p>订单缓存有 100 个槽位，每个槽位都指向 1 KiB 数组。它是否一定占用 100 KiB 的数组内容？先把引用槽、被引用的对象和对象内部的数据分开计数。</p>
+<h2 id="s3">JDK 17 实验</h2>
+<p>将程序保存为 <code>AliasSize.java</code>，在该目录执行 <code>java AliasSize.java</code>。先预测输出，再对照运行结果。</p>
+<pre><code class="language-java">import java.util.Arrays;
+
+public class AliasSize {
+    public static void main(String[] args) {
+        byte[][] orders = new byte[100][];
+        Arrays.fill(orders, new byte[1024]);
+        orders[0][0] = 7;
+        System.out.println(orders[99][0]);
+        System.out.println(Arrays.stream(orders).distinct().count());
+        orders[1] = orders[0].clone();
+        orders[1][0] = 8;
+        System.out.println(orders[0][0]);
+        System.out.println(Arrays.stream(orders).distinct().count());
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">7
+1
+7
+2
+</code></pre>
+<h2 id="s14">结果与边界</h2>
+<p>Arrays.fill 把同一个数组的引用放进全部槽位。改动第一项的内容，最后一项也能看到。数组默认使用对象身份判等，因此 distinct 得到 1。克隆其中一个数组后，变为两个不同的数组对象，净载荷 2 KiB。</p>
+<p>外层还有 100 个引用槽。若假设每槽 4 字节，就是 400 字节，若每槽 8 字节则为 800 字节。还要加上数组头和对齐开销。以上是两种假设，不是对当前 JVM 布局的实测。64 位进程不能直接推出引用槽宽度。</p>
+<p>练习：把 fill 改成逐项 new，数组净载荷变为 100 KiB。比较 <a href="n-712acb091985ec.html">堆内存增长排查</a> 和 <a href="n-174c3749c73eef.html">JVM 内存布局与管理 (Memory Management)</a>，分析共享对象为何容易被重复计费。</p>
+<h2 id="s26">来源</h2>
+<ul>
+<li>《深入拆解Java虚拟机》第 10 讲第 1 页，《程序员内功修炼》文件 8。</li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/vm/java-hotspot-virtual-machine-performance-enhancements.html">Java SE 17 · jit</a></li>
+</ul>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-42d2963758b7cc.html">Unicode 与字符串长度</a></div></div><div><h3>文中引用</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a><a href="n-174c3749c73eef.html">JVM 内存布局与管理 (Memory Management)</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
+<div class="adj"><a href="n-2cf89ffb59cf65.html">← 上一篇<b>反射</b></a><a href="n-c14d5a4c6651c4.html">下一篇 →<b>异常</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
