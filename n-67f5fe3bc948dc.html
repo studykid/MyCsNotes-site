@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">拓展阅读　/　人工智能　/　A09 综合工程交付</div><h1>Java 模型网关实战</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-67f5fe3bc948dc.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-67f5fe3bc948dc.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">流式调用中途断开，能否重试？</a><a href="#s94">关联知识</a></details>
 <div class="body"><p>电商大促期间，商品详情页同时接入自研推荐、外部风控和客服摘要三类模型，若每个业务服务各自持有厂商密钥并直连公网，密钥轮换时就要改十几处配置，某次灰度只更新了 half 的实例，风控链路仍走旧 endpoint，导致同一用户 ID 在同一切面内结论不一致。模型网关把鉴权、路由、限流和审计收到单一入口：客户端只认内网网关地址，网关按租户与场景选择后端集群，并把 prompt 哈希、延迟分位和令牌用量落库，从因果上把「谁调了哪个模型、消耗多少」变成可计量的成本单元。</p>
 <h2 id="s3">过程推演</h2>
 <p>给模型服务发送固定文本，将响应转换成包含文本、来源和总用量的统一结果。正常请求返回 7 个 Token。收到 429 时由本地策略返回稍后再试，收到 403 则直接报错。三个请求结束后，已知成功调用的用量仍是 7。</p>
@@ -17,7 +17,42 @@
 <p>应用只接收文本输入，端点与模型名由可信配置注入。检查异常分支是否归还并发许可。这个网关没有实现流式传输或持久账本，实际服务还需处理部分输出时取消、请求级成本归属和用量对账。</p>
 <h2 id="s15">工程验收</h2>
 <p>本地 HTTP 服务返回 200、429 和 403。只允许繁忙信号转入备用回复，检查令牌总数为 7 且许可恢复。例子只实现非流式对话接口子集。</p>
-<h2 id="s21">关联知识</h2>
+<h2 id="s21">流式调用中途断开，能否重试？</h2>
+<p>假设一次生成要显示“你好世界”。服务端写出“你好”后断开。判断是否重发，先确定这两个字有没有离开网关，再确定供应商能否识别重复请求。</p>
+<table>
+<thead>
+<tr>
+<th>现场</th>
+<th>网关动作</th>
+<th>用户会看到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>data 行没有终止空行，服务端承诺按键去重</td>
+<td>丢弃残帧，用原键再请求一次</td>
+<td>只显示第二次的完整事件</td>
+</tr>
+<tr>
+<td>首个完整事件已交给界面</td>
+<td>停止自动重试，记录中断</td>
+<td>保留“你好”，避免拼出“你好你好世界”</td>
+</tr>
+<tr>
+<td>尚未交付，但无法确认服务端去重</td>
+<td>终止并标记结果未知</td>
+<td>提示核对请求状态</td>
+</tr>
+<tr>
+<td>收到取消、403 或事件超限</td>
+<td>停止，不降级转发</td>
+<td>分别显示取消、拒绝或格式错误</td>
+</tr>
+</tbody>
+</table>
+<p>配套的 StreamCall 用本机 HTTP 服务模拟上述时序。首次 503 或传输失败也要通过同样的重试条件，整个调用最多发起两次应用层尝试。测试检查前后键相同。供应商是否按这个键去重，仍需查看服务契约。取消本地读取也不能证明远端已经停止计费，应按请求编号核对用量。</p>
+<p>动手练习时，把断流用例里第一条 data 末尾的一次换行改成两次。此时第一段已经交付，原先预期成功重试的断言应该失败。</p>
+<h2 id="s94">关联知识</h2>
 <p><a href="n-ae161f24331cfd.html">模型接口与适配器</a> · <a href="n-3f71672df420c3.html">Spring AI 对话客户端</a> · <a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a> · <a href="n-84bf24943996d0.html">SSE 增量响应解析</a> · <a href="n-550ee425ff797e.html">Token 账本与费用估算</a> · <a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></p>
 </div><section class="walk" aria-label="实验回放" data-lab="Gateway">
  <div class="walk-top"><strong>项目验收 · Java 17</strong><output></output></div>
@@ -123,6 +158,6 @@ public final class Gateway {
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-ae161f24331cfd.html">模型接口与适配器</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div><div><h3>引用本文</h3><div><a href="n-ebd6d0feee87a8.html">LangChain4j 服务接口</a><a href="n-84bf24943996d0.html">SSE 增量响应解析</a><a href="n-3f71672df420c3.html">Spring AI 对话客户端</a><a href="n-550ee425ff797e.html">Token 账本与费用估算</a><a href="n-ae161f24331cfd.html">模型接口与适配器</a><a href="n-bf62436d254c64.html">Prompt 管理中心实战</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-9e8880990555ee.html">AI 开发助手实战</a><a href="n-641f6ddd40a326.html">Agent 工作流实战</a><a href="n-ffc83522f80514.html">知识库 RAG 实战</a></section>
 <div class="adj"><a href="n-641f6ddd40a326.html">← 上一篇<b>Agent 工作流实战</b></a><a href="n-bf62436d254c64.html">下一篇 →<b>Prompt 管理中心实战</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">关联知识</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">过程推演</a><a href="#s9">边界与自测</a><a href="#s15">工程验收</a><a href="#s21">流式调用中途断开，能否重试？</a><a href="#s94">关联知识</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
