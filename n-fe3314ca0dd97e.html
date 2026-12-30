@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="一个单例订单服务需要给每张订单创建独立的草稿。你把草稿 Bean 改成 prototype，结果第二张订单还带着第一张的明细。于是你加上作用域代理，明细又在刚写入后消失了。这两种相反的错误，都可以通过数一数“容器究竟取了几次目标对象”来定位"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-fe3314ca0dd97e.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring 作用域与对象获取时机 · MyCsNotes"><meta property="og:description" content="一个单例订单服务需要给每张订单创建独立的草稿。你把草稿 Bean 改成 prototype，结果第二张订单还带着第一张的明细。于是你加上作用域代理，明细又在刚写入后消失了。这两种相反的错误，都可以通过数一数“容器究竟取了几次目标对象”来定位"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-fe3314ca0dd97e.html"><title>Spring 作用域与对象获取时机 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-fe3314ca0dd97e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">应用技术　/　后端技术栈　/　Spring生态</div><h1>Spring 作用域与对象获取时机</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-fe3314ca0dd97e.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">同一段业务在三个时间点取对象</a><a href="#s80">从需求反推生命周期</a><a href="#s105">可选依赖为什么仍会抛异常</a><a href="#s190">自测与实验</a></details>
+<div class="body"><p>一个单例订单服务需要给每张订单创建独立的草稿。你把草稿 Bean 改成 prototype，结果第二张订单还带着第一张的明细。于是你加上作用域代理，明细又在刚写入后消失了。这两种相反的错误，都可以通过数一数“容器究竟取了几次目标对象”来定位。</p>
+<h2 id="s3">同一段业务在三个时间点取对象</h2>
+<p>假设调用顺序是给订单甲添加一行，读取甲的行数，再创建订单乙并读取乙的行数。期望结果是 1 和 0。</p>
+<table>
+<thead>
+<tr>
+<th>注入方式</th>
+<th>取得目标的时刻</th>
+<th style="text-align:right">甲的行数</th>
+<th style="text-align:right">乙的行数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单例持有直接注入的 prototype</td>
+<td>创建单例、解析依赖时</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>单例持有 prototype 作用域代理</td>
+<td>每次通过代理调用业务方法时</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>每张订单调用一次 ObjectProvider.getObject()，把结果留在局部变量里</td>
+<td>每次开始处理订单时</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>第一行的问题发生在创建服务时。容器只给单例装配了一次草稿，之后程序反复访问的是同一字段。即使完全串行，也会串单。加锁只能让访问排队，不能让旧明细自动消失。</p>
+<p>第二行更隐蔽。两次查找代理可以返回同一个代理对象，然而 addLine() 被转发给目标 A，下一次 count() 被转发给刚创建的目标 B。只看代理的对象标识，会误判状态仍然存在。</p>
+<p>第三行依赖两个条件。目标定义是未启用作用域代理的 prototype，而且调用者在一张订单内始终使用同一个返回值。如果在每次调用前重新 getObject()，又会回到第二行的效果。若目标改为默认 singleton，反复查找也只会取到共享对象。</p>
+<h2 id="s80">从需求反推生命周期</h2>
+<ul>
+<li>只有临时数据、没有容器依赖的草稿，直接用局部变量创建通常最清楚。</li>
+<li>草稿需要容器注入校验器或定价策略时，可以让单例持有 ObjectProvider，在用例入口查找一次，把草稿显式传给后续步骤。</li>
+<li>一次 HTTP 请求内要共享的状态可以考虑 request 作用域。一次请求也可能批量创建多张订单，这时请求和订单的边界不相同。</li>
+<li>prototype 对象若持有文件句柄等资源，调用者需要安排释放。关闭容器不保证对这些实例执行销毁回调。不要把同一套手动关闭逻辑直接用于容器管理的共享单例。</li>
+</ul>
+<h2 id="s105">可选依赖为什么仍会抛异常</h2>
+<p>给订单服务接入可选的优惠策略。插件没安装和同时装了两个互相冲突的插件，是两种故障。下面假定使用按类型查找，不额外加限定符，候选均为普通 Bean。</p>
+<table>
+<thead>
+<tr>
+<th>可选候选状态</th>
+<th>getObject()</th>
+<th>getIfAvailable()</th>
+<th>getIfUnique()</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>没有候选</td>
+<td>NoSuchBeanDefinitionException</td>
+<td>null</td>
+<td>null</td>
+</tr>
+<tr>
+<td>一个候选</td>
+<td>返回它</td>
+<td>返回它</td>
+<td>返回它</td>
+</tr>
+<tr>
+<td>两个候选且无法决出唯一项</td>
+<td>NoUniqueBeanDefinitionException</td>
+<td>同样抛出歧义异常</td>
+<td>null</td>
+</tr>
+<tr>
+<td>两个候选中一个标为 @Primary</td>
+<td>返回首选项</td>
+<td>返回首选项</td>
+<td>返回首选项</td>
+</tr>
+</tbody>
+</table>
+<p>如果业务允许缺少优惠插件，却不能接受两个插件冲突，getIfAvailable() 更合适。使用 getIfUnique() 并把 null 一律当作“没有优惠”，可能让配置冲突变成用户少拿折扣。若两个策略本来就应该叠加，应明确顺序和组合规则。</p>
+<h2 id="s190">自测与实验</h2>
+<p>从 MyCsNotes 根目录执行 <code>mvn -o -f labs/engineering/integrations/pom.xml -Dtest=ProviderTest test</code>，依赖需已缓存。Java 17、Spring Framework 6.2.19 实测 7 项通过。重点读 prototypeProxyChangesTargetBetweenCalls，再把 perLookup 的作用域改为 singleton 预测哪条断言失败。前面表格是按对象身份推演的两单结果，测试分别验证各个取用边界。</p>
+<p>继续阅读 <a href="n-de597339754d60.html">Spring 代理类型与拦截边界</a> 和 <a href="n-b4cbf2c56f8c76.html">控制反转 (IoC) 与 依赖注入 (DI)</a>。可核对 <a rel="noreferrer" href="https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html">Spring Bean 作用域</a> 与 <a rel="noreferrer" href="https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/beans/factory/ObjectProvider.html">ObjectProvider 6.2 接口契约</a>。</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>框架概览</h3><div><a href="n-8e812fcb465ead.html">Spring</a></div></div><div><h3>代理目标</h3><div><a href="n-de597339754d60.html">Spring 代理类型与拦截边界</a></div></div><div><h3>作用域</h3><div><a href="n-7bebc88ce9a487.html">Spring Bean作用域</a></div></div><div><h3>按需获取</h3><div><a href="n-fcad7a92f274ad.html">延迟依赖查找</a></div></div><div><h3>依赖注入</h3><div><a href="n-b4cbf2c56f8c76.html">控制反转 (IoC) 与 依赖注入 (DI)</a></div></div><div><h3>文中引用</h3><div><a href="n-de597339754d60.html">Spring 代理类型与拦截边界</a><a href="n-b4cbf2c56f8c76.html">控制反转 (IoC) 与 依赖注入 (DI)</a></div></div><div><h3>引用本文</h3><div><a href="n-de597339754d60.html">Spring 代理类型与拦截边界</a></div></div></section>
+
+<div class="adj"><a href="n-de597339754d60.html">← 上一篇<b>Spring 代理类型与拦截边界</b></a><a href="n-8e812fcb465ead.html">下一篇 →<b>Spring</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">同一段业务在三个时间点取对象</a><a href="#s80">从需求反推生命周期</a><a href="#s105">可选依赖为什么仍会抛异常</a><a href="#s190">自测与实验</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>
