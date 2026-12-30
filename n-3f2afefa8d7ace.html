@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>Java对象</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-24 <a id="explore" href="index.html?v=graph&amp;n=n-3f2afefa8d7ace.html">在图谱中探索 ↗</a></div>
+<div class="info">约 10 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-3f2afefa8d7ace.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">二、Java 对象内存整体结构</a><a href="#s9">三、对象头详解</a><a href="#s32">四、实例数据详解</a><a href="#s50">五、对齐填充详解</a><a href="#s68">六、压缩类指针和引用</a><a href="#s91">七、课后思考与答疑讨论</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">二、Java 对象内存整体结构</a><a href="#s9">三、对象头详解</a><a href="#s32">四、实例数据详解</a><a href="#s50">五、对齐填充详解</a><a href="#s68">六、压缩类指针和引用</a><a href="#s91">七、课后思考与答疑讨论</a><a href="#s111">面试推演 · 复制订单后把明细数量从2改成9，为什么原订单也变成9？</a><a href="#s137">来源</a></details>
 <div class="body"><p>估算 Java 对象内存大小是合理设置 JVM 堆内存的关键，因为堆内存是 JVM 内存分析的核心，主要存储对象；而栈内存生命周期短、方法区存储代码且空间占比小，均非分析重点。</p>
 <h2 id="s3">二、Java 对象内存整体结构</h2>
 <p>Java 对象在内存中由<strong>对象头（Header）</strong>、<strong>实例数据（Instance Data）</strong>、<strong>对齐填充（Padding）</strong> 三部分组成，可通过<strong>JOL（Java Object Layout）</strong> 工具查看具体存储结构，支持 Maven/Gradle 引入，通过编程解析对象即可打印其内存布局（包含偏移地址、字段大小、类型、值等信息）。</p>
@@ -45,10 +45,58 @@
 <li><strong>核心答疑</strong>：对象实例数据不存储属性名称，编译器编译时会确定每个字段的内存偏移量，嵌入字节码，获取属性值时直接根据偏移量读取；</li>
 <li><strong>补充知识点</strong>：JVM 将数组视为特殊对象，内存结构与普通对象基本一致，数组存储在堆中。</li>
 </ol>
+<h2 id="s111">面试推演 · 复制订单后把明细数量从2改成9，为什么原订单也变成9？</h2>
+<p>客服把订单O1复制成O2后，把O2第一行数量从2改成9，再打开O1，数量也变成了9。30秒口述：Java对象赋值复制的是引用，不是整份数据。浅拷贝让O2的明细列表仍指向O1同一份List，所以改行数量会写回原单。List.copyOf能把容器做成不可变快照，列表不能再增删，但它只复制元素引用。行对象如果还是可变的，改数量依旧会穿透到原单。只有容器和元素两层都做成不可变快照，复制后的修改才不会污染原单。</p>
+<p>分步推导如下。源明细只有一行SKU为A，数量数组初始是2。浅拷贝订单直接复用原List，把该行数量改成9后，原单手算结果就是9。把数量改回2，再执行List.copyOf得到快照订单。对快照列表执行add会失败，说明容器已经独立。可元素仍是同一行对象，把快照行数量改成5，原单手算仍是5。接着为每一行新建数量数组，再List.copyOf得到深拷贝订单，把深拷贝数量改成1。此时原单与浅快照都还是5，深拷贝是1，与打印origin=5 snap=5 deep=1一致。</p>
+<p>反例有两个。一是以为用了record就天然深不可变：record只保证字段引用不能被重新赋值，List里的内容和数组格子照样能改。二是只写new ArrayList&lt;&gt;(旧列表)就当作深拷贝：容器分开了，行对象仍是同一批，改数量照样串单。</p>
+<p>生产上，订单快照的行应使用不可变record，数量用int，列表一律List.copyOf。若历史DTO仍可变，复制时必须逐行新建。局限在于嵌套集合、可变时间对象和外部缓存引用仍可能漏拷，对账和审计要以落库快照为准，不能只依赖内存里的一次复制。</p>
+<p>追问：如果行改成record Line(String sku, int qty)，仍然只用List.copyOf，再修改数量会怎样？答案：int不能原地改写，只能换成新的Line对象。而copyOf得到的列表拒绝set，所以原单数量保持为2。若有人直接改源ArrayList里的行引用，那是在改源容器，不是在改快照。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>CopyOrder.java</code>，先预测输出，再运行 <code>java -ea CopyOrder.java</code>。</p>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+public class CopyOrder {
+    record Line(String sku, int[] qty) {}
+    record Order(String id, List&lt;Line&gt; lines) {}
+
+    public static void main(String[] args) throws Exception {
+        var src = new ArrayList&lt;Line&gt;();
+        src.add(new Line(&quot;A&quot;, new int[] {2}));
+        var origin = new Order(&quot;O1&quot;, src);
+        var shallow = new Order(origin.id(), origin.lines());
+        shallow.lines().get(0).qty()[0] = 9;
+        assert origin.lines().get(0).qty()[0] == 9;
+        origin.lines().get(0).qty()[0] = 2;
+        var snap = new Order(origin.id(), List.copyOf(origin.lines()));
+        try {
+            snap.lines().add(new Line(&quot;B&quot;, new int[] {1}));
+            throw new AssertionError(&quot;copyOf list must reject add&quot;);
+        } catch (UnsupportedOperationException expected) {
+        }
+        snap.lines().get(0).qty()[0] = 5;
+        assert origin.lines().get(0).qty()[0] == 5;
+        var deepLines = origin.lines().stream()
+                .map(l -&gt; new Line(l.sku(), new int[] {l.qty()[0]})).toList();
+        var deep = new Order(origin.id(), List.copyOf(deepLines));
+        deep.lines().get(0).qty()[0] = 1;
+        assert origin.lines().get(0).qty()[0] == 5 &amp;&amp; snap.lines().get(0).qty()[0] == 5;
+        assert deep.lines().get(0).qty()[0] == 1;
+        System.out.println(&quot;origin=5 snap=5 deep=1&quot;);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">origin=5 snap=5 deep=1
+</code></pre>
+<h2 id="s137">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)">Java 17 · List.copyOf</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html">Java 17 · Record</a></li>
+</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-3719b0e202ed76.html">整数溢出与金额计算</a></div></div><div><h3>相关面试题</h3><div><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>共享可变状态</h3><div><a href="n-cc6cfdeaaadc12.html">线程安全</a></div></div><div><h3>路线下一篇</h3><div><a href="n-3719b0e202ed76.html">整数溢出与金额计算</a></div></div><div><h3>相关面试题</h3><div><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a><a href="n-91398774161092.html">代理异常与接口契约</a></section>
 <div class="adj"><a href="n-cb66f1cc033447.html">← 上一篇<b>Java-static关键字</b></a><a href="n-172da089ffbc0a.html">下一篇 →<b>Java序列化漏洞</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">二、Java 对象内存整体结构</a><a href="#s9">三、对象头详解</a><a href="#s32">四、实例数据详解</a><a href="#s50">五、对齐填充详解</a><a href="#s68">六、压缩类指针和引用</a><a href="#s91">七、课后思考与答疑讨论</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">二、Java 对象内存整体结构</a><a href="#s9">三、对象头详解</a><a href="#s32">四、实例数据详解</a><a href="#s50">五、对齐填充详解</a><a href="#s68">六、压缩类指针和引用</a><a href="#s91">七、课后思考与答疑讨论</a><a href="#s111">面试推演 · 复制订单后把明细数量从2改成9，为什么原订单也变成9？</a><a href="#s137">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

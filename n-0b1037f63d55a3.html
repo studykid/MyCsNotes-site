@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　分段加锁 HashMap</div><h1>ConcurrentHashMap</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-0b1037f63d55a3.html">在图谱中探索 ↗</a></div>
+<div class="info">约 12 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-0b1037f63d55a3.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、HashMap 线程不安全的核心原因</a><a href="#s23">二、传统线程安全容器的局限性</a><a href="#s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</a><a href="#s35">1. get () 函数（读操作）</a><a href="#s50">2. put () 函数（含写、树化、扩容）</a><a href="#s105">3. size () 函数（统计元素个数）</a><a href="#s128">四、JDK7 与 JDK8 版本核心差异</a><a href="#s155">五、课后思考题答疑核心</a><a href="#s170">Java 21 使用要点</a><a href="#s176">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、HashMap 线程不安全的核心原因</a><a href="#s23">二、传统线程安全容器的局限性</a><a href="#s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</a><a href="#s35">1. get () 函数（读操作）</a><a href="#s50">2. put () 函数（含写、树化、扩容）</a><a href="#s105">3. size () 函数（统计元素个数）</a><a href="#s128">四、JDK7 与 JDK8 版本核心差异</a><a href="#s155">五、课后思考题答疑核心</a><a href="#s170">Java 21 使用要点</a><a href="#s176">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</a><a href="#s205">来源</a></details>
 <div class="body"><h2 id="s0">一、HashMap 线程不安全的核心原因</h2>
 <p>HashMap 的线程安全问题源于<strong>多线程竞态读写共享资源（table 数组及内部链表）</strong>，对其读、写、扩容、树化四大操作两两分析，仅少数操作组合无线程安全问题，具体如下：</p>
 <ol>
@@ -70,14 +70,61 @@
 </ol>
 <h2 id="s170">Java 21 使用要点</h2>
 <p>用 <code>putIfAbsent</code> 可以原子地完成缺失时写入。若先读取再单独写入，两个调用者都可能观察到键不存在。</p>
-<h2 id="s176">来源</h2>
+<h2 id="s176">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</h2>
+<p>场景与30秒口述。接口计数放在ConcurrentHashMap里，value是LongAdder。请求线程computeIfAbsent拿到对象再increment，后台会remove冷key。三十秒口述：computeIfAbsent管的是查找或创建这一步，随后加一时这个value还可能已经离开map。线程先拿到引用，key被删掉又被新请求建回来，旧线程再加一，次数就写进已经离开map的旧对象，对外读数偏小。</p>
+<p>分步推导。按拿引用、移除、重建、旧引用递增的顺序手算。map初始为空。甲对pay做computeIfAbsent得到甲器，和为0，尚未加一。随后remove(pay)，map中无此key，甲器只留在甲手里。乙再次computeIfAbsent得到乙器，和为0。乙increment后乙器为1，map读到1。甲再对旧引用甲器increment，甲器为1，但map挂的是乙器，对外仍是1。实验里两次increment分别落在甲器和乙器，各自sum都是1，相加为2，但对外只能读到乙器的1。若甲在移除前已把甲器加到3，重建后乙器从0起算，这3次也会从map视角消失。</p>
+<p>反例。有人写成computeIfAbsent后立刻increment，以为写在一句里就原子。链式调用只是先后执行两步，加一发生在映射返回之后。返回与加一之间仍可插入移除和重建，上面对外得1、合计应得2的偏差就会出现。也有人觉得LongAdder线程安全，统计就一定正确。它保证的是自身求和，自身求和正确时，这个对象仍可能已经离开当前映射。</p>
+<p>生产修复与局限。把确认当前映射并加一收进同一次compute：为空则新建LongAdder，再increment并写回。同一key上compute与remove互斥，移除插不进查找和加一之间。compute成功后再读map.get(pay)应得到2，这与上面丢失路径的1形成对照。边界是compute只保护这一次调用。若把LongAdder缓存在本地，移除后再对旧引用加一，计数照样写丢。重映射函数必须短，且不能再改这张map的其他键。若产品规定移除即丢弃历史累计，移除前已计入旧对象的次数本该作废，要守住的是移除之后的新加一必须进入新对象。increment放进computeIfAbsent的mapping函数时，键已存在就不会执行。</p>
+<p>追问。若把LongAdder换成AtomicLong，仍先computeIfAbsent再incrementAndGet，还会丢计数吗？会。根因是移除让value离开map，与计数器类型无关。同一顺序手算：旧对象为1，map中新对象只含重建后的增量，对外读到1。换成AtomicLong只改变争用性能，这条生命周期边界仍然成立。</p>
+<p>实验最后的 fixed=2 表示新映射接收了一次额外的原子更新。它不会追回已写入旧对象的计数。若删除本身也不允许丢掉累计值，需要另外定义归档和清零的边界。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>CounterRace.java</code>，先预测输出，再运行 <code>java -ea CounterRace.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.LongAdder;
+
+public class CounterRace {
+    public static void main(String[] args) throws Exception {
+        ConcurrentHashMap&lt;String, LongAdder&gt; map = new ConcurrentHashMap&lt;&gt;();
+        CountDownLatch held = new CountDownLatch(1), resume = new CountDownLatch(1);
+        LongAdder[] stale = new LongAdder[1];
+        Thread holder = new Thread(() -&gt; {
+            stale[0] = map.computeIfAbsent(&quot;pay&quot;, k -&gt; new LongAdder());
+            held.countDown();
+            try {
+                if (!resume.await(8, TimeUnit.SECONDS)) throw new IllegalStateException(&quot;wait&quot;);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(e);
+            }
+            stale[0].increment();
+        });
+        holder.start();
+        if (!held.await(5, TimeUnit.SECONDS)) throw new AssertionError(&quot;timeout&quot;);
+        if (map.remove(&quot;pay&quot;) == null) throw new AssertionError();
+        LongAdder fresh = map.computeIfAbsent(&quot;pay&quot;, k -&gt; new LongAdder());
+        fresh.increment();
+        resume.countDown();
+        holder.join(2000);
+        assert !holder.isAlive() &amp;&amp; stale[0] != fresh;
+        assert stale[0].sum() == 1L &amp;&amp; fresh.sum() == 1L &amp;&amp; map.get(&quot;pay&quot;).sum() == 1L;
+        map.compute(&quot;pay&quot;, (k, v) -&gt; { if (v == null) v = new LongAdder(); v.increment(); return v; });
+        assert map.get(&quot;pay&quot;).sum() == 2L;
+        System.out.println(&quot;stale=1 mapped=1 fixed=2&quot;);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">stale=1 mapped=1 fixed=2
+</code></pre>
+<h2 id="s205">来源</h2>
 <ul>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html">Oracle Java 21 · ConcurrentHashMap 使用要点依据</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>单线程实现</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>抽象接口</h3><div><a href="n-b51b862c82d4ee.html">Map</a></div></div><div><h3>原子操作</h3><div><a href="n-22716b885e5bbc.html">CAS</a></div></div><div><h3>路线前一篇</h3><div><a href="n-6e9368d205a7d7.html">读写锁</a></div></div><div><h3>路线下一篇</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div><div><h3>引用本文</h3><div><a href="n-b51b862c82d4ee.html">Map</a><a href="n-7df2d00476f010.html">HashMap</a><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>状态一致性</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div><div><h3>单线程实现</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>抽象接口</h3><div><a href="n-b51b862c82d4ee.html">Map</a></div></div><div><h3>原子操作</h3><div><a href="n-22716b885e5bbc.html">CAS</a></div></div><div><h3>路线前一篇</h3><div><a href="n-6e9368d205a7d7.html">读写锁</a></div></div><div><h3>路线下一篇</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div><div><h3>引用本文</h3><div><a href="n-b51b862c82d4ee.html">Map</a><a href="n-7df2d00476f010.html">HashMap</a><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></div></div></section>
 
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、HashMap 线程不安全的核心原因</a><a href="#s23">二、传统线程安全容器的局限性</a><a href="#s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</a><a href="#s35">1. get () 函数（读操作）</a><a href="#s50">2. put () 函数（含写、树化、扩容）</a><a href="#s105">3. size () 函数（统计元素个数）</a><a href="#s128">四、JDK7 与 JDK8 版本核心差异</a><a href="#s155">五、课后思考题答疑核心</a><a href="#s170">Java 21 使用要点</a><a href="#s176">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、HashMap 线程不安全的核心原因</a><a href="#s23">二、传统线程安全容器的局限性</a><a href="#s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</a><a href="#s35">1. get () 函数（读操作）</a><a href="#s50">2. put () 函数（含写、树化、扩容）</a><a href="#s105">3. size () 函数（统计元素个数）</a><a href="#s128">四、JDK7 与 JDK8 版本核心差异</a><a href="#s155">五、课后思考题答疑核心</a><a href="#s170">Java 21 使用要点</a><a href="#s176">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</a><a href="#s205">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

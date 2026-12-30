@@ -182,6 +182,20 @@ if(!home){
   const {bar,label,update}=meter(track,done)
   head.append(link(view('paths'),'← 全部学习路线'),el('h1',track.title),el('p',track.desc),bar,label,el('small','完成后勾选文章。进度保存在当前浏览器，同一篇文章在各路线共享。'))
   if(track.id==='R03'&&drills.length)head.append(drillEntry())
+  if(track.id==='R03'&&window.catalog.cases?.length){
+   const practice=el('section','','case-index')
+   practice.id='cases'
+   practice.append(el('h2','Java 面试推演 · '+window.catalog.cases.length+' 题'),el('p','先预测结果，再读推导，最后对照 Java 17 实验。'))
+   const grid=el('div','','case-grid')
+   for(const {id,anchor,question} of window.catalog.cases){
+    const a=link(id+'#'+anchor,'','case-link')
+    a.append(el('small',map.get(id).title),el('b',question))
+    grid.append(a)
+   }
+   practice.append(grid)
+   head.append(practice)
+   if(location.hash==='#cases')requestAnimationFrame(()=>practice.scrollIntoView())
+  }
   intro.append(head)
   track.stages.forEach(({title,goal,ids},i)=>{
    const phase=el('section','','phase')
@@ -343,6 +357,7 @@ function drawGraph(focus){
   box.append(el('small','MYCSNOTES   /   01 — 08'),el('h1','学习路线'),el('p','选择方向，按阶段学习。相同文章在不同路线共享完成进度。'))
   const last=map.get(recent[0]?.id)
   if(last)box.append(link(last.id,'继续阅读 · '+last.title+' →','cta'))
+  if(window.catalog.cases?.length)box.append(link('index.html?track=R03#cases','Java 面试推演 · '+window.catalog.cases.length+' 题 →','drill-back'))
   hero.append(box);intro.append(hero,...(drills.length?[drillEntry()]:[]),trackCards(),el('h2','专题练习'),topicLinksFor(routes.map((_,i)=>i)))
   return
  }

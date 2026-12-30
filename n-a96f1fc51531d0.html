@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>线程池排队与拒绝</h1>
-<div class="info">约 10 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-a96f1fc51531d0.html">在图谱中探索 ↗</a></div>
+<div class="info">约 16 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-a96f1fc51531d0.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先固定现场</a><a href="#s88">改一个参数再预测</a><a href="#s97">怎么查线上超时</a><a href="#s106">完整实验代码</a><a href="#s113">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先固定现场</a><a href="#s88">改一个参数再预测</a><a href="#s97">怎么查线上超时</a><a href="#s106">完整实验代码</a><a href="#s113">面试推演 · 单线程单槽池碰上 DiscardPolicy 时，submit 为何会交出一直不完成的 Future？</a><a href="#s139">来源</a></details>
 <div class="body"><p>订单服务按 A、B、C、D 提交四个库存查询。队列明明是先进先出，为什么日志显示 C 比 B 先启动，D 却直接失败？</p>
 <h2 id="s3">先固定现场</h2>
 <p>用 ThreadPoolExecutor，核心线程数 1，最大线程数 2，ArrayBlockingQueue 容量 1，拒绝策略 AbortPolicy。让 A、C 启动后等待同一扇闸门，主线程确认 A 已启动才提交 B，确认 C 已启动才提交 D。</p>
@@ -162,7 +162,46 @@ public class PoolProbe {
     }
 }
 </code></pre>
-<h2 id="s113">来源</h2>
+<h2 id="s113">面试推演 · 单线程单槽池碰上 DiscardPolicy 时，submit 为何会交出一直不完成的 Future？</h2>
+<p>场景与30秒口述。准备一个核心线程数与最大线程数都为1、队列容量为1的线程池，拒绝策略设为DiscardPolicy。先submit一个任务，工作线程在CountDownLatch上等待。再submit第二个任务，它进入唯一队列槽。第三次submit时线程与队列都已占满。DiscardPolicy直接丢掉第三个任务，submit照样返回Future，这个Future会一直停在未完成状态。把策略换成AbortPolicy后，第三次submit抛出RejectedExecutionException，调用方马上知道任务没有被接受。</p>
+<p>分步推导。提交任务A：活跃线程等于1，队列长度等于0，A卡在闸门上。提交任务B：活跃线程等于1，队列长度等于1，池容量用尽。提交任务C：触发拒绝，DiscardPolicy的rejectedExecution方法体为空，C被丢弃。手算结果是队列长度仍为1，闸门释放前已完成任务数为0。此时C对应Future满足isDone等于false、isCancelled等于false，带超时的get会到期返回。对C执行cancel后，isDone与isCancelled都变为true。AbortPolicy在同一饱和点抛出拒绝异常。断言结束后在finally里打开闸门，并在有界时间内关闭线程池。</p>
+<p>反例。把submit返回Future理解成任务已被线程池收下，会在DiscardPolicy下一直等待。CallerRunsPolicy会让提交线程自己执行C，Future可以结束，提交线程同时承担这段业务耗时。把队列改成无界链表后，拒绝很少出现，积压会转到内存占用上。</p>
+<p>生产修复与局限。处理在线请求的线程池使用AbortPolicy或自定义拒绝策略，记录拒绝次数并把失败返回给调用方。同时监控队列深度、活跃线程数和拒绝计数。DiscardPolicy留给允许丢失的旁路日志。局限包括：调用方要处理拒绝异常。cancel只能结束Future等待，被丢弃任务仍要靠业务补偿。线程池进入关闭流程后，新的submit同样可能被拒绝。</p>
+<p>追问。若改用DiscardOldestPolicy，第三次submit之后队列里留下的是哪一个任务，B和C的Future分别处于什么状态？答案：队列中最老的B被丢弃，C进入队列，队列长度仍为1。B的Future可能一直不完成，C的Future在闸门释放后可以完成。手算仍是活跃线程1、队列长度1。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>SilentDrop.java</code>，先预测输出，再运行 <code>java -ea SilentDrop.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+
+public class SilentDrop {
+    public static void main(String[] args) throws Exception {
+        CountDownLatch started = new CountDownLatch(1), gate = new CountDownLatch(1);
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue&lt;&gt;(1), new ThreadPoolExecutor.DiscardPolicy());
+        try {
+            pool.submit(() -&gt; { started.countDown(); await(gate); });
+            if (!started.await(5, TimeUnit.SECONDS)) throw new AssertionError(&quot;timeout&quot;);
+            Future&lt;?&gt; queued = pool.submit(() -&gt; await(gate));
+            Future&lt;?&gt; dropped = pool.submit(() -&gt; {});
+            assert pool.getQueue().size() == 1 &amp;&amp; !queued.isDone();
+            assert !dropped.isDone() &amp;&amp; !dropped.isCancelled();
+            boolean cancelled = dropped.cancel(false);
+            assert cancelled &amp;&amp; dropped.isDone() &amp;&amp; dropped.isCancelled();
+            System.out.println(&quot;queue=1 droppedCancelled=true&quot;);
+        } finally {
+            gate.countDown();
+            pool.shutdownNow();
+            if (!pool.awaitTermination(5, TimeUnit.SECONDS)) throw new AssertionError(&quot;timeout&quot;);
+        }
+    }
+    static void await(CountDownLatch latch) {
+        try { latch.await(8, TimeUnit.SECONDS); }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">queue=1 droppedCancelled=true
+</code></pre>
+<h2 id="s139">来源</h2>
 <ul>
 <li>《Java并发编程实战》第 22 讲，PDF 第 3–8 页。</li>
 <li>《Java业务开发常见错误100例》第 3 讲，PDF 第 3–8 页。</li>
@@ -170,9 +209,9 @@ public class PoolProbe {
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html">Java 17 · ThreadPoolExecutor</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-2f23c70b74b17a.html">线程池</a></div></div><div><h3>路线下一篇</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a><a href="n-4941f6cb49e702.html">信号量</a></div></div><div><h3>文中引用</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>引用本文</h3><div><a href="n-d9229620c8c94e.html">Linux Socket 队列</a><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>未完成的任务</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>路线前一篇</h3><div><a href="n-2f23c70b74b17a.html">线程池</a></div></div><div><h3>路线下一篇</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a><a href="n-4941f6cb49e702.html">信号量</a></div></div><div><h3>文中引用</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>引用本文</h3><div><a href="n-d9229620c8c94e.html">Linux Socket 队列</a><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-cc6cfdeaaadc12.html">线程安全</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></section>
 <div class="adj"><a href="n-85b755ad5099a4.html">← 上一篇<b>线程池容量与背压</b></a><a href="n-c70fbcbcc0f9d3.html">下一篇 →<b>线程池的参数和作用</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">先固定现场</a><a href="#s88">改一个参数再预测</a><a href="#s97">怎么查线上超时</a><a href="#s106">完整实验代码</a><a href="#s113">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">先固定现场</a><a href="#s88">改一个参数再预测</a><a href="#s97">怎么查线上超时</a><a href="#s106">完整实验代码</a><a href="#s113">面试推演 · 单线程单槽池碰上 DiscardPolicy 时，submit 为何会交出一直不完成的 Future？</a><a href="#s139">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

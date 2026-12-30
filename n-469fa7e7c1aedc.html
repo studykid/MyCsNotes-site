@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM　/　编译执行</div><h1>类加载机制 (Class Loading)</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-03-12 <a id="explore" href="index.html?v=graph&amp;n=n-469fa7e7c1aedc.html">在图谱中探索 ↗</a></div>
+<div class="info">约 9 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-469fa7e7c1aedc.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">一、类加载过程</a><a href="#s55">二、类加载机制（核心：双亲委派机制）</a><a href="#s58">1. 内置类加载器及职责</a><a href="#s81">2. 双亲委派机制的设计初衷</a><a href="#s87">3. 类加载器的父子关系</a><a href="#s93">4. 双亲委派的加载流程</a><a href="#s118">5. 机制的核心作用</a><a href="#s124">三、自定义类加载器</a><a href="#s127">1. 适用场景</a><a href="#s133">2. 实现方式</a><a href="#s153">3. 核心实现逻辑</a><a href="#s159">4. 加载规则</a><a href="#s165">四、课后思考题及答疑</a><a href="#s168">思考题</a><a href="#s183">核心答疑</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s27">一、类加载过程</a><a href="#s55">二、类加载机制（核心：双亲委派机制）</a><a href="#s58">1. 内置类加载器及职责</a><a href="#s81">2. 双亲委派机制的设计初衷</a><a href="#s87">3. 类加载器的父子关系</a><a href="#s93">4. 双亲委派的加载流程</a><a href="#s118">5. 机制的核心作用</a><a href="#s124">三、自定义类加载器</a><a href="#s127">1. 适用场景</a><a href="#s133">2. 实现方式</a><a href="#s153">3. 核心实现逻辑</a><a href="#s159">4. 加载规则</a><a href="#s165">四、课后思考题及答疑</a><a href="#s168">思考题</a><a href="#s183">核心答疑</a><a href="#s198">面试推演 · 读取 Parent.COMPILE、Child.class 和 Child.value 时，控制台会按什么次序打印初始化日志？</a></details>
 <div class="body"><p>这是 Java 实现“动态性”和“隔离性”的核心。</p>
 <ul>
 <li><strong>元知识点：</strong> <strong>双亲委派模型 (Parent Delegation Model)</strong>。</li>
@@ -73,10 +73,52 @@
 <li>可以禁止，通过<strong>继承<code>ClassLoader</code>并重写<code>loadClass()</code>方法</strong>实现，跳过委托父类加载的逻辑，Tomcat 正是采用此方式；</li>
 <li>Tomcat 为每个 Web 应用创建<strong>独立的 WebappClassLoader</strong>，该类加载器重写<code>loadClass()</code>打破双亲委派，优先加载应用<code>WEB-INF/</code>下的类，且不同类加载器实例加载的同名类会被 JVM 视为不同类，避免类冲突；同时 Tomcat 会为不同应用分配独立 namespace 辅助识别。</li>
 </ol>
+<h2 id="s198">面试推演 · 读取 Parent.COMPILE、Child.class 和 Child.value 时，控制台会按什么次序打印初始化日志？</h2>
+<p>给定 Parent 与 Child。Parent 含编译期常量 COMPILE=7、包装常量 BOXED=8、静态字段 value=9。Child 继承 Parent 并声明 child=1。判断读取 Parent.COMPILE、Child.class、Parent.BOXED、Child.value、Child.child 时的初始化归属，并手算打印次序。三十秒口述：COMPILE 已内联，Parent 保持未初始化。Child.class 本身不触发初始化。BOXED 会初始化 Parent 并打印 init Parent。Child.value 取的是父类字段，Child 仍未初始化。Child.child 才打印 init Child。手算输出为 const+literal=7,Child，init Parent，boxed=8，parentField=9，init Child，childField=1，ok，值为 7、8、9、1。</p>
+<p>分步推导：第一步读 COMPILE 得 7，初始化次数为零。第二步 Child.class 加载两类，静态块未运行。第三步读 BOXED，Parent 按源码顺序写完静态字段后打印 init Parent，返回 8。第四步 Child.value 解析到 Parent，返回 9。第五步 Child.child 在父类已就绪后打印 init Child，返回 1。</p>
+<p>反例：COMPILE 改为 static final Integer 后，第一步就会打印 init Parent。value 改由 Child 声明后，读 Child.value 会连续打印 init Parent 与 init Child。</p>
+<p>生产修复：静态块只做本地赋值，配置拉取与监听注册放到显式启动方法，使 .class 引用和常量读取都走可预期的启动路径。局限：常量内联后只更新常量类而未重编译调用方，进程仍可读到旧值。单类初始化有锁，静态块再初始化其他类时仍需审查循环依赖。</p>
+<p>追问：若 Parent 静态块在打印之前读取 Child.child，且首次主动使用是 Child.value，打印次序如何变？答案：Child.value 先启动 Parent，静态块再触发 Child 初始化。Parent 正由同一线程初始化，虚拟机允许重入，故先打印 init Child，再打印 init Parent。value 仍为 9，child 仍为 1。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>InitTrigger.java</code>，先预测输出，再运行 <code>java -ea InitTrigger.java</code>。</p>
+<pre><code class="language-java">public class InitTrigger {
+    static class Parent {
+        static final int COMPILE = 7;
+        static final Integer BOXED = 8;
+        static int value = 9;
+        static { System.out.println(&quot;init Parent&quot;); }
+    }
+    static class Child extends Parent {
+        static int child = 1;
+        static { System.out.println(&quot;init Child&quot;); }
+    }
+    public static void main(String[] args) throws Exception {
+        int a = Parent.COMPILE;
+        Class&lt;?&gt; type = Child.class;
+        System.out.println(&quot;const+literal=&quot; + a + &quot;,&quot; + type.getSimpleName());
+        Integer b = Parent.BOXED;
+        System.out.println(&quot;boxed=&quot; + b);
+        int v = Child.value;
+        System.out.println(&quot;parentField=&quot; + v);
+        int k = Child.child;
+        System.out.println(&quot;childField=&quot; + k);
+        assert a == 7 &amp;&amp; b == 8 &amp;&amp; v == 9 &amp;&amp; k == 1;
+        System.out.println(&quot;ok&quot;);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">const+literal=7,Child
+init Parent
+boxed=8
+parentField=9
+init Child
+childField=1
+ok
+</code></pre>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-e01a1e2a817f2b.html">JIT 编译器</a></div></div><div><h3>引用本文</h3><div><a href="n-2a5f8df718897b.html">方法区的不同 JVM 实现与 JDK 版本变化</a><a href="n-cb66f1cc033447.html">Java-static关键字</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>类型擦除</h3><div><a href="n-7f4cee4508c627.html">泛型</a></div></div><div><h3>路线下一篇</h3><div><a href="n-e01a1e2a817f2b.html">JIT 编译器</a></div></div><div><h3>引用本文</h3><div><a href="n-2a5f8df718897b.html">方法区的不同 JVM 实现与 JDK 版本变化</a><a href="n-cb66f1cc033447.html">Java-static关键字</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-922fa40d750395.html">字节码与 JIT 编译 (Bytecode &amp; JIT)</a></section>
 <div class="adj"><a href="n-922fa40d750395.html">← 上一篇<b>字节码与 JIT 编译 (Bytecode &amp; JIT)</b></a><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s27">一、类加载过程</a><a href="#s55">二、类加载机制（核心：双亲委派机制）</a><a href="#s58">1. 内置类加载器及职责</a><a href="#s81">2. 双亲委派机制的设计初衷</a><a href="#s87">3. 类加载器的父子关系</a><a href="#s93">4. 双亲委派的加载流程</a><a href="#s118">5. 机制的核心作用</a><a href="#s124">三、自定义类加载器</a><a href="#s127">1. 适用场景</a><a href="#s133">2. 实现方式</a><a href="#s153">3. 核心实现逻辑</a><a href="#s159">4. 加载规则</a><a href="#s165">四、课后思考题及答疑</a><a href="#s168">思考题</a><a href="#s183">核心答疑</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s27">一、类加载过程</a><a href="#s55">二、类加载机制（核心：双亲委派机制）</a><a href="#s58">1. 内置类加载器及职责</a><a href="#s81">2. 双亲委派机制的设计初衷</a><a href="#s87">3. 类加载器的父子关系</a><a href="#s93">4. 双亲委派的加载流程</a><a href="#s118">5. 机制的核心作用</a><a href="#s124">三、自定义类加载器</a><a href="#s127">1. 适用场景</a><a href="#s133">2. 实现方式</a><a href="#s153">3. 核心实现逻辑</a><a href="#s159">4. 加载规则</a><a href="#s165">四、课后思考题及答疑</a><a href="#s168">思考题</a><a href="#s183">核心答疑</a><a href="#s198">面试推演 · 读取 Parent.COMPILE、Child.class 和 Child.value 时，控制台会按什么次序打印初始化日志？</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

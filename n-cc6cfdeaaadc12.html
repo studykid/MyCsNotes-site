@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>线程安全</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-cc6cfdeaaadc12.html">在图谱中探索 ↗</a></div>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-cc6cfdeaaadc12.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、线程安全概念</a><a href="#s20">二、临界区和竞态</a><a href="#s30">三、线程安全分析方法</a><a href="#s67">四、线程不安全问题的解决：互斥和同步</a><a href="#s92">五、课后思考题</a><a href="#s98">Java 21 使用要点</a><a href="#s104">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、线程安全概念</a><a href="#s20">二、临界区和竞态</a><a href="#s30">三、线程安全分析方法</a><a href="#s67">四、线程不安全问题的解决：互斥和同步</a><a href="#s92">五、课后思考题</a><a href="#s98">Java 21 使用要点</a><a href="#s104">面试推演 · 先检查库存再扣减，为什么单方法加锁仍会超卖？</a><a href="#s130">来源</a></details>
 <div class="body"><h2 id="s0">一、线程安全概念</h2>
 <ol>
 <li>描述对象：可用于 Java 中的类或函数，二者的线程安全判定标准不同。</li>
@@ -50,14 +50,55 @@
 <p>结合工作实际，列举线程不安全的代码例子，并验证其是否符合临界区的两个核心特征（访问共享资源、包含复合操作）。</p>
 <h2 id="s98">Java 21 使用要点</h2>
 <p>把对象放入并发集合之前的写入，对随后从集合访问或移除该对象的线程可见。发布之后再修改对象字段，仍需为这些修改安排同步。</p>
-<h2 id="s104">来源</h2>
+<h2 id="s104">面试推演 · 先检查库存再扣减，为什么单方法加锁仍会超卖？</h2>
+<p>场景与30秒口述：库存初值为一件，两笔请求同时各买一件。检查方法与扣减方法各自加了同步锁，调用方先检查、通过后再扣减。口述如下：单方法加锁只能保证这一次读或写不被打断，检查结束锁就释放，另一请求仍可读到库存为一。两笔都判定有货并扣减后，库存变为负一，库存不为负、售出不超过初始库存的不变量被打破。守住不变量，必须让库存足够才扣减成为不可分割的一步。</p>
+<p>分步推导：用确定顺序复现交错。初始库存为一。请求甲先做检查，读到一，认为可卖，此时尚未扣减。请求乙随后检查，仍读到一，也认为可卖。然后甲扣减，库存变零。乙再扣减，库存变负一。手算：两笔都成功，售出两件，初始只有一件，超卖一件。对照原子条件更新，把判断与扣减放进同一临界区：库存大于等于一才减一并返回成功。甲先执行，库存从一变零并成功。乙再执行时看到零，更新失败。手算终值库存为零，成功一次、失败一次，不变量成立。</p>
+<p>反例：看见两个方法都加锁便认为安全，理由是同一时刻只有一个线程能检查或扣减。这漏掉了复合步骤：两次加锁调用之间有窗口，另一请求可以挤进来。只加强字段可见性，仍挡不住两笔都先看到有货，库存照样会被扣成负数。</p>
+<p>生产修复与局限：单进程里用同一把锁包住检查与扣减，或用原子整数做比较并交换，失败则重读再试。多实例部署时，把条件写进更新语句，库存足够才减一，用影响行数判断是否抢到。局限是本地锁管不到其他进程，比较并交换在争用激烈时会多次重试，更新失败后还要处理订单回滚、超时释放和重复提交，否则会出现少卖或重复扣减。</p>
+<p>追问：库存改为两件，三笔请求各买一件，且都在扣减前完成检查，手算如何？答案：三次检查都通过，扣减后库存为负一，超卖一件。原子条件更新则最多成功两笔，终值为零。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>StockRace.java</code>，先预测输出，再运行 <code>java -ea StockRace.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class StockRace {
+    static int stock = 1;
+    static synchronized boolean check() { return stock &gt; 0; }
+    static synchronized void deduct() { stock--; }
+    public static void main(String[] args) throws Exception {
+        CyclicBarrier checked = new CyclicBarrier(2);
+        CountDownLatch done = new CountDownLatch(2);
+        Runnable racy = () -&gt; { try {
+            boolean ok = check(); checked.await(2, TimeUnit.SECONDS); if (ok) deduct();
+        } catch (Exception e) { throw new RuntimeException(e); } finally { done.countDown(); } };
+        new Thread(racy).start(); new Thread(racy).start();
+        boolean racyDone = done.await(2, TimeUnit.SECONDS);
+        assert racyDone &amp;&amp; stock == -1;
+        System.out.println(&quot;racy stock=&quot; + stock);
+        AtomicInteger safe = new AtomicInteger(1), sold = new AtomicInteger();
+        CountDownLatch done2 = new CountDownLatch(2);
+        Runnable cas = () -&gt; { try { int cur;
+            do { cur = safe.get(); if (cur &lt; 1) return; } while (!safe.compareAndSet(cur, cur - 1));
+            sold.incrementAndGet();
+        } finally { done2.countDown(); } };
+        new Thread(cas).start(); new Thread(cas).start();
+        boolean casDone = done2.await(2, TimeUnit.SECONDS);
+        assert casDone &amp;&amp; safe.get() == 0 &amp;&amp; sold.get() == 1;
+        System.out.println(&quot;atomic stock=&quot; + safe.get() + &quot; sold=&quot; + sold.get());
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">racy stock=-1
+atomic stock=0 sold=1
+</code></pre>
+<h2 id="s130">来源</h2>
 <ul>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html">Oracle Java 21 · util.concurrent</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-60c277c4720cf9.html">进程线程</a></div></div><div><h3>路线下一篇</h3><div><a href="n-22716b885e5bbc.html">CAS</a><a href="n-761c46b5b8a13a.html">可见性</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用与副本</h3><div><a href="n-3f2afefa8d7ace.html">Java对象</a></div></div><div><h3>路线前一篇</h3><div><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-60c277c4720cf9.html">进程线程</a></div></div><div><h3>路线下一篇</h3><div><a href="n-22716b885e5bbc.html">CAS</a><a href="n-761c46b5b8a13a.html">可见性</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-2f23c70b74b17a.html">线程池</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a></section>
 <div class="adj"><a href="n-071e3c63a22733.html">← 上一篇<b>线程中断</b></a><a href="n-2f23c70b74b17a.html">下一篇 →<b>线程池</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、线程安全概念</a><a href="#s20">二、临界区和竞态</a><a href="#s30">三、线程安全分析方法</a><a href="#s67">四、线程不安全问题的解决：互斥和同步</a><a href="#s92">五、课后思考题</a><a href="#s98">Java 21 使用要点</a><a href="#s104">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">一、线程安全概念</a><a href="#s20">二、临界区和竞态</a><a href="#s30">三、线程安全分析方法</a><a href="#s67">四、线程不安全问题的解决：互斥和同步</a><a href="#s92">五、课后思考题</a><a href="#s98">Java 21 使用要点</a><a href="#s104">面试推演 · 先检查库存再扣减，为什么单方法加锁仍会超卖？</a><a href="#s130">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>异常</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-c14d5a4c6651c4.html">在图谱中探索 ↗</a></div>
+<div class="info">约 11 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-c14d5a4c6651c4.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#s171">Java 21 使用要点</a><a href="#s177">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#s171">Java 21 使用要点</a><a href="#s177">面试推演 · try-with-resources 里方法体和两个资源的 close 都抛错，调用方最终拿到哪条异常？</a><a href="#s203">来源</a></details>
 <div class="body"><ol>
 <li><strong>核心关键字</strong>：throw（抛出异常）、throws（方法声明可能抛出的异常）、try（标记监控异常代码）、catch（捕获并处理异常）、finally（兜底执行，用于资源清理，如关闭文件）。</li>
 <li><strong>catch使用要点</strong>：需按<strong>先子类异常、后父类异常</strong>的顺序捕获，否则子类异常捕获代码会失效。</li>
@@ -65,14 +65,57 @@
 <p>异常调用栈中的<code>...2 more</code>/<code>...3 more</code>，指<strong>已经在上级异常中打印过的重复调用栈信息</strong>，为简化输出做的省略；如MidLevelException的调用栈中<code>...2 more</code>，省略了HighLevelException已打印的main和fe函数，LowLevelException的<code>...3 more</code>则省略了main、fe、fd函数。</p>
 <h2 id="s171">Java 21 使用要点</h2>
 <p>受检异常需要在编译期处理。调用可能抛出受检异常的方法时，调用方需要捕获它，或在允许的情况下通过 throws 继续声明。</p>
-<h2 id="s177">来源</h2>
+<h2 id="s177">面试推演 · try-with-resources 里方法体和两个资源的 close 都抛错，调用方最终拿到哪条异常？</h2>
+<p>场景与30秒口述：关单接口用 try-with-resources 依次打开库存锁 A 与支付通道 B。方法体抛出消息为 body 的异常，cause 为 cause-body。随后 B.close 抛 close-B，A.close 抛 close-A。三十秒口述：资源按声明逆序关闭，先 B 后 A。主异常仍是 body，cause 保持 cause-body。关闭失败按关闭顺序写入 suppressed，先 close-B 再 close-A。若 B 创建失败抛 create-B，主异常改为 create-B，A 仍被关闭，close-A 进入 suppressed。</p>
+<p>分步推导：声明顺序 A、B，收尾先 b.close() 再 a.close()。方法体已抛错时，close 异常只 addSuppressed，主异常保持方法体那条。手算：主异常 body，cause 为 cause-body，suppressed 长度为 2，下标 0 为 close-B，下标 1 为 close-A。close-B 若自带 cause io-B，该 cause 留在 suppressed[0]，主异常 cause 仍是 cause-body。B 创建失败时只关闭 A。手算：主异常 create-B，suppressed 仅 close-A。实验打印固定为 body|cause-body|close-B|close-A 与 create-B|close-A。</p>
+<p>反例：认定最终异常是最后一次 close-A，或认为 suppressed 按声明顺序先 A 后 B。日志若只打印 getCause()，关闭失败全部丢失，排障只看到业务失败，锁未释放无从追溯。</p>
+<p>生产修复与局限：捕获后同时记录主异常、cause 与全部 suppressed。close 保持幂等，失败消息固定，便于检索。try-with-resources 能固定逆序关闭和 suppressed 挂载，但 close 内部若吞掉异常，调用方看不到 suppressed。受检异常还会迫使方法签名声明或再包装。多资源场景以主异常定位业务，再用 suppressed 核对释放是否完整。</p>
+<p>追问：方法体正常结束，仅两个 close 都失败，主异常是哪一个？答案：主异常是先关闭的 close-B，close-A 为 suppressed[0]。没有 body 时，第一次关闭失败直接抛给调用方。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>CloseOrder.java</code>，先预测输出，再运行 <code>java -ea CloseOrder.java</code>。</p>
+<pre><code class="language-java">public class CloseOrder {
+    static final class Res implements AutoCloseable {
+        private final String name;
+        Res(String name, boolean failCreate) {
+            if (failCreate) throw new IllegalStateException(&quot;create-&quot; + name);
+            this.name = name;
+        }
+        public void close() {
+            throw new RuntimeException(&quot;close-&quot; + name, new IllegalArgumentException(&quot;io-&quot; + name));
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        try (Res a = new Res(&quot;A&quot;, false); Res b = new Res(&quot;B&quot;, false)) {
+            throw new RuntimeException(&quot;body&quot;, new IllegalStateException(&quot;cause-body&quot;));
+        } catch (RuntimeException e) {
+            assert &quot;body&quot;.equals(e.getMessage()) &amp;&amp; &quot;cause-body&quot;.equals(e.getCause().getMessage());
+            assert e.getSuppressed().length == 2;
+            assert &quot;close-B&quot;.equals(e.getSuppressed()[0].getMessage());
+            assert &quot;io-B&quot;.equals(e.getSuppressed()[0].getCause().getMessage());
+            assert &quot;close-A&quot;.equals(e.getSuppressed()[1].getMessage());
+            System.out.println(&quot;body|&quot; + e.getCause().getMessage() + &quot;|&quot; + e.getSuppressed()[0].getMessage() + &quot;|&quot; + e.getSuppressed()[1].getMessage());
+        }
+        try (Res a = new Res(&quot;A&quot;, false); Res b = new Res(&quot;B&quot;, true)) {
+            throw new AssertionError(&quot;unreachable&quot;);
+        } catch (IllegalStateException e) {
+            assert &quot;create-B&quot;.equals(e.getMessage()) &amp;&amp; e.getSuppressed().length == 1;
+            assert &quot;close-A&quot;.equals(e.getSuppressed()[0].getMessage());
+            System.out.println(&quot;create-B|&quot; + e.getSuppressed()[0].getMessage());
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">body|cause-body|close-B|close-A
+create-B|close-A
+</code></pre>
+<h2 id="s203">来源</h2>
 <ul>
 <li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html">Java 语言规范第 11 章</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-46193858d755d9.html">异常的优雅处理方式</a></div></div><div><h3>引用本文</h3><div><a href="n-3432f6f6978b75.html">NullPointerException</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>异常清理</h3><div><a href="n-215a3d3529858f.html">ThreadLocal</a></div></div><div><h3>路线下一篇</h3><div><a href="n-46193858d755d9.html">异常的优雅处理方式</a></div></div><div><h3>引用本文</h3><div><a href="n-3432f6f6978b75.html">NullPointerException</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-95445151f654b8.html">← 上一篇<b>对象布局与引用大小</b></a><a href="n-46193858d755d9.html">下一篇 →<b>异常的优雅处理方式</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#s171">Java 21 使用要点</a><a href="#s177">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s22">二、Java异常体系</a><a href="#s45">三、自定义异常</a><a href="#s94">四、异常的三种处理方法及选择原则</a><a href="#s97">核心处理方法</a><a href="#s117">选择原则</a><a href="#s140">五、异常调用链</a><a href="#s165">六、课后思考题解答</a><a href="#s171">Java 21 使用要点</a><a href="#s177">面试推演 · try-with-resources 里方法体和两个资源的 close 都抛错，调用方最终拿到哪条异常？</a><a href="#s203">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

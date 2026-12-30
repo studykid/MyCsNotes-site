@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>等待超时与任务取消</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-29fee15f4255ff.html">在图谱中探索 ↗</a></div>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-29fee15f4255ff.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先分清三个事件</a><a href="#s59">复现实验</a><a href="#s68">给整个请求一份时间预算</a><a href="#s77">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先分清三个事件</a><a href="#s59">复现实验</a><a href="#s68">给整个请求一份时间预算</a><a href="#s77">面试推演 · FutureTask.cancel(false) 返回 true 后，正在运行的工作是否已经停止？</a><a href="#s103">来源</a></details>
 <div class="body"><p>支付接口只愿意等 200 毫秒。报出 TimeoutException 后，上游立即重试。第一笔扣款究竟有没有执行？单凭这个异常无法判断。</p>
 <h2 id="s3">先分清三个事件</h2>
 <table>
@@ -45,16 +45,56 @@
 <h2 id="s68">给整个请求一份时间预算</h2>
 <p>假设入口给 300 毫秒，任务已排队 180 毫秒，留 30 毫秒给结果处理，下游最多还剩 90 毫秒。按单调时钟计算剩余时间，每次排队、重试前重新计算。若已经耗尽，不再启动新的下游调用。</p>
 <p>自测一下，若把拒绝策略改成静默丢弃，submit 返回的 Future 一直没人执行也没有被取消，无期限 get 还能依靠什么结束？</p>
-<h2 id="s77">来源</h2>
+<h2 id="s77">面试推演 · FutureTask.cancel(false) 返回 true 后，正在运行的工作是否已经停止？</h2>
+<p>场景与30秒口述：支付回调超时，网关对已提交的 FutureTask 执行 cancel(false)，返回 true，监控看到 isDone 为 true，便关闭下游会话。30秒可以这样讲：cancel 成功只说明 Future 进入取消终态，并不等于工作线程已经退出。传入 false 时，正在运行的任务收不到中断，Callable 里的写库、计数仍会继续。isCancelled、isDone 描述的是 Future 状态。线程是否结束，要看 join 之后 isAlive 是否为 false。把这两层混在一起，就会在已取消之后继续产生副作用。</p>
+<p>分步推导：用 CountDownLatch started 固定时序，主线程等到工作线程进入 Callable 再取消，避免尚未启动就被取消的另一条路径。此时手算：cancel(false) 返回 true，isCancelled 为 true，isDone 为 true，worker.isAlive 为 true，副作用计数 effects 为 0。主线程再 countDown release，工作线程从有界 await 返回并执行 increment，effects 变为 1。join 上限 2 秒后，worker.isAlive 为 false，effects 仍为 1。随后 get 抛 CancellationException。数字对得上：取消瞬间状态已是取消，真实结束和副作用落定则发生在放行与 join 之后。</p>
+<p>反例：把 isDone 当成工作已停，cancel 返回后立刻复用同一块缓冲区，工作线程稍后写入，调用方读到脏数据。或仅凭 cancel 返回 true 向对账系统报告任务终止，实际计数仍从 0 增到 1。</p>
+<p>生产修复与局限：超时路径使用 cancel(true)，任务在循环和阻塞点检查中断。套接字、HTTP 客户端单独设置超时。中断只是协作信号，卡在不可中断锁、本地计算或不响应中断的库代码时，线程仍可能继续跑，因此取消后仍需有界 join，并对已经发出的写操作做幂等与补偿。Future 的取消状态只能说明调用方不再等待结果，不能证明资源已经回收完毕。</p>
+<p>追问：若把条件改成 cancel(true)，且工作线程正停在可中断的 release.await 上，effects 还会从 0 变成 1 吗？答案：按本例写法不会。await 被中断后抛出 InterruptedException，后面的 increment 执行不到，join 之后 effects 保持 0，get 仍因取消而失败。若 increment 写在 await 之前，中断发生时副作用已经落地，cancel(true) 也只能阻止后续步骤。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>CancelState.java</code>，先预测输出，再运行 <code>java -ea CancelState.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+public class CancelState {
+    public static void main(String[] args) throws Exception {
+        var started = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var effects = new AtomicInteger();
+        var task = new FutureTask&lt;String&gt;(() -&gt; {
+            started.countDown();
+            if (!release.await(5, TimeUnit.SECONDS)) throw new TimeoutException(&quot;release&quot;);
+            effects.incrementAndGet();
+            return &quot;ok&quot;;
+        });
+        var worker = new Thread(task);
+        worker.start();
+        if (!started.await(5, TimeUnit.SECONDS)) throw new TimeoutException();
+        boolean cancelled = task.cancel(false);
+        boolean alive = worker.isAlive();
+        int before = effects.get();
+        release.countDown();
+        worker.join(2000);
+        System.out.println(cancelled + &quot; &quot; + task.isCancelled() + &quot; &quot; + task.isDone()
+            + &quot; &quot; + alive + &quot; &quot; + before + &quot; &quot; + worker.isAlive() + &quot; &quot; + effects.get());
+        assert cancelled &amp;&amp; task.isCancelled() &amp;&amp; task.isDone() &amp;&amp; alive &amp;&amp; before == 0;
+        assert !worker.isAlive() &amp;&amp; effects.get() == 1;
+        try { task.get(1, TimeUnit.SECONDS); throw new AssertionError(); }
+        catch (CancellationException e) { }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">true true true true 0 false 1
+</code></pre>
+<h2 id="s103">来源</h2>
 <ul>
 <li>《Java并发编程实战》第 23 讲，PDF 第 2–5 页。</li>
 <li>《Java业务开发常见错误100例》第 3 讲，PDF 第 11–13 页。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Future.html">Java 17 · Future</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>线程饥饿</h3><div><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div><div><h3>路线前一篇</h3><div><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a><a href="n-071e3c63a22733.html">线程中断</a></div></div><div><h3>路线下一篇</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a><a href="n-215a3d3529858f.html">ThreadLocal</a></div></div><div><h3>文中引用</h3><div><a href="n-7e2a368a088c54.html">幂等键</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></div></div><div><h3>引用本文</h3><div><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>拒绝策略</h3><div><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></div></div><div><h3>线程饥饿</h3><div><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div><div><h3>路线前一篇</h3><div><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a><a href="n-071e3c63a22733.html">线程中断</a></div></div><div><h3>路线下一篇</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a><a href="n-215a3d3529858f.html">ThreadLocal</a></div></div><div><h3>文中引用</h3><div><a href="n-7e2a368a088c54.html">幂等键</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></div></div><div><h3>引用本文</h3><div><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-8cb774e91a3ace.html">进程与线程模型</a><a href="n-cc6cfdeaaadc12.html">线程安全</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-2f23c70b74b17a.html">线程池</a></section>
 <div class="adj"><a href="n-a0451b5b2af1c0.html">← 上一篇<b>竞态</b></a><a href="n-071e3c63a22733.html">下一篇 →<b>线程中断</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">先分清三个事件</a><a href="#s59">复现实验</a><a href="#s68">给整个请求一份时间预算</a><a href="#s77">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">先分清三个事件</a><a href="#s59">复现实验</a><a href="#s68">给整个请求一份时间预算</a><a href="#s77">面试推演 · FutureTask.cancel(false) 返回 true 后，正在运行的工作是否已经停止？</a><a href="#s103">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

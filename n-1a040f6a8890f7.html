@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　JVM</div><h1>可见性与丢失更新</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-1a040f6a8890f7.html">在图谱中探索 ↗</a></div>
+<div class="info">约 11 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-1a040f6a8890f7.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">什么时候可以推断看到了新值</a><a href="#s13">为什么仍然会少算一笔</a><a href="#s98">选择保护范围</a><a href="#s104">完整实验代码</a><a href="#s111">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">什么时候可以推断看到了新值</a><a href="#s13">为什么仍然会少算一笔</a><a href="#s98">选择保护范围</a><a href="#s104">完整实验代码</a><a href="#s111">面试推演 · 版本和价格都声明为 volatile 后，读线程为什么仍可能拿到对不上的一对值？</a><a href="#s143">来源</a></details>
 <div class="body"><p>两个线程各处理一笔付款，监控却只记录一笔。共享字段已经声明 volatile。先把问题拆成两个要求，读线程能否看到已发布的数据，以及两次更新能否都保留下来。</p>
 <h2 id="s3">什么时候可以推断看到了新值</h2>
 <p>假设只有一个发布者，ready 初始为 false，发布后没有线程再改 amount。</p>
@@ -97,16 +97,56 @@ public class VisibilityProbe {
     }
 }
 </code></pre>
-<h2 id="s111">来源</h2>
+<h2 id="s111">面试推演 · 版本和价格都声明为 volatile 后，读线程为什么仍可能拿到对不上的一对值？</h2>
+<p>场景：本地报价缓存把 version 和 price 拆成两个 volatile 字段。写线程按先版本后价格，把状态从 1 和 100 更新到 2 和 200。读线程也按先版本后价格取值，并假设读到的是同一时刻的快照。业务随后用版本判断价格是否已经换成新值。</p>
+<p>30秒口述：volatile 能让单个字段的写入对后续读取可见，可版本和价格是两次独立读取，中间允许写线程插入。因此读线程可能看到版本已经是 2，价格却仍是 100，得到一对从未完整存在过的值。正确做法是把两个字段收成不可变 record，用一个 volatile 引用发布，读方只读取这一次引用，再从返回对象上取版本和价格。</p>
+<p>分步推导：初始状态手算为 (1,100)。写线程先执行 version=2，price 仍停在 100。读线程若在这一拍读 version 得到 2，接着读 price 得到 100，手算快照就是 (2,100)。换一条交错：读线程先读到 version=1，写线程随后把 version 和 price 都写完，读线程再读 price 得到 200，手算快照是 (1,200)。完整旧值只能是 (1,100)，完整新值只能是 (2,200)，上面两个结果都对不上。</p>
+<p>反例：常见说法是两个字段都加了 volatile，读出来就一定一致。用确定性交错固定顺序：写线程先改版本，读线程读完版本和价格，写线程再改价格，结果就是版本 2、价格 100。下游若按“版本已到 2，价格必为 200”做校验，会把这次合法更新判成异常。</p>
+<p>生产修复与局限：定义不可变 record Snap(long version, long price)，当前快照放在 volatile Snap snap 上。写线程构造 new Snap(2, 200) 后一次赋值给 snap。读线程执行 Snap s = snap，再使用 s.version() 与 s.price()。因为对象发布后不再修改，一次引用读取只能看到 (1,100) 或 (2,200)。局限是它只解决成对快照，不解决丢失更新。两个写线程都读到 (1,100) 并各自发布新对象时，后一次赋值会覆盖前一次。另外 record 必须保持不可变。若对象发布后仍能改内部字段，引用可见也挡不住后续改写。</p>
+<p>追问：如果更新改成读出当前快照，把 price 加 10 后再写回，只换成 volatile record 是否足够？</p>
+<p>答案：不够。两个写线程都可以先读到 (1,100)，各自算出 110 再发布，最终手算 price 为 110，而不是连续加两次后的 120，中间那次更新被覆盖掉了。这时应把快照放进 AtomicReference，用循环 CAS 提交，失败就重读最新快照再计算。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>PairState.java</code>，先预测输出，再运行 <code>java -ea PairState.java</code>。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+
+public class PairState {
+    static volatile long version = 1, price = 100;
+    record Snap(long v, long p) {}
+    static volatile Snap snap = new Snap(1, 100);
+    static void waitFor(CountDownLatch l) throws Exception {
+        if (!l.await(2, TimeUnit.SECONDS)) throw new AssertionError(&quot;timeout&quot;);
+    }
+    public static void main(String[] args) throws Exception {
+        var wroteV = new CountDownLatch(1); var readDone = new CountDownLatch(1);
+        long[] seen = new long[2];
+        Thread r = new Thread(() -&gt; { try { waitFor(wroteV); seen[0] = version; seen[1] = price; readDone.countDown(); } catch (Exception e) { throw new RuntimeException(e); } });
+        r.start(); version = 2; wroteV.countDown(); waitFor(readDone); price = 200;
+        r.join(2000); assert !r.isAlive();
+        System.out.println(&quot;mixed=&quot; + seen[0] + &quot;,&quot; + seen[1]);
+        assert seen[0] == 2 &amp;&amp; seen[1] == 100;
+        snap = new Snap(1, 100);
+        var published = new CountDownLatch(1); Snap[] got = new Snap[1];
+        Thread r2 = new Thread(() -&gt; { try { waitFor(published); got[0] = snap; } catch (Exception e) { throw new RuntimeException(e); } });
+        r2.start(); snap = new Snap(2, 200); published.countDown();
+        r2.join(2000); assert !r2.isAlive();
+        System.out.println(&quot;snap=&quot; + got[0].v() + &quot;,&quot; + got[0].p());
+        assert got[0].v() == 2 &amp;&amp; got[0].p() == 200;
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">mixed=2,100
+snap=2,200
+</code></pre>
+<h2 id="s143">来源</h2>
 <ul>
 <li>《Java并发编程实战》第 2 讲，PDF 第 2–7 页。</li>
 <li>《深入拆解Java虚拟机》第 13 讲，PDF 第 3–8 页。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html">Java 语言规范第 17 章 · Threads and Locks</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a><a href="n-8ceedcf641f0d9.html">volatile</a></div></div><div><h3>路线下一篇</h3><div><a href="n-b65b4ff38a6fa8.html">synchronized</a></div></div><div><h3>文中引用</h3><div><a href="n-22dc303e032b01.html">消费重放与业务幂等</a></div></div><div><h3>引用本文</h3><div><a href="n-52afa263c5a30f.html">函数式编程</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>复合操作</h3><div><a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a></div></div><div><h3>路线前一篇</h3><div><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a><a href="n-8ceedcf641f0d9.html">volatile</a></div></div><div><h3>路线下一篇</h3><div><a href="n-b65b4ff38a6fa8.html">synchronized</a></div></div><div><h3>文中引用</h3><div><a href="n-22dc303e032b01.html">消费重放与业务幂等</a></div></div><div><h3>引用本文</h3><div><a href="n-52afa263c5a30f.html">函数式编程</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a></section>
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">什么时候可以推断看到了新值</a><a href="#s13">为什么仍然会少算一笔</a><a href="#s98">选择保护范围</a><a href="#s104">完整实验代码</a><a href="#s111">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">什么时候可以推断看到了新值</a><a href="#s13">为什么仍然会少算一笔</a><a href="#s98">选择保护范围</a><a href="#s104">完整实验代码</a><a href="#s111">面试推演 · 版本和价格都声明为 volatile 后，读线程为什么仍可能拿到对不上的一对值？</a><a href="#s143">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

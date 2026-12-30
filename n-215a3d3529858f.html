@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>ThreadLocal</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-215a3d3529858f.html">在图谱中探索 ↗</a></div>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-215a3d3529858f.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先固定线程复用条件</a><a href="#s9">JDK 17 实验</a><a href="#s20">清理发生在哪里</a><a href="#s29">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先固定线程复用条件</a><a href="#s9">JDK 17 实验</a><a href="#s20">清理发生在哪里</a><a href="#s29">面试推演 · 嵌套调用里内层 finally 直接 ThreadLocal.remove，外层上下文为什么会丢，该怎样保存恢复并只在最外层清理？</a><a href="#s55">来源</a></details>
 <div class="body"><p>订单 A 在工作线程上设置了请求上下文，随后抛出异常。订单 B 使用同一个线程时，会不会看到 A 的值？关键在于值跟随线程，而线程可以比请求活得更久。</p>
 <h2 id="s3">先固定线程复用条件</h2>
 <p>本实验使用单线程执行器。第一个任务通过 submit 提交，异常由 Future 报告。等待它结束后才提交第二个任务，避免用 sleep 猜测时序。外层 finally 负责关闭线程池，内层 finally 负责清理当前线程的值。</p>
@@ -52,16 +52,67 @@ clean
 <h2 id="s20">清理发生在哪里</h2>
 <p>本例没有旧上下文，因此调用 remove。临时删掉 remove 再运行，第二个任务将看到 order-A。若改成主线程中调用 remove，它也只能清掉主线程自己的值。嵌套调用还应定义如何恢复原有上下文。</p>
 <p>常见 OpenJDK 实现中的弱引用键不保证条目值随请求结束及时消失。也不要把可变共享对象放进不同线程后就假设对象本身安全。结合 <a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a>、<a href="n-29fee15f4255ff.html">等待超时与任务取消</a> 区分任务生命周期与线程生命周期。</p>
-<h2 id="s29">来源</h2>
+<h2 id="s29">面试推演 · 嵌套调用里内层 finally 直接 ThreadLocal.remove，外层上下文为什么会丢，该怎样保存恢复并只在最外层清理？</h2>
+<p><strong>场景与30秒口述</strong>
+同一请求线程上，外层把租户写成 A，内层再写成 B。ThreadLocal 每个线程只有一个槽，内层 set 会盖住外层。若内层 finally 直接 remove，异常回到外层后读到 null，外层会当成上下文缺失。约定 null 代表缺失。正确做法是进入时保存旧值，退出时旧值为 null 就 remove，否则 set 回旧值。只有最外层进入前槽位是 null，才由最外层清干净。</p>
+<p><strong>分步推导</strong>
+外层进入前槽位是 null，set A 后槽位为 A。内层进入时记下 old=A，set B，槽位变成 B。内层抛错走 finally，把 A 写回，槽位恢复为 A。外层 finally 时 old 为 null，执行 remove，槽位回到 null。手算结果：内层异常退出瞬间应为 A，外层全部退出后应为 null。若内层误用 remove，内层退出瞬间已是 null，外层后续读到的也是 null。</p>
+<p><strong>反例</strong>
+内层写成 set B 后抛错，finally 里 remove。外层捕获后打印上下文，得到 null，期望却是 A。后面若还按 A 做鉴权或打日志，会变成无租户。外层自己再 remove，也救不回已经丢掉的 A。</p>
+<p><strong>生产修复与局限</strong>
+用 try/finally 做栈式保存与恢复，恢复时用 null 判断是否 remove，避免把 null 写回槽位留下脏键。局限是线程池复用时最外层若漏清理，下一任务会读到残留。切到别的线程后 ThreadLocal 不会自动带过去。InheritableThreadLocal 只在创建子线程时拷贝，嵌套恢复规则仍要自己做。</p>
+<p><strong>追问</strong>
+若内层不抛异常，外层在内层正常返回后、自己 finally 之前再读一次，正确实现应读到什么？
+答案：应读到 A。内层正常退出也会把保存的 A 写回。只有外层 finally 才因进入前为 null 而 remove，此时再读才是 null。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>ContextScope.java</code>，先预测输出，再运行 <code>java -ea ContextScope.java</code>。</p>
+<pre><code class="language-java">public class ContextScope {
+    private static final ThreadLocal&lt;String&gt; CTX = new ThreadLocal&lt;&gt;();
+
+    static void with(String value, Runnable body) {
+        String prev = CTX.get();
+        CTX.set(value);
+        try {
+            body.run();
+        } finally {
+            if (prev == null) CTX.remove();
+            else CTX.set(prev);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        assert CTX.get() == null : &quot;start missing&quot;;
+        with(&quot;A&quot;, () -&gt; {
+            assert &quot;A&quot;.equals(CTX.get());
+            try {
+                with(&quot;B&quot;, () -&gt; {
+                    assert &quot;B&quot;.equals(CTX.get());
+                    throw new IllegalStateException(&quot;inner-fail&quot;);
+                });
+            } catch (IllegalStateException ex) {
+                assert &quot;A&quot;.equals(CTX.get()) : &quot;outer lost&quot;;
+                System.out.println(&quot;afterInner=&quot; + CTX.get());
+            }
+            assert &quot;A&quot;.equals(CTX.get());
+        });
+        assert CTX.get() == null : &quot;outermost must clear&quot;;
+        System.out.println(&quot;afterOuter=&quot; + CTX.get());
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">afterInner=A
+afterOuter=null
+</code></pre>
+<h2 id="s55">来源</h2>
 <ul>
 <li>《程序员内功修炼》课程主题：线程本地变量（文件 42）及线程池（文件 52、53）。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ThreadLocal.html">Java SE 17 · ThreadLocal.remove</a></li>
 <li>《Java并发编程实战》第 30 讲第 7 页，《Java业务开发常见错误100例》第 01 讲第 2 页。</li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>路线下一篇</h3><div><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div><div><h3>文中引用</h3><div><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>引用本文</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>作用域退出</h3><div><a href="n-c14d5a4c6651c4.html">异常</a></div></div><div><h3>路线前一篇</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>路线下一篇</h3><div><a href="n-85b755ad5099a4.html">线程池容量与背压</a></div></div><div><h3>文中引用</h3><div><a href="n-a96f1fc51531d0.html">线程池排队与拒绝</a><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>引用本文</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-60c773eb9bfa78.html">原子类</a></section>
 <div class="adj"><a href="n-2a59313cb295c5.html">← 上一篇<b>LOCK</b></a><a href="n-60c773eb9bfa78.html">下一篇 →<b>原子类</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">先固定线程复用条件</a><a href="#s9">JDK 17 实验</a><a href="#s20">清理发生在哪里</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">先固定线程复用条件</a><a href="#s9">JDK 17 实验</a><a href="#s20">清理发生在哪里</a><a href="#s29">面试推演 · 嵌套调用里内层 finally 直接 ThreadLocal.remove，外层上下文为什么会丢，该怎样保存恢复并只在最外层清理？</a><a href="#s55">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

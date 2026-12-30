@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>泛型</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-7f4cee4508c627.html">在图谱中探索 ↗</a></div>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-7f4cee4508c627.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">从方法的读写需求推导签名</a><a href="#s9">JDK 17 实验</a><a href="#s20">擦除没有抹掉编译检查</a><a href="#s29">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">从方法的读写需求推导签名</a><a href="#s9">JDK 17 实验</a><a href="#s20">擦除没有抹掉编译检查</a><a href="#s29">面试推演 · 把 String 泛型实现交给原始接口再传入 Integer，为什么会在桥接方法里抛出 ClassCastException？</a><a href="#s55">来源</a></details>
 <div class="body"><p>为什么 List&lt;Integer&gt; 不能赋给 List&lt;Number&gt;？如果可以，接收方就能向本应只装整数的列表写入 2.5。Java 的参数化类型默认不随类型实参一起变化。</p>
 <h2 id="s3">从方法的读写需求推导签名</h2>
 <p>复制订单编号时，来源只需要产出 T，使用 ? extends T。目标要能接受 T，使用 ? super T。方法类型参数把两端约束在一起。extends 不保证列表不可变，super 也不保证读出的值一定是 T。</p>
@@ -41,15 +41,66 @@ true
 <h2 id="s20">擦除没有抹掉编译检查</h2>
 <p>两种 ArrayList 的运行时类相同，但编译器依然会检查添加的元素。声明处的部分泛型签名可由 <a href="n-2cf89ffb59cf65.html">反射</a> 读取，不能据此推断某个任意列表实例的元素类型。Java 17 泛型实参不能直接写 int，见 <a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a>。</p>
 <p>练习：把目标换成 List&lt;Double&gt;，源仍是 List&lt;Integer&gt;，能通过编译吗？不能，因为不存在同时满足两端约束的 T。</p>
-<h2 id="s29">来源</h2>
+<h2 id="s29">面试推演 · 把 String 泛型实现交给原始接口再传入 Integer，为什么会在桥接方法里抛出 ClassCastException？</h2>
+<p>场景与30秒口述
+线上有一个回调接口 Store&lt;T&gt;，业务实现 StringStore 只接收 String。调用方把实例赋给原始类型 Store，再 set 一个 Integer，编译只给出 unchecked 警告，运行却抛出 ClassCastException。三十秒可以这样答：泛型擦除后，接口方法变成 set(Object) 和 Object get()，实现类仍保留 set(String) 和 String get()，编译器为此补上桥接方法。桥接方法负责把 Object 强转为 String，再转调真实实现。原始类型绕开了编译期检查，Integer 进入桥接方法后强转失败。用反射统计 isBridge，StringStore 上桥接方法手算为 2。</p>
+<p>分步推导
+先看擦除：Store&lt;T&gt; 的 set(T) 变成 set(Object)，get() 变成 Object get()。StringStore 的真实方法描述符分别是 set(String) 与 String get()，和擦除签名不一致，因此各生成一个桥接方法，合计 2。类型安全路径上，typed.set(&quot;ok&quot;) 之后 get 得到 ok。把同一实例交给原始引用 raw，再执行 raw.set(42)，虚调用落到桥接 set(Object)，字节码执行 checkcast String，Integer 无法转换，于是捕获 ClassCastException。此时业务方法 set(String) 尚未执行，仓库里仍是 ok。手算结果就是：桥接方法 2 个，异常已捕获，残留值仍为 ok。</p>
+<p>反例
+若把异常算到 StringStore.set 头上，就会去改业务签名，可真正抛错的是编译器生成的 set(Object)。还有人以为只有参数位置才会产生桥接，忽略 get 的返回值从 String 提升到 Object 同样需要桥接，只是这条路径通常不抛 ClassCastException。若实现漏写 get，桥接计数会从 2 变成 1，但 raw.set 的强转失败仍然发生。</p>
+<p>生产修复与局限
+对外字段和参数一律写成 Store&lt;String&gt;，阻断原始类型进入业务层。遗留 raw 调用则在入口用 instanceof 拒绝非 String。局限在于擦除后运行时拿不到类型参数 T，桥接强转只是最后一道闸。反射能统计 bridge，替代不了编译检查。若字节码被改掉桥接方法，按接口调用还可能出现 AbstractMethodError。</p>
+<p>追问：把实现改成接收 Integer 的 Store，再用原始引用传入字符串 &quot;x&quot;，会看到什么？
+答案：桥接方法会把 &quot;x&quot; 强转为 Integer，同样抛出 ClassCastException。set 与 get 仍各有一个桥接方法，计数仍是 2。</p>
+<p><strong>JDK 17 实验</strong>　保存为 <code>BridgeCast.java</code>，先预测输出，再运行 <code>java -ea BridgeCast.java</code>。</p>
+<pre><code class="language-java">import java.lang.reflect.Method;
+
+public class BridgeCast {
+    interface Store&lt;T&gt; {
+        void set(T value);
+        T get();
+    }
+
+    static final class StringStore implements Store&lt;String&gt; {
+        private String value = &quot;&quot;;
+        public void set(String value) { this.value = value; }
+        public String get() { return value; }
+    }
+
+    @SuppressWarnings(&quot;rawtypes&quot;)
+    public static void main(String[] args) throws Exception {
+        StringStore typed = new StringStore();
+        typed.set(&quot;ok&quot;);
+        assert &quot;ok&quot;.equals(typed.get());
+        Store raw = typed;
+        boolean caught = false;
+        try {
+            raw.set(42);
+        } catch (ClassCastException ex) {
+            caught = true;
+        }
+        assert caught &amp;&amp; &quot;ok&quot;.equals(typed.get());
+        int bridges = 0;
+        for (Method method : StringStore.class.getDeclaredMethods()) {
+            if (method.isBridge()) bridges++;
+        }
+        assert bridges == 2;
+        System.out.println(&quot;bridges=&quot; + bridges + &quot;,caught=&quot; + caught + &quot;,value=&quot; + typed.get());
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">bridges=2,caught=true,value=ok
+</code></pre>
+<h2 id="s55">来源</h2>
 <ul>
 <li>《程序员内功修炼》课程主题：Java 泛型（文件 22）。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html">Java SE 17 · 类型、通配符与擦除</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线下一篇</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>文中引用</h3><div><a href="n-2cf89ffb59cf65.html">反射</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>运行时类型</h3><div><a href="n-469fa7e7c1aedc.html">类加载机制 (Class Loading)</a></div></div><div><h3>路线下一篇</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>文中引用</h3><div><a href="n-2cf89ffb59cf65.html">反射</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-46193858d755d9.html">← 上一篇<b>异常的优雅处理方式</b></a><a href="n-ded643a97fe6af.html">下一篇 →<b>注解</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">从方法的读写需求推导签名</a><a href="#s9">JDK 17 实验</a><a href="#s20">擦除没有抹掉编译检查</a><a href="#s29">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">从方法的读写需求推导签名</a><a href="#s9">JDK 17 实验</a><a href="#s20">擦除没有抹掉编译检查</a><a href="#s29">面试推演 · 把 String 泛型实现交给原始接口再传入 Integer，为什么会在桥接方法里抛出 ClassCastException？</a><a href="#s55">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
