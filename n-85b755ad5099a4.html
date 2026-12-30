@@ -6,10 +6,10 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>线程池容量与背压</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-85b755ad5099a4.html">在图谱中探索 ↗</a></div>
+<div class="info">约 9 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-85b755ad5099a4.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">追问一 · FIFO 能保证第四个任务比第三个晚开始吗？</a><a href="#s35">追问二 · 队列没满，为什么吞吐量却是零？</a><a href="#s52">追问三 · 拆池后还是慢，该看哪里？</a><a href="#s64">来源</a></details>
 <div class="body"><p>一个核心线程、最多两个工作线程、两个排队位置，连续提交五项任务。闸门让已启动任务暂时不能结束，以便稳定观察接纳边界。</p>
 <h2 id="s3">JDK 17 实验</h2>
 <p>将程序保存为 <code>PoolBudget.java</code>，在该目录执行 <code>java PoolBudget.java</code>。先预测输出，再对照运行结果。</p>
@@ -48,15 +48,74 @@ queued=2
 <p>在示例条件下，第一个任务创建核心工作线程。第二、三个任务入队。第四个任务发现队满，尝试创建第二个工作线程。第五个任务既无法入队也不能扩容，触发 AbortPolicy。释放闸门后才允许任务完成。</p>
 <p>排队容量只限制队中任务。不指定上限的 <a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a> 可能使最大线程数长期不起作用。<a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a> 便于设置明确边界，<a href="n-ad28af201238f1.html">LinkedBlockingDeque</a> 支持双端操作，<a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a> 可区分交接与入队。按优先级或时间取出时分别看 <a href="n-db2d55988be49f.html">PriorityBlockingQueue</a> 和 <a href="n-ee083f90e93379.html">DelayQueue</a>，两者还需独立限制积压。</p>
 <p>练习：把队列容量改为 3，前五项全部接纳，队中有三项。真实系统还要决定如何向上游传递过载并限制重试。</p>
-<h2 id="s26">来源</h2>
+<h2 id="s26">追问一 · FIFO 能保证第四个任务比第三个晚开始吗？</h2>
+<p>不能。FIFO 只约束从同一个队列取出的顺序。第四个任务触发扩容，直接交给新工作线程。第二、第三个仍在队列里。若想严格验证开始顺序，需要在任务体记录进入事件，提交顺序无法代替执行记录。</p>
+<p>换成 CallerRunsPolicy，池仍在运行且达到上限时，第五个任务会由提交者执行。这个例子里它也等待闸门，主线程却要等提交返回才会开闸。直接替换策略会把演示卡住。生产环境若提交者是事件循环线程，慢任务还会拖住其他请求。</p>
+<h2 id="s35">追问二 · 队列没满，为什么吞吐量却是零？</h2>
+<p>两个工作线程各拿着一个父任务。父任务都提交一个子任务，再等自己的子任务完成。两个子任务已经入队，却需要父任务让出线程才能执行。父任务等结果，子任务等工作线程，这就是线程饥饿死锁。</p>
+<p>先预测下方两轮的队列长度。在 JDK 17 下执行 <code>java PoolStarvation.java</code>。两个闸门分别保证父任务都已进入、子任务都已提交。第一轮通过队列和占用关系判断，无须猜测机器在多少毫秒内能跑完。第二轮只改变子任务执行器。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+
+public class PoolStarvation {
+    static void run(boolean split) throws Exception {
+        var parents = new ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS,
+            new ArrayBlockingQueue&lt;&gt;(4));
+        ExecutorService children = split ? Executors.newSingleThreadExecutor() : parents;
+        var entered = new CountDownLatch(2);
+        var submitted = new CountDownLatch(2);
+        Callable&lt;Integer&gt; parent = () -&gt; {
+            entered.countDown();
+            if (!entered.await(5, TimeUnit.SECONDS)) throw new TimeoutException();
+            Future&lt;Integer&gt; child = children.submit(() -&gt; 1);
+            submitted.countDown();
+            return child.get(10, TimeUnit.SECONDS);
+        };
+        try {
+            var a = parents.submit(parent);
+            var b = parents.submit(parent);
+            if (!submitted.await(5, TimeUnit.SECONDS)) throw new TimeoutException();
+            if (!split) {
+                int queued = parents.getQueue().size();
+                if (queued != 2 || a.isDone() || b.isDone()) throw new AssertionError();
+                System.out.println(&quot;blocked=2 queued=&quot; + queued);
+            } else {
+                int done = a.get(5, TimeUnit.SECONDS) + b.get(5, TimeUnit.SECONDS);
+                if (done != 2) throw new AssertionError();
+                System.out.println(&quot;completed=&quot; + done);
+            }
+        } finally {
+            parents.shutdownNow();
+            if (split) children.shutdownNow();
+            if (!parents.awaitTermination(5, TimeUnit.SECONDS)
+                    || !children.awaitTermination(5, TimeUnit.SECONDS))
+                throw new AssertionError(&quot;executor still running&quot;);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        run(false);
+        run(true);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">blocked=2 queued=2
+completed=2
+</code></pre>
+<p>blocked 表示两个父任务都依赖尚未执行的子任务，并非 JVM 的 BLOCKED 线程状态。抓取线程转储时，带超时的 get 可能显示 TIMED_WAITING。实验用超时和中断兜底，去掉保护且没有外部干预时，这个循环依赖才会永久持续。独立子池只有一个线程也能完成两个子任务，因为它们不再反向等待父池。更直接的改法是让父任务提交后返回，异步组合结果。</p>
+<h2 id="s52">追问三 · 拆池后还是慢，该看哪里？</h2>
+<p>假设每个请求借一次数据库连接，池上限为 8，平均持有 200 ms。持续满载时每秒约完成 8 ÷ 0.2 = 40 次借还。每秒进入 80 个请求且无拒绝、超时或取消时，系统每秒约新增 40 个未完成请求，未必全在执行器队列。</p>
+<p>先分开记录提交到开始、开始借连接到借到、借到至归还三段时间。若最后一段长而 SQL 很快，检查事务里是否夹着远程调用。若线程栈集中在 Future.get 且子任务一直排队，先画等待关系。若排队时间长而连接池有余量，再检查工作线程忙在哪里。</p>
+<p><strong>口述自测</strong> 把队列从 4 改成 400，第一轮会恢复吗？不会。子任务已经成功入队，缺的是执行机会。换成不存储任务的直接移交队列且仍固定两条线程时，默认拒绝策略可能直接抛错，故障表现随之改变。</p>
+<h2 id="s64">来源</h2>
 <ul>
 <li>《Java并发编程实战》第 22 讲第 1 页。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html">Java SE 17 · ThreadPoolExecutor</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-215a3d3529858f.html">ThreadLocal</a></div></div><div><h3>文中引用</h3><div><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a></div></div><div><h3>引用本文</h3><div><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>下游容量</h3><div><a href="n-c457bbdb7b7263.html">连接池租借等待</a></div></div><div><h3>父子任务等待</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>定位阻塞</h3><div><a href="n-5b3a5d002b1a27.html">Linux 主机性能排查</a></div></div><div><h3>路线前一篇</h3><div><a href="n-215a3d3529858f.html">ThreadLocal</a></div></div><div><h3>文中引用</h3><div><a href="n-eea1e0c95e7e59.html">LinkedBlockingQueue</a><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a><a href="n-ad28af201238f1.html">LinkedBlockingDeque</a><a href="n-e8eba8612ce0ec.html">LinkedTransferQueue</a><a href="n-db2d55988be49f.html">PriorityBlockingQueue</a><a href="n-ee083f90e93379.html">DelayQueue</a></div></div><div><h3>引用本文</h3><div><a href="n-dfc75eb7512a83.html">ArrayBlockingQueue</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-22716b885e5bbc.html">CAS</a><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-8ceedcf641f0d9.html">volatile</a></section>
 <div class="adj"><a href="n-2f23c70b74b17a.html">← 上一篇<b>线程池</b></a><a href="n-a96f1fc51531d0.html">下一篇 →<b>线程池排队与拒绝</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">追问一 · FIFO 能保证第四个任务比第三个晚开始吗？</a><a href="#s35">追问二 · 队列没满，为什么吞吐量却是零？</a><a href="#s52">追问三 · 拆池后还是慢，该看哪里？</a><a href="#s64">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
