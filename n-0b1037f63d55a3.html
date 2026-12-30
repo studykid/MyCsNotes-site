@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="HashMap 的线程安全问题源于多线程竞态读写共享资源（table 数组及内部链表），对其读、写、扩容、树化四大操作两两分析，仅少数操作组合无线程安全问题，具体如下："><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0b1037f63d55a3.html"><meta property="og:type" content="article"><meta property="og:title" content="ConcurrentHashMap · MyCsNotes"><meta property="og:description" content="HashMap 的线程安全问题源于多线程竞态读写共享资源（table 数组及内部链表），对其读、写、扩容、树化四大操作两两分析，仅少数操作组合无线程安全问题，具体如下："><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0b1037f63d55a3.html"><title>ConcurrentHashMap · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="30 秒回答 ConcurrentHashMap 让多个线程安全地访问同一张映射表。OpenJDK 17 的常见读路径不需要拿桶头互斥锁。写入时空桶竞争 CAS，发生冲突后按桶协调，扩容时可以分工搬迁。最容易答错的是原子性的范围。要问清保护"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0b1037f63d55a3.html"><meta property="og:type" content="article"><meta property="og:title" content="ConcurrentHashMap · MyCsNotes"><meta property="og:description" content="30 秒回答 ConcurrentHashMap 让多个线程安全地访问同一张映射表。OpenJDK 17 的常见读路径不需要拿桶头互斥锁。写入时空桶竞争 CAS，发生冲突后按桶协调，扩容时可以分工搬迁。最容易答错的是原子性的范围。要问清保护"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0b1037f63d55a3.html"><title>ConcurrentHashMap · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-0b1037f63d55a3.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,71 +6,109 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　分段加锁 HashMap</div><h1>ConcurrentHashMap</h1>
-<div class="info">约 12 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-0b1037f63d55a3.html">在图谱中探索 ↗</a></div>
+<div class="info">约 24 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-0b1037f63d55a3.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、HashMap 线程不安全的核心原因</a><a href="#s23">二、传统线程安全容器的局限性</a><a href="#s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</a><a href="#s35">1. get () 函数（读操作）</a><a href="#s50">2. put () 函数（含写、树化、扩容）</a><a href="#s105">3. size () 函数（统计元素个数）</a><a href="#s128">四、JDK7 与 JDK8 版本核心差异</a><a href="#s155">五、课后思考题答疑核心</a><a href="#s170">Java 21 使用要点</a><a href="#s176">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</a><a href="#s205">来源</a></details>
-<div class="body"><h2 id="s0">一、HashMap 线程不安全的核心原因</h2>
-<p>HashMap 的线程安全问题源于<strong>多线程竞态读写共享资源（table 数组及内部链表）</strong>，对其读、写、扩容、树化四大操作两两分析，仅少数操作组合无线程安全问题，具体如下：</p>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">两线程对同一订单累加时，ConcurrentHashMap 为何仍会丢更新</a><a href="#s15">实验一 · 让两个请求读到同一个旧值</a><a href="#s26">同桶两键如何走完OpenJDK17的get与putVal</a><a href="#s38">旧表容量16时，哈希3与19如何在扩容中拆桶并被并发看见</a><a href="#s53">并发计数与弱一致遍历为何守不住库存配额？</a><a href="#s68">同键击穿：computeIfAbsent 单次调用的原子边界</a><a href="#s80">实验二 · 同一个键为什么加载四次</a><a href="#s91">CPU 不高就给 ConcurrentHashMap 加线程？先分清热键与碰撞</a><a href="#s123">来源与取舍</a><a href="#s129">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</a><a href="#s158">来源</a></details>
+<div class="body"><p><strong>30 秒回答</strong>　ConcurrentHashMap 让多个线程安全地访问同一张映射表。OpenJDK 17 的常见读路径不需要拿桶头互斥锁。写入时空桶竞争 CAS，发生冲突后按桶协调，扩容时可以分工搬迁。最容易答错的是原子性的范围。要问清保护的是一次调用、一个键、键指向的对象，还是跨表业务规则。</p>
+<h2 id="s3">两线程对同一订单累加时，ConcurrentHashMap 为何仍会丢更新</h2>
+<p>Java API 只保证单次 <code>get</code>、<code>put</code> 的原子性与可见性，不保证“读后改再写”合成一次操作。设键 <code>A</code> 当前值为 <code>100</code>，T1、T2 都执行 <code>put(&quot;A&quot;, get(&quot;A&quot;)+10)</code>。手算时序：T1 读到 <code>100</code>。T2 也读到 <code>100</code>。T1 写回 <code>110</code>。T2 再写回 <code>110</code>。终值是 <code>110</code>，少加了一次 <code>10</code>。同一键的原子累加应使用 <code>merge(&quot;A&quot;, 10, Integer::sum)</code> 或 <code>compute</code>。</p>
+<p>反例：<code>HashMap</code> 无并发控制，两线程 <code>put</code> 可互相覆盖节点。JDK7 的 <code>HashMap</code> 在并发扩容时还可能把链表接成环。<code>Hashtable</code> 与 <code>Collections.synchronizedMap</code> 对整张表加同一把锁，但若调用方把 <code>get</code> 与 <code>put</code> 分成两次，锁在两次调用之间释放，上述丢更新仍会发生。只有把读改写包进同一临界区才安全，代价是所有键串行，线程增多时吞吐下降。</p>
+<p>边界：OpenJDK7 用 <code>Segment[]</code>，<code>concurrencyLevel</code> 影响段数，按 2 的幂取整并受上限约束（默认 <code>16</code>），每段一把 <code>ReentrantLock</code>。OpenJDK17 只为序列化兼容保留 <code>Segment</code>，不再用它控制写入，改为桶数组：空桶用 CAS 放入首节点，普通非空链表桶更新时对头节点 <code>synchronized</code>。此时 <code>concurrencyLevel</code> 只用于把初始容量抬到不少于该值，不再表示锁的个数。不能把 JDK17 的 <code>ConcurrentHashMap</code> 说成分段锁。反例是 <code>concurrencyLevel=16</code> 时，两个键若落到同一桶仍互斥。<code>concurrencyLevel=1</code> 时，落到不同桶的更新仍可并行。</p>
+<h3 id="s15">实验一 · 让两个请求读到同一个旧值</h3>
+<p>用 JDK 17 运行 <code>java -ea MergeRace.java</code>。屏障强制两个线程先读完再写，不靠运气碰到竞态。第二组让两个线程同时开始，但把累加交给 merge。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+public class MergeRace {
+  public static void main(String[] a) throws Exception {
+    var p = Executors.newFixedThreadPool(2);
+    try {
+      var m = new ConcurrentHashMap&lt;String, Integer&gt;(); m.put(&quot;k&quot;, 0);
+      var b = new CyclicBarrier(2);
+      Callable&lt;Void&gt; r = () -&gt; { int v = m.get(&quot;k&quot;); b.await(3, TimeUnit.SECONDS); m.put(&quot;k&quot;, v + 1); return null; };
+      Future&lt;?&gt; x = p.submit(r), y = p.submit(r);
+      x.get(5, TimeUnit.SECONDS); y.get(5, TimeUnit.SECONDS);
+      assert m.get(&quot;k&quot;) == 1; System.out.println(&quot;put=&quot; + m.get(&quot;k&quot;));
+      var n = new ConcurrentHashMap&lt;String, Integer&gt;(); n.put(&quot;k&quot;, 0);
+      var c = new CyclicBarrier(2);
+      Callable&lt;Void&gt; g = () -&gt; { c.await(3, TimeUnit.SECONDS); n.merge(&quot;k&quot;, 1, Integer::sum); return null; };
+      Future&lt;?&gt; u = p.submit(g), v = p.submit(g);
+      u.get(5, TimeUnit.SECONDS); v.get(5, TimeUnit.SECONDS);
+      assert n.get(&quot;k&quot;) == 2; System.out.println(&quot;merge=&quot; + n.get(&quot;k&quot;));
+    } finally { p.shutdown(); if (!p.awaitTermination(2, TimeUnit.SECONDS)) p.shutdownNow(); }
+  }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">put=1
+merge=2
+</code></pre>
+<h2 id="s26">同桶两键如何走完OpenJDK17的get与putVal</h2>
+<p>表长16时，<code>&quot;a&quot;</code>的<code>hashCode</code>为97，<code>spread</code>为<code>(97^(97&gt;&gt;&gt;16))&amp;0x7fffffff=97</code>，下标<code>(16-1)&amp;97=1</code>。<code>&quot;q&quot;</code>为113，<code>(16-1)&amp;113=1</code>，两键同桶。<code>spread</code>把高16位混入低位并清符号位，普通节点哈希非负。负哈希留给<code>MOVED</code>、<code>TREEBIN</code>。</p>
+<p>Java API规定<code>get</code>未见映射返回<code>null</code>，禁止<code>null</code>键值，否则<code>NullPointerException</code>。OpenJDK17里表延迟创建，首次<code>putVal</code>用<code>sizeCtl</code>的CAS选出唯一<code>initTable</code>线程。空桶<code>casTabAt</code>放入首节点，失败则整段重试。遇到迁移标记先转去处理扩容。普通链表桶先锁首节点<code>f</code>，再<code>tabAt</code>确认桶头仍是<code>f</code>，防止持锁前被替换、树化或扩容迁走。putVal 向已有 8 个不同节点的普通链表追加第 9 个时尝试树化，表长不足 64 则优先尝试扩容。<code>get</code>遇树桶走<code>TreeBin.find</code>。</p>
+<p>读一般不拿互斥锁：<code>tabAt</code> 使用 acquire 读取槽位，节点的 <code>val</code> 和 <code>next</code> 是 volatile，写入路径通过 CAS、release 写或 volatile 写发布。同键上，已完成的<code>put</code> happens-before读到该值的<code>get</code>。键值放入映射前的动作happens-before他线程取出之后的动作。反例：<code>get</code>得<code>null</code>不与并发<code>put</code>建立该关系。取出可变对象后，其内部再改写也不由这次读取保证。边界：同键并发更新时<code>get</code>可读到旧值或新值。树桶无争用可加共享读计数，争用时沿<code>next</code>线性查找。</p>
+<h2 id="s38">旧表容量16时，哈希3与19如何在扩容中拆桶并被并发看见</h2>
+<p>Java API只保证ConcurrentHashMap的get、put等操作在并发下可见且单次更新原子，不规定桶数组或扩容协议。OpenJDK 17用Node表、sizeCtl、transferIndex与ForwardingNode落实这些语义。</p>
+<p>手算：旧容量n=16，下标为hash&amp;(n-1)。哈希3得3&amp;15=3，哈希19得19&amp;15=3，二者同落旧桶3。扩到32后，3&amp;31=3仍在下标3。19&amp;31=19迁到下标19。拆分看hash&amp;n：3&amp;16=0进低位链，19&amp;16=16进高位链。</p>
+<p>反例：链表若为节点3后接19，从尾回看，19之后无异侧节点，lastRun即19，高位链复用原节点19，低位链复制节点3。若整链一律新建，就否定了尾段复用。链表若为19后接3，复用的是尾节点3，19被复制到高位链。</p>
+<p>边界：transfer先把低链写入nextTab[i]、高链写入nextTab[i+n]，再把旧桶发布为ForwardingNode（hash为MOVED即-1）。若先挂MOVED，读者可能在nextTab读到尚未写好的空桶。get发现MOVED时走ForwardingNode.find查nextTab。put等写者发现MOVED则helpTransfer协助搬迁。符合条件的写者才能加入扩容。sizeCtl 在建表前给出容量提示，初始化时可为 -1，正常运行时通常为下次扩容阈值，扩容时用负值编码扩容标识与参与者信息。transferIndex 从旧表长度向下分配区间。降到零只表示没有待领取区间，已领任务仍可能在搬迁。</p>
+<h2 id="s53">并发计数与弱一致遍历为何守不住库存配额？</h2>
+<p>Java API 规定 <code>size()</code> 返回 int、<code>mappingCount()</code> 返回 long，并发更新下二者都是近似值。迭代器弱一致，可见创建时或其后的部分更新，且不抛 ConcurrentModificationException。OpenJDK 17 把计数拆成 <code>baseCount</code> 与 <code>CounterCell[]</code>，<code>sumCount()</code> 先读 <code>baseCount</code> 再累加各 cell，读取过程允许其他线程继续改计数。</p>
+<p>手算：<code>baseCount=5</code>，两个 cell 分别为 3 与 2，则 <code>5+3+2=10</code>，此时 <code>mappingCount()</code> 与 <code>size()</code> 都得到 10。若已读到 <code>baseCount=5</code>，另一线程把首个 cell 从 3 改成 4，本次累加可能得到 11。映射数大于 <code>Integer.MAX_VALUE</code> 时，<code>size()</code> 停在该上限，大表以 <code>mappingCount()</code> 为准。</p>
+<p>反例：配额表保存 <code>sku→剩余</code>。单键上用 <code>compute</code> 将 A 的剩余从 5 扣到 0，这一步可以原子完成。跨键不变量若要求 A、B 合计占用不超过 8，两线程分别对 A、B 原子扣 5，两次单键更新都成功，合计占用却到 10。跨进程时，两台 JVM 各有本地表，都看到剩余 1 并扣减，进程内原子仍然超卖。依据 <code>mappingCount()</code> 判断容量后再 <code>put</code>，检查与写入之间仍可被其他线程插入。</p>
+<p>边界：单键扣减交给 <code>compute</code>、<code>merge</code> 或条件 <code>replace</code>。跨键总量用额外锁，或把总量收成同一个键。跨进程交给数据库条件更新或分布式协调。弱一致遍历用于枚举当时可见条目，配额结算以单键原子更新和明确的不变量协议为准。</p>
+<h2 id="s68">同键击穿：computeIfAbsent 单次调用的原子边界</h2>
+<p>手算：同一 Spring 单例中的 8 个线程同时请求缺失的 K。如果加载正常返回非空值，期间没有删除或失效，第一次建立映射后其他线程复用结果。若两个实例各有一张空表且都收到请求，就可能各加载一次。</p>
+<p>若函数返回 null 或抛错，映射仍缺失，下一次可以重算。删除后也一样。OpenJDK 17 在空桶上用 ReservationNode 占位并同步，非空链表通常在桶头同步范围内计算。即使另一个键不同，同桶写入也可能被 200 ms 的远程调用拖慢。不要在回调里修改同一张表，可检测到的递归更新可能抛出 IllegalStateException。</p>
+<p>做慢查询时，可把租户、权限范围和业务 ID 合成键，用 putIfAbsent 竞争一个 CompletableFuture 占位。胜者在映射操作之外加载并完成结果，其他调用者按剩余时间等待。失败时先通知等待者，再用 remove(key, mine) 条件删除，防止误删新占位。单个等待者超时不应直接取消所有人共享的工作。还要处理提交被拒、缓存过期与容量上限。</p>
+<h3 id="s80">实验二 · 同一个键为什么加载四次</h3>
+<p>执行 <code>java -ea LoadRetry.java</code>。五次请求依次经历空结果、抛错、成功、命中、删除后重查。先写出每一步的函数调用次数。</p>
+<pre><code class="language-java">import java.util.concurrent.ConcurrentHashMap;
+public class LoadRetry {
+    public static void main(String[] args) throws Exception {
+        ConcurrentHashMap&lt;String, Integer&gt; map = new ConcurrentHashMap&lt;&gt;();
+        int[] c = {0};
+        Integer a = map.computeIfAbsent(&quot;k&quot;, k -&gt; { c[0]++; return null; });
+        assert a == null &amp;&amp; map.isEmpty() &amp;&amp; c[0] == 1;
+        System.out.println(&quot;null calls=&quot; + c[0] + &quot; map=&quot; + map);
+        try {
+            map.computeIfAbsent(&quot;k&quot;, k -&gt; { c[0]++; throw new RuntimeException(&quot;x&quot;); });
+            assert false;
+        } catch (RuntimeException ex) { assert &quot;x&quot;.equals(ex.getMessage()); }
+        assert map.isEmpty() &amp;&amp; c[0] == 2;
+        System.out.println(&quot;throw calls=&quot; + c[0] + &quot; map=&quot; + map);
+        Integer b = map.computeIfAbsent(&quot;k&quot;, k -&gt; { c[0]++; return 1; });
+        assert b == 1 &amp;&amp; map.get(&quot;k&quot;) == 1 &amp;&amp; c[0] == 3;
+        System.out.println(&quot;ok calls=&quot; + c[0] + &quot; map=&quot; + map);
+        Integer d = map.computeIfAbsent(&quot;k&quot;, k -&gt; { c[0]++; return 2; });
+        assert d == 1 &amp;&amp; c[0] == 3;
+        System.out.println(&quot;hit calls=&quot; + c[0] + &quot; map=&quot; + map);
+        map.remove(&quot;k&quot;);
+        Integer e = map.computeIfAbsent(&quot;k&quot;, k -&gt; { c[0]++; return 3; });
+        assert e == 3 &amp;&amp; map.get(&quot;k&quot;) == 3 &amp;&amp; c[0] == 4 &amp;&amp; map.size() == 1;
+        System.out.println(&quot;retry calls=&quot; + c[0] + &quot; map=&quot; + map);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">null calls=1 map={}
+throw calls=2 map={}
+ok calls=3 map={k=1}
+hit calls=3 map={k=1}
+retry calls=4 map={k=3}
+</code></pre>
+<h2 id="s91">CPU 不高就给 ConcurrentHashMap 加线程？先分清热键与碰撞</h2>
+<p>手算：n=16，spread 为 1 与 17 的下标都是 1，不同键同桶，属于碰撞。同一键被 32 个线程同时写，也落在这一桶，属于热键。写路径都在同一把桶锁上串行。热键改的是同一条目，碰撞挤的是不同条目。</p>
+<p>采集多次线程转储。若大量线程持续 BLOCKED 在同一个 Node 或 TreeBin，结合调用栈和脱敏的键频率，区分同一键反复更新与不同键发生碰撞。若持锁线程停在远程请求，先移出慢操作。</p>
+<p>对照实验固定线程数、请求量和回调耗时。先用不同键但相同哈希，再换成不同键且分布均匀的哈希。如果只有前者慢，优先查哈希分布。若业务本身要求同一个余额键的严格顺序，不能为提高并行度随意拆键。CPU 低也可能是线程在等锁。</p>
+<p>迁移题：</p>
 <ol>
-<li><strong>无问题组合</strong>：读 - 读、读 - 写、读 - 树化、树化 - 树化；</li>
-<li><strong>有问题组合</strong>：读 - 扩容、写 - 写、写 - 扩容、写 - 树化、扩容 - 扩容、扩容 - 树化；</li>
-<li>核心问题表现：数据丢失、操作无效、扩容时可能出现死循环（JDK7 头插法导致）。</li>
+<li>n=32，spread 为 33 与 65，是否同桶？答：33&amp;31=1，65&amp;31=1，同桶，属于碰撞。</li>
+<li>转储显示线程 BLOCKED 在同一 Node，CPU 20%，加线程是否合理？答：先做分片键与修哈希的对照试验，加线程会加重等待。</li>
+<li>为何 computeIfAbsent 内避免再 put 同一张表？答：API 要求计算应简短且不能修改同一张表。OpenJDK 17 在计算期间持有桶锁，再入可能死锁或破坏桶结构。</li>
 </ol>
-<h2 id="s23">二、传统线程安全容器的局限性</h2>
-<p>为解决 HashMap 线程安全问题，Java 提供的 HashTable、SynchronizedMap 均采用<strong>粗粒度锁</strong>（对整个 table 数组加一把锁），所有读写操作争抢同一把锁，<strong>并发性能较差</strong>；且 HashTable 已被废弃，SynchronizedMap 仅为优化 JCF 框架类结构而生。</p>
-<h2 id="s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</h2>
-<p>ConcurrentHashMap 是 JUC 提供的高性能线程安全容器，核心为<strong>分段加锁</strong>：table 数组中每个链表独享一把锁，不同链表的操作可多线程并行执行，相比粗粒度锁大幅提升并发度。以下为核心函数实现原理：</p>
-<h3 id="s35">1. get () 函数（读操作）</h3>
-<ul>
-<li>无任何加锁逻辑，并发性能极高，可与所有操作并行执行；</li>
-<li>仅需兼容扩容操作的线程安全，写、树化操作因设计特性无需特殊兼容读操作。</li>
-</ul>
-<h3 id="s50">2. put () 函数（含写、树化、扩容）</h3>
-<p>三者除树化 - 树化外，其余组合均存在线程安全问题，均通过<strong>synchronized 加锁</strong>保证安全，各操作实现如下：</p>
-<h4 id="s56">（1）写操作</h4>
-<ul>
-<li>链表为空：通过<strong>CAS 操作</strong>直接插入节点，无锁；</li>
-<li>链表非空：对链表头节点加 synchronized 锁，再执行尾插 / 节点更新。</li>
-</ul>
-<h4 id="s71">（2）树化操作</h4>
-<p>当链表节点数≥树化阈值（默认 8）时，对链表头节点加 synchronized 锁，采用<strong>写时复制</strong>创建红黑树，完成后更新 table 引用。</p>
-<h4 id="s77">（3）扩容操作</h4>
-<p>最复杂，基于<strong>分段加锁 + 写时复制</strong>实现，支持多线程协作扩容，且兼容读、写、树化操作，核心改进与设计：</p>
-<ol>
-<li>两大改进：先复制老数组数据到新数组，再更新 table 引用；采用<strong>复制而非搬移</strong>节点，避免数据丢失；</li>
-<li>链表标记：通过<strong>ForwardingNode</strong>（hash 值为 - 1）标记已复制的链表，后续操作在新数组中执行；</li>
-<li>多线程协作：通过共享变量<code>transferIndex</code>分配链表复制任务，线程通过 CAS 争抢任务，处理完可继续争抢剩余任务；</li>
-<li>结束标记：通过共享变量<code>sizeCtl</code>统计扩容线程数，最后完成扩容的线程负责将 table 引用指向新数组，且手动实现 CAS 而非用 AtomicInteger 以提升性能。</li>
-</ol>
-<h3 id="s105">3. size () 函数（统计元素个数）</h3>
-<p>提供三种实现思路，各有优劣，ConcurrentHashMap 借鉴 LongAdder 思路采用<strong>非一致性统计</strong>：</p>
-<ol>
-<li><strong>扫描统计</strong>：遍历全表，不加锁结果不准，加锁影响并发；</li>
-<li><strong>实时统计</strong>：维护全局 size 变量，高并发下更新竞争激烈，影响增删性能；</li>
-<li><strong>非一致性统计</strong>：为每个链表维护<code>cellSize</code>，求和得到总数，牺牲精度换高性能。</li>
-</ol>
-<h2 id="s128">四、JDK7 与 JDK8 版本核心差异</h2>
-<ol>
-<li>
-<p><strong>HashMap</strong>：JDK7 采用<strong>头插法</strong>实现链表，多线程扩容易导致死循环；JDK8 改为尾插法，解决该问题；</p>
-</li>
-<li>
-<p><strong>ConcurrentHashMap</strong></p>
-<ul>
-<li>JDK7：采用<strong>Segment 数组 + HashEntry 数组</strong>，锁粒度为 Segment，同一 Segment 内的操作仍互斥，并发度较低，数据结构复杂；</li>
-<li>JDK8：摒弃 Segment，直接基于 table 数组 + 链表 / 红黑树，锁粒度为<strong>单个链表头节点</strong>，结合 CAS+synchronized，扩容支持多线程协作，并发度大幅提升。</li>
-</ul>
-</li>
-</ol>
-<h2 id="s155">五、课后思考题答疑核心</h2>
-<ol>
-<li>JDK7 HashMap 多线程 put 死循环：<strong>头插法</strong>在并发扩容时，导致链表节点指向形成环，遍历链表时出现死循环；</li>
-<li>JDK7 ConcurrentHashMap 核心：基于 Segment 分段，加锁、扩容粒度均为 Segment，本质是对多个 HashMap 加锁，并发性能弱于 JDK8。</li>
-</ol>
-<h2 id="s170">Java 21 使用要点</h2>
-<p>用 <code>putIfAbsent</code> 可以原子地完成缺失时写入。若先读取再单独写入，两个调用者都可能观察到键不存在。</p>
-<h2 id="s176">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</h2>
+<h2 id="s123">来源与取舍</h2>
+<p>本地 PDF a93a806 第 1 页与 351f695 第 2 页提供分段与扩容线索，95b42da 第 16 页关注复合操作。转录 939a21d 开头及 fb29f5c 约 177 秒提到单机内存中的应用，作为场景线索。具体实现和版本边界按 OpenJDK 17.0.13 源码核对，订单、配额和缓存案例为拓展推演。</p>
+<h2 id="s129">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</h2>
 <p>场景与30秒口述。接口计数放在ConcurrentHashMap里，value是LongAdder。请求线程computeIfAbsent拿到对象再increment，后台会remove冷key。三十秒口述：computeIfAbsent管的是查找或创建这一步，随后加一时这个value还可能已经离开map。线程先拿到引用，key被删掉又被新请求建回来，旧线程再加一，次数就写进已经离开map的旧对象，对外读数偏小。</p>
 <p>分步推导。按拿引用、移除、重建、旧引用递增的顺序手算。map初始为空。甲对pay做computeIfAbsent得到甲器，和为0，尚未加一。随后remove(pay)，map中无此key，甲器只留在甲手里。乙再次computeIfAbsent得到乙器，和为0。乙increment后乙器为1，map读到1。甲再对旧引用甲器increment，甲器为1，但map挂的是乙器，对外仍是1。实验里两次increment分别落在甲器和乙器，各自sum都是1，相加为2，但对外只能读到乙器的1。若甲在移除前已把甲器加到3，重建后乙器从0起算，这3次也会从map视角消失。</p>
 <p>反例。有人写成computeIfAbsent后立刻increment，以为写在一句里就原子。链式调用只是先后执行两步，加一发生在映射返回之后。返回与加一之间仍可插入移除和重建，上面对外得1、合计应得2的偏差就会出现。也有人觉得LongAdder线程安全，统计就一定正确。它保证的是自身求和，自身求和正确时，这个对象仍可能已经离开当前映射。</p>
@@ -117,14 +155,15 @@ public class CounterRace {
 <p>预期输出</p>
 <pre><code class="language-text">stale=1 mapped=1 fixed=2
 </code></pre>
-<h2 id="s205">来源</h2>
+<h2 id="s158">来源</h2>
 <ul>
-<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html">Oracle Java 21 · ConcurrentHashMap 使用要点依据</a></li>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html">Java 17 并发映射 API</a></li>
+<li><a rel="noreferrer" href="https://github.com/openjdk/jdk17u/blob/jdk-17.0.13%2B11/src/java.base/share/classes/java/util/concurrent/ConcurrentHashMap.java">OpenJDK 17 实现，参看 putVal、transfer 和 computeIfAbsent</a></li>
 </ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>状态一致性</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div><div><h3>单线程实现</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>抽象接口</h3><div><a href="n-b51b862c82d4ee.html">Map</a></div></div><div><h3>原子操作</h3><div><a href="n-22716b885e5bbc.html">CAS</a></div></div><div><h3>路线前一篇</h3><div><a href="n-6e9368d205a7d7.html">读写锁</a></div></div><div><h3>路线下一篇</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div><div><h3>引用本文</h3><div><a href="n-b51b862c82d4ee.html">Map</a><a href="n-7df2d00476f010.html">HashMap</a><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>原子边界</h3><div><a href="n-2038ae4d7e091c.html">并发映射复合操作</a></div></div><div><h3>合并加载</h3><div><a href="n-6bb1da30dcbe65.html">热点失效与请求合并</a></div></div><div><h3>等待者超时</h3><div><a href="n-29fee15f4255ff.html">等待超时与任务取消</a></div></div><div><h3>分散计数</h3><div><a href="n-60c773eb9bfa78.html">原子类</a></div></div><div><h3>状态一致性</h3><div><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div><div><h3>单线程实现</h3><div><a href="n-7df2d00476f010.html">HashMap</a></div></div><div><h3>抽象接口</h3><div><a href="n-b51b862c82d4ee.html">Map</a></div></div><div><h3>原子操作</h3><div><a href="n-22716b885e5bbc.html">CAS</a></div></div><div><h3>路线前一篇</h3><div><a href="n-6e9368d205a7d7.html">读写锁</a></div></div><div><h3>路线下一篇</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div><div><h3>引用本文</h3><div><a href="n-b51b862c82d4ee.html">Map</a><a href="n-7df2d00476f010.html">HashMap</a><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></div></div></section>
 
 <div class="adj"><span></span><span></span></div></article>
-<aside><div class="cap">本文目录</div><a href="#s0">一、HashMap 线程不安全的核心原因</a><a href="#s23">二、传统线程安全容器的局限性</a><a href="#s29">三、ConcurrentHashMap（JDK8）核心设计：分段加锁</a><a href="#s35">1. get () 函数（读操作）</a><a href="#s50">2. put () 函数（含写、树化、扩容）</a><a href="#s105">3. size () 函数（统计元素个数）</a><a href="#s128">四、JDK7 与 JDK8 版本核心差异</a><a href="#s155">五、课后思考题答疑核心</a><a href="#s170">Java 21 使用要点</a><a href="#s176">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</a><a href="#s205">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">两线程对同一订单累加时，ConcurrentHashMap 为何仍会丢更新</a><a href="#s15">实验一 · 让两个请求读到同一个旧值</a><a href="#s26">同桶两键如何走完OpenJDK17的get与putVal</a><a href="#s38">旧表容量16时，哈希3与19如何在扩容中拆桶并被并发看见</a><a href="#s53">并发计数与弱一致遍历为何守不住库存配额？</a><a href="#s68">同键击穿：computeIfAbsent 单次调用的原子边界</a><a href="#s80">实验二 · 同一个键为什么加载四次</a><a href="#s91">CPU 不高就给 ConcurrentHashMap 加线程？先分清热键与碰撞</a><a href="#s123">来源与取舍</a><a href="#s129">面试推演 · 为什么递增成功，ConcurrentHashMap 里的计数却没变？</a><a href="#s158">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
