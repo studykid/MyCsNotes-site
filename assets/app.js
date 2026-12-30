@@ -12,6 +12,75 @@ for(const note of notes){
  if(!sameTitle.has(key))sameTitle.set(key,[])
  sameTitle.get(key).push(note)
 }
+const drills=window.catalog.drills||[]
+const drillUrl=d=>'index.html?track=R03&drill='+d.id
+const drillKey=d=>'cs-be-score:'+d.id
+const score=d=>read(drillKey(d),0)
+function drillEntry(){
+ const done=drills.filter(score).length
+ const next=drills.find(d=>!score(d))||drills.find(d=>score(d)<3)||drills[0]
+ const a=link(drillUrl(next),'','drill-entry')
+ a.append(el('b','Java 后端面试自测'),el('span',done+' / '+drills.length+' 已练 · '+(done?'继续练习':'开始练习')+' →'))
+ return a
+}
+function drillBack(key){
+ const d=drills.find(d=>d.note===key)
+ return d&&link(drillUrl(d),'面试自测 · '+d.id+' '+d.topic+' →','drill-back')
+}
+function showDrill(d,root){
+ const box=el('section','','drill'),panel=el('section','','drill-panel')
+ box.id='drill'
+ const topics=el('nav','','drill-topics')
+ topics.setAttribute('aria-label','面试专题')
+ const status=el('p','','drill-status')
+ status.setAttribute('aria-live','polite')
+ const buttons=el('div','','drill-scores')
+ const saved=el('small','在此浏览器保存自评，独立于阅读进度。')
+ const refresh=()=>{
+  const done=drills.filter(score).length
+  status.textContent='已练 '+done+' / '+drills.length+'　·　能举一反三 '+drills.filter(x=>score(x)===3).length+' 题'
+  topics.querySelectorAll('a').forEach((a,i)=>{
+   const n=score(drills[i])
+   a.lastChild.textContent=n?n+' 分':'待练'
+  })
+  for(const b of buttons.children)b.setAttribute('aria-pressed',String(+b.dataset.score===score(d)))
+ }
+ for(const x of drills){
+  const a=link(drillUrl(x),'','drill-topic')
+  if(x===d)a.setAttribute('aria-current','page')
+  a.append(el('b',x.id.slice(3)+'  '+x.topic),el('small'))
+  topics.append(a)
+ }
+ const answer=el('details'),body=el('div','','drill-answer')
+ body.append(el('p',d.answer),el('strong','过关标准'),el('p',d.check))
+ answer.append(el('summary','展开参考答案与过关标准'),body)
+ answer.ontoggle=()=>answer.firstChild.textContent=answer.open?'收起参考答案':'展开参考答案与过关标准'
+ for(const [i,label] of ['复述结论','推演过程','举一反三'].entries()){
+  const b=el('button',(i+1)+' 分 · '+label)
+  b.dataset.score=i+1
+  b.onclick=()=>{
+   const value=score(d)===i+1?0:i+1
+   set(drillKey(d),value)
+   saved.textContent=score(d)!==value?'浏览器未允许保存自评。':value?'已保存，点击同一分数可取消。':'已取消本题自评。'
+   refresh()
+  }
+  buttons.append(b)
+ }
+ const links=el('div','','drill-links')
+ links.append(link(d.note,(d.id==='BE-02'?'看 Java 实验 · ':'复习 · ')+map.get(d.note).title),
+  link('index.html?v=graph&n='+d.note,'在图谱中探索 ↗'))
+ const i=drills.indexOf(d),foot=el('div','','drill-links')
+ if(i)foot.append(link(drillUrl(drills[i-1]),'← 上一题'))
+ foot.append(link(drillUrl(drills[(i+1)%drills.length]),i===drills.length-1?'回到第一题 ↗':'下一题 · '+drills[i+1].topic+' →','cta'))
+ panel.append(el('h1',d.id+'　'+d.title),el('strong','先用 30 秒回答'),el('p',d.question),
+  el('strong','追问 · 3 分钟展开'),el('p',d.follow),answer,links,
+  el('strong','给这次回答打分'),buttons,saved,foot)
+ const heading=el('div','','drill-heading')
+ heading.append(link('index.html?track=R03','← 后端开发路线'),el('b','Java 后端面试自测'),status)
+ box.append(heading,topics,panel)
+ root.append(box)
+ refresh()
+}
 function topicLinks(note,current=false){
  if(!note)return
  const group=sameTitle.get(note.title.normalize('NFKC').trim().toLowerCase())
@@ -40,6 +109,8 @@ function params(){return new URLSearchParams(location.search)}
 function view(k){return 'index.html?v='+encodeURIComponent(k)}
 if(!home){
  $('#links [data-key=graph]').href='index.html?v=graph&n='+id
+ const selfTest=drillBack(id)
+ if(selfTest)$('article .info').after(selfTest)
  const siblings=topicLinks(map.get(id),true)
  if(siblings)$('article h1').after(siblings)
  try{
@@ -47,7 +118,7 @@ if(!home){
   if(last&&/^index\.html\?/.test(last)){
    $('#back').href=last
    const from=new URLSearchParams(last.split('?')[1])
-   $('#back').textContent=from.has('q')?'← 返回搜索结果':from.get('v')==='graph'?'← 返回知识图谱':'← 返回学习路线'
+   $('#back').textContent=from.has('drill')?'← 返回面试自测':from.has('q')?'← 返回搜索结果':from.get('v')==='graph'?'← 返回知识图谱':'← 返回学习路线'
   }
  }catch{}
  for(const pre of all('.body pre')){
@@ -110,6 +181,7 @@ if(!home){
   const head=el('section','','track-head'),done=completed()
   const {bar,label,update}=meter(track,done)
   head.append(link(view('paths'),'← 全部学习路线'),el('h1',track.title),el('p',track.desc),bar,label,el('small','完成后勾选文章。进度保存在当前浏览器，同一篇文章在各路线共享。'))
+  if(track.id==='R03'&&drills.length)head.append(drillEntry())
   intro.append(head)
   track.stages.forEach(({title,goal,ids},i)=>{
    const phase=el('section','','phase')
@@ -235,6 +307,8 @@ function drawGraph(focus){
   const titleRow=el('div','','graph-title')
   titleRow.append(el('h2',current.title),link(current.id,'阅读全文 →','cta'))
   detail.append(el('small',current.topic),titleRow,el('p',current.summary||''),svg)
+  const testLink=drillBack(current.id)
+  if(testLink)titleRow.after(testLink)
   const rel=el('div','','related')
   rel.append(el('h2','关联探索'))
   if(!near.length)rel.append(el('p','这篇笔记暂无可探索关联。'))
@@ -260,6 +334,8 @@ function drawGraph(focus){
   if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  })
  const recent=window.CSProgress?.recent()||[],seen=new Map(recent.map(x=>[x.id,x.percent]))
+ const drill=drills.find(d=>d.id===p.get('drill'))
+ if(track?.id==='R03'&&!q&&drill)return showDrill(drill,intro)
  if(track&&!q)return showTrack(track)
  if(graphMode&&!q)return drawGraph(p.get('n'))
  if(!r&&!q){
@@ -267,7 +343,7 @@ function drawGraph(focus){
   box.append(el('small','MYCSNOTES   /   01 — 08'),el('h1','学习路线'),el('p','选择方向，按阶段学习。相同文章在不同路线共享完成进度。'))
   const last=map.get(recent[0]?.id)
   if(last)box.append(link(last.id,'继续阅读 · '+last.title+' →','cta'))
-  hero.append(box);intro.append(hero,trackCards(),el('h2','专题练习'),topicLinksFor(routes.map((_,i)=>i)))
+  hero.append(box);intro.append(hero,...(drills.length?[drillEntry()]:[]),trackCards(),el('h2','专题练习'),topicLinksFor(routes.map((_,i)=>i)))
   return
  }
  let data=[],terms=[],heading=''
