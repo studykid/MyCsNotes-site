@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决Spring Bean在配置阶段如何定义和扩展BeanDefinition的问题，包括资源加载、属性配置及生命周期管理。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-addf435c32e66d.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean元信息配置阶段：BeanDefinition配置与扩展 · MyCsNotes"><meta property="og:description" content="本节主要解决Spring Bean在配置阶段如何定义和扩展BeanDefinition的问题，包括资源加载、属性配置及生命周期管理。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-addf435c32e66d.html"><title>SpringBean元信息配置阶段：BeanDefinition配置与扩展 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要解决Spring Bean在配置阶段如何定义和扩展BeanDefinition的问题，包括资源加载、属性配置及生命周期管理。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-addf435c32e66d.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring Bean元信息配置阶段：BeanDefinition配置与扩展 · MyCsNotes"><meta property="og:description" content="本节主要解决Spring Bean在配置阶段如何定义和扩展BeanDefinition的问题，包括资源加载、属性配置及生命周期管理。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-addf435c32e66d.html"><title>Spring Bean元信息配置阶段：BeanDefinition配置与扩展 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-addf435c32e66d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean元信息配置阶段：BeanDefinition配置与扩展</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-addf435c32e66d.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring Bean元信息配置阶段：BeanDefinition配置与扩展</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-addf435c32e66d.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean生命周期（00:00:00 - 00:07:09）</a><a href="#s54">BeanDefinitionReader（00:06:19 - 00:10:33）</a><a href="#s82">配置属性（00:10:33 - 00:10:50）</a><a href="#s115">构造器与API实现（00:10:50 - 00:12:12）</a><a href="#s143">资源与接口（00:12:12 - 00:13:27）</a><a href="#s171">路径与类路径（00:13:27 - 00:14:12）</a><a href="#s199">资源加载与路径处理（00:13:44 - 00:13:55）</a><a href="#s242">资源加载与数据获取（00:15:00 - 00:15:57）</a><a href="#s285">模块加载与编译问题（00:16:39 - 00:18:31）</a><a href="#s323">资源读取问题（00:18:31 - 00:22:44）</a><a href="#s366">字符编码处理（00:22:10 - 00:24:57）</a><a href="#s414">本节知识点总结</a><a href="#s434">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean生命周期</a><a href="#s54">BeanDefinitionReader</a><a href="#s82">配置属性</a><a href="#s115">构造器与API实现</a><a href="#s143">资源与接口</a><a href="#s171">路径与类路径</a><a href="#s199">资源加载与路径处理</a><a href="#s242">资源加载与数据获取</a><a href="#s285">模块加载与编译问题</a><a href="#s323">资源读取问题</a><a href="#s366">字符编码处理</a><a href="#s414">本节知识点总结</a></details>
 <div class="body"><p>本节主要解决Spring Bean在配置阶段如何定义和扩展BeanDefinition的问题，包括资源加载、属性配置及生命周期管理。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring Bean生命周期（00:00:00 - 00:07:09）</h3>
+<h3 id="s6">Spring Bean生命周期</h3>
 <p>讨论Spring Bean生命周期的18个阶段，包括配置、解析、注册、合并、加载、实例化、属性赋值、初始化、销毁等阶段。</p>
 <ul>
 <li>Spring Bean生命周期分为18个阶段</li>
@@ -24,7 +24,7 @@
 <li>Spring Bean的拉级回收</li>
 <li>生命周期面试题的讨论</li>
 </ul>
-<h3 id="s54">BeanDefinitionReader（00:06:19 - 00:10:33）</h3>
+<h3 id="s54">BeanDefinitionReader</h3>
 <p>讲解了BeanDefinitionReader的使用方式，包括XML配置方式和Publish方式，以及如何通过JavaDoc了解其功能。</p>
 <ul>
 <li>XML配置方式通过XML文件定义Bean</li>
@@ -32,7 +32,7 @@
 <li>BeanDefinitionReader用于读取Bean定义</li>
 <li>通过JavaDoc查看BeanDefinitionReader的功能描述</li>
 </ul>
-<h3 id="s82">配置属性（00:10:33 - 00:10:50）</h3>
+<h3 id="s82">配置属性</h3>
 <p>讲解了如何配置ID、名称和City属性，并提到字符编码和文件保存方式。</p>
 <ul>
 <li>ID使用user.id，值为001</li>
@@ -41,7 +41,7 @@
 <li>City的值为杭州，注意大写</li>
 <li>City的枚举值包括北京、杭州和上海</li>
 </ul>
-<h3 id="s115">构造器与API实现（00:10:50 - 00:12:12）</h3>
+<h3 id="s115">构造器与API实现</h3>
 <p>讲解了构造器的使用，以及API的实现方式，包括BeanDefinition和BeanFactory。</p>
 <ul>
 <li>构造器需要传递BeanDefinition和which参数</li>
@@ -49,7 +49,7 @@
 <li>BeanFactory进行实例化并放入演示单法</li>
 <li>BeanFactory实现BeanDefinition和BeanFactory接口</li>
 </ul>
-<h3 id="s143">资源与接口（00:12:12 - 00:13:27）</h3>
+<h3 id="s143">资源与接口</h3>
 <p>讲解了资源的接口和Spring资源的管理，以及BeanDefinition reader的使用。</p>
 <ul>
 <li>BeanDefinition reader是一个普通接口，面向资源</li>
@@ -57,7 +57,7 @@
 <li>资源管理会在后续强调</li>
 <li>BeanDefinition reader用于读取文件</li>
 </ul>
-<h3 id="s171">路径与类路径（00:13:27 - 00:14:12）</h3>
+<h3 id="s171">路径与类路径</h3>
 <p>讲解了路径的设置和类路径的配置，以及相对路径的使用。</p>
 <ul>
 <li>路径使用变量参数方式，允许传递多个</li>
@@ -65,7 +65,7 @@
 <li>类路径是确定资源的协议</li>
 <li>复制路径并选择source route path和相对路径</li>
 </ul>
-<h3 id="s199">资源加载与路径处理（00:13:44 - 00:13:55）</h3>
+<h3 id="s199">资源加载与路径处理</h3>
 <p>讲解了如何通过指定路径加载资源，并复制路径到指定位置，以及如何通过方法获取加载的定义数量。</p>
 <ul>
 <li>允许传递多个路径</li>
@@ -76,18 +76,18 @@
 <li>输出Bean number或Bean numbers</li>
 <li>以图定方式输出变量</li>
 </ul>
-<h3 id="s242">资源加载与数据获取（00:15:00 - 00:15:57）</h3>
+<h3 id="s242">资源加载与数据获取</h3>
 <p>讲解了如何通过binDefn和binID查找资源，并输出具体信息，同时提到编码方式和可能出现的乱码问题。</p>
 <ul>
 <li>通过binDefn和binID进行查找</li>
 <li>ID为user，类型为class</li>
-<li>输出user id等于001名称等于小马哥</li>
+<li>输出user id等于001名称等于</li>
 <li>city等于杭州</li>
 <li>调用tostream方法展示信息</li>
 <li>默认使用ISO8859-1编码方式</li>
 <li>可能出现乱码</li>
 </ul>
-<h3 id="s285">模块加载与编译问题（00:16:39 - 00:18:31）</h3>
+<h3 id="s285">模块加载与编译问题</h3>
 <p>讲解了模块加载失败的问题，指出模块未生成Tockets目录，导致无法加载，并给出重新编译和配置的解决方案。</p>
 <ul>
 <li>主类未进行加载</li>
@@ -97,7 +97,7 @@
 <li>重新导入模块</li>
 <li>模块加载成功后进行build</li>
 </ul>
-<h3 id="s323">资源读取问题（00:18:31 - 00:22:44）</h3>
+<h3 id="s323">资源读取问题</h3>
 <p>讨论程序在读取资源时遇到的问题，包括目录找不到、资源未被正确读取以及类未被正确识别的情况。</p>
 <ul>
 <li>目录找不到导致资源未被读取</li>
@@ -108,7 +108,7 @@
 <li>需要特殊处理的括号 class</li>
 <li>编码不一致导致乱码</li>
 </ul>
-<h3 id="s366">字符编码处理（00:22:10 - 00:24:57）</h3>
+<h3 id="s366">字符编码处理</h3>
 <p>讲解了如何处理不同字符编码的问题，通过使用encodedResource来指定编码方式，确保读取时编码一致。</p>
 <ul>
 <li>检查idea中的编码设置</li>
@@ -126,12 +126,10 @@
 <li>资源加载需注意路径设置和编码方式，避免乱码问题</li>
 <li>BeanDefinition的配置涉及ID、名称、属性等，需注意大小写和枚举值</li>
 </ul>
-<h2 id="s434">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 088 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-a07e96e2b398fe.html">← 上一篇<b>面试题精选</b></a><a href="n-e02512eae54746.html">下一篇 →<b>SpringBean元信息解析阶段：BeanDefinition的解析</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean生命周期（00:00:00 - 00:07:09）</a><a href="#s54">BeanDefinitionReader（00:06:19 - 00:10:33）</a><a href="#s82">配置属性（00:10:33 - 00:10:50）</a><a href="#s115">构造器与API实现（00:10:50 - 00:12:12）</a><a href="#s143">资源与接口（00:12:12 - 00:13:27）</a><a href="#s171">路径与类路径（00:13:27 - 00:14:12）</a><a href="#s199">资源加载与路径处理（00:13:44 - 00:13:55）</a><a href="#s242">资源加载与数据获取（00:15:00 - 00:15:57）</a><a href="#s285">模块加载与编译问题（00:16:39 - 00:18:31）</a><a href="#s323">资源读取问题（00:18:31 - 00:22:44）</a><a href="#s366">字符编码处理（00:22:10 - 00:24:57）</a><a href="#s414">本节知识点总结</a><a href="#s434">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>生命周期</h3><div><a href="n-c6c20e3144876e.html">Bean 初始化回调的执行顺序</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-a07e96e2b398fe.html">← 上一篇<b>Bean 作用域常见问题</b></a><a href="n-e02512eae54746.html">下一篇 →<b>Spring Bean元信息解析阶段：BeanDefinition的解析</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean生命周期</a><a href="#s54">BeanDefinitionReader</a><a href="#s82">配置属性</a><a href="#s115">构造器与API实现</a><a href="#s143">资源与接口</a><a href="#s171">路径与类路径</a><a href="#s199">资源加载与路径处理</a><a href="#s242">资源加载与数据获取</a><a href="#s285">模块加载与编译问题</a><a href="#s323">资源读取问题</a><a href="#s366">字符编码处理</a><a href="#s414">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,40 +1,37 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 063 节 ｜ 时长：00:08:14"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b1eabf7745597a.html"><meta property="og:type" content="article"><meta property="og:title" content="在私有云上管理Elasticsearch集群的一些方法 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 063 节 ｜ 时长：00:08:14"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b1eabf7745597a.html"><title>在私有云上管理Elasticsearch集群的一些方法 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="介绍在私有云上管理Elasticsearch集群的方法，包括挑战、基于Kubernetes的部署方案以及自定义编排管理系统的实现。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b1eabf7745597a.html"><meta property="og:type" content="article"><meta property="og:title" content="在私有云上管理Elasticsearch集群的一些方法 · MyCsNotes"><meta property="og:description" content="介绍在私有云上管理Elasticsearch集群的方法，包括挑战、基于Kubernetes的部署方案以及自定义编排管理系统的实现。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b1eabf7745597a.html"><title>在私有云上管理Elasticsearch集群的一些方法 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-b1eabf7745597a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>在私有云上管理Elasticsearch集群的一些方法</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-b1eabf7745597a.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>在私有云上管理Elasticsearch集群的一些方法</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-b1eabf7745597a.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">Elasticsearch集群管理</a><a href="#s57">Elasticsearch基于Kubernetes的部署</a><a href="#s63">自定义Elasticsearch集群编排管理系统</a><a href="#s69">技术实现过程</a><a href="#s72">Elasticsearch集群管理</a><a href="#s107">Elasticsearch基于Kubernetes的部署</a><a href="#s142">自定义Elasticsearch集群编排管理系统</a><a href="#s177">代码及关键配置</a><a href="#s183">技术细节和注意事项</a><a href="#s215">本节知识点总结</a><a href="#s250">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 063 节 ｜ 时长：00:08:14</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s43">原理解释</a><a href="#s46">Elasticsearch集群管理</a><a href="#s52">Elasticsearch基于Kubernetes的部署</a><a href="#s58">自定义Elasticsearch集群编排管理系统</a><a href="#s64">技术实现过程</a><a href="#s67">Elasticsearch集群管理</a><a href="#s102">Elasticsearch基于Kubernetes的部署</a><a href="#s137">自定义Elasticsearch集群编排管理系统</a><a href="#s172">代码及关键配置</a><a href="#s178">技术细节和注意事项</a><a href="#s210">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>介绍在私有云上管理Elasticsearch集群的方法，包括挑战、基于Kubernetes的部署方案以及自定义编排管理系统的实现。</p>
 <ul>
 <li>介绍在私有云上管理Elasticsearch机群的挑战，包括监控、扩容、节点丢失修复、shut filtering设置、节点标签、更新和备份等操作，以及这些操作如果手工进行会带来高管理成本。</li>
 <li>介绍Elasticsearch基于Kubernetes的部署方案，包括通过Customer Resource Definition（CRD）定义集群配置，使用YAML文件指定ES版本、节点数量等参数，由ES Operator自动部署集群。</li>
 <li>介绍如何自行开发Elasticsearch集群的编排管理系统，包括基于虚拟机的编排方式（使用Puppet模块）和基于Kubernetes的编排方式（使用Operator模式）。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>Elasticsearch集群管理</strong>（00:00:00 - 00:08:38）</li>
-<li><strong>Elasticsearch基于Kubernetes的部署</strong>（00:03:15 - 00:04:16）</li>
-<li><strong>自定义Elasticsearch集群编排管理系统</strong>（00:04:26 - 00:08:08）</li>
+<li><strong>Elasticsearch集群管理</strong></li>
+<li><strong>Elasticsearch基于Kubernetes的部署</strong></li>
+<li><strong>自定义Elasticsearch集群编排管理系统</strong></li>
 </ul>
-<h2 id="s48">原理解释</h2>
-<h3 id="s51">Elasticsearch集群管理</h3>
+<h2 id="s43">原理解释</h2>
+<h3 id="s46">Elasticsearch集群管理</h3>
 <p>介绍在私有云上管理Elasticsearch机群的挑战，包括监控、扩容、节点丢失修复、shut filtering设置、节点标签、更新和备份等操作，以及这些操作如果手工进行会带来高管理成本。</p>
-<h3 id="s57">Elasticsearch基于Kubernetes的部署</h3>
+<h3 id="s52">Elasticsearch基于Kubernetes的部署</h3>
 <p>介绍Elasticsearch基于Kubernetes的部署方案，包括通过Customer Resource Definition（CRD）定义集群配置，使用YAML文件指定ES版本、节点数量等参数，由ES Operator自动部署集群。</p>
-<h3 id="s63">自定义Elasticsearch集群编排管理系统</h3>
+<h3 id="s58">自定义Elasticsearch集群编排管理系统</h3>
 <p>介绍如何自行开发Elasticsearch集群的编排管理系统，包括基于虚拟机的编排方式（使用Puppet模块）和基于Kubernetes的编排方式（使用Operator模式）。</p>
-<h2 id="s69">技术实现过程</h2>
-<h3 id="s72">Elasticsearch集群管理</h3>
+<h2 id="s64">技术实现过程</h2>
+<h3 id="s67">Elasticsearch集群管理</h3>
 <ul>
 <li>需要监控集群容量并手工扩容</li>
 <li>节点丢失时需手工修复或更换</li>
@@ -43,7 +40,7 @@
 <li>手工管理成本高且无法实现统一管理</li>
 <li>ECE（Elasticsearch Cloud Enterprise）可统一管理多个ES集群，提供监控、部署、安全整合、Hotworm架构支持、跨集群部署、数据快照和恢复等功能</li>
 </ul>
-<h3 id="s107">Elasticsearch基于Kubernetes的部署</h3>
+<h3 id="s102">Elasticsearch基于Kubernetes的部署</h3>
 <ul>
 <li>Elasticsearch推出了基于Kubernetes的部署和管理方案</li>
 <li>提供免费和企业版，支持多集群配置和管理</li>
@@ -52,7 +49,7 @@
 <li>使用Stay for Set实现Provisioning功能，创建AdHeadless Service实现集群内部通信</li>
 <li>使用Kubernetes的Service为集群创建读写VIP</li>
 </ul>
-<h3 id="s142">自定义Elasticsearch集群编排管理系统</h3>
+<h3 id="s137">自定义Elasticsearch集群编排管理系统</h3>
 <ul>
 <li>基于虚拟机的编排方式使用Puppet模块部署Elasticsearch</li>
 <li>使用Kubernetes的Operator模式实现对Elasticsearch的扩展管理</li>
@@ -61,9 +58,9 @@
 <li>使用Kubernetes的Service为集群创建读写VIP</li>
 <li>通过Operator监听K8S API Server，根据spec变化自动管理集群节点</li>
 </ul>
-<h2 id="s177">代码及关键配置</h2>
+<h2 id="s172">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s183">技术细节和注意事项</h2>
+<h2 id="s178">技术细节和注意事项</h2>
 <ul>
 <li>课程此处未展开解释</li>
 </ul>
@@ -75,7 +72,7 @@
 <li>Hotworm Architecture</li>
 </ul>
 </blockquote>
-<h2 id="s215">本节知识点总结</h2>
+<h2 id="s210">本节知识点总结</h2>
 <ul>
 <li>需要监控集群容量并手工扩容，但手工管理成本高且无法实现统一管理。</li>
 <li>节点丢失时需手工修复或更换，需设置shut filtering并为节点打标签。</li>
@@ -84,16 +81,10 @@
 <li>通过YAML文件定义ES版本、节点总数和节点数，由ES Operator自动部署集群。</li>
 <li>使用Kubernetes的Operator模式用于扩展和管理Elasticsearch集群，通过Stay for Set实现Provisioning功能，创建AdHeadless Service实现集群内部通信，使用Kubernetes的Service为集群创建读写VIP。</li>
 </ul>
-<h2 id="s250">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 063 节（lesson_063）</li>
-<li>视频时间：00:00:00 - 00:08:14</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-042a4d38cb4d73.html">← 上一篇<b>如何对集群进行容量规划</b></a><a href="n-8ee487e6c8c303.html">下一篇 →<b>在公有云上管理与部署Elasticsearch集群</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">Elasticsearch集群管理</a><a href="#s57">Elasticsearch基于Kubernetes的部署</a><a href="#s63">自定义Elasticsearch集群编排管理系统</a><a href="#s69">技术实现过程</a><a href="#s72">Elasticsearch集群管理</a><a href="#s107">Elasticsearch基于Kubernetes的部署</a><a href="#s142">自定义Elasticsearch集群编排管理系统</a><a href="#s177">代码及关键配置</a><a href="#s183">技术细节和注意事项</a><a href="#s215">本节知识点总结</a><a href="#s250">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s43">原理解释</a><a href="#s46">Elasticsearch集群管理</a><a href="#s52">Elasticsearch基于Kubernetes的部署</a><a href="#s58">自定义Elasticsearch集群编排管理系统</a><a href="#s64">技术实现过程</a><a href="#s67">Elasticsearch集群管理</a><a href="#s102">Elasticsearch基于Kubernetes的部署</a><a href="#s137">自定义Elasticsearch集群编排管理系统</a><a href="#s172">代码及关键配置</a><a href="#s178">技术细节和注意事项</a><a href="#s210">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

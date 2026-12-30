@@ -1,25 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring模块如何通过细粒度划分和按需依赖来组织功能特性，以适应不同开发需求。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8f1ba6bc86ac4b.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring模块化设计：Spring功能特性如何在不同模块中组织？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring模块如何通过细粒度划分和按需依赖来组织功能特性，以适应不同开发需求。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8f1ba6bc86ac4b.html"><title>Spring模块化设计：Spring功能特性如何在不同模块中组织？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring模块如何通过细粒度划分和按需依赖来组织功能特性，以适应不同开发需求。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8f1ba6bc86ac4b.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring模块化设计 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring模块如何通过细粒度划分和按需依赖来组织功能特性，以适应不同开发需求。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8f1ba6bc86ac4b.html"><title>Spring模块化设计 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-8f1ba6bc86ac4b.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring模块化设计：Spring功能特性如何在不同模块中组织？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring模块化设计</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-8f1ba6bc86ac4b.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring模块化设计（00:00:00 - 00:00:08）</a><a href="#s29">Spring模块数量与分类（00:00:34 - 00:08:37）</a><a href="#s57">Spring模块依赖管理（00:01:14 - 00:01:23）</a><a href="#s80">Spring模块功能与使用（00:05:03 - 00:05:39）</a><a href="#s113">Spring模块与Web技术（00:05:42 - 00:06:40）</a><a href="#s131">Spring模块与开发版本（00:08:22 - 00:08:37）</a><a href="#s149">本节知识点总结</a><a href="#s169">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring模块化设计</a><a href="#s29">Spring模块数量与分类</a><a href="#s57">Spring模块依赖管理</a><a href="#s80">Spring模块功能与使用</a><a href="#s113">Spring模块与Web技术</a><a href="#s131">Spring模块与开发版本</a><a href="#s149">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring模块如何通过细粒度划分和按需依赖来组织功能特性，以适应不同开发需求。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring模块化设计（00:00:00 - 00:00:08）</h3>
+<h3 id="s6">Spring模块化设计</h3>
 <p>Spring的模块设计与Java9的模块设计不完全对等，但Spring的模块可以运用到Java9的模块中。Spring从某个版本开始将模块划分得更细，按需分配依赖。</p>
 <ul>
 <li>Spring模块设计与Java9模块设计不完全对等</li>
 <li>Spring模块可应用于Java9模块</li>
 <li>Spring模块划分更细，按需分配依赖</li>
 </ul>
-<h3 id="s29">Spring模块数量与分类（00:00:34 - 00:08:37）</h3>
+<h3 id="s29">Spring模块数量与分类</h3>
 <p>Spring目前有将近20个模块，分为不同的功能类别，如AOP、Aspects、Beans、Context等。部分模块如Spring-GCL、Spring-Messaging等用于特定功能。</p>
 <ul>
 <li>Spring目前有将近20个模块</li>
@@ -27,14 +27,14 @@
 <li>Spring-GCL用于统一日志管理</li>
 <li>Spring-Messaging用于统一消息服务实现</li>
 </ul>
-<h3 id="s57">Spring模块依赖管理（00:01:14 - 00:01:23）</h3>
+<h3 id="s57">Spring模块依赖管理</h3>
 <p>Spring模块可以按需依赖，不需要全部引入。早期Spring模块集成在一起，现在支持按需依赖。</p>
 <ul>
 <li>Spring模块可以按需依赖</li>
 <li>早期Spring模块集成在一起</li>
 <li>现在支持按需依赖</li>
 </ul>
-<h3 id="s80">Spring模块功能与使用（00:05:03 - 00:05:39）</h3>
+<h3 id="s80">Spring模块功能与使用</h3>
 <p>Spring模块包括面向接口编程（ALP）、Aspect支持（Aspects）、测试模块（Tax）、事务管理（TX）等。部分模块如OXM用于序列化和反序列化。</p>
 <ul>
 <li>模块包括面向接口编程（ALP）</li>
@@ -43,13 +43,13 @@
 <li>事务管理（TX）用于事务处理</li>
 <li>OXM用于序列化和反序列化</li>
 </ul>
-<h3 id="s113">Spring模块与Web技术（00:05:42 - 00:06:40）</h3>
+<h3 id="s113">Spring模块与Web技术</h3>
 <p>Spring模块包括Web、WebFlex、MVC、WebSocket等，用于不同的Web技术。WebSocket模块进行了封装以提升使用体验。</p>
 <ul>
 <li>Web模块包括普通Web、WebFlex、MVC、WebSocket</li>
 <li>WebSocket模块进行了封装以提升使用体验</li>
 </ul>
-<h3 id="s131">Spring模块与开发版本（00:08:22 - 00:08:37）</h3>
+<h3 id="s131">Spring模块与开发版本</h3>
 <p>Spring模块支持不同的Java版本，开发过程中需要根据项目版本选择对应的Spring支持。</p>
 <ul>
 <li>Spring模块支持不同的Java版本</li>
@@ -61,12 +61,10 @@
 <li>部分模块如OXM用于序列化和反序列化，WebSocket模块封装以提升使用体验</li>
 <li>Spring模块支持不同Java版本，需根据项目版本选择对应的Spring模块</li>
 </ul>
-<h2 id="s169">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 006 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-ecef6a05c9c564.html">← 上一篇<b>Spring版本特性：Spring各个版本引入了哪些新特性？</b></a><a href="n-2667c99c6e7960.html">下一篇 →<b>Java语言特性运用：各种Java语法特性是怎样被Spring各种版本巧妙运用的？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring模块化设计（00:00:00 - 00:00:08）</a><a href="#s29">Spring模块数量与分类（00:00:34 - 00:08:37）</a><a href="#s57">Spring模块依赖管理（00:01:14 - 00:01:23）</a><a href="#s80">Spring模块功能与使用（00:05:03 - 00:05:39）</a><a href="#s113">Spring模块与Web技术（00:05:42 - 00:06:40）</a><a href="#s131">Spring模块与开发版本（00:08:22 - 00:08:37）</a><a href="#s149">本节知识点总结</a><a href="#s169">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>框架设计</h3><div><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a><a href="n-2667c99c6e7960.html">Java语言特性运用</a></section>
+<div class="adj"><a href="n-ecef6a05c9c564.html">← 上一篇<b>Spring版本特性</b></a><a href="n-2667c99c6e7960.html">下一篇 →<b>Java语言特性运用</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring模块化设计</a><a href="#s29">Spring模块数量与分类</a><a href="#s57">Spring模块依赖管理</a><a href="#s80">Spring模块功能与使用</a><a href="#s113">Spring模块与Web技术</a><a href="#s131">Spring模块与开发版本</a><a href="#s149">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

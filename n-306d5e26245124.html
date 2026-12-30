@@ -5,14 +5,14 @@
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>如何在低版本Spring中快速实现类似自动配置的功能</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>如何在低版本Spring中快速实现类似自动配置的功能</h1>
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-306d5e26245124.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring自动配置实现（00:00:00 - 00:05:56）</a><a href="#s69">Bean创建与销毁（00:05:34 - 00:11:12）</a><a href="#s152">Spring Boot 自动配置实现（00:10:36 - 00:13:50）</a><a href="#s210">本节知识点总结</a><a href="#s230">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring自动配置实现</a><a href="#s69">Bean创建与销毁</a><a href="#s152">Spring Boot 自动配置实现</a><a href="#s210">本节知识点总结</a></details>
 <div class="body"><p>本节解决在低版本Spring中实现类似自动配置功能的问题，通过扩展点和自定义配置实现条件判断与配置加载。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring自动配置实现（00:00:00 - 00:05:56）</h3>
+<h3 id="s6">Spring自动配置实现</h3>
 <p>讲解如何在Spring 3.0版本中实现自动配置，特别是在没有Conditional注解的情况下，使用Spring提供的扩展点解决条件判断和配置加载问题。</p>
 <ul>
 <li>Spring 3.0版本没有Conditional注解</li>
@@ -27,7 +27,7 @@
 <li>销毁阶段有三种方式：实现DisposableBean接口、使用@PreDestroy注解、指定destroy-method</li>
 <li>Aware接口包括ApplicationContextAware、BeanFactoryAware、BeanNameAware</li>
 </ul>
-<h3 id="s69">Bean创建与销毁（00:05:34 - 00:11:12）</h3>
+<h3 id="s69">Bean创建与销毁</h3>
 <p>讲解了Spring中Bean的创建过程，包括创建Bean的方法、注册销毁Bean的操作，以及如何判断类是否存在、判断Bean是否已定义等。</p>
 <ul>
 <li>Create Bean的实现位于Abstract AutoWire Capable Bean Factory中</li>
@@ -46,7 +46,7 @@
 <li>如果存在该类且没有对应的Bean定义，则注册该Bean</li>
 <li>根据是否为BinDefinitionRegistry决定使用registerBinDefinition或registerSingleton</li>
 </ul>
-<h3 id="s152">Spring Boot 自动配置实现（00:10:36 - 00:13:50）</h3>
+<h3 id="s152">Spring Boot 自动配置实现</h3>
 <p>讲解了如何在没有conditional注解和enable auto configuration支持的情况下，在D版本的Spring中实现自动配置功能，通过自定义Auto Configure类和Maven依赖配置实现类似Spring Boot的自动配置效果。</p>
 <ul>
 <li>移除Spring Boot的Auto Configure</li>
@@ -66,12 +66,10 @@
 <li>Spring Boot自动配置功能可在低版本Spring中通过自定义Auto Configure类和Maven依赖实现</li>
 <li>Bean销毁时会调用destroy方法或close/shutdown方法</li>
 </ul>
-<h2 id="s230">来源</h2>
-<p>玩转Spring全家桶 · 第 070 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>自动配置</h3><div><a href="n-2f56b82b088c65.html">Spring Boot 自动配置原理</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
 <div class="adj"><a href="n-ecbbddb24fc037.html">← 上一篇<b>动手实现自己的自动配置</b></a><a href="n-762a6f03c331e9.html">下一篇 →<b>了解起步依赖及其实现原理</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring自动配置实现（00:00:00 - 00:05:56）</a><a href="#s69">Bean创建与销毁（00:05:34 - 00:11:12）</a><a href="#s152">Spring Boot 自动配置实现（00:10:36 - 00:13:50）</a><a href="#s210">本节知识点总结</a><a href="#s230">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring自动配置实现</a><a href="#s69">Bean创建与销毁</a><a href="#s152">Spring Boot 自动配置实现</a><a href="#s210">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

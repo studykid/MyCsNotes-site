@@ -5,14 +5,14 @@
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring模式注解（StereotypeAnnotations）</h1>
-<div class="info">约 11 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-5c444cb9f5b009.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring模式注解（StereotypeAnnotations）</h1>
+<div class="info">约 10 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-5c444cb9f5b009.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring注解（00:00:00 - 00:06:02）</a><a href="#s64">Spring Boot注解（00:05:43 - 00:06:10）</a><a href="#s92">add component原理（00:06:15 - 00:07:14）</a><a href="#s125">Resource Pattern Resolver（00:07:23 - 00:07:57）</a><a href="#s153">资源与内源信息（00:08:03 - 00:08:40）</a><a href="#s186">类对象与原信息（00:08:40 - 00:09:10）</a><a href="#s209">注解原信息与实现方式（00:09:10 - 00:09:58）</a><a href="#s232">Component Scan注解（00:09:58 - 00:10:59）</a><a href="#s255">创建项目与配置（00:10:59 - 00:12:40）</a><a href="#s273">组件扫描与配置解析（00:12:17 - 00:15:37）</a><a href="#s336">Definition Holder（00:15:37 - 00:15:58）</a><a href="#s359">API 和特性（00:15:58 - 00:17:01）</a><a href="#s387">包路径和扫描（00:17:01 - 00:18:28）</a><a href="#s415">类文件扫描与组件识别（00:18:04 - 00:21:17）</a><a href="#s473">组件添加与注解处理（00:21:17 - 00:24:23）</a><a href="#s526">metadata（00:23:55 - 00:26:57）</a><a href="#s574">组件扫描与注解（00:26:57 - 00:31:42）</a><a href="#s617">组件标注与上下文获取（00:30:51 - 00:32:01）</a><a href="#s650">组件标注的递归关系（00:32:07 - 00:33:00）</a><a href="#s683">组件标注的扩展与使用（00:33:06 - 00:33:40）</a><a href="#s706">组合注解模式（00:33:45 - 00:33:48）</a><a href="#s724">本节知识点总结</a><a href="#s739">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring注解</a><a href="#s64">Spring Boot注解</a><a href="#s92">add component原理</a><a href="#s125">Resource Pattern Resolver</a><a href="#s153">资源与内源信息</a><a href="#s186">类对象与原信息</a><a href="#s209">注解原信息与实现方式</a><a href="#s232">Component Scan注解</a><a href="#s255">创建项目与配置</a><a href="#s273">组件扫描与配置解析</a><a href="#s336">Definition Holder</a><a href="#s359">API 和特性</a><a href="#s387">包路径和扫描</a><a href="#s415">类文件扫描与组件识别</a><a href="#s473">组件添加与注解处理</a><a href="#s526">metadata</a><a href="#s574">组件扫描与注解</a><a href="#s617">组件标注与上下文获取</a><a href="#s650">组件标注的递归关系</a><a href="#s683">组件标注的扩展与使用</a><a href="#s706">组合注解模式</a><a href="#s724">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring框架中注解的模式及其在组件扫描和管理中的应用。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring注解（00:00:00 - 00:06:02）</h3>
+<h3 id="s6">Spring注解</h3>
 <p>讨论Spring框架中的注解，包括原注解和模式注解，以及它们在Spring中的作用和关系。</p>
 <ul>
 <li>Spring原注解得益于Java的Ellantention，能够自我描述</li>
@@ -26,7 +26,7 @@
 <li>AdService和AdComponent之间有类似派生的关系</li>
 <li>AdService标注于领域驱动设计中的服务，类似数据仓储的概念</li>
 </ul>
-<h3 id="s64">Spring Boot注解（00:05:43 - 00:06:10）</h3>
+<h3 id="s64">Spring Boot注解</h3>
 <p>Spring Boot中有一个名为Spring Boot Configuration的注解，它具有多层次的结构，包含configuration和component两个层次。</p>
 <ul>
 <li>Spring Boot Configuration注解</li>
@@ -34,7 +34,7 @@
 <li>configuration层次</li>
 <li>component层次</li>
 </ul>
-<h3 id="s92">add component原理（00:06:15 - 00:07:14）</h3>
+<h3 id="s92">add component原理</h3>
 <p>add component的原理涉及class path、BeanDefinition scanner以及class path scanning和candidate component provider等概念。</p>
 <ul>
 <li>class path</li>
@@ -43,7 +43,7 @@
 <li>candidate component provider</li>
 <li>负类</li>
 </ul>
-<h3 id="s125">Resource Pattern Resolver（00:07:23 - 00:07:57）</h3>
+<h3 id="s125">Resource Pattern Resolver</h3>
 <p>Resource Pattern Resolver用于通过通配符方式扫描包，例如扫描con.abc及其子包。</p>
 <ul>
 <li>Resource Pattern Resolver</li>
@@ -51,7 +51,7 @@
 <li>扫描包</li>
 <li>con.abc</li>
 </ul>
-<h3 id="s153">资源与内源信息（00:08:03 - 00:08:40）</h3>
+<h3 id="s153">资源与内源信息</h3>
 <p>在Java中，资源和内源信息之间的关系涉及目录层次、包名、类文件和字节码文件。</p>
 <ul>
 <li>资源与内源信息</li>
@@ -60,34 +60,34 @@
 <li>类文件</li>
 <li>字节码文件</li>
 </ul>
-<h3 id="s186">类对象与原信息（00:08:40 - 00:09:10）</h3>
+<h3 id="s186">类对象与原信息</h3>
 <p>类对象在运行时被视为一个状态不变的对象，它包含原信息如方法、构造器、支段等，这些原信息可以用于获取类的元数据。</p>
 <ul>
 <li>类对象在运行时被视为一个状态不变的对象</li>
 <li>原信息包括方法、构造器、支段</li>
 <li>原信息可以用于获取类的元数据</li>
 </ul>
-<h3 id="s209">注解原信息与实现方式（00:09:10 - 00:09:58）</h3>
+<h3 id="s209">注解原信息与实现方式</h3>
 <p>注解原信息可以通过类信息或方法信息找到，实现方式包括标准反射实现和ASM实现，两者在实现上有区别。</p>
 <ul>
 <li>注解原信息可以通过类信息或方法信息找到</li>
 <li>实现方式包括标准反射实现和ASM实现</li>
 <li>标准反射实现和ASM实现有区别</li>
 </ul>
-<h3 id="s232">Component Scan注解（00:09:58 - 00:10:59）</h3>
+<h3 id="s232">Component Scan注解</h3>
 <p>Component Scan注解用于扫描类中的组件，与XML配置文件中的Component Scan功能类似，可以通过类上的注解实现。</p>
 <ul>
 <li>Component Scan注解用于扫描类中的组件</li>
 <li>与XML配置文件中的Component Scan功能类似</li>
 <li>可以通过类上的注解实现</li>
 </ul>
-<h3 id="s255">创建项目与配置（00:10:59 - 00:12:40）</h3>
+<h3 id="s255">创建项目与配置</h3>
 <p>创建项目并配置Component Scan注解，通过添加注解来扫描指定包中的组件。</p>
 <ul>
 <li>创建项目并配置Component Scan注解</li>
 <li>通过添加注解来扫描指定包中的组件</li>
 </ul>
-<h3 id="s273">组件扫描与配置解析（00:12:17 - 00:15:37）</h3>
+<h3 id="s273">组件扫描与配置解析</h3>
 <p>讲解了如何通过组件扫描来识别和处理包中的类，包括使用bestPockets指定扫描路径，以及通过ConfigurationClassParser和ComponentScanParser进行解析。</p>
 <ul>
 <li>使用bestPockets指定扫描包</li>
@@ -102,14 +102,14 @@
 <li>使用linked hashtag确保顺序执行</li>
 <li>扫描路径的顺序需按作者意图定义</li>
 </ul>
-<h3 id="s336">Definition Holder（00:15:37 - 00:15:58）</h3>
+<h3 id="s336">Definition Holder</h3>
 <p>Definition holder 是一个 BeanDefinition 的容器，用于存储 Bean 定义和 Bean 的 allius。</p>
 <ul>
 <li>Definition holder 是 BeanDefinition 的容器</li>
 <li>容器中包含 BeanDefinition 和 Bean 的 allius</li>
 <li>Bean 定义和 Bean 的 allius 被放在一起</li>
 </ul>
-<h3 id="s359">API 和特性（00:15:58 - 00:17:01）</h3>
+<h3 id="s359">API 和特性</h3>
 <p>有了 definition holder 的特性后，可以使用 find 方法寻找候选组件，通过类和注解实现。</p>
 <ul>
 <li>find 方法用于寻找候选组件</li>
@@ -117,7 +117,7 @@
 <li>使用 class pass scanning candidate component provider 类</li>
 <li>index 注解用于提升性能，通过配置文件读取</li>
 </ul>
-<h3 id="s387">包路径和扫描（00:17:01 - 00:18:28）</h3>
+<h3 id="s387">包路径和扫描</h3>
 <p>包路径的扫描通过 Resource Pattern Resolve 实现，支持多路径扫描。</p>
 <ul>
 <li>包路径的扫描通过 Resource Pattern Resolve 实现</li>
@@ -125,7 +125,7 @@
 <li>包名转换为资源路径名</li>
 <li>类文件被识别为 .class 文件</li>
 </ul>
-<h3 id="s415">类文件扫描与组件识别（00:18:04 - 00:21:17）</h3>
+<h3 id="s415">类文件扫描与组件识别</h3>
 <p>讲解了.class文件的扫描过程，以及如何通过扫描识别组件。</p>
 <ul>
 <li>每个类实际上是一个.class文件</li>
@@ -139,7 +139,7 @@
 <li>isCandidateComponent用于判断资源是否为正常的Component</li>
 <li>MetalRead将资源转换为类的原信息进行判断</li>
 </ul>
-<h3 id="s473">组件添加与注解处理（00:21:17 - 00:24:23）</h3>
+<h3 id="s473">组件添加与注解处理</h3>
 <p>讲解了如何通过add component的方式读取组件信息，以及相关注解的处理方法。</p>
 <ul>
 <li>Reach Default Fields方法只在Include Fields中增加Attention Type Fields</li>
@@ -152,7 +152,7 @@
 <li>资源路径会转换为资源并生成新对象</li>
 <li>涉及class metadata和entention metadata信息</li>
 </ul>
-<h3 id="s526">metadata（00:23:55 - 00:26:57）</h3>
+<h3 id="s526">metadata</h3>
 <p>讲解了metadata的概念及其在代码中的应用，包括如何通过注解获取信息，以及不同实现方式（如反射和SM）的区别。</p>
 <ul>
 <li>metadata信息用于减少对细节的了解</li>
@@ -164,7 +164,7 @@
 <li>SM在某些情况下速度更快，如PontorScan的扫描过程</li>
 <li>在Spring5之后，通过注写方式在编译时确定信息，避免了验证和加载过程</li>
 </ul>
-<h3 id="s574">组件扫描与注解（00:26:57 - 00:31:42）</h3>
+<h3 id="s574">组件扫描与注解</h3>
 <p>讲解了如何通过注解定义组件，并将其放入holder中进行扫描。扫描过程通过字段过滤或排除实现，避免重复扫描相同组件。</p>
 <ul>
 <li>将BeanDefinition放入holder中</li>
@@ -175,7 +175,7 @@
 <li>避免重复扫描相同组件</li>
 <li>组件扫描过程</li>
 </ul>
-<h3 id="s617">组件标注与上下文获取（00:30:51 - 00:32:01）</h3>
+<h3 id="s617">组件标注与上下文获取</h3>
 <p>通过标注组件并注入到上下文中，可以获取组件实例。通过上下文获取组件实例并输出，如果存在则输出，否则不输出。</p>
 <ul>
 <li>标注myComponent</li>
@@ -184,7 +184,7 @@
 <li>输出对象如果存在</li>
 <li>未进行任何操作，仅两次元标注</li>
 </ul>
-<h3 id="s650">组件标注的递归关系（00:32:07 - 00:33:00）</h3>
+<h3 id="s650">组件标注的递归关系</h3>
 <p>组件标注可以形成递归关系，通过多个标注实现多层次的组件派生。</p>
 <ul>
 <li>testclass被标注为mycomponent2</li>
@@ -193,14 +193,14 @@
 <li>递归方式处理多层次组件</li>
 <li>从Spring4.0开始支持多层次组件派生</li>
 </ul>
-<h3 id="s683">组件标注的扩展与使用（00:33:06 - 00:33:40）</h3>
+<h3 id="s683">组件标注的扩展与使用</h3>
 <p>组件标注可以用于扩展自定义注解方式，但建议优先使用已有的功能，避免误解。</p>
 <ul>
 <li>扩展自定义注解方式</li>
 <li>建议使用已有功能</li>
 <li>避免因派生性导致误解</li>
 </ul>
-<h3 id="s706">组合注解模式（00:33:45 - 00:33:48）</h3>
+<h3 id="s706">组合注解模式</h3>
 <p>介绍Spring的组合注解模式，即组合注解。</p>
 <ul>
 <li>组合注解模式</li>
@@ -211,12 +211,10 @@
 <li>Spring的模式注解用于声明组件角色，如仓储或数据访问对象，且是通用的，适用于任何Spring管理的组件。</li>
 <li>组件扫描通过Resource Pattern Resolver实现，支持通配符方式扫描包及其子包。</li>
 </ul>
-<h2 id="s739">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 206 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>注解</h3><div><a href="n-1a9cebcc2ef6cc.html">Spring注解属性覆盖（AttributeOverrides）</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
 <div class="adj"><a href="n-a92c5de2c3d52c.html">← 上一篇<b>Spring元注解（Meta-Annotations）</b></a><a href="n-14f99b266bb5a1.html">下一篇 →<b>Spring组合注解（ComposedAnnotations）</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring注解（00:00:00 - 00:06:02）</a><a href="#s64">Spring Boot注解（00:05:43 - 00:06:10）</a><a href="#s92">add component原理（00:06:15 - 00:07:14）</a><a href="#s125">Resource Pattern Resolver（00:07:23 - 00:07:57）</a><a href="#s153">资源与内源信息（00:08:03 - 00:08:40）</a><a href="#s186">类对象与原信息（00:08:40 - 00:09:10）</a><a href="#s209">注解原信息与实现方式（00:09:10 - 00:09:58）</a><a href="#s232">Component Scan注解（00:09:58 - 00:10:59）</a><a href="#s255">创建项目与配置（00:10:59 - 00:12:40）</a><a href="#s273">组件扫描与配置解析（00:12:17 - 00:15:37）</a><a href="#s336">Definition Holder（00:15:37 - 00:15:58）</a><a href="#s359">API 和特性（00:15:58 - 00:17:01）</a><a href="#s387">包路径和扫描（00:17:01 - 00:18:28）</a><a href="#s415">类文件扫描与组件识别（00:18:04 - 00:21:17）</a><a href="#s473">组件添加与注解处理（00:21:17 - 00:24:23）</a><a href="#s526">metadata（00:23:55 - 00:26:57）</a><a href="#s574">组件扫描与注解（00:26:57 - 00:31:42）</a><a href="#s617">组件标注与上下文获取（00:30:51 - 00:32:01）</a><a href="#s650">组件标注的递归关系（00:32:07 - 00:33:00）</a><a href="#s683">组件标注的扩展与使用（00:33:06 - 00:33:40）</a><a href="#s706">组合注解模式（00:33:45 - 00:33:48）</a><a href="#s724">本节知识点总结</a><a href="#s739">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring注解</a><a href="#s64">Spring Boot注解</a><a href="#s92">add component原理</a><a href="#s125">Resource Pattern Resolver</a><a href="#s153">资源与内源信息</a><a href="#s186">类对象与原信息</a><a href="#s209">注解原信息与实现方式</a><a href="#s232">Component Scan注解</a><a href="#s255">创建项目与配置</a><a href="#s273">组件扫描与配置解析</a><a href="#s336">Definition Holder</a><a href="#s359">API 和特性</a><a href="#s387">包路径和扫描</a><a href="#s415">类文件扫描与组件识别</a><a href="#s473">组件添加与注解处理</a><a href="#s526">metadata</a><a href="#s574">组件扫描与注解</a><a href="#s617">组件标注与上下文获取</a><a href="#s650">组件标注的递归关系</a><a href="#s683">组件标注的扩展与使用</a><a href="#s706">组合注解模式</a><a href="#s724">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

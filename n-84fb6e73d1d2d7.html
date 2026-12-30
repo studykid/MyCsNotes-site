@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 017 节 ｜ 时长：00:03:18"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-84fb6e73d1d2d7.html"><meta property="og:type" content="article"><meta property="og:title" content="QueryString&amp;SimpleQueryString查询 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 017 节 ｜ 时长：00:03:18"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-84fb6e73d1d2d7.html"><title>QueryString&amp;SimpleQueryString查询 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="介绍QueryStream和SimpleQueryString查询的使用方法及其在URL查询和DLCL中的支持情况。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-84fb6e73d1d2d7.html"><meta property="og:type" content="article"><meta property="og:title" content="QueryString&amp;SimpleQueryString查询 · MyCsNotes"><meta property="og:description" content="介绍QueryStream和SimpleQueryString查询的使用方法及其在URL查询和DLCL中的支持情况。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-84fb6e73d1d2d7.html"><title>QueryString&amp;SimpleQueryString查询 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-84fb6e73d1d2d7.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>QueryString&amp;SimpleQueryString查询</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-84fb6e73d1d2d7.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>QueryString&amp;SimpleQueryString查询</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-84fb6e73d1d2d7.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">QueryStream和SimpleQueryStream查询</a><a href="#s37">技术实现过程</a><a href="#s40">QueryStream和SimpleQueryStream查询</a><a href="#s85">代码及关键配置</a><a href="#s91">技术细节和注意事项</a><a href="#s101">本节知识点总结</a><a href="#s136">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 017 节 ｜ 时长：00:03:18</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">QueryStream和SimpleQueryStream查询</a><a href="#s32">技术实现过程</a><a href="#s35">QueryStream和SimpleQueryStream查询</a><a href="#s80">代码及关键配置</a><a href="#s86">技术细节和注意事项</a><a href="#s96">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>介绍QueryStream和SimpleQueryString查询的使用方法及其在URL查询和DLCL中的支持情况。</p>
 <ul>
 <li>介绍如何使用QueryStream和SimpleQueryStream进行查询，包括它们在URL查询和DLCL中的支持情况。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>QueryStream和SimpleQueryStream查询</strong>（00:00:00 - 00:03:42）</li>
+<li><strong>QueryStream和SimpleQueryStream查询</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">QueryStream和SimpleQueryStream查询</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">QueryStream和SimpleQueryStream查询</h3>
 <p>介绍如何使用QueryStream和SimpleQueryStream进行查询，包括它们在URL查询和DLCL中的支持情况。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">QueryStream和SimpleQueryStream查询</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">QueryStream和SimpleQueryStream查询</h3>
 <ul>
 <li>QueryStream和SimpleQueryStringQuery用于查询</li>
 <li>QueryStream支持指定默认字段</li>
@@ -37,13 +34,13 @@
 <li>SimpleQueryStringQuery不支持end作为操作符，将其视为字符串处理</li>
 <li>SimpleQueryStringQuery可通过指定default operator实现与或操作</li>
 </ul>
-<h2 id="s85">代码及关键配置</h2>
+<h2 id="s80">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s91">技术细节和注意事项</h2>
+<h2 id="s86">技术细节和注意事项</h2>
 <ul>
 <li>课程此处未展开解释</li>
 </ul>
-<h2 id="s101">本节知识点总结</h2>
+<h2 id="s96">本节知识点总结</h2>
 <ul>
 <li>QueryStream和SimpleQueryStringQuery用于查询</li>
 <li>QueryStream支持指定默认字段</li>
@@ -52,16 +49,10 @@
 <li>查询的term默认关系是all，可通过operator修改</li>
 <li>加号代替and，减号代替not</li>
 </ul>
-<h2 id="s136">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 017 节（lesson_017）</li>
-<li>视频时间：00:00:00 - 00:03:18</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-7f33c327bbb643.html">← 上一篇<b>RequestBody与QueryDSL简介</b></a><a href="n-1502a7d9dfac88.html">下一篇 →<b>DynamicMapping和常见字段类型</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">QueryStream和SimpleQueryStream查询</a><a href="#s37">技术实现过程</a><a href="#s40">QueryStream和SimpleQueryStream查询</a><a href="#s85">代码及关键配置</a><a href="#s91">技术细节和注意事项</a><a href="#s101">本节知识点总结</a><a href="#s136">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">QueryStream和SimpleQueryStream查询</a><a href="#s32">技术实现过程</a><a href="#s35">QueryStream和SimpleQueryStream查询</a><a href="#s80">代码及关键配置</a><a href="#s86">技术细节和注意事项</a><a href="#s96">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

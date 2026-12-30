@@ -1,40 +1,37 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 045 节 ｜ 时长：00:04:46"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b600f32712c6cb.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序表单组件之picker-view · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 045 节 ｜ 时长：00:04:46"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b600f32712c6cb.html"><title>微信小程序表单组件之picker-view · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了微信小程序中PickerView组件及其子组件PickerViewColumn的使用，以及如何通过它们实现日期选择器。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b600f32712c6cb.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序表单组件之picker-view · MyCsNotes"><meta property="og:description" content="本节介绍了微信小程序中PickerView组件及其子组件PickerViewColumn的使用，以及如何通过它们实现日期选择器。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b600f32712c6cb.html"><title>微信小程序表单组件之picker-view · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-b600f32712c6cb.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序表单组件之picker-view</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序表单组件之picker-view</h1>
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-b600f32712c6cb.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">PickerView组件</a><a href="#s57">PickerViewColumn组件</a><a href="#s63">日期选择器实现</a><a href="#s69">技术实现过程</a><a href="#s72">PickerView组件</a><a href="#s102">PickerViewColumn组件</a><a href="#s117">日期选择器实现</a><a href="#s142">代码及关键配置</a><a href="#s148">技术细节和注意事项</a><a href="#s154">本节知识点总结</a><a href="#s189">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 045 节 ｜ 时长：00:04:46</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s43">原理解释</a><a href="#s46">PickerView组件</a><a href="#s52">PickerViewColumn组件</a><a href="#s58">日期选择器实现</a><a href="#s64">技术实现过程</a><a href="#s67">PickerView组件</a><a href="#s97">PickerViewColumn组件</a><a href="#s112">日期选择器实现</a><a href="#s137">代码及关键配置</a><a href="#s143">技术细节和注意事项</a><a href="#s149">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了微信小程序中PickerView组件及其子组件PickerViewColumn的使用，以及如何通过它们实现日期选择器。</p>
 <ul>
 <li>PickerView组件是嵌入页面的一个滚动选择器，用于实现页面内可直接选择的滚动选择器。</li>
 <li>PickerViewColumn组件是PickerView组件中的一个列选择器，只能放在PickerView组件之下。</li>
 <li>通过PickerView和PickerViewColumn组件实现日期选择器，绑定年、月、日数组，并通过change事件传递选择结果。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>PickerView组件</strong>（00:00:00 - 00:04:39）</li>
-<li><strong>PickerViewColumn组件</strong>（00:01:15 - 00:01:22）</li>
-<li><strong>日期选择器实现</strong>（00:02:29 - 00:04:39）</li>
+<li><strong>PickerView组件</strong></li>
+<li><strong>PickerViewColumn组件</strong></li>
+<li><strong>日期选择器实现</strong></li>
 </ul>
-<h2 id="s48">原理解释</h2>
-<h3 id="s51">PickerView组件</h3>
+<h2 id="s43">原理解释</h2>
+<h3 id="s46">PickerView组件</h3>
 <p>PickerView组件是嵌入页面的一个滚动选择器，用于实现页面内可直接选择的滚动选择器。</p>
-<h3 id="s57">PickerViewColumn组件</h3>
+<h3 id="s52">PickerViewColumn组件</h3>
 <p>PickerViewColumn组件是PickerView组件中的一个列选择器，只能放在PickerView组件之下。</p>
-<h3 id="s63">日期选择器实现</h3>
+<h3 id="s58">日期选择器实现</h3>
 <p>通过PickerView和PickerViewColumn组件实现日期选择器，绑定年、月、日数组，并通过change事件传递选择结果。</p>
-<h2 id="s69">技术实现过程</h2>
-<h3 id="s72">PickerView组件</h3>
+<h2 id="s64">技术实现过程</h2>
+<h3 id="s67">PickerView组件</h3>
 <ul>
 <li>PickerView组件不从底部弹起，而是直接嵌入页面</li>
 <li>PickerView组件的Value属性是一个NumberArray类型，表示每一列的当前项下标</li>
@@ -42,23 +39,23 @@
 <li>mask style和master class用于设置蒙层样式</li>
 <li>band属性用于绑定change事件，当滚动选择时触发</li>
 </ul>
-<h3 id="s102">PickerViewColumn组件</h3>
+<h3 id="s97">PickerViewColumn组件</h3>
 <ul>
 <li>PickerViewColumn组件用于实现选择器的列</li>
 <li>通过三个PickerViewColumn组件实现日期选择器的年、月、日三列</li>
 </ul>
-<h3 id="s117">日期选择器实现</h3>
+<h3 id="s112">日期选择器实现</h3>
 <ul>
 <li>通过绑定Years、Month和Date数组实现日期选择</li>
 <li>value数组的下标表示初始值，如9999下标表示第1万年</li>
 <li>选择器的第一列最多滚动到当前年份（2018年）</li>
 <li>change事件将选择的年月日传递到View标签中显示</li>
 </ul>
-<h2 id="s142">代码及关键配置</h2>
+<h2 id="s137">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s148">技术细节和注意事项</h2>
+<h2 id="s143">技术细节和注意事项</h2>
 <p>（无）</p>
-<h2 id="s154">本节知识点总结</h2>
+<h2 id="s149">本节知识点总结</h2>
 <ul>
 <li>PickerView组件不从底部弹起，而是直接嵌入页面，用于实现页面内可直接选择的滚动选择器。</li>
 <li>PickerView组件的Value属性是一个NumberArray类型，表示每一列的当前项下标。</li>
@@ -67,16 +64,10 @@
 <li>PickerViewColumn组件用于实现选择器的列，只能放在PickerView组件之下，通过三个PickerViewColumn组件实现日期选择器的年、月、日三列。</li>
 <li>indicator style和indicator class用于设置选中框样式，mask style和master class用于设置蒙层样式，band属性用于绑定change事件，当滚动选择时触发。</li>
 </ul>
-<h2 id="s189">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 045 节（lesson_045）</li>
-<li>视频时间：00:00:00 - 00:04:46</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-d785422480e5f4.html">← 上一篇<b>微信小程序表单组件之picker</b></a><a href="n-09374cf257b544.html">下一篇 →<b>微信小程序表单组件之radio</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">PickerView组件</a><a href="#s57">PickerViewColumn组件</a><a href="#s63">日期选择器实现</a><a href="#s69">技术实现过程</a><a href="#s72">PickerView组件</a><a href="#s102">PickerViewColumn组件</a><a href="#s117">日期选择器实现</a><a href="#s142">代码及关键配置</a><a href="#s148">技术细节和注意事项</a><a href="#s154">本节知识点总结</a><a href="#s189">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s43">原理解释</a><a href="#s46">PickerView组件</a><a href="#s52">PickerViewColumn组件</a><a href="#s58">日期选择器实现</a><a href="#s64">技术实现过程</a><a href="#s67">PickerView组件</a><a href="#s97">PickerViewColumn组件</a><a href="#s112">日期选择器实现</a><a href="#s137">代码及关键配置</a><a href="#s143">技术细节和注意事项</a><a href="#s149">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

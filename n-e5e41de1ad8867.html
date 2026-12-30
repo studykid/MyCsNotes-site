@@ -5,14 +5,14 @@
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>在Spring中访问Redis</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-e5e41de1ad8867.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>在Spring中访问Redis</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-e5e41de1ad8867.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Redis简介与特性（00:00:00 - 00:06:36）</a><a href="#s34">Spring对Redis的支持（00:00:28 - 00:06:36）</a><a href="#s57">Jedis客户端使用（00:01:40 - 00:06:36）</a><a href="#s85">Spring Boot中配置Jedis（00:03:45 - 00:06:36）</a><a href="#s108">使用Docker启动Redis（00:04:38 - 00:06:36）</a><a href="#s131">Redis配置与SpringBoot集成（00:06:02 - 00:06:11）</a><a href="#s154">JDISPort配置与Redis属性映射（00:06:47 - 00:07:16）</a><a href="#s177">JDISPool使用与资源管理（00:07:33 - 00:07:56）</a><a href="#s195">数据操作与缓存（00:07:57 - 00:08:44）</a><a href="#s223">JDS配置参数（00:08:55 - 00:09:11）</a><a href="#s241">Redis数据存储与查询（00:09:19 - 00:09:39）</a><a href="#s264">本节知识点总结</a><a href="#s284">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Redis简介与特性</a><a href="#s34">Spring对Redis的支持</a><a href="#s57">Jedis客户端使用</a><a href="#s85">Spring Boot中配置Jedis</a><a href="#s108">使用Docker启动Redis</a><a href="#s131">Redis配置与SpringBoot集成</a><a href="#s154">JDISPort配置与Redis属性映射</a><a href="#s177">JDISPool使用与资源管理</a><a href="#s195">数据操作与缓存</a><a href="#s223">JDS配置参数</a><a href="#s241">Redis数据存储与查询</a><a href="#s264">本节知识点总结</a></details>
 <div class="body"><p>本节讲解了如何在Spring框架中集成和使用Redis，包括配置、客户端选择、连接管理及数据操作。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Redis简介与特性（00:00:00 - 00:06:36）</h3>
+<h3 id="s6">Redis简介与特性</h3>
 <p>Redis是一款开源的内存存储数据库，支持多种数据结构，性能出众，常被用作非持久化的缓存。</p>
 <ul>
 <li>Redis是开源的内存KB存储</li>
@@ -20,14 +20,14 @@
 <li>性能出众，与MongoDB类似</li>
 <li>常作为非持久化缓存使用</li>
 </ul>
-<h3 id="s34">Spring对Redis的支持（00:00:28 - 00:06:36）</h3>
+<h3 id="s34">Spring对Redis的支持</h3>
 <p>Spring通过Spring Data Redis项目支持Redis，提供多种客户端和模板。</p>
 <ul>
 <li>Spring Data Redis项目支持多种客户端（Jedis, Lettuce等）</li>
 <li>提供Redis Template，与Mongo Template、JDBC Template对应</li>
 <li>支持Repository接口</li>
 </ul>
-<h3 id="s57">Jedis客户端使用（00:01:40 - 00:06:36）</h3>
+<h3 id="s57">Jedis客户端使用</h3>
 <p>Jedis客户端不是线程安全的，需通过JedisPool管理连接，配置包括最大连接数、空闲时间等。</p>
 <ul>
 <li>Jedis实例不是线程安全的，不能在多个线程间共享</li>
@@ -35,41 +35,41 @@
 <li>配置包括最大连接数、空闲时间、清理策略等</li>
 <li>JedisPoolConfig扩展了Apache Commons Pool的配置</li>
 </ul>
-<h3 id="s85">Spring Boot中配置Jedis（00:03:45 - 00:06:36）</h3>
+<h3 id="s85">Spring Boot中配置Jedis</h3>
 <p>在Spring Boot项目中配置JedisPool，通过JavaConfig设置Redis连接属性。</p>
 <ul>
 <li>通过JavaConfig配置JedisPoolConfig</li>
 <li>将Redis连接属性传递给JedisPoolConfig</li>
 <li>设置JedisPool的destroy method为close</li>
 </ul>
-<h3 id="s108">使用Docker启动Redis（00:04:38 - 00:06:36）</h3>
+<h3 id="s108">使用Docker启动Redis</h3>
 <p>通过Docker命令启动Redis容器，并映射端口，便于本地测试。</p>
 <ul>
 <li>使用Docker命令拉取Redis镜像并运行</li>
 <li>映射6379端口到本地</li>
 <li>通过Docker命令重启已停止的容器</li>
 </ul>
-<h3 id="s131">Redis配置与SpringBoot集成（00:06:02 - 00:06:11）</h3>
+<h3 id="s131">Redis配置与SpringBoot集成</h3>
 <p>在配置文件中增加了Redis的配置，并将Redis的Profix属性传递到JDISPort的配置中。SpringBoot在配置章节会提到Application.Properties的解析。</p>
 <ul>
 <li>在配置文件中增加了Redis的一些配置</li>
 <li>将Redis的Profix属性传递到JDISPort的配置中</li>
 <li>SpringBoot会解析Application.Properties并映射到对应的Portio属性上</li>
 </ul>
-<h3 id="s154">JDISPort配置与Redis属性映射（00:06:47 - 00:07:16）</h3>
+<h3 id="s154">JDISPort配置与Redis属性映射</h3>
 <p>在Springbox Application的例子中配置了JDS Pro Configure和JDS Pro，并通过AutoWire方式注入。通过LoneBook注解的SY4J注解输出JDISPOR Configure的内容。</p>
 <ul>
 <li>配置了JDS Pro Configure和JDS Pro</li>
 <li>通过AutoWire方式注入</li>
 <li>使用LoneBook注解的SY4J注解输出JDISPOR Configure的内容</li>
 </ul>
-<h3 id="s177">JDISPool使用与资源管理（00:07:33 - 00:07:56）</h3>
+<h3 id="s177">JDISPool使用与资源管理</h3>
 <p>通过TryWordResource从JDISPool中获取JDIS实例，无需手动关闭，Java会在Try范围结束时自动处理资源关闭。</p>
 <ul>
 <li>使用TryWordResource从JDISPool中获取JDIS实例</li>
 <li>Java在Try范围结束时自动处理资源关闭</li>
 </ul>
-<h3 id="s195">数据操作与缓存（00:07:57 - 00:08:44）</h3>
+<h3 id="s195">数据操作与缓存</h3>
 <p>通过JPA的Coffee Service查询所有Coffee，将名称和金额存入Springbox-menu的Hash中，使用JDS的HGIT.OR命令获取数据，并通过Hash查找特定咖啡的价格。</p>
 <ul>
 <li>通过JPA的Coffee Service查询所有Coffee</li>
@@ -77,13 +77,13 @@
 <li>使用JDS的HGIT.OR命令获取数据</li>
 <li>通过Hash查找特定咖啡的价格</li>
 </ul>
-<h3 id="s223">JDS配置参数（00:08:55 - 00:09:11）</h3>
+<h3 id="s223">JDS配置参数</h3>
 <p>配置了maxidle、minidle、maxtotal等参数，并设置了test on borrow。</p>
 <ul>
 <li>配置了maxidle、minidle、maxtotal</li>
 <li>设置了test on borrow</li>
 </ul>
-<h3 id="s241">Redis数据存储与查询（00:09:19 - 00:09:39）</h3>
+<h3 id="s241">Redis数据存储与查询</h3>
 <p>通过hgetall命令输出五种咖啡的价格，这些数据存储在Redis的Hash中。通过查找特定key获取对应的value。</p>
 <ul>
 <li>通过hgetall命令输出五种咖啡的价格</li>
@@ -96,12 +96,10 @@
 <li>Spring Boot中配置JedisPool需通过JavaConfig设置连接属性</li>
 <li>Redis数据存储在Hash结构中，可通过hgetall命令获取数据</li>
 </ul>
-<h2 id="s284">来源</h2>
-<p>玩转Spring全家桶 · 第 026 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>专题延伸</h3><div><a href="n-2c9ac4c75de531.html">通过Docker辅助开发</a><a href="n-80d629ffbc87bd.html">在Spring中访问MongoDB</a><a href="n-0fd402b083041f.html">Redis的哨兵与集群模式</a><a href="n-58805c13c637e7.html">了解Spring的缓存抽象</a><a href="n-a85da02bb0c88e.html">Redis在Spring中的其他用法</a><a href="n-d6606603c43995.html">订单服务中的多种数据存储</a></div></div><div><h3>框架概览</h3><div><a href="n-8e812fcb465ead.html">Spring</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
 <div class="adj"><a href="n-80d629ffbc87bd.html">← 上一篇<b>在Spring中访问MongoDB</b></a><a href="n-0fd402b083041f.html">下一篇 →<b>Redis的哨兵与集群模式</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Redis简介与特性（00:00:00 - 00:06:36）</a><a href="#s34">Spring对Redis的支持（00:00:28 - 00:06:36）</a><a href="#s57">Jedis客户端使用（00:01:40 - 00:06:36）</a><a href="#s85">Spring Boot中配置Jedis（00:03:45 - 00:06:36）</a><a href="#s108">使用Docker启动Redis（00:04:38 - 00:06:36）</a><a href="#s131">Redis配置与SpringBoot集成（00:06:02 - 00:06:11）</a><a href="#s154">JDISPort配置与Redis属性映射（00:06:47 - 00:07:16）</a><a href="#s177">JDISPool使用与资源管理（00:07:33 - 00:07:56）</a><a href="#s195">数据操作与缓存（00:07:57 - 00:08:44）</a><a href="#s223">JDS配置参数（00:08:55 - 00:09:11）</a><a href="#s241">Redis数据存储与查询（00:09:19 - 00:09:39）</a><a href="#s264">本节知识点总结</a><a href="#s284">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Redis简介与特性</a><a href="#s34">Spring对Redis的支持</a><a href="#s57">Jedis客户端使用</a><a href="#s85">Spring Boot中配置Jedis</a><a href="#s108">使用Docker启动Redis</a><a href="#s131">Redis配置与SpringBoot集成</a><a href="#s154">JDISPort配置与Redis属性映射</a><a href="#s177">JDISPool使用与资源管理</a><a href="#s195">数据操作与缓存</a><a href="#s223">JDS配置参数</a><a href="#s241">Redis数据存储与查询</a><a href="#s264">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring校验机制中Validator的多用途，不仅限于Bean校验，还涉及接口设计、错误处理等场景。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-98e9a0663c5c5a.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring校验使用场景：为什么Validator并不只是Bean的校验？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring校验机制中Validator的多用途，不仅限于Bean校验，还涉及接口设计、错误处理等场景。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-98e9a0663c5c5a.html"><title>Spring校验使用场景：为什么Validator并不只是Bean的校验？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring校验机制中Validator的多用途，不仅限于Bean校验，还涉及接口设计、错误处理等场景。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-98e9a0663c5c5a.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring校验使用场景 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring校验机制中Validator的多用途，不仅限于Bean校验，还涉及接口设计、错误处理等场景。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-98e9a0663c5c5a.html"><title>Spring校验使用场景 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-98e9a0663c5c5a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring校验使用场景：为什么Validator并不只是Bean的校验？</h1>
-<div class="info">约 2 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-98e9a0663c5c5a.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring校验使用场景</h1>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-98e9a0663c5c5a.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring 教演（00:00:00 - 00:03:40）</a><a href="#s44">本节知识点总结</a><a href="#s64">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring 教演</a><a href="#s44">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring校验机制中Validator的多用途，不仅限于Bean校验，还涉及接口设计、错误处理等场景。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring 教演（00:00:00 - 00:03:40）</h3>
+<h3 id="s6">Spring 教演</h3>
 <p>Spring的教演在很多场景中用途并不是太广泛，但有几个方面的议题需要关注，包括使用场景、接口设计、ARES的文案来源、如何制定一个validator、传规的议题以及面试题精选。</p>
 <ul>
 <li>Spring的教演在很多场景中用途并不是太广泛</li>
@@ -28,12 +28,10 @@
 <li>接口设计可能存在过度设计的问题，需关注其适用性。</li>
 <li>ARES文案来源在错误或校验失败时需明确，以确保信息传递的准确性。</li>
 </ul>
-<h2 id="s64">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 143 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-da7db78888b865.html">← 上一篇<b>面试题精选</b></a><a href="n-aa46e64fc3efda.html">下一篇 →<b>Validator接口设计：画虎不成反类犬？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring 教演（00:00:00 - 00:03:40）</a><a href="#s44">本节知识点总结</a><a href="#s64">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>校验</h3><div><a href="n-d40cad22573378.html">Errors接口设计</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-da7db78888b865.html">← 上一篇<b>国际化常见问题</b></a><a href="n-aa46e64fc3efda.html">下一篇 →<b>Validator接口设计</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring 教演</a><a href="#s44">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

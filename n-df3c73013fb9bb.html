@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="解决Spring AOP在内部方法调用时增强失效的问题，需通过代理对象实现增强逻辑。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-df3c73013fb9bb.html"><meta property="og:type" content="article"><meta property="og:title" content="内部方法调用时，为什么SpringAOP增强不生效？ · MyCsNotes"><meta property="og:description" content="解决Spring AOP在内部方法调用时增强失效的问题，需通过代理对象实现增强逻辑。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-df3c73013fb9bb.html"><title>内部方法调用时，为什么SpringAOP增强不生效？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="解决Spring AOP在内部方法调用时增强失效的问题，需通过代理对象实现增强逻辑。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-df3c73013fb9bb.html"><meta property="og:type" content="article"><meta property="og:title" content="代理边界与内部调用失效 · MyCsNotes"><meta property="og:description" content="解决Spring AOP在内部方法调用时增强失效的问题，需通过代理对象实现增强逻辑。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-df3c73013fb9bb.html"><title>代理边界与内部调用失效 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-df3c73013fb9bb.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　内部方法调用时，为什么SpringAOP增强不生效？</div><h1>内部方法调用时，为什么SpringAOP增强不生效？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring AOP</div><h1>代理边界与内部调用失效</h1>
 <div class="info">约 2 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-df3c73013fb9bb.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring AOP增强在内部方法调用失效的问题（00:00:00 - 00:02:58）</a><a href="#s34">如何获取Spring AOP增强的代理对象（00:02:58 - 00:06:01）</a><a href="#s62">Spring异步支持与循环引用问题（00:06:01 - 00:09:29）</a><a href="#s85">本节知识点总结</a><a href="#s105">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring AOP增强在内部方法调用失效的问题</a><a href="#s34">如何获取Spring AOP增强的代理对象</a><a href="#s62">Spring异步支持与循环引用问题</a><a href="#s85">本节知识点总结</a></details>
 <div class="body"><p>解决Spring AOP在内部方法调用时增强失效的问题，需通过代理对象实现增强逻辑。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring AOP增强在内部方法调用失效的问题（00:00:00 - 00:02:58）</h3>
+<h3 id="s6">Spring AOP增强在内部方法调用失效的问题</h3>
 <p>在Spring AOP中，当一个类内部的方法调用另一个被增强的方法时，增强不会生效，因为Spring AOP是通过代理对象实现的，而内部调用不经过代理。</p>
 <ul>
 <li>在类内部调用被AOP增强的方法时，增强不会生效</li>
@@ -20,7 +20,7 @@
 <li>内部调用不经过代理，因此增强逻辑未执行</li>
 <li>解决方案是调用Spring AOP增强的代理对象</li>
 </ul>
-<h3 id="s34">如何获取Spring AOP增强的代理对象（00:02:58 - 00:06:01）</h3>
+<h3 id="s34">如何获取Spring AOP增强的代理对象</h3>
 <p>可以通过三种方式获取Spring AOP增强的代理对象：直接注入、通过ApplicationContext获取、通过AOP上下文获取当前代理对象。</p>
 <ul>
 <li>第一种方式：直接通过AutoWire注入</li>
@@ -28,7 +28,7 @@
 <li>第三种方式：通过AOP上下文获取当前代理对象</li>
 <li>需要设置exposed proxy为true才能使用第三种方式</li>
 </ul>
-<h3 id="s62">Spring异步支持与循环引用问题（00:06:01 - 00:09:29）</h3>
+<h3 id="s62">Spring异步支持与循环引用问题</h3>
 <p>在使用Spring异步支持时，如果直接注入自身可能会导致循环引用问题，可以通过使用lazy注解避免。</p>
 <ul>
 <li>Spring异步支持需要启用@EnableAsync注解</li>
@@ -41,12 +41,10 @@
 <li>获取代理对象的方式包括直接注入、ApplicationContext获取和AOP上下文获取</li>
 <li>使用AOP上下文获取当前代理对象时需设置exposed proxy为true</li>
 </ul>
-<h2 id="s105">来源</h2>
-<p>内部方法调用时，为什么SpringAOP增强不生效？ · 第 001 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-407eb8a90428b3.html">内部方法调用时，为什么SpringAOP增强不生效？ · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>框架概览</h3><div><a href="n-8e812fcb465ead.html">Spring</a></div></div><div><h3>引用本文</h3><div><a href="n-407eb8a90428b3.html">Spring AOP · 目录</a></div></div></section>
 
-<div class="adj"><span></span><a href="n-407eb8a90428b3.html">下一篇 →<b>内部方法调用时，为什么SpringAOP增强不生效？ · 目录</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring AOP增强在内部方法调用失效的问题（00:00:00 - 00:02:58）</a><a href="#s34">如何获取Spring AOP增强的代理对象（00:02:58 - 00:06:01）</a><a href="#s62">Spring异步支持与循环引用问题（00:06:01 - 00:09:29）</a><a href="#s85">本节知识点总结</a><a href="#s105">来源</a><a href="#">↑ 回到顶部</a></aside>
+<div class="adj"><span></span><a href="n-407eb8a90428b3.html">下一篇 →<b>Spring AOP · 目录</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring AOP增强在内部方法调用失效的问题</a><a href="#s34">如何获取Spring AOP增强的代理对象</a><a href="#s62">Spring异步支持与循环引用问题</a><a href="#s85">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

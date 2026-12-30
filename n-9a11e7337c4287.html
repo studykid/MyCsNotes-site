@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了依赖查找在Spring IoC容器中的作用及其与依赖注入的差异，分析了依赖查找在特定场景下的必要性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9a11e7337c4287.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringIoC依赖查找：依赖注入还不够吗？依赖查找存在的价值几何？ · MyCsNotes"><meta property="og:description" content="本节探讨了依赖查找在Spring IoC容器中的作用及其与依赖注入的差异，分析了依赖查找在特定场景下的必要性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9a11e7337c4287.html"><title>SpringIoC依赖查找：依赖注入还不够吗？依赖查找存在的价值几何？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了依赖查找在Spring IoC容器中的作用及其与依赖注入的差异，分析了依赖查找在特定场景下的必要性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9a11e7337c4287.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring IoC依赖查找 · MyCsNotes"><meta property="og:description" content="本节探讨了依赖查找在Spring IoC容器中的作用及其与依赖注入的差异，分析了依赖查找在特定场景下的必要性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9a11e7337c4287.html"><title>Spring IoC依赖查找 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-9a11e7337c4287.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringIoC依赖查找：依赖注入还不够吗？依赖查找存在的价值几何？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring IoC依赖查找</h1>
 <div class="info">约 6 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-9a11e7337c4287.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">IOC容器概述（00:00:00 - 00:03:47）</a><a href="#s39">依赖管理（00:03:47 - 00:04:10）</a><a href="#s67">依赖查找（00:04:10 - 00:30:22）</a><a href="#s135">类配置与命名（00:07:55 - 00:08:22）</a><a href="#s158">配置文件路径设置（00:08:06 - 00:09:16）</a><a href="#s191">上下文创建（00:08:22 - 00:08:39）</a><a href="#s204">对象类型转换（00:09:52 - 00:10:33）</a><a href="#s227">配置文件属性设置（00:10:40 - 00:10:56）</a><a href="#s250">运行和调试（00:11:21 - 00:11:44）</a><a href="#s278">延时查找实现（00:12:03 - 00:16:00）</a><a href="#s331">强转和类型查找（00:15:26 - 00:20:16）</a><a href="#s384">接口使用（00:20:16 - 00:24:10）</a><a href="#s427">注解的使用（00:23:39 - 00:26:56）</a><a href="#s510">本节知识点总结</a><a href="#s530">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">IOC容器概述</a><a href="#s39">依赖管理</a><a href="#s67">依赖查找</a><a href="#s135">类配置与命名</a><a href="#s158">配置文件路径设置</a><a href="#s191">上下文创建</a><a href="#s204">对象类型转换</a><a href="#s227">配置文件属性设置</a><a href="#s250">运行和调试</a><a href="#s278">延时查找实现</a><a href="#s331">强转和类型查找</a><a href="#s384">接口使用</a><a href="#s427">注解的使用</a><a href="#s510">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了依赖查找在Spring IoC容器中的作用及其与依赖注入的差异，分析了依赖查找在特定场景下的必要性。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">IOC容器概述（00:00:00 - 00:03:47）</h3>
+<h3 id="s6">IOC容器概述</h3>
 <p>本章介绍Spring IOC容器，分为依赖、配置和容器三部分，后续章节会详细讨论依赖查找、依赖注入、依赖来源以及配置管理等内容。</p>
 <ul>
 <li>IOC分为依赖、配置和容器三部分</li>
@@ -21,7 +21,7 @@
 <li>Spring IOC容器与Spring应用上行文的关系</li>
 <li>Spring IOC容器的基本生命周期</li>
 </ul>
-<h3 id="s39">依赖管理（00:03:47 - 00:04:10）</h3>
+<h3 id="s39">依赖管理</h3>
 <p>将前面的工程逐步放到overview工程上，选择copy或cat方式导入Ioc部分，添加依赖并处理依赖顺序问题。</p>
 <ul>
 <li>将前面的工程逐步放到overview工程上</li>
@@ -29,7 +29,7 @@
 <li>添加依赖</li>
 <li>使用relative pass或pon方式解决依赖顺序问题</li>
 </ul>
-<h3 id="s67">依赖查找（00:04:10 - 00:30:22）</h3>
+<h3 id="s67">依赖查找</h3>
 <p>创建依赖查找子包，编写依赖查找类，构建may方法，示范通过exim方式创建exim文件，创建context文件，配置类，定义模型类，设置setget方法。</p>
 <ul>
 <li>创建依赖查找子包</li>
@@ -45,14 +45,14 @@
 <li>通过注解查找</li>
 <li>单个类型查找</li>
 </ul>
-<h3 id="s135">类配置与命名（00:07:55 - 00:08:22）</h3>
+<h3 id="s135">类配置与命名</h3>
 <p>配置类时使用名称创建，分享小方法防止类名出错，使用快捷键Copy/Reference等避免手动错误。</p>
 <ul>
 <li>使用名称创建类</li>
 <li>分享小方法防止类名出错</li>
 <li>使用快捷键Copy/Reference等避免手动错误</li>
 </ul>
-<h3 id="s158">配置文件路径设置（00:08:06 - 00:09:16）</h3>
+<h3 id="s158">配置文件路径设置</h3>
 <p>创建上下文时需要配置XML配置文件，路径通常位于resources目录下的meta-info和dependency lookup context目录中。</p>
 <ul>
 <li>创建上下文</li>
@@ -61,26 +61,26 @@
 <li>选择新版本或老版本路径</li>
 <li>启动应用上下文</li>
 </ul>
-<h3 id="s191">上下文创建（00:08:22 - 00:08:39）</h3>
+<h3 id="s191">上下文创建</h3>
 <p>创建上下文，使用XML或ClassPass等方式。</p>
 <ul>
 <li>使用XML或ClassPass等方式</li>
 </ul>
-<h3 id="s204">对象类型转换（00:09:52 - 00:10:33）</h3>
+<h3 id="s204">对象类型转换</h3>
 <p>获取对象时可能返回非预期类型，需进行强制类型转换，尤其在早期版本不支持泛型的情况下。</p>
 <ul>
 <li>返回object类型而非预期类型</li>
 <li>强制转型</li>
 <li>打印数据以方便调试</li>
 </ul>
-<h3 id="s227">配置文件属性设置（00:10:40 - 00:10:56）</h3>
+<h3 id="s227">配置文件属性设置</h3>
 <p>配置文件中设置属性，如ID和名称，用于标识和区分不同的配置项。</p>
 <ul>
 <li>设置ID value</li>
 <li>配置ID为1</li>
 <li>配置另一个内为其他值</li>
 </ul>
-<h3 id="s250">运行和调试（00:11:21 - 00:11:44）</h3>
+<h3 id="s250">运行和调试</h3>
 <p>运行程序时可能出现错误，需检查拼写错误并进行重构以修正问题。</p>
 <ul>
 <li>运行程序时出现Nain找不到错误</li>
@@ -88,7 +88,7 @@
 <li>使用Shift+F6重构代码</li>
 <li>同步方法并查看结果</li>
 </ul>
-<h3 id="s278">延时查找实现（00:12:03 - 00:16:00）</h3>
+<h3 id="s278">延时查找实现</h3>
 <p>讲解了如何在名称查找的情况下实现延时查找，与实时查找进行对比，并介绍了相关类和方法的使用。</p>
 <ul>
 <li>实时查找是通过ID直接获取对象</li>
@@ -101,7 +101,7 @@
 <li>延时查找通过获取ObjectFactoryBin来实现</li>
 <li>需要进行强转操作以获取具体类型</li>
 </ul>
-<h3 id="s331">强转和类型查找（00:15:26 - 00:20:16）</h3>
+<h3 id="s331">强转和类型查找</h3>
 <p>讲解了强转的使用，以及通过名称和类型进行查找的方法，包括实时查找和延迟查找的区别。</p>
 <ul>
 <li>必须进行强转</li>
@@ -114,7 +114,7 @@
 <li>需要创建新的方法进行查找</li>
 <li>复合类型如collection type的使用</li>
 </ul>
-<h3 id="s384">接口使用（00:20:16 - 00:24:10）</h3>
+<h3 id="s384">接口使用</h3>
 <p>讲解了接口的使用场景，包括通过类型查找对象、返回Map结构以及通过注解进行查找的方法。</p>
 <ul>
 <li>接口可以用来查找对象</li>
@@ -125,7 +125,7 @@
 <li>使用注解进行查找需要创建新的类并添加注解</li>
 <li>通过反射获取信息</li>
 </ul>
-<h3 id="s427">注解的使用（00:23:39 - 00:26:56）</h3>
+<h3 id="s427">注解的使用</h3>
 <p>创建注解并应用于特定对象，通过反射获取注解信息</p>
 <ul>
 <li>创建一个名为annotation的注解</li>
@@ -150,12 +150,10 @@
 <li>在某些场景下，如延迟加载或需要动态查找对象时，依赖查找比依赖注入更适用。</li>
 <li>强制类型转换是依赖查找过程中常见的操作，尤其在早期版本不支持泛型时需要特别注意。</li>
 </ul>
-<h2 id="s530">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 022 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-fc14efbd2f8ea9.html">← 上一篇<b>面试题精选</b></a><a href="n-7763f2e58625c4.html">下一篇 →<b>SpringIoC依赖注入：Spring提供了哪些依赖注入模式和类型呢？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">IOC容器概述（00:00:00 - 00:03:47）</a><a href="#s39">依赖管理（00:03:47 - 00:04:10）</a><a href="#s67">依赖查找（00:04:10 - 00:30:22）</a><a href="#s135">类配置与命名（00:07:55 - 00:08:22）</a><a href="#s158">配置文件路径设置（00:08:06 - 00:09:16）</a><a href="#s191">上下文创建（00:08:22 - 00:08:39）</a><a href="#s204">对象类型转换（00:09:52 - 00:10:33）</a><a href="#s227">配置文件属性设置（00:10:40 - 00:10:56）</a><a href="#s250">运行和调试（00:11:21 - 00:11:44）</a><a href="#s278">延时查找实现（00:12:03 - 00:16:00）</a><a href="#s331">强转和类型查找（00:15:26 - 00:20:16）</a><a href="#s384">接口使用（00:20:16 - 00:24:10）</a><a href="#s427">注解的使用（00:23:39 - 00:26:56）</a><a href="#s510">本节知识点总结</a><a href="#s530">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>IoC 容器</h3><div><a href="n-e38dfe6f98dffb.html">使用Spring IoC容器</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-fc14efbd2f8ea9.html">← 上一篇<b>IoC 容器常见问题</b></a><a href="n-7763f2e58625c4.html">下一篇 →<b>Spring IoC依赖注入</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">IOC容器概述</a><a href="#s39">依赖管理</a><a href="#s67">依赖查找</a><a href="#s135">类配置与命名</a><a href="#s158">配置文件路径设置</a><a href="#s191">上下文创建</a><a href="#s204">对象类型转换</a><a href="#s227">配置文件属性设置</a><a href="#s250">运行和调试</a><a href="#s278">延时查找实现</a><a href="#s331">强转和类型查找</a><a href="#s384">接口使用</a><a href="#s427">注解的使用</a><a href="#s510">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

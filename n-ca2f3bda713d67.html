@@ -5,14 +5,14 @@
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>12-FactorApp（下）</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-ca2f3bda713d67.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>12-FactorApp（下）</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-ca2f3bda713d67.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">代码库与部署（00:00:00 - 00:07:20）</a><a href="#s34">依赖管理（00:00:00 - 00:07:20）</a><a href="#s67">构建与发布（00:00:00 - 00:07:20）</a><a href="#s95">无状态进程（00:00:00 - 00:07:20）</a><a href="#s123">无状态设计（00:06:49 - 00:07:20）</a><a href="#s151">快速启动与优雅停止（00:07:28 - 00:09:34）</a><a href="#s179">容错与健壮性（00:09:35 - 00:10:15）</a><a href="#s202">环境一致性（00:10:17 - 00:11:29）</a><a href="#s225">本节知识点总结</a><a href="#s245">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">代码库与部署</a><a href="#s34">依赖管理</a><a href="#s67">构建与发布</a><a href="#s95">无状态进程</a><a href="#s123">无状态设计</a><a href="#s151">快速启动与优雅停止</a><a href="#s179">容错与健壮性</a><a href="#s202">环境一致性</a><a href="#s225">本节知识点总结</a></details>
 <div class="body"><p>本节主要解决如何通过标准化和自动化手段提升应用的可维护性、可扩展性和健壮性。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">代码库与部署（00:00:00 - 00:07:20）</h3>
+<h3 id="s6">代码库与部署</h3>
 <p>每个系统都有一个基准代码库，可以有多个部署版本。同一套代码通过不同配置文件部署到不同环境，如预发、生产、测试、开发等。同一套代码在不同安全区或不同客户群体中部署，但配置不同。</p>
 <ul>
 <li>每个系统有且仅有一套代码库</li>
@@ -20,7 +20,7 @@
 <li>同一套代码在不同安全区或客户群体中部署</li>
 <li>部署时配置不同</li>
 </ul>
-<h3 id="s34">依赖管理（00:00:00 - 00:07:20）</h3>
+<h3 id="s34">依赖管理</h3>
 <p>应用不能隐式依赖，所有依赖必须显式声明。使用Maven或Gradle管理依赖，明确group ID、artifact ID和version。避免同名类的冲突，建议使用扫描工具检测依赖冲突。</p>
 <ul>
 <li>所有依赖必须显式声明</li>
@@ -29,7 +29,7 @@
 <li>避免同名类的冲突</li>
 <li>使用扫描工具检测依赖冲突</li>
 </ul>
-<h3 id="s67">构建与发布（00:00:00 - 00:07:20）</h3>
+<h3 id="s67">构建与发布</h3>
 <p>构建和运行步骤要严格分离，构建过程中需进行代码扫描、自动化测试、安全扫描等。每次发布使用完整的包，避免使用小编根，发布过程应自动化。</p>
 <ul>
 <li>构建和运行步骤要严格分离</li>
@@ -37,7 +37,7 @@
 <li>每次发布使用完整的包</li>
 <li>发布过程应自动化</li>
 </ul>
-<h3 id="s95">无状态进程（00:00:00 - 00:07:20）</h3>
+<h3 id="s95">无状态进程</h3>
 <p>应用应以无状态进程运行，便于扩展和重启。可适当在进程内加入缓存，但需注意缓存的分布和一致性。</p>
 <ul>
 <li>应用应以无状态进程运行</li>
@@ -45,7 +45,7 @@
 <li>可适当在进程内加入缓存</li>
 <li>缓存应仅存在于特定进程，前端请求根据策略分配</li>
 </ul>
-<h3 id="s123">无状态设计（00:06:49 - 00:07:20）</h3>
+<h3 id="s123">无状态设计</h3>
 <p>建议程序保持无状态，所有进程尽可能一致，持久化数据应存储在后端数据库或持久化存储中，而非应用进程内存中。</p>
 <ul>
 <li>程序应保持无状态</li>
@@ -53,7 +53,7 @@
 <li>持久化数据应存在后端数据库或持久化存储</li>
 <li>内存存储不算持久化</li>
 </ul>
-<h3 id="s151">快速启动与优雅停止（00:07:28 - 00:09:34）</h3>
+<h3 id="s151">快速启动与优雅停止</h3>
 <p>程序应快速启动，优雅停止以减少对上游依赖的影响，例如数据库中间件在重启时应完成当前请求再关闭。</p>
 <ul>
 <li>程序应快速启动以提升扩容效率</li>
@@ -61,14 +61,14 @@
 <li>停止时不再接受新连接，直到所有连接降为零</li>
 <li>优雅停止适用于所有服务，包括外部服务</li>
 </ul>
-<h3 id="s179">容错与健壮性（00:09:35 - 00:10:15）</h3>
+<h3 id="s179">容错与健壮性</h3>
 <p>程序应能处理故障和错误，保持健壮状态，如数据库问题时应能降级处理。</p>
 <ul>
 <li>程序应能处理故障和错误</li>
 <li>保持健壮状态</li>
 <li>数据库问题时应能降级处理</li>
 </ul>
-<h3 id="s202">环境一致性（00:10:17 - 00:11:29）</h3>
+<h3 id="s202">环境一致性</h3>
 <p>开发、测试、集成测试、预发布等环境应尽可能一致，以减少因环境差异导致的问题。</p>
 <ul>
 <li>开发、测试、集成测试、预发布等环境应尽可能一致</li>
@@ -81,12 +81,10 @@
 <li>依赖必须显式声明，避免同名类冲突</li>
 <li>构建与发布需严格分离，确保发布过程自动化</li>
 </ul>
-<h2 id="s245">来源</h2>
-<p>玩转Spring全家桶 · 第 089 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
-<div class="adj"><a href="n-266e6c0d1fe4bc.html">← 上一篇<b>12-FactorApp（上）</b></a><a href="n-9b448e892c927c.html">下一篇 →<b>认识SpringCloud的组成部分</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">代码库与部署（00:00:00 - 00:07:20）</a><a href="#s34">依赖管理（00:00:00 - 00:07:20）</a><a href="#s67">构建与发布（00:00:00 - 00:07:20）</a><a href="#s95">无状态进程（00:00:00 - 00:07:20）</a><a href="#s123">无状态设计（00:06:49 - 00:07:20）</a><a href="#s151">快速启动与优雅停止（00:07:28 - 00:09:34）</a><a href="#s179">容错与健壮性（00:09:35 - 00:10:15）</a><a href="#s202">环境一致性（00:10:17 - 00:11:29）</a><a href="#s225">本节知识点总结</a><a href="#s245">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>服务发现</h3><div><a href="n-9b448e892c927c.html">Spring Cloud 组件与职责</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-266e6c0d1fe4bc.html">← 上一篇<b>12-FactorApp（上）</b></a><a href="n-9b448e892c927c.html">下一篇 →<b>Spring Cloud 组件与职责</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">代码库与部署</a><a href="#s34">依赖管理</a><a href="#s67">构建与发布</a><a href="#s95">无状态进程</a><a href="#s123">无状态设计</a><a href="#s151">快速启动与优雅停止</a><a href="#s179">容错与健壮性</a><a href="#s202">环境一致性</a><a href="#s225">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

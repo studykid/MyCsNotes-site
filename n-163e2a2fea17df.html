@@ -1,46 +1,43 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 079 节 ｜ 时长：00:10:53"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-163e2a2fea17df.html"><meta property="og:type" content="article"><meta property="og:title" content="Beats介绍 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 079 节 ｜ 时长：00:10:53"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-163e2a2fea17df.html"><title>Beats介绍 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="介绍Bits及其子模块MetricBit、PacketBit的功能、使用方法及配置要点。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-163e2a2fea17df.html"><meta property="og:type" content="article"><meta property="og:title" content="Beats介绍 · MyCsNotes"><meta property="og:description" content="介绍Bits及其子模块MetricBit、PacketBit的功能、使用方法及配置要点。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-163e2a2fea17df.html"><title>Beats介绍 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-163e2a2fea17df.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>Beats介绍</h1>
-<div class="info">约 7 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-163e2a2fea17df.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>Beats介绍</h1>
+<div class="info">约 6 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-163e2a2fea17df.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Bits介绍</a><a href="#s67">MetricBit</a><a href="#s73">MetricBit使用示例</a><a href="#s79">PacketBit</a><a href="#s85">PacketBit使用示例</a><a href="#s91">技术实现过程</a><a href="#s94">Bits介绍</a><a href="#s124">MetricBit</a><a href="#s154">MetricBit使用示例</a><a href="#s184">PacketBit</a><a href="#s209">PacketBit使用示例</a><a href="#s234">代码及关键配置</a><a href="#s237">MetricBit使用示例</a><a href="#s241">MetricBit使用示例</a><a href="#s245">MetricBit使用示例</a><a href="#s249">MetricBit使用示例（配置）</a><a href="#s253">PacketBit（配置）</a><a href="#s257">PacketBit使用示例</a><a href="#s261">PacketBit使用示例</a><a href="#s265">PacketBit使用示例（配置）</a><a href="#s269">技术细节和注意事项</a><a href="#s284">本节知识点总结</a><a href="#s314">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 079 节 ｜ 时长：00:10:53</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">Bits介绍</a><a href="#s62">MetricBit</a><a href="#s68">MetricBit使用示例</a><a href="#s74">PacketBit</a><a href="#s80">PacketBit使用示例</a><a href="#s86">技术实现过程</a><a href="#s89">Bits介绍</a><a href="#s119">MetricBit</a><a href="#s149">MetricBit使用示例</a><a href="#s179">PacketBit</a><a href="#s204">PacketBit使用示例</a><a href="#s229">代码及关键配置</a><a href="#s232">MetricBit使用示例</a><a href="#s236">MetricBit使用示例</a><a href="#s240">MetricBit使用示例</a><a href="#s244">MetricBit使用示例（配置）</a><a href="#s248">PacketBit（配置）</a><a href="#s252">PacketBit使用示例</a><a href="#s256">PacketBit使用示例</a><a href="#s260">PacketBit使用示例（配置）</a><a href="#s264">技术细节和注意事项</a><a href="#s279">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>介绍Bits及其子模块MetricBit、PacketBit的功能、使用方法及配置要点。</p>
 <ul>
 <li>Bits是一个lightweight的Data Shipper，用于收集数据，并与Logstash和Elasticsearch无缝集成。它基于Golang开发，轻量且可扩展。</li>
 <li>MetricBit用于定期收集操作系统和软件的指标数据，与日志不同，它需要定期搜索且可聚合。MetricBit包含module和metric set两个概念。</li>
 <li>通过执行metric bit modules list查看支持的modules，执行metric bit modules enable启用模块，执行metricbitsetup-dashboards设置Kibana的Dashboard，并通过配置文件设置MySQL的连接信息。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>Bits介绍</strong>（00:00:00 - 00:00:25）</li>
-<li><strong>MetricBit</strong>（00:00:25 - 00:02:12）</li>
-<li><strong>MetricBit使用示例</strong>（00:02:12 - 00:06:22）</li>
-<li><strong>PacketBit</strong>（00:06:22 - 00:10:10）</li>
-<li><strong>PacketBit使用示例</strong>（00:06:22 - 00:10:10）</li>
+<li><strong>Bits介绍</strong></li>
+<li><strong>MetricBit</strong></li>
+<li><strong>MetricBit使用示例</strong></li>
+<li><strong>PacketBit</strong></li>
+<li><strong>PacketBit使用示例</strong></li>
 </ul>
-<h2 id="s58">原理解释</h2>
-<h3 id="s61">Bits介绍</h3>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">Bits介绍</h3>
 <p>Bits是一个lightweight的Data Shipper，用于收集数据，并与Logstash和Elasticsearch无缝集成。它基于Golang开发，轻量且可扩展。</p>
-<h3 id="s67">MetricBit</h3>
+<h3 id="s62">MetricBit</h3>
 <p>MetricBit用于定期收集操作系统和软件的指标数据，与日志不同，它需要定期搜索且可聚合。MetricBit包含module和metric set两个概念。</p>
-<h3 id="s73">MetricBit使用示例</h3>
+<h3 id="s68">MetricBit使用示例</h3>
 <p>通过执行metric bit modules list查看支持的modules，执行metric bit modules enable启用模块，执行metricbitsetup-dashboards设置Kibana的Dashboard，并通过配置文件设置MySQL的连接信息。</p>
-<h3 id="s79">PacketBit</h3>
+<h3 id="s74">PacketBit</h3>
 <p>PacketBit用于分析监控网络数据，支持多种协议，如DHCP、HTTP、MySQL、MongoDB等，也支持Networkflows方式抓取网络流量。</p>
-<h3 id="s85">PacketBit使用示例</h3>
+<h3 id="s80">PacketBit使用示例</h3>
 <p>通过下载并解压PacketBit，配置其yaml文件，打开所需端口，赋予route权限，启动PacketBit，并在Kibana中查看相关数据。</p>
-<h2 id="s91">技术实现过程</h2>
-<h3 id="s94">Bits介绍</h3>
+<h2 id="s86">技术实现过程</h2>
+<h3 id="s89">Bits介绍</h3>
 <ul>
 <li>Bits是一个lightweight的Data Shipper</li>
 <li>用于收集数据</li>
@@ -48,7 +45,7 @@
 <li>基于Golang开发</li>
 <li>可通过LibBits进行扩展</li>
 </ul>
-<h3 id="s124">MetricBit</h3>
+<h3 id="s119">MetricBit</h3>
 <ul>
 <li>MetricBit用于定期收集操作系统和软件的指标数据</li>
 <li>与日志相比，需要定期搜索且可聚合</li>
@@ -56,7 +53,7 @@
 <li>module是被收集的指标对象</li>
 <li>metric set以减少调用次数为原则进行划分</li>
 </ul>
-<h3 id="s154">MetricBit使用示例</h3>
+<h3 id="s149">MetricBit使用示例</h3>
 <ul>
 <li>执行metric bit modules list查看支持的modules</li>
 <li>执行metric bit modules enable启用模块</li>
@@ -64,53 +61,53 @@
 <li>配置文件位于modules.d目录下，以mySQL.yaml结尾</li>
 <li>配置文件需要设置用户名和密码</li>
 </ul>
-<h3 id="s184">PacketBit</h3>
+<h3 id="s179">PacketBit</h3>
 <ul>
 <li>PacketBit用于分析监控网络数据</li>
 <li>支持多种协议，如DHCP、HTTP、MySQL、MongoDB等</li>
 <li>支持Networkflows方式抓取网络流量</li>
 <li>基于PCAP开发，底层基于LibPCAP</li>
 </ul>
-<h3 id="s209">PacketBit使用示例</h3>
+<h3 id="s204">PacketBit使用示例</h3>
 <ul>
 <li>下载并解压PacketBit</li>
 <li>配置yaml文件，打开MySQL端口</li>
 <li>赋予route权限，以sudo方式启动</li>
 <li>在Kibana中查看PacketBit相关数据</li>
 </ul>
-<h2 id="s234">代码及关键配置</h2>
-<h3 id="s237">MetricBit使用示例</h3>
+<h2 id="s229">代码及关键配置</h2>
+<h3 id="s232">MetricBit使用示例</h3>
 <pre><code>metric bit modules list
 </code></pre>
-<h3 id="s241">MetricBit使用示例</h3>
+<h3 id="s236">MetricBit使用示例</h3>
 <pre><code>metric bit modules enable mysql
 </code></pre>
-<h3 id="s245">MetricBit使用示例</h3>
+<h3 id="s240">MetricBit使用示例</h3>
 <pre><code>metricbitsetup-dashboards
 </code></pre>
-<h3 id="s249">MetricBit使用示例（配置）</h3>
+<h3 id="s244">MetricBit使用示例（配置）</h3>
 <pre><code>modules.d/mySQL.yaml
 </code></pre>
-<h3 id="s253">PacketBit（配置）</h3>
+<h3 id="s248">PacketBit（配置）</h3>
 <pre><code>packagebit的yaml配置文件
 </code></pre>
-<h3 id="s257">PacketBit使用示例</h3>
+<h3 id="s252">PacketBit使用示例</h3>
 <pre><code>sudo packagebit
 </code></pre>
-<h3 id="s261">PacketBit使用示例</h3>
+<h3 id="s256">PacketBit使用示例</h3>
 <pre><code>sudo packagebit --dashboard
 </code></pre>
-<h3 id="s265">PacketBit使用示例（配置）</h3>
+<h3 id="s260">PacketBit使用示例（配置）</h3>
 <pre><code>packagebit的yaml配置文件
 </code></pre>
-<h2 id="s269">技术细节和注意事项</h2>
+<h2 id="s264">技术细节和注意事项</h2>
 <blockquote>
 <p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
 <ul>
 <li>ELASTICSERCE</li>
 </ul>
 </blockquote>
-<h2 id="s284">本节知识点总结</h2>
+<h2 id="s279">本节知识点总结</h2>
 <ul>
 <li>Bits是一个lightweight的Data Shipper，用于收集数据，并与Logstash和Elasticsearch无缝集成，基于Golang开发，可通过LibBits进行扩展。</li>
 <li>MetricBit用于定期收集操作系统和软件的指标数据，与日志不同，它需要定期搜索且可聚合，包含module和metric set两个概念，module是被收集的指标对象，metric set以减少调用次数为原则进行划分。</li>
@@ -118,16 +115,10 @@
 <li>PacketBit用于分析监控网络数据，支持多种协议如DHCP、HTTP、MySQL、MongoDB等，也支持Networkflows方式抓取网络流量，基于PCAP开发，底层基于LibPCAP。</li>
 <li>PacketBit使用示例包括下载并解压PacketBit，配置yaml文件，打开所需端口，赋予route权限，以sudo方式启动，并在Kibana中查看相关数据。</li>
 </ul>
-<h2 id="s314">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 079 节（lesson_079）</li>
-<li>视频时间：00:00:00 - 00:10:53</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-670607495ddb70.html">← 上一篇<b>利用JDBC插件导入数据到Elasticsearch</b></a><a href="n-bb84c6bf0f53d0.html">下一篇 →<b>使用IndexPattern配置数据</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Bits介绍</a><a href="#s67">MetricBit</a><a href="#s73">MetricBit使用示例</a><a href="#s79">PacketBit</a><a href="#s85">PacketBit使用示例</a><a href="#s91">技术实现过程</a><a href="#s94">Bits介绍</a><a href="#s124">MetricBit</a><a href="#s154">MetricBit使用示例</a><a href="#s184">PacketBit</a><a href="#s209">PacketBit使用示例</a><a href="#s234">代码及关键配置</a><a href="#s237">MetricBit使用示例</a><a href="#s241">MetricBit使用示例</a><a href="#s245">MetricBit使用示例</a><a href="#s249">MetricBit使用示例（配置）</a><a href="#s253">PacketBit（配置）</a><a href="#s257">PacketBit使用示例</a><a href="#s261">PacketBit使用示例</a><a href="#s265">PacketBit使用示例（配置）</a><a href="#s269">技术细节和注意事项</a><a href="#s284">本节知识点总结</a><a href="#s314">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">Bits介绍</a><a href="#s62">MetricBit</a><a href="#s68">MetricBit使用示例</a><a href="#s74">PacketBit</a><a href="#s80">PacketBit使用示例</a><a href="#s86">技术实现过程</a><a href="#s89">Bits介绍</a><a href="#s119">MetricBit</a><a href="#s149">MetricBit使用示例</a><a href="#s179">PacketBit</a><a href="#s204">PacketBit使用示例</a><a href="#s229">代码及关键配置</a><a href="#s232">MetricBit使用示例</a><a href="#s236">MetricBit使用示例</a><a href="#s240">MetricBit使用示例</a><a href="#s244">MetricBit使用示例（配置）</a><a href="#s248">PacketBit（配置）</a><a href="#s252">PacketBit使用示例</a><a href="#s256">PacketBit使用示例</a><a href="#s260">PacketBit使用示例（配置）</a><a href="#s264">技术细节和注意事项</a><a href="#s279">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

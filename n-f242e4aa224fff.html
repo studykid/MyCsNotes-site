@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了依赖查找技术在Spring IoC容器中的实现及其与Java标准的关联。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f242e4aa224fff.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖查找的今世前生：SpringIoC容器从Java标准中学到了什么？ · MyCsNotes"><meta property="og:description" content="本节探讨了依赖查找技术在Spring IoC容器中的实现及其与Java标准的关联。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f242e4aa224fff.html"><title>依赖查找的今世前生：SpringIoC容器从Java标准中学到了什么？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了依赖查找技术在Spring IoC容器中的实现及其与Java标准的关联。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f242e4aa224fff.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖查找与 Java 标准 · MyCsNotes"><meta property="og:description" content="本节探讨了依赖查找技术在Spring IoC容器中的实现及其与Java标准的关联。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f242e4aa224fff.html"><title>依赖查找与 Java 标准 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-f242e4aa224fff.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>依赖查找的今世前生：SpringIoC容器从Java标准中学到了什么？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>依赖查找与 Java 标准</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-f242e4aa224fff.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">依赖查找（00:00:00 - 00:06:29）</a><a href="#s69">依赖查找实现（00:06:04 - 00:11:11）</a><a href="#s107">层次性查找（00:07:32 - 00:08:56）</a><a href="#s135">本节知识点总结</a><a href="#s155">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">依赖查找</a><a href="#s69">依赖查找实现</a><a href="#s107">层次性查找</a><a href="#s135">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了依赖查找技术在Spring IoC容器中的实现及其与Java标准的关联。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">依赖查找（00:00:00 - 00:06:29）</h3>
+<h3 id="s6">依赖查找</h3>
 <p>依赖查找是Spring以及加码E中的传统技术，其很多技术来源于传统的加码E。依赖查找包括单一类型查找、几何类型查找、层次性查找，以及延迟依赖查找、安全查找、内建可查找依赖和经典异常等内容。</p>
 <ul>
 <li>依赖查找是Spring以及加码E中的传统技术</li>
@@ -27,7 +27,7 @@
 <li>Bean context类类似Spring的IOC容器</li>
 <li>用于传统计算和GI程序</li>
 </ul>
-<h3 id="s69">依赖查找实现（00:06:04 - 00:11:11）</h3>
+<h3 id="s69">依赖查找实现</h3>
 <p>讨论了依赖查找的实现方式，包括BingContext和Service接口，以及如何通过查找方式获取服务。</p>
 <ul>
 <li>实现不直接在单一操作中进行</li>
@@ -37,7 +37,7 @@
 <li>getCurrentServiceSelector实现了一对多的查找方式</li>
 <li>依赖查找方式涉及多个方法</li>
 </ul>
-<h3 id="s107">层次性查找（00:07:32 - 00:08:56）</h3>
+<h3 id="s107">层次性查找</h3>
 <p>讲解了层次性查找的概念，涉及Galabins规范和Spring框架中的BeanFactory层次结构。</p>
 <ul>
 <li>借助Galabins规范理解层次性查找</li>
@@ -51,12 +51,10 @@
 <li>层次性查找涉及Galabins规范和BeanFactory的层次结构</li>
 <li>依赖查找的实现方式涉及BingContext和Service接口</li>
 </ul>
-<h2 id="s155">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 042 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-669c66d5de7c26.html">← 上一篇<b>面试题精选</b></a><a href="n-d3e1c97ea6c09a.html">下一篇 →<b>单一类型依赖查找：如何查找已知名称或类型的Bean对象？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">依赖查找（00:00:00 - 00:06:29）</a><a href="#s69">依赖查找实现（00:06:04 - 00:11:11）</a><a href="#s107">层次性查找（00:07:32 - 00:08:56）</a><a href="#s135">本节知识点总结</a><a href="#s155">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>框架概览</h3><div><a href="n-8e812fcb465ead.html">Spring</a></div></div><div><h3>专题延伸</h3><div><a href="n-d3e1c97ea6c09a.html">单一类型依赖查找</a><a href="n-0636b55f715cd4.html">集合类型依赖查找</a><a href="n-d0d05621f64106.html">层次性依赖查找</a><a href="n-fcad7a92f274ad.html">延迟依赖查找</a><a href="n-e6db4c1070663e.html">安全依赖查找</a><a href="n-e2baed14560ed0.html">内建可查找的依赖</a><a href="n-1d5d53a2e80d71.html">依赖查找中的经典异常</a><a href="n-2063244672f5f9.html">依赖查找常见问题</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-669c66d5de7c26.html">← 上一篇<b>Bean 定义常见问题</b></a><a href="n-d3e1c97ea6c09a.html">下一篇 →<b>单一类型依赖查找</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">依赖查找</a><a href="#s69">依赖查找实现</a><a href="#s107">层次性查找</a><a href="#s135">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

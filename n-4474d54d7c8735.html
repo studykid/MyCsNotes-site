@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了基于Properties资源装载SpringBean配置元信息的局限性及Spring官方不推荐的原因。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4474d54d7c8735.html"><meta property="og:type" content="article"><meta property="og:title" content="基于Properties资源装载SpringBean配置元信息：为什么Spring官方不推荐？ · MyCsNotes"><meta property="og:description" content="本节探讨了基于Properties资源装载SpringBean配置元信息的局限性及Spring官方不推荐的原因。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4474d54d7c8735.html"><title>基于Properties资源装载SpringBean配置元信息：为什么Spring官方不推荐？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了基于Properties资源装载SpringBean配置元信息的局限性及Spring官方不推荐的原因。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4474d54d7c8735.html"><meta property="og:type" content="article"><meta property="og:title" content="基于Properties资源装载Spring Bean配置元信息 · MyCsNotes"><meta property="og:description" content="本节探讨了基于Properties资源装载SpringBean配置元信息的局限性及Spring官方不推荐的原因。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4474d54d7c8735.html"><title>基于Properties资源装载Spring Bean配置元信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-4474d54d7c8735.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>基于Properties资源装载SpringBean配置元信息：为什么Spring官方不推荐？</h1>
-<div class="info">约 9 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-4474d54d7c8735.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>基于Properties资源装载Spring Bean配置元信息</h1>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-4474d54d7c8735.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Purpose支援方式的配置与注册（00:00:00 - 00:06:03）</a><a href="#s109">User定义与配置（00:05:31 - 00:06:40）</a><a href="#s152">配置文件处理（00:06:46 - 00:08:40）</a><a href="#s180">代码编写与初始化（00:09:11 - 00:09:59）</a><a href="#s203">IOC容器实现（00:09:59 - 00:15:19）</a><a href="#s251">类型获取与问题（00:14:53 - 00:15:16）</a><a href="#s284">BeanDefinition加载机制（00:15:16 - 00:16:16）</a><a href="#s322">乱码问题解决（00:16:16 - 00:18:20）</a><a href="#s355">Resource对象处理（00:18:20 - 00:18:46）</a><a href="#s388">对象转换与方法调用（00:18:46 - 00:21:00）</a><a href="#s421">病的名称确定与结构（00:21:00 - 00:21:49）</a><a href="#s444">调试与数据结构（00:21:39 - 00:21:49）</a><a href="#s477">XML与publish文件的比较（00:21:49 - 00:23:21）</a><a href="#s505">调试与信息查看（00:21:49 - 00:22:01）</a><a href="#s523">Purpose对象与键值对（00:23:21 - 00:25:04）</a><a href="#s551">注册与定义方法（00:25:04 - 00:26:14）</a><a href="#s574">Purpose BeanDefinition Reader（00:26:14 - 00:26:50）</a><a href="#s597">本节知识点总结</a><a href="#s617">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Purpose支援方式的配置与注册</a><a href="#s109">User定义与配置</a><a href="#s152">配置文件处理</a><a href="#s180">代码编写与初始化</a><a href="#s203">IOC容器实现</a><a href="#s251">类型获取与问题</a><a href="#s284">BeanDefinition加载机制</a><a href="#s322">乱码问题解决</a><a href="#s355">Resource对象处理</a><a href="#s388">对象转换与方法调用</a><a href="#s421">病的名称确定与结构</a><a href="#s444">调试与数据结构</a><a href="#s477">XML与publish文件的比较</a><a href="#s505">调试与信息查看</a><a href="#s523">Purpose对象与键值对</a><a href="#s551">注册与定义方法</a><a href="#s574">Purpose BeanDefinition Reader</a><a href="#s597">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了基于Properties资源装载SpringBean配置元信息的局限性及Spring官方不推荐的原因。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Purpose支援方式的配置与注册（00:00:00 - 00:06:03）</h3>
+<h3 id="s6">Purpose支援方式的配置与注册</h3>
 <p>讨论Purpose支援方式的加载和注册过程，与XMEM方式的区别，以及配置文件的结构和注意事项。</p>
 <ul>
 <li>Purpose方式是一种KValue的方式</li>
@@ -35,7 +35,7 @@
 <li>Meta-Info是原信息的约定，用于存放配置信息</li>
 <li>配置文件可以放在metaconinfo或resource下，推荐使用metaconinfo</li>
 </ul>
-<h3 id="s109">User定义与配置（00:05:31 - 00:06:40）</h3>
+<h3 id="s109">User定义与配置</h3>
 <p>讲解如何定义和配置user类，包括复制引用、属性定义、注释使用以及配置信息的处理。</p>
 <ul>
 <li>建立user定义</li>
@@ -46,7 +46,7 @@
 <li>配置WorkerCities列表</li>
 <li>注意字段名称和大小写敏感性</li>
 </ul>
-<h3 id="s152">配置文件处理（00:06:46 - 00:08:40）</h3>
+<h3 id="s152">配置文件处理</h3>
 <p>讲解配置文件的处理方式，包括文件结构、属性配置规则以及与spinboot的区别。</p>
 <ul>
 <li>配置文件结构</li>
@@ -54,14 +54,14 @@
 <li>与spinboot的relaxity bonding区别</li>
 <li>字段名称和大小写敏感性</li>
 </ul>
-<h3 id="s180">代码编写与初始化（00:09:11 - 00:09:59）</h3>
+<h3 id="s180">代码编写与初始化</h3>
 <p>讲解代码编写过程，包括文件结构、方法定义以及初始化过程。</p>
 <ul>
 <li>编写Purpleties BeanDefinition Reader Demo文件</li>
 <li>复制实例</li>
 <li>传递BeanDefinition registry进行构造计划初始化</li>
 </ul>
-<h3 id="s203">IOC容器实现（00:09:59 - 00:15:19）</h3>
+<h3 id="s203">IOC容器实现</h3>
 <p>讲解了IOC容器的实现过程，包括创建默认的listable资源、使用BeanDefinitionReader加载资源、处理Bean定义以及通过依赖查找获取对象。</p>
 <ul>
 <li>创建默认的listable资源</li>
@@ -73,7 +73,7 @@
 <li>通过类型方式获取对象</li>
 <li>定义多个Bean时可能遇到的问题</li>
 </ul>
-<h3 id="s251">类型获取与问题（00:14:53 - 00:15:16）</h3>
+<h3 id="s251">类型获取与问题</h3>
 <p>通过类型方式可以获取某些信息，但存在细节问题，如定义多个B时无法获取答案，去掉特定字段后出现乱码问题。</p>
 <ul>
 <li>通过类型方式可以获取信息</li>
@@ -82,7 +82,7 @@
 <li>存储使用UsefCombine</li>
 <li>ISO编码导致乱码</li>
 </ul>
-<h3 id="s284">BeanDefinition加载机制（00:15:16 - 00:16:16）</h3>
+<h3 id="s284">BeanDefinition加载机制</h3>
 <p>讨论了BeanDefinition加载过程中的重载函数和resource对象的处理，以及编码问题。</p>
 <ul>
 <li>存在重载函数和存在方法</li>
@@ -92,7 +92,7 @@
 <li>目标编码与预期不符</li>
 <li>使用so859-1进行呈现</li>
 </ul>
-<h3 id="s322">乱码问题解决（00:16:16 - 00:18:20）</h3>
+<h3 id="s322">乱码问题解决</h3>
 <p>解释了乱码问题的原因及解决方法，涉及编码格式的转换。</p>
 <ul>
 <li>Purpose对象资源加载默认使用so-88559-1</li>
@@ -101,7 +101,7 @@
 <li>定位resource loader</li>
 <li>使用resource接口进行资源定位</li>
 </ul>
-<h3 id="s355">Resource对象处理（00:18:20 - 00:18:46）</h3>
+<h3 id="s355">Resource对象处理</h3>
 <p>通过指定class pass下的resource对象，转换为带有字符编码的实现，需要指定编码如utf-8。idea在编译时会指定编译版本，存的时候会有一个复杆，模仿配置形式。</p>
 <ul>
 <li>指定class pass下的resource对象</li>
@@ -110,7 +110,7 @@
 <li>idea在编译时指定编译版本</li>
 <li>存的时候有复杆，模仿配置形式</li>
 </ul>
-<h3 id="s388">对象转换与方法调用（00:18:46 - 00:21:00）</h3>
+<h3 id="s388">对象转换与方法调用</h3>
 <p>通过替换对象，如beamDifferenceReaders，使用重载方法进行转换。解析完后调用Regist BeanDefinition方法，与Xman类似，但无层次关系，实现有差异。</p>
 <ul>
 <li>替换对象如beamDifferenceReaders</li>
@@ -119,14 +119,14 @@
 <li>与Xman类似，但无层次关系</li>
 <li>实现有差异</li>
 </ul>
-<h3 id="s421">病的名称确定与结构（00:21:00 - 00:21:49）</h3>
+<h3 id="s421">病的名称确定与结构</h3>
 <p>病的名称通过复杂的字符串操作确定，包含内和purpose结构。有前缀的情况会告知前缀、内和purpose进行操作。</p>
 <ul>
 <li>病的名称通过复杂字符串操作确定</li>
 <li>包含内和purpose结构</li>
 <li>有前缀的情况告知前缀、内和purpose</li>
 </ul>
-<h3 id="s444">调试与数据结构（00:21:39 - 00:21:49）</h3>
+<h3 id="s444">调试与数据结构</h3>
 <p>通过调试了解数据结构和变量的处理方式，包括空字符串的处理、map中的元素数量和属性判断。</p>
 <ul>
 <li>空字符串的处理</li>
@@ -135,7 +135,7 @@
 <li>B的名称等于user</li>
 <li>未指定前缀时的处理方式</li>
 </ul>
-<h3 id="s477">XML与publish文件的比较（00:21:49 - 00:23:21）</h3>
+<h3 id="s477">XML与publish文件的比较</h3>
 <p>XML文件受欢迎的原因以及publish文件的缺点，包括前缀添加、类型检查和路径规则。</p>
 <ul>
 <li>XML文件定义ID一次即可</li>
@@ -143,13 +143,13 @@
 <li>路径规则包括class等特定内容</li>
 <li>publish文件不是特别受欢迎</li>
 </ul>
-<h3 id="s505">调试与信息查看（00:21:49 - 00:22:01）</h3>
+<h3 id="s505">调试与信息查看</h3>
 <p>通过调试查看perfects等于空字符串，map中有七个元素，包含原信息和实际属性。</p>
 <ul>
 <li>调试查看perfects等于空字符串</li>
 <li>包含原信息和实际属性</li>
 </ul>
-<h3 id="s523">Purpose对象与键值对（00:23:21 - 00:25:04）</h3>
+<h3 id="s523">Purpose对象与键值对</h3>
 <p>Purpose对象的定义和使用方式，包括键值对的类型、有序性以及加载方法。</p>
 <ul>
 <li>Purpose对象通常是通过KVAR方式定义</li>
@@ -157,14 +157,14 @@
 <li>加载方法是有序的</li>
 <li>line reader是一行一行读取</li>
 </ul>
-<h3 id="s551">注册与定义方法（00:25:04 - 00:26:14）</h3>
+<h3 id="s551">注册与定义方法</h3>
 <p>register和deflation方法中的操作，包括parent key、object key和scope key的使用。</p>
 <ul>
 <li>register和deflation方法中的基本操作</li>
 <li>parent key、object key和scope key的使用</li>
 <li>这些操作通常通过常量方式进行</li>
 </ul>
-<h3 id="s574">Purpose BeanDefinition Reader（00:26:14 - 00:26:50）</h3>
+<h3 id="s574">Purpose BeanDefinition Reader</h3>
 <p>Purpose BeanDefinition Reader的ID来源及其相关属性，包括原信息和API的对应关系。</p>
 <ul>
 <li>Purpose BeanDefinition Reader的ID来源</li>
@@ -177,12 +177,10 @@
 <li>编码格式不一致可能导致乱码问题，需通过重载函数定义resource对象并指定编码。</li>
 <li>Purpose对象的键值对加载方式是有序的，且与XML文件的定义方式存在差异。</li>
 </ul>
-<h2 id="s617">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 111 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-810c0b506453a1.html">← 上一篇<b>基于XML资源装载SpringBean配置元信息</b></a><a href="n-fe56448baac91f.html">下一篇 →<b>基于Java注解装载SpringBean配置元信息</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Purpose支援方式的配置与注册（00:00:00 - 00:06:03）</a><a href="#s109">User定义与配置（00:05:31 - 00:06:40）</a><a href="#s152">配置文件处理（00:06:46 - 00:08:40）</a><a href="#s180">代码编写与初始化（00:09:11 - 00:09:59）</a><a href="#s203">IOC容器实现（00:09:59 - 00:15:19）</a><a href="#s251">类型获取与问题（00:14:53 - 00:15:16）</a><a href="#s284">BeanDefinition加载机制（00:15:16 - 00:16:16）</a><a href="#s322">乱码问题解决（00:16:16 - 00:18:20）</a><a href="#s355">Resource对象处理（00:18:20 - 00:18:46）</a><a href="#s388">对象转换与方法调用（00:18:46 - 00:21:00）</a><a href="#s421">病的名称确定与结构（00:21:00 - 00:21:49）</a><a href="#s444">调试与数据结构（00:21:39 - 00:21:49）</a><a href="#s477">XML与publish文件的比较（00:21:49 - 00:23:21）</a><a href="#s505">调试与信息查看（00:21:49 - 00:22:01）</a><a href="#s523">Purpose对象与键值对（00:23:21 - 00:25:04）</a><a href="#s551">注册与定义方法（00:25:04 - 00:26:14）</a><a href="#s574">Purpose BeanDefinition Reader（00:26:14 - 00:26:50）</a><a href="#s597">本节知识点总结</a><a href="#s617">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>配置元信息</h3><div><a href="n-bba9f960bb4c56.html">Spring Bean配置元信息底层实现之XML资源</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-810c0b506453a1.html">← 上一篇<b>基于XML资源装载Spring Bean配置元信息</b></a><a href="n-fe56448baac91f.html">下一篇 →<b>基于Java注解装载Spring Bean配置元信息</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Purpose支援方式的配置与注册</a><a href="#s109">User定义与配置</a><a href="#s152">配置文件处理</a><a href="#s180">代码编写与初始化</a><a href="#s203">IOC容器实现</a><a href="#s251">类型获取与问题</a><a href="#s284">BeanDefinition加载机制</a><a href="#s322">乱码问题解决</a><a href="#s355">Resource对象处理</a><a href="#s388">对象转换与方法调用</a><a href="#s421">病的名称确定与结构</a><a href="#s444">调试与数据结构</a><a href="#s477">XML与publish文件的比较</a><a href="#s505">调试与信息查看</a><a href="#s523">Purpose对象与键值对</a><a href="#s551">注册与定义方法</a><a href="#s574">Purpose BeanDefinition Reader</a><a href="#s597">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

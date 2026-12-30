@@ -5,14 +5,14 @@
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>如何观察服务熔断</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>如何观察服务熔断</h1>
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-2233060812469f.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">熔断效果观察（00:00:00 - 00:07:46）</a><a href="#s77">熔断监控与观察（00:07:15 - 00:13:17）</a><a href="#s213">本节知识点总结</a><a href="#s233">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">熔断效果观察</a><a href="#s77">熔断监控与观察</a><a href="#s213">本节知识点总结</a></details>
 <div class="body"><p>本节讲解如何通过日志、监控工具和可视化仪表盘来观察和分析服务熔断的效果。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">熔断效果观察（00:00:00 - 00:07:46）</h3>
+<h3 id="s6">熔断效果观察</h3>
 <p>介绍如何通过多种方式观察熔断效果，包括日志、监控、Histrix Dashboard等。</p>
 <ul>
 <li>通过日志观察熔断情况</li>
@@ -31,7 +31,7 @@
 <p>application.properties中指定端口</p>
 <p><strong>配置</strong></p>
 <p>enablehistrix dashboard注解</p>
-<h3 id="s77">熔断监控与观察（00:07:15 - 00:13:17）</h3>
+<h3 id="s77">熔断监控与观察</h3>
 <p>通过Histrix Dashboard监听服务调用情况，包括耗时、熔断信息等，并结合Prometheus进行监控和报警。对于集群环境，使用Spring Cloud的Netflix Turban支持，聚合多个服务节点的信息，统一输出到Turban Stream，再通过Dashboard进行监控。</p>
 <ul>
 <li>通过Histrix Dashboard监听服务调用情况</li>
@@ -69,12 +69,10 @@
 <li>Histrix Stream结构用于监控服务调用信息，结合Prometheus实现监控与报警。</li>
 <li>在集群环境中，Spring Cloud的Netflix Turban支持聚合多个服务节点信息，统一输出到监控系统。</li>
 </ul>
-<h2 id="s233">来源</h2>
-<p>玩转Spring全家桶 · 第 102 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>服务容错</h3><div><a href="n-101dd087cfc332.html">使用Hystrix实现服务熔断（上）</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
 <div class="adj"><a href="n-99e6f46a631231.html">← 上一篇<b>使用Hystrix实现服务熔断（下）</b></a><a href="n-858fef12251499.html">下一篇 →<b>使用Resilience4j实现服务熔断</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">熔断效果观察（00:00:00 - 00:07:46）</a><a href="#s77">熔断监控与观察（00:07:15 - 00:13:17）</a><a href="#s213">本节知识点总结</a><a href="#s233">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">熔断效果观察</a><a href="#s77">熔断监控与观察</a><a href="#s213">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

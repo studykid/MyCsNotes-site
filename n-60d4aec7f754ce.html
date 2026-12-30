@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过Dapper系统探讨如何实现服务链路的追踪与治理，以提升系统可观测性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-60d4aec7f754ce.html"><meta property="og:type" content="article"><meta property="og:title" content="通过Dapper理解链路治理 · MyCsNotes"><meta property="og:description" content="本节通过Dapper系统探讨如何实现服务链路的追踪与治理，以提升系统可观测性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-60d4aec7f754ce.html"><title>通过Dapper理解链路治理 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过Dapper系统探讨如何实现服务链路的追踪与治理，以提升系统可观测性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-60d4aec7f754ce.html"><meta property="og:type" content="article"><meta property="og:title" content="分布式链路与调用追踪 · MyCsNotes"><meta property="og:description" content="本节通过Dapper系统探讨如何实现服务链路的追踪与治理，以提升系统可观测性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-60d4aec7f754ce.html"><title>分布式链路与调用追踪 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-60d4aec7f754ce.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>通过Dapper理解链路治理</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>分布式链路与调用追踪</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-60d4aec7f754ce.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">服务链路治理（00:00:00 - 00:06:44）</a><a href="#s44">Dapper（00:03:15 - 00:05:49）</a><a href="#s82">TraceID和SpanID（00:06:17 - 00:06:28）</a><a href="#s105">链路治理（00:06:43 - 00:06:50）</a><a href="#s133">Google Depp论文（00:06:50 - 00:07:12）</a><a href="#s161">本节知识点总结</a><a href="#s181">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">服务链路治理</a><a href="#s44">Dapper</a><a href="#s82">TraceID和SpanID</a><a href="#s105">链路治理</a><a href="#s133">Google Depp论文</a><a href="#s161">本节知识点总结</a></details>
 <div class="body"><p>本节通过Dapper系统探讨如何实现服务链路的追踪与治理，以提升系统可观测性。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">服务链路治理（00:00:00 - 00:06:44）</h3>
+<h3 id="s6">服务链路治理</h3>
 <p>讲解了服务链路治理的必要性，包括服务依赖关系梳理、请求路径追踪、执行情况监控以及耗时分析。</p>
 <ul>
 <li>需要了解系统中包含哪些服务</li>
@@ -22,7 +22,7 @@
 <li>需要采样部分请求进行链路追踪</li>
 <li>需要通过日志分析具体请求</li>
 </ul>
-<h3 id="s44">Dapper（00:03:15 - 00:05:49）</h3>
+<h3 id="s44">Dapper</h3>
 <p>介绍了Google的Dapper系统，用于服务链路追踪，包括span、trace、annotation等概念。</p>
 <ul>
 <li>span是基本的工作单元，如RPC调用</li>
@@ -32,14 +32,14 @@
 <li>annotation用于记录事件，如CS、SR、SS等</li>
 <li>通过span和trace可以绘制服务链路图</li>
 </ul>
-<h3 id="s82">TraceID和SpanID（00:06:17 - 00:06:28）</h3>
+<h3 id="s82">TraceID和SpanID</h3>
 <p>通过traceID找到整个请求的信息，SpringID通常是一个64位的ID，spring card中可以配置生成128位的ID</p>
 <ul>
 <li>通过traceID找到整个请求的信息</li>
 <li>SpringID通常是一个64位的ID</li>
 <li>spring card中可以配置生成128位的ID</li>
 </ul>
-<h3 id="s105">链路治理（00:06:43 - 00:06:50）</h3>
+<h3 id="s105">链路治理</h3>
 <p>简单了解服务的链路治理，关心的内容和希望了解的内容，以及其原理</p>
 <ul>
 <li>服务的链路治理</li>
@@ -47,7 +47,7 @@
 <li>希望了解的内容</li>
 <li>原理</li>
 </ul>
-<h3 id="s133">Google Depp论文（00:06:50 - 00:07:12）</h3>
+<h3 id="s133">Google Depp论文</h3>
 <p>建议对Google Depp论文感兴趣的同学可以查找中译版本，了解论文内容，英文好的可以查阅官方文档中的论文库，找到英文版PDF论文</p>
 <ul>
 <li>Google Depp论文</li>
@@ -61,12 +61,10 @@
 <li>Dapper通过span、trace和annotation实现链路追踪，其中traceID保持不变，spanID每次调用变化。</li>
 <li>TraceID用于定位整个请求信息，SpanID通常为64位，Spring Card可配置为128位。</li>
 </ul>
-<h2 id="s181">来源</h2>
-<p>玩转Spring全家桶 · 第 118 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
-<div class="adj"><a href="n-7e162b05159b36.html">← 上一篇<b>SpringBucks实战项目进度小结</b></a><a href="n-1a0ace21fd316d.html">下一篇 →<b>使用SpringCloudSleuth实现链路追踪</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">服务链路治理（00:00:00 - 00:06:44）</a><a href="#s44">Dapper（00:03:15 - 00:05:49）</a><a href="#s82">TraceID和SpanID（00:06:17 - 00:06:28）</a><a href="#s105">链路治理（00:06:43 - 00:06:50）</a><a href="#s133">Google Depp论文（00:06:50 - 00:07:12）</a><a href="#s161">本节知识点总结</a><a href="#s181">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>框架概览</h3><div><a href="n-8e812fcb465ead.html">Spring</a></div></div><div><h3>专题延伸</h3><div><a href="n-1a0ace21fd316d.html">使用Spring CloudSleuth实现链路追踪</a><a href="n-291f05de4e153b.html">如何追踪消息链路</a><a href="n-f21b1447a70463.html">除了链路还要治理什么</a><a href="n-a8af52856c0fea.html">订单服务中的链路追踪</a><a href="n-130e440f9a6802.html">Spring 应用架构回顾</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-7e162b05159b36.html">← 上一篇<b>订单服务中的消息驱动</b></a><a href="n-1a0ace21fd316d.html">下一篇 →<b>使用Spring CloudSleuth实现链路追踪</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">服务链路治理</a><a href="#s44">Dapper</a><a href="#s82">TraceID和SpanID</a><a href="#s105">链路治理</a><a href="#s133">Google Depp论文</a><a href="#s161">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

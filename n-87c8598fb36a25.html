@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了Spring Bean销毁阶段的多种回调方式及其执行顺序，以及销毁操作的具体实现机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-87c8598fb36a25.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean销毁阶段：@PreDestroy、DisposableBean以及自定义方法 · MyCsNotes"><meta property="og:description" content="本节讲解了Spring Bean销毁阶段的多种回调方式及其执行顺序，以及销毁操作的具体实现机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-87c8598fb36a25.html"><title>SpringBean销毁阶段：@PreDestroy、DisposableBean以及自定义方法 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了Spring Bean销毁阶段的多种回调方式及其执行顺序，以及销毁操作的具体实现机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-87c8598fb36a25.html"><meta property="og:type" content="article"><meta property="og:title" content="Bean 销毁回调的执行顺序 · MyCsNotes"><meta property="og:description" content="本节讲解了Spring Bean销毁阶段的多种回调方式及其执行顺序，以及销毁操作的具体实现机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-87c8598fb36a25.html"><title>Bean 销毁回调的执行顺序 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-87c8598fb36a25.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean销毁阶段：@PreDestroy、DisposableBean以及自定义方法</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Bean 销毁回调的执行顺序</h1>
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-87c8598fb36a25.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean销毁阶段（00:00:00 - 00:04:16）</a><a href="#s54">pre-destroy方法执行顺序（00:04:16 - 00:04:49）</a><a href="#s82">destroy方法执行流程（00:05:26 - 00:05:59）</a><a href="#s115">自定义回调方法执行顺序（00:06:04 - 00:06:47）</a><a href="#s143">Destroy方法调用与对象销毁（00:07:08 - 00:07:27）</a><a href="#s166">自定义操作执行（00:07:13 - 00:07:27）</a><a href="#s189">Application Context关闭与Bean销毁（00:07:27 - 00:09:17）</a><a href="#s217">Destroy Bean方法执行（00:09:17 - 00:09:28）</a><a href="#s235">本节知识点总结</a><a href="#s255">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean销毁阶段</a><a href="#s54">pre-destroy方法执行顺序</a><a href="#s82">destroy方法执行流程</a><a href="#s115">自定义回调方法执行顺序</a><a href="#s143">Destroy方法调用与对象销毁</a><a href="#s166">自定义操作执行</a><a href="#s189">Application Context关闭与Bean销毁</a><a href="#s217">Destroy Bean方法执行</a><a href="#s235">本节知识点总结</a></details>
 <div class="body"><p>本节讲解了Spring Bean销毁阶段的多种回调方式及其执行顺序，以及销毁操作的具体实现机制。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring Bean销毁阶段（00:00:00 - 00:04:16）</h3>
+<h3 id="s6">Spring Bean销毁阶段</h3>
 <p>讲解了Spring Bean销毁阶段的相关操作，包括Pre-Distroy、DepostableBean中的实现方法、Distroy方法以及自定义的Distroy方法。</p>
 <ul>
 <li>Pre-Distroy注解方式在前个阶段完成</li>
@@ -24,7 +24,7 @@
 <li>自定义doDestroy方法并复制到XM-Paint维基中</li>
 <li>新增destroyMersed方法并复制销毁方法</li>
 </ul>
-<h3 id="s54">pre-destroy方法执行顺序（00:04:16 - 00:04:49）</h3>
+<h3 id="s54">pre-destroy方法执行顺序</h3>
 <p>pre-destroy方法会先执行，后续版本会后置执行，这是由于先入先出的处理方式导致的，需要调整代码位置以确保结果正确。</p>
 <ul>
 <li>pre-destroy方法先执行</li>
@@ -32,7 +32,7 @@
 <li>调整代码位置以确保结果正确</li>
 <li>调整后结果符合预期</li>
 </ul>
-<h3 id="s82">destroy方法执行流程（00:05:26 - 00:05:59）</h3>
+<h3 id="s82">destroy方法执行流程</h3>
 <p>destroy方法会调用destroy的重载方法，最后调用depostable Bean adapter，再调用destroy方法。进入方法时会经过Post Processor和Before Distortion方法。</p>
 <ul>
 <li>destroy方法调用destroy的重载方法</li>
@@ -41,7 +41,7 @@
 <li>进入方法时经过Post Processor</li>
 <li>进入方法时经过Before Distortion</li>
 </ul>
-<h3 id="s115">自定义回调方法执行顺序（00:06:04 - 00:06:47）</h3>
+<h3 id="s115">自定义回调方法执行顺序</h3>
 <p>如果实现了Distortable Bean，会回调Destroy方法，同样方式执行自定义回调方法。自定义的MyDistructionAware和CommodAltention的BeingPostPersetor实现会按顺序执行。</p>
 <ul>
 <li>实现Distortable Bean会回调Destroy方法</li>
@@ -49,21 +49,21 @@
 <li>自定义的MyDistructionAware在前</li>
 <li>CommodAltention的BeingPostPersetor在后</li>
 </ul>
-<h3 id="s143">Destroy方法调用与对象销毁（00:07:08 - 00:07:27）</h3>
+<h3 id="s143">Destroy方法调用与对象销毁</h3>
 <p>通过调用destroy方法实现对象销毁，具体是调用destroyBean方法，该方法会调用BeanFactory中的destroysyntons，对所有单例进行销毁。</p>
 <ul>
 <li>调用destroyBean方法实现回调</li>
 <li>destroyBean方法调用BeanFactory中的destroysyntons</li>
 <li>销毁所有单例</li>
 </ul>
-<h3 id="s166">自定义操作执行（00:07:13 - 00:07:27）</h3>
+<h3 id="s166">自定义操作执行</h3>
 <p>调用完自定义操作后，最后面的v12出现，最后的对象description变为theholderuserv12这个版本。</p>
 <ul>
 <li>调用自定义操作</li>
 <li>v12出现</li>
 <li>最后的对象description变为theholderuserv12</li>
 </ul>
-<h3 id="s189">Application Context关闭与Bean销毁（00:07:27 - 00:09:17）</h3>
+<h3 id="s189">Application Context关闭与Bean销毁</h3>
 <p>当application context进行close时，会调用doClose方法，对所有Bean进行操作，最终由Default Listable BeanFactory执行销毁。</p>
 <ul>
 <li>application context关闭时调用close方法</li>
@@ -71,7 +71,7 @@
 <li>doClose方法对所有Bean进行操作</li>
 <li>销毁操作由Default Listable BeanFactory执行</li>
 </ul>
-<h3 id="s217">Destroy Bean方法执行（00:09:17 - 00:09:28）</h3>
+<h3 id="s217">Destroy Bean方法执行</h3>
 <p>Destroy Bean方法是BeanFactory实现的一部分，用于执行销毁前操作和销毁操作。</p>
 <ul>
 <li>销毁前操作和销毁操作在Destroy Bean方法中执行</li>
@@ -83,12 +83,10 @@
 <li>三种回调方式（@PreDestroy、DisposableBean、自定义方法）可在同一Bean中实现</li>
 <li>销毁操作由Default Listable BeanFactory执行，涉及destroyBean方法和destroysyntons</li>
 </ul>
-<h2 id="s255">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 103 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-e0f19bdc0d8454.html">← 上一篇<b>SpringBean销毁前阶段：DestructionAwareBeanPostProcessor用在怎样的场景</b></a><a href="n-408914353d3642.html">下一篇 →<b>SpringBean垃圾收集（GC）：何时需要GCSpringBean？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean销毁阶段（00:00:00 - 00:04:16）</a><a href="#s54">pre-destroy方法执行顺序（00:04:16 - 00:04:49）</a><a href="#s82">destroy方法执行流程（00:05:26 - 00:05:59）</a><a href="#s115">自定义回调方法执行顺序（00:06:04 - 00:06:47）</a><a href="#s143">Destroy方法调用与对象销毁（00:07:08 - 00:07:27）</a><a href="#s166">自定义操作执行（00:07:13 - 00:07:27）</a><a href="#s189">Application Context关闭与Bean销毁（00:07:27 - 00:09:17）</a><a href="#s217">Destroy Bean方法执行（00:09:17 - 00:09:28）</a><a href="#s235">本节知识点总结</a><a href="#s255">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>生命周期</h3><div><a href="n-c6c20e3144876e.html">Bean 初始化回调的执行顺序</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-e0f19bdc0d8454.html">← 上一篇<b>Spring Bean销毁前阶段：DestructionAwareBeanPostProcessor用在怎样的场景</b></a><a href="n-408914353d3642.html">下一篇 →<b>Spring Bean垃圾收集（GC）</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Bean销毁阶段</a><a href="#s54">pre-destroy方法执行顺序</a><a href="#s82">destroy方法执行流程</a><a href="#s115">自定义回调方法执行顺序</a><a href="#s143">Destroy方法调用与对象销毁</a><a href="#s166">自定义操作执行</a><a href="#s189">Application Context关闭与Bean销毁</a><a href="#s217">Destroy Bean方法执行</a><a href="#s235">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

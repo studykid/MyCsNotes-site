@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 031 节 ｜ 时长：00:09:34"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1950accbcaaa6e.html"><meta property="og:type" content="article"><meta property="og:title" content="SpaceJam，一次全文搜索的实例 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 031 节 ｜ 时长：00:09:34"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1950accbcaaa6e.html"><title>SpaceJam，一次全文搜索的实例 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="通过TMDB数据库演示全文搜索的实现过程，包括数据导入、查询优化与结果分析。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1950accbcaaa6e.html"><meta property="og:type" content="article"><meta property="og:title" content="SpaceJam，一次全文搜索的实例 · MyCsNotes"><meta property="og:description" content="通过TMDB数据库演示全文搜索的实现过程，包括数据导入、查询优化与结果分析。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1950accbcaaa6e.html"><title>SpaceJam，一次全文搜索的实例 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-1950accbcaaa6e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>SpaceJam，一次全文搜索的实例</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>SpaceJam，一次全文搜索的实例</h1>
 <div class="info">约 2 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-1950accbcaaa6e.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">全文搜索案例</a><a href="#s37">技术实现过程</a><a href="#s40">全文搜索案例</a><a href="#s90">代码及关键配置</a><a href="#s93">全文搜索案例</a><a href="#s97">全文搜索案例</a><a href="#s101">技术细节和注意事项</a><a href="#s133">本节知识点总结</a><a href="#s168">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 031 节 ｜ 时长：00:09:34</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">全文搜索案例</a><a href="#s32">技术实现过程</a><a href="#s35">全文搜索案例</a><a href="#s85">代码及关键配置</a><a href="#s88">全文搜索案例</a><a href="#s92">全文搜索案例</a><a href="#s96">技术细节和注意事项</a><a href="#s128">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>通过TMDB数据库演示全文搜索的实现过程，包括数据导入、查询优化与结果分析。</p>
 <ul>
 <li>通过TMDB数据库作为测试数据，演示如何将数据导入Elasticsearch并进行搜索查询，分析搜索结果并优化。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>全文搜索案例</strong>（00:00:00 - 00:09:26）</li>
+<li><strong>全文搜索案例</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">全文搜索案例</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">全文搜索案例</h3>
 <p>通过TMDB数据库作为测试数据，演示如何将数据导入Elasticsearch并进行搜索查询，分析搜索结果并优化。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">全文搜索案例</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">全文搜索案例</h3>
 <ul>
 <li>使用TMDB数据库作为测试数据源</li>
 <li>通过Python脚本将数据导入Elasticsearch</li>
@@ -38,14 +35,14 @@
 <li>相关性测试需要多轮分析和调整</li>
 <li>搜索优化应结合用户行为监控</li>
 </ul>
-<h2 id="s90">代码及关键配置</h2>
-<h3 id="s93">全文搜索案例</h3>
+<h2 id="s85">代码及关键配置</h2>
+<h3 id="s88">全文搜索案例</h3>
 <pre><code>ingesttmdbfrom5
 </code></pre>
-<h3 id="s97">全文搜索案例</h3>
+<h3 id="s92">全文搜索案例</h3>
 <pre><code>querytmdb
 </code></pre>
-<h2 id="s101">技术细节和注意事项</h2>
+<h2 id="s96">技术细节和注意事项</h2>
 <ul>
 <li>分词器选择对搜索结果影响显著</li>
 <li>相关性测试是最后一步</li>
@@ -57,7 +54,7 @@
 <li>Elasi Search</li>
 </ul>
 </blockquote>
-<h2 id="s133">本节知识点总结</h2>
+<h2 id="s128">本节知识点总结</h2>
 <ul>
 <li>使用TMDB数据库作为测试数据源</li>
 <li>通过Python脚本将数据导入Elasticsearch</li>
@@ -66,16 +63,10 @@
 <li>使用boosting参数调整搜索权重</li>
 <li>通过highlight选项查看命中情况</li>
 </ul>
-<h2 id="s168">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 031 节（lesson_031）</li>
-<li>视频时间：00:00:00 - 00:09:34</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-5fce6ddd2c92f0.html">← 上一篇<b>多语言及中文分词与检索</b></a><a href="n-927563b7b5f501.html">下一篇 →<b>使用SearchTemplate和IndexAlias查询</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">全文搜索案例</a><a href="#s37">技术实现过程</a><a href="#s40">全文搜索案例</a><a href="#s90">代码及关键配置</a><a href="#s93">全文搜索案例</a><a href="#s97">全文搜索案例</a><a href="#s101">技术细节和注意事项</a><a href="#s133">本节知识点总结</a><a href="#s168">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">全文搜索案例</a><a href="#s32">技术实现过程</a><a href="#s35">全文搜索案例</a><a href="#s85">代码及关键配置</a><a href="#s88">全文搜索案例</a><a href="#s92">全文搜索案例</a><a href="#s96">技术细节和注意事项</a><a href="#s128">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

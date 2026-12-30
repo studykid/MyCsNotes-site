@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Spring BeanDefinition合并阶段通过继承关系实现配置复用，减少重复定义。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0ed2d6f350a60d.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBeanDefinition合并阶段：BeanDefinition合并过程是怎样出现的？ · MyCsNotes"><meta property="og:description" content="Spring BeanDefinition合并阶段通过继承关系实现配置复用，减少重复定义。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0ed2d6f350a60d.html"><title>SpringBeanDefinition合并阶段：BeanDefinition合并过程是怎样出现的？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Spring BeanDefinition合并阶段通过继承关系实现配置复用，减少重复定义。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0ed2d6f350a60d.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring BeanDefinition合并阶段 · MyCsNotes"><meta property="og:description" content="Spring BeanDefinition合并阶段通过继承关系实现配置复用，减少重复定义。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0ed2d6f350a60d.html"><title>Spring BeanDefinition合并阶段 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-0ed2d6f350a60d.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBeanDefinition合并阶段：BeanDefinition合并过程是怎样出现的？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring BeanDefinition合并阶段</h1>
 <div class="info">约 7 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-0ed2d6f350a60d.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring BeanDefinition 合并阶段（00:00:00 - 00:07:03）</a><a href="#s54">配置合并与继承（00:06:13 - 00:06:30）</a><a href="#s77">XML配置与资源加载（00:07:20 - 00:08:28）</a><a href="#s100">资源处理与依赖管理（00:09:05 - 00:09:28）</a><a href="#s115">调试与配置验证（00:09:38 - 00:10:53）</a><a href="#s138">对象工厂与配置（00:10:53 - 00:13:47）</a><a href="#s241">Being Factory 与合并定义（00:13:26 - 00:16:09）</a><a href="#s274">嵌套病（00:16:09 - 00:16:26）</a><a href="#s302">并发安全（00:17:20 - 00:18:19）</a><a href="#s325">锁的使用（00:18:19 - 00:18:38）</a><a href="#s343">root definition（00:18:55 - 00:18:58）</a><a href="#s366">parent处理（00:19:03 - 00:19:20）</a><a href="#s389">名称规范化与查找操作（00:19:06 - 00:22:10）</a><a href="#s427">BeanDefinition合并过程（00:22:10 - 00:30:13）</a><a href="#s495">本节知识点总结</a><a href="#s510">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring BeanDefinition 合并阶段</a><a href="#s54">配置合并与继承</a><a href="#s77">XML配置与资源加载</a><a href="#s100">资源处理与依赖管理</a><a href="#s115">调试与配置验证</a><a href="#s138">对象工厂与配置</a><a href="#s241">Being Factory 与合并定义</a><a href="#s274">嵌套病</a><a href="#s302">并发安全</a><a href="#s325">锁的使用</a><a href="#s343">root definition</a><a href="#s366">parent处理</a><a href="#s389">名称规范化与查找操作</a><a href="#s427">BeanDefinition合并过程</a><a href="#s495">本节知识点总结</a></details>
 <div class="body"><p>Spring BeanDefinition合并阶段通过继承关系实现配置复用，减少重复定义。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring BeanDefinition 合并阶段（00:00:00 - 00:07:03）</h3>
+<h3 id="s6">Spring BeanDefinition 合并阶段</h3>
 <p>在Spring Bean初始化或实例化之前，有一个合并阶段。合并是为了合理配置Bean定义，通过继承关系进行配置，减少重复配置。</p>
 <ul>
 <li>Spring BeanDefinition合并阶段</li>
@@ -24,33 +24,33 @@
 <li>普通Bean定义需要合并</li>
 <li>合并过程整合父Bean的定义信息</li>
 </ul>
-<h3 id="s54">配置合并与继承（00:06:13 - 00:06:30）</h3>
+<h3 id="s54">配置合并与继承</h3>
 <p>通过BeanDefinition的合并方式介绍配置的复用和减少配置的方式，提到框架设计中常用的继承配置。</p>
 <ul>
 <li>通过BeanDefinition的合并来介绍配置的复用</li>
 <li>减少配置的方式</li>
 <li>继承配置是很多框架设计中常用的方式</li>
 </ul>
-<h3 id="s77">XML配置与资源加载（00:07:20 - 00:08:28）</h3>
+<h3 id="s77">XML配置与资源加载</h3>
 <p>介绍XML配置方式，以及XML文件与privileaks文件在编码指定上的区别，强调XML文件可以指定编码，而privileaks文件不能。</p>
 <ul>
 <li>通过XML方式配置</li>
 <li>XML文件可以指定编码（如encoding.utv.8）</li>
 <li>privileaks文件无法指定编码</li>
 </ul>
-<h3 id="s100">资源处理与依赖管理（00:09:05 - 00:09:28）</h3>
+<h3 id="s100">资源处理与依赖管理</h3>
 <ul>
 <li>资源可以通过Maven依赖方式引入</li>
 <li>XML资源和class pass source可以保持不变</li>
 </ul>
-<h3 id="s115">调试与配置验证（00:09:38 - 00:10:53）</h3>
+<h3 id="s115">调试与配置验证</h3>
 <p>通过调试方式验证配置是否正确，指出文件替换错误可能导致的问题，并进行回滚和重新操作。</p>
 <ul>
 <li>调试方式查看配置是否正确</li>
 <li>文件替换错误可能导致问题</li>
 <li>回滚和重新操作以确保正确性</li>
 </ul>
-<h3 id="s138">对象工厂与配置（00:10:53 - 00:13:47）</h3>
+<h3 id="s138">对象工厂与配置</h3>
 <p>讨论了对象工厂（object factory）和配置相关的实现，包括如何通过配置进行对象定义的合并。</p>
 <ul>
 <li>superuser</li>
@@ -73,7 +73,7 @@
 <li>递归的去查</li>
 <li>no such being definition exception</li>
 </ul>
-<h3 id="s241">Being Factory 与合并定义（00:13:26 - 00:16:09）</h3>
+<h3 id="s241">Being Factory 与合并定义</h3>
 <p>通过递归方式查找 being factory，如果找不到则抛出异常。在本地查找时，会使用一个 map 作为缓存，减少查找时间。merged being definition 只关注当前层次，不关注父类，因此是本地的环存。</p>
 <ul>
 <li>递归查找 being factory</li>
@@ -82,7 +82,7 @@
 <li>merged being definition 只关注当前层次</li>
 <li>父类的 being factory 也在本地查找</li>
 </ul>
-<h3 id="s274">嵌套病（00:16:09 - 00:16:26）</h3>
+<h3 id="s274">嵌套病</h3>
 <p>讨论了嵌套病的情况，即病定义可以嵌套，举例说明了如何嵌套，并提到外层和内层的定义。</p>
 <ul>
 <li>病定义可以嵌套</li>
@@ -90,34 +90,34 @@
 <li>外层称为containing BeanDefinition</li>
 <li>举例说明了嵌套结构</li>
 </ul>
-<h3 id="s302">并发安全（00:17:20 - 00:18:19）</h3>
+<h3 id="s302">并发安全</h3>
 <p>讨论了并发环境下对多个操作（如get和put）需要加锁的问题，以及锁的使用场景。</p>
 <ul>
 <li>concormer has mapped put和get方法时是安全的</li>
 <li>多个操作（如先get再put）需要加锁</li>
 <li>加锁是为了防止多线程环境下Bindifination被修改</li>
 </ul>
-<h3 id="s325">锁的使用（00:18:19 - 00:18:38）</h3>
+<h3 id="s325">锁的使用</h3>
 <p>分析了锁的使用场景，包括在特定条件下需要重新查找和判断状态，以及锁的必要性。</p>
 <ul>
 <li>在所加入之前可能会被其他线程修改</li>
 <li>需要重新判断状态是否发生变化</li>
 </ul>
-<h3 id="s343">root definition（00:18:55 - 00:18:58）</h3>
+<h3 id="s343">root definition</h3>
 <p>讨论了root definition的处理方式，包括不需要merge的情况。</p>
 <ul>
 <li>root definition不允许merge</li>
 <li>root definition没有parent</li>
 <li>如果为root则直接返回</li>
 </ul>
-<h3 id="s366">parent处理（00:19:03 - 00:19:20）</h3>
+<h3 id="s366">parent处理</h3>
 <p>讨论了有parent情况下的处理方式，包括名称规范化和查找父定义。</p>
 <ul>
 <li>有parent的情况下会往下走</li>
 <li>规范化parent名称</li>
 <li>查找父定义中的definition</li>
 </ul>
-<h3 id="s389">名称规范化与查找操作（00:19:06 - 00:22:10）</h3>
+<h3 id="s389">名称规范化与查找操作</h3>
 <p>在处理parent名称时，会进行规范化操作，然后查找其definition。如果是root，则直接返回；否则继续查找。查找过程中会考虑parent是否为definition，并进行层次性查找。</p>
 <ul>
 <li>对parent名称进行规范化</li>
@@ -127,7 +127,7 @@
 <li>考虑parent是否为definition</li>
 <li>进行层次性查找</li>
 </ul>
-<h3 id="s427">BeanDefinition合并过程（00:22:10 - 00:30:13）</h3>
+<h3 id="s427">BeanDefinition合并过程</h3>
 <p>当原本为空时，merge后的结果是一个root的BeanDefinition，从过去的genetic的BeanDefinition变成root definition。合并后直接返回，后续无需处理。user和superuser都是geneticbeen definition，合并后变成root definition。</p>
 <ul>
 <li>当原本等于空的时候，merge后的结果是一个root的BeanDefinition</li>
@@ -148,12 +148,10 @@
 <li>合并过程通过继承关系将父Bean定义继承到子Bean中</li>
 <li>合并过程中需要处理parent属性引用和名称规范化</li>
 </ul>
-<h2 id="s510">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 091 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-c328bb20540cf2.html">← 上一篇<b>SpringBean注册阶段：BeanDefinition与单体Bean注册</b></a><a href="n-aace9139e8fc5e.html">下一篇 →<b>SpringBeanClass加载阶段：BeanClassLoader能够被替换吗</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring BeanDefinition 合并阶段（00:00:00 - 00:07:03）</a><a href="#s54">配置合并与继承（00:06:13 - 00:06:30）</a><a href="#s77">XML配置与资源加载（00:07:20 - 00:08:28）</a><a href="#s100">资源处理与依赖管理（00:09:05 - 00:09:28）</a><a href="#s115">调试与配置验证（00:09:38 - 00:10:53）</a><a href="#s138">对象工厂与配置（00:10:53 - 00:13:47）</a><a href="#s241">Being Factory 与合并定义（00:13:26 - 00:16:09）</a><a href="#s274">嵌套病（00:16:09 - 00:16:26）</a><a href="#s302">并发安全（00:17:20 - 00:18:19）</a><a href="#s325">锁的使用（00:18:19 - 00:18:38）</a><a href="#s343">root definition（00:18:55 - 00:18:58）</a><a href="#s366">parent处理（00:19:03 - 00:19:20）</a><a href="#s389">名称规范化与查找操作（00:19:06 - 00:22:10）</a><a href="#s427">BeanDefinition合并过程（00:22:10 - 00:30:13）</a><a href="#s495">本节知识点总结</a><a href="#s510">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>生命周期</h3><div><a href="n-c6c20e3144876e.html">Bean 初始化回调的执行顺序</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-c328bb20540cf2.html">← 上一篇<b>Spring Bean注册阶段：BeanDefinition与单体Bean注册</b></a><a href="n-aace9139e8fc5e.html">下一篇 →<b>Spring BeanClass加载阶段：BeanClassLoader能够被替换吗</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring BeanDefinition 合并阶段</a><a href="#s54">配置合并与继承</a><a href="#s77">XML配置与资源加载</a><a href="#s100">资源处理与依赖管理</a><a href="#s115">调试与配置验证</a><a href="#s138">对象工厂与配置</a><a href="#s241">Being Factory 与合并定义</a><a href="#s274">嵌套病</a><a href="#s302">并发安全</a><a href="#s325">锁的使用</a><a href="#s343">root definition</a><a href="#s366">parent处理</a><a href="#s389">名称规范化与查找操作</a><a href="#s427">BeanDefinition合并过程</a><a href="#s495">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

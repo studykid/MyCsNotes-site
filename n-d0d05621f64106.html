@@ -1,25 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了层次性依赖查找机制，通过递归和父类查找实现依赖的唯一性，类似于双亲委托机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d0d05621f64106.html"><meta property="og:type" content="article"><meta property="og:title" content="层次性依赖查找：依赖查找也有双亲委派？ · MyCsNotes"><meta property="og:description" content="本节探讨了层次性依赖查找机制，通过递归和父类查找实现依赖的唯一性，类似于双亲委托机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d0d05621f64106.html"><title>层次性依赖查找：依赖查找也有双亲委派？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了层次性依赖查找机制，通过递归和父类查找实现依赖的唯一性，类似于双亲委托机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-d0d05621f64106.html"><meta property="og:type" content="article"><meta property="og:title" content="层次性依赖查找 · MyCsNotes"><meta property="og:description" content="本节探讨了层次性依赖查找机制，通过递归和父类查找实现依赖的唯一性，类似于双亲委托机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-d0d05621f64106.html"><title>层次性依赖查找 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-d0d05621f64106.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>层次性依赖查找：依赖查找也有双亲委派？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>层次性依赖查找</h1>
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-d0d05621f64106.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">层次性查找（00:00:00 - 00:03:32）</a><a href="#s29">组合模式与层次性（00:03:32 - 00:07:23）</a><a href="#s67">设置parent BeanFactory（00:06:46 - 00:10:18）</a><a href="#s120">Local病实现（00:10:18 - 00:10:44）</a><a href="#s143">BeanFactory实现（00:10:44 - 00:12:06）</a><a href="#s166">LocalBin实现（00:12:06 - 00:13:06）</a><a href="#s189">Configable Listable Bean Factor（00:13:06 - 00:13:28）</a><a href="#s202">输出结果（00:13:28 - 00:14:09）</a><a href="#s220">判断是否包含病名称（00:13:43 - 00:17:52）</a><a href="#s278">层次性依赖查找（00:17:52 - 00:21:02）</a><a href="#s316">本节知识点总结</a><a href="#s331">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">层次性查找</a><a href="#s29">组合模式与层次性</a><a href="#s67">设置parent BeanFactory</a><a href="#s120">Local病实现</a><a href="#s143">BeanFactory实现</a><a href="#s166">LocalBin实现</a><a href="#s189">Configable Listable Bean Factor</a><a href="#s202">输出结果</a><a href="#s220">判断是否包含病名称</a><a href="#s278">层次性依赖查找</a><a href="#s316">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了层次性依赖查找机制，通过递归和父类查找实现依赖的唯一性，类似于双亲委托机制。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">层次性查找（00:00:00 - 00:03:32）</h3>
+<h3 id="s6">层次性查找</h3>
 <p>层次性查找是将单一类型和其类型合并查找的一种方式，与Classload中的双亲委托机制相似，通过层层递进的关系进行查找，直到找到根对象。</p>
 <ul>
 <li>层次性查找与双亲委托机制相似</li>
 <li>通过层层递进的关系查找根对象</li>
 <li>查找方式与单一类型和几何类型查找不同</li>
 </ul>
-<h3 id="s29">组合模式与层次性（00:03:32 - 00:07:23）</h3>
+<h3 id="s29">组合模式与层次性</h3>
 <p>组合模式是一种既组合了层次性又具备可配置和可罗列特性的模式，它等同于层次性视线的实现方式。configurable listable BeanFactory 是一个可配置且可罗列的 BeanFactory 实现。</p>
 <ul>
 <li>组合模式既组合了层次性</li>
@@ -29,7 +29,7 @@
 <li>获取 Configurable BeanFactory 的方式</li>
 <li>设置 parent 的方法</li>
 </ul>
-<h3 id="s67">设置parent BeanFactory（00:06:46 - 00:10:18）</h3>
+<h3 id="s67">设置parent BeanFactory</h3>
 <p>讲解如何设置parent BeanFactory，包括查找set方法、设置上下文、引用之前的上下文、创建Default Listable BeanFactory、加载配置、返回BeanFactory等步骤。</p>
 <ul>
 <li>查找configure的BeanFactory中的set方法</li>
@@ -42,39 +42,39 @@
 <li>修改方法为进套方法</li>
 <li>使用两个factory进行取值</li>
 </ul>
-<h3 id="s120">Local病实现（00:10:18 - 00:10:44）</h3>
+<h3 id="s120">Local病实现</h3>
 <p>讲解了local病的实现方式，通过传递病的名称来判断是否包含某个病，并展示了如何通过format的方式进行格式化。</p>
 <ul>
 <li>传递病的名称进行判断</li>
 <li>通过format的方式进行格式化</li>
 <li>检查当前BeanFactory是否包含某个Bean</li>
 </ul>
-<h3 id="s143">BeanFactory实现（00:10:44 - 00:12:06）</h3>
+<h3 id="s143">BeanFactory实现</h3>
 <p>讲解了BeanFactory的实现，包括如何传递参数、检查包含关系，并讨论了不同层级的BeanFactory实现。</p>
 <ul>
 <li>传递BeanFactory和Bean参数</li>
 <li>检查当前BeanFactory是否包含某个Bean</li>
 <li>讨论不同层级的BeanFactory实现</li>
 </ul>
-<h3 id="s166">LocalBin实现（00:12:06 - 00:13:06）</h3>
+<h3 id="s166">LocalBin实现</h3>
 <p>讲解了localBin的实现，包括如何判断是否包含对象，以及不同层级的BeanFactory实现的区别。</p>
 <ul>
 <li>local Bean是当前最外层的Bean</li>
 <li>最底层的BeanFactory不包含U的对象</li>
 <li>parament包含该对象</li>
 </ul>
-<h3 id="s189">Configable Listable Bean Factor（00:13:06 - 00:13:28）</h3>
+<h3 id="s189">Configable Listable Bean Factor</h3>
 <p>讲解了configable listable Bean factor的实现，指出它是Horarchy这种Bean factor的一个子接口。</p>
 <ul>
 <li>configable listable Bean factor是Horarchy的子接口</li>
 </ul>
-<h3 id="s202">输出结果（00:13:28 - 00:14:09）</h3>
+<h3 id="s202">输出结果</h3>
 <p>讲解了输出结果，包括如何判断是否包含user对象，并讨论了实现双清尾Pi的方法。</p>
 <ul>
 <li>判断是否包含user对象</li>
 <li>实现双清尾Pi的方法</li>
 </ul>
-<h3 id="s220">判断是否包含病名称（00:13:43 - 00:17:52）</h3>
+<h3 id="s220">判断是否包含病名称</h3>
 <p>讲解如何判断某个对象是否包含特定的病名称，涉及重构方法和递归调用。</p>
 <ul>
 <li>判断是否包含病名称</li>
@@ -88,7 +88,7 @@
 <li>修改为contentslocal病的方式</li>
 <li>递归查找位置</li>
 </ul>
-<h3 id="s278">层次性依赖查找（00:17:52 - 00:21:02）</h3>
+<h3 id="s278">层次性依赖查找</h3>
 <p>通过BeanFactory utility进行层次性依赖查找，利用递归方式查找父类和子类中的类加载器，确保唯一性。</p>
 <ul>
 <li>BeanFactory utility中Bean方法通过listable binfactoring进行查找</li>
@@ -103,12 +103,10 @@
 <li>层次性依赖查找通过递归查找父类和子类中的类加载器，确保唯一性。</li>
 <li>BeanFactory utility中的Bean方法通过listable binfactoring进行查找。</li>
 </ul>
-<h2 id="s331">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 045 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-0636b55f715cd4.html">← 上一篇<b>集合类型依赖查找：如何查找已知类型多个Bean集合？</b></a><a href="n-fcad7a92f274ad.html">下一篇 →<b>延迟依赖查找：非延迟初始化Bean也能实现延迟查找？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">层次性查找（00:00:00 - 00:03:32）</a><a href="#s29">组合模式与层次性（00:03:32 - 00:07:23）</a><a href="#s67">设置parent BeanFactory（00:06:46 - 00:10:18）</a><a href="#s120">Local病实现（00:10:18 - 00:10:44）</a><a href="#s143">BeanFactory实现（00:10:44 - 00:12:06）</a><a href="#s166">LocalBin实现（00:12:06 - 00:13:06）</a><a href="#s189">Configable Listable Bean Factor（00:13:06 - 00:13:28）</a><a href="#s202">输出结果（00:13:28 - 00:14:09）</a><a href="#s220">判断是否包含病名称（00:13:43 - 00:17:52）</a><a href="#s278">层次性依赖查找（00:17:52 - 00:21:02）</a><a href="#s316">本节知识点总结</a><a href="#s331">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>依赖查找</h3><div><a href="n-f242e4aa224fff.html">依赖查找与 Java 标准</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-0636b55f715cd4.html">← 上一篇<b>集合类型依赖查找</b></a><a href="n-fcad7a92f274ad.html">下一篇 →<b>延迟依赖查找</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">层次性查找</a><a href="#s29">组合模式与层次性</a><a href="#s67">设置parent BeanFactory</a><a href="#s120">Local病实现</a><a href="#s143">BeanFactory实现</a><a href="#s166">LocalBin实现</a><a href="#s189">Configable Listable Bean Factor</a><a href="#s202">输出结果</a><a href="#s220">判断是否包含病名称</a><a href="#s278">层次性依赖查找</a><a href="#s316">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

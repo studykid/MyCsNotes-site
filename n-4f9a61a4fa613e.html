@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 038 节 ｜ 时长：00:05:42"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4f9a61a4fa613e.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序基础内容组件之progress · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 038 节 ｜ 时长：00:05:42"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4f9a61a4fa613e.html"><title>微信小程序基础内容组件之progress · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了微信小程序中进度条组件的基本用法和相关属性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4f9a61a4fa613e.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序基础内容组件之progress · MyCsNotes"><meta property="og:description" content="本节介绍了微信小程序中进度条组件的基本用法和相关属性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4f9a61a4fa613e.html"><title>微信小程序基础内容组件之progress · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-4f9a61a4fa613e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序基础内容组件之progress</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-4f9a61a4fa613e.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序基础内容组件之progress</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-4f9a61a4fa613e.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">进度条组件</a><a href="#s37">技术实现过程</a><a href="#s40">进度条组件</a><a href="#s90">代码及关键配置</a><a href="#s93">进度条组件</a><a href="#s97">进度条组件</a><a href="#s101">进度条组件</a><a href="#s105">进度条组件</a><a href="#s109">进度条组件</a><a href="#s113">进度条组件</a><a href="#s117">进度条组件</a><a href="#s121">技术细节和注意事项</a><a href="#s148">本节知识点总结</a><a href="#s183">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 038 节 ｜ 时长：00:05:42</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">进度条组件</a><a href="#s32">技术实现过程</a><a href="#s35">进度条组件</a><a href="#s85">代码及关键配置</a><a href="#s88">进度条组件</a><a href="#s92">进度条组件</a><a href="#s96">进度条组件</a><a href="#s100">进度条组件</a><a href="#s104">进度条组件</a><a href="#s108">进度条组件</a><a href="#s112">进度条组件</a><a href="#s116">技术细节和注意事项</a><a href="#s143">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了微信小程序中进度条组件的基本用法和相关属性。</p>
 <ul>
 <li>讲解了小程序中的进度条组件及其使用方法</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>进度条组件</strong>（00:00:01 - 00:05:35）</li>
+<li><strong>进度条组件</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">进度条组件</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">进度条组件</h3>
 <p>讲解了小程序中的进度条组件及其使用方法</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">进度条组件</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">进度条组件</h3>
 <ul>
 <li>进度条组件用于展示上传或下载文件的进度</li>
 <li>组件提供了多个属性用于控制进度条的显示和样式</li>
@@ -38,29 +35,29 @@
 <li>active属性控制进度变化时的动画效果</li>
 <li>activeMode属性控制动画播放模式，包括Backwards和Forwards两种模式</li>
 </ul>
-<h2 id="s90">代码及关键配置</h2>
-<h3 id="s93">进度条组件</h3>
+<h2 id="s85">代码及关键配置</h2>
+<h3 id="s88">进度条组件</h3>
 <pre><code>percent=&quot;20&quot;
 </code></pre>
-<h3 id="s97">进度条组件</h3>
+<h3 id="s92">进度条组件</h3>
 <pre><code>show info=&quot;true&quot;
 </code></pre>
-<h3 id="s101">进度条组件</h3>
+<h3 id="s96">进度条组件</h3>
 <pre><code>stroke=&quot;12px&quot;
 </code></pre>
-<h3 id="s105">进度条组件</h3>
+<h3 id="s100">进度条组件</h3>
 <pre><code>color=&quot;pink&quot;
 </code></pre>
-<h3 id="s109">进度条组件</h3>
+<h3 id="s104">进度条组件</h3>
 <pre><code>activecolor=&quot;cyan&quot;
 </code></pre>
-<h3 id="s113">进度条组件</h3>
+<h3 id="s108">进度条组件</h3>
 <pre><code>backgroundcolor=&quot;white&quot;
 </code></pre>
-<h3 id="s117">进度条组件</h3>
+<h3 id="s112">进度条组件</h3>
 <pre><code>activeMode=&quot;Forwards&quot;
 </code></pre>
-<h2 id="s121">技术细节和注意事项</h2>
+<h2 id="s116">技术细节和注意事项</h2>
 <ul>
 <li>课程此处未展开解释</li>
 </ul>
@@ -71,7 +68,7 @@
 <li>Forwards的书型</li>
 </ul>
 </blockquote>
-<h2 id="s148">本节知识点总结</h2>
+<h2 id="s143">本节知识点总结</h2>
 <ul>
 <li>进度条组件用于展示上传或下载文件的进度。</li>
 <li>组件提供了多个属性用于控制进度条的显示和样式。</li>
@@ -80,16 +77,10 @@
 <li>stroke属性控制进度条线的宽度，默认为6px。</li>
 <li>color和activecolor分别控制已下载部分和活动进度的颜色。</li>
 </ul>
-<h2 id="s183">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 038 节（lesson_038）</li>
-<li>视频时间：00:00:00 - 00:05:42</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-117fde039ee578.html">← 上一篇<b>微信小程序基础内容组件之rich-text</b></a><a href="n-d97a842352f36c.html">下一篇 →<b>微信小程序表单组件之button</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">进度条组件</a><a href="#s37">技术实现过程</a><a href="#s40">进度条组件</a><a href="#s90">代码及关键配置</a><a href="#s93">进度条组件</a><a href="#s97">进度条组件</a><a href="#s101">进度条组件</a><a href="#s105">进度条组件</a><a href="#s109">进度条组件</a><a href="#s113">进度条组件</a><a href="#s117">进度条组件</a><a href="#s121">技术细节和注意事项</a><a href="#s148">本节知识点总结</a><a href="#s183">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">进度条组件</a><a href="#s32">技术实现过程</a><a href="#s35">进度条组件</a><a href="#s85">代码及关键配置</a><a href="#s88">进度条组件</a><a href="#s92">进度条组件</a><a href="#s96">进度条组件</a><a href="#s100">进度条组件</a><a href="#s104">进度条组件</a><a href="#s108">进度条组件</a><a href="#s112">进度条组件</a><a href="#s116">技术细节和注意事项</a><a href="#s143">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

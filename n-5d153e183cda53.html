@@ -1,73 +1,70 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 097 节 ｜ 时长：00:15:56"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5d153e183cda53.html"><meta property="og:type" content="article"><meta property="og:title" content="考点梳理 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 097 节 ｜ 时长：00:15:56"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5d153e183cda53.html"><title>考点梳理 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节内容梳理了Elasticsearch认证考试的技巧、考点及相关知识点，涵盖考试流程、考点内容、字段类型设置、索引管理、查询操作、集群管理等多个方面。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5d153e183cda53.html"><meta property="og:type" content="article"><meta property="og:title" content="考点梳理 · MyCsNotes"><meta property="og:description" content="本节内容梳理了Elasticsearch认证考试的技巧、考点及相关知识点，涵盖考试流程、考点内容、字段类型设置、索引管理、查询操作、集群管理等多个方面。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5d153e183cda53.html"><title>考点梳理 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-5d153e183cda53.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>考点梳理</h1>
-<div class="info">约 9 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-5d153e183cda53.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>考点梳理</h1>
+<div class="info">约 8 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-5d153e183cda53.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s103">原理解释</a><a href="#s106">Elasticsearch认证考试技巧</a><a href="#s112">Elasticsearch认证考试考点</a><a href="#s118">字段类型自动设置</a><a href="#s124">Index Template和Index Alias</a><a href="#s130">Reindex API和Pipeline</a><a href="#s136">Pipeline操作示例</a><a href="#s142">BlueQuery和参数使用</a><a href="#s148">multimatch知识点</a><a href="#s154">nested object的使用</a><a href="#s160">analyzer和reindex</a><a href="#s166">基群管理</a><a href="#s172">Explain API和Shut filtering</a><a href="#s178">基群备份与恢复</a><a href="#s184">Elasticsearch认证考试内容</a><a href="#s190">技术实现过程</a><a href="#s193">Elasticsearch认证考试技巧</a><a href="#s243">Elasticsearch认证考试考点</a><a href="#s308">字段类型自动设置</a><a href="#s323">Index Template和Index Alias</a><a href="#s338">Reindex API和Pipeline</a><a href="#s358">Pipeline操作示例</a><a href="#s378">BlueQuery和参数使用</a><a href="#s393">multimatch知识点</a><a href="#s403">nested object的使用</a><a href="#s423">analyzer和reindex</a><a href="#s438">基群管理</a><a href="#s463">Explain API和Shut filtering</a><a href="#s478">基群备份与恢复</a><a href="#s493">Elasticsearch认证考试内容</a><a href="#s518">代码及关键配置</a><a href="#s524">技术细节和注意事项</a><a href="#s544">本节知识点总结</a><a href="#s589">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 097 节 ｜ 时长：00:15:56</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s98">原理解释</a><a href="#s101">Elasticsearch认证考试技巧</a><a href="#s107">Elasticsearch认证考试考点</a><a href="#s113">字段类型自动设置</a><a href="#s119">Index Template和Index Alias</a><a href="#s125">Reindex API和Pipeline</a><a href="#s131">Pipeline操作示例</a><a href="#s137">BlueQuery和参数使用</a><a href="#s143">multimatch知识点</a><a href="#s149">nested object的使用</a><a href="#s155">analyzer和reindex</a><a href="#s161">基群管理</a><a href="#s167">Explain API和Shut filtering</a><a href="#s173">基群备份与恢复</a><a href="#s179">Elasticsearch认证考试内容</a><a href="#s185">技术实现过程</a><a href="#s188">Elasticsearch认证考试技巧</a><a href="#s238">Elasticsearch认证考试考点</a><a href="#s303">字段类型自动设置</a><a href="#s318">Index Template和Index Alias</a><a href="#s333">Reindex API和Pipeline</a><a href="#s353">Pipeline操作示例</a><a href="#s373">BlueQuery和参数使用</a><a href="#s388">multimatch知识点</a><a href="#s398">nested object的使用</a><a href="#s418">analyzer和reindex</a><a href="#s433">基群管理</a><a href="#s458">Explain API和Shut filtering</a><a href="#s473">基群备份与恢复</a><a href="#s488">Elasticsearch认证考试内容</a><a href="#s513">代码及关键配置</a><a href="#s519">技术细节和注意事项</a><a href="#s539">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节内容梳理了Elasticsearch认证考试的技巧、考点及相关知识点，涵盖考试流程、考点内容、字段类型设置、索引管理、查询操作、集群管理等多个方面。</p>
 <ul>
 <li>讲解了Elasticsearch认证考试的技巧，包括考试流程、考场规则、时间分配、文档查阅、考试题型等。</li>
 <li>详细讲解了考试涉及的六个方面，包括安装配置、索引管理、查询、聚合、映射分词、集群管理等。</li>
 <li>当文档中的字段名以int下滑线开头时，需要能够知道如何将该类型自动设置成一个Integer。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>Elasticsearch认证考试技巧</strong>（00:00:00 - 00:12:24）</li>
-<li><strong>Elasticsearch认证考试考点</strong>（00:00:00 - 00:12:24）</li>
-<li><strong>字段类型自动设置</strong>（00:11:53 - 00:12:04）</li>
-<li><strong>Index Template和Index Alias</strong>（00:12:08 - 00:12:17）</li>
-<li><strong>Reindex API和Pipeline</strong>（00:12:24 - 00:12:36）</li>
-<li><strong>Pipeline操作示例</strong>（00:12:39 - 00:13:09）</li>
-<li><strong>BlueQuery和参数使用</strong>（00:13:17 - 00:13:30）</li>
-<li><strong>multimatch知识点</strong>（00:13:34 - 00:13:38）</li>
-<li><strong>nested object的使用</strong>（00:13:40 - 00:13:58）</li>
-<li><strong>analyzer和reindex</strong>（00:14:15 - 00:14:23）</li>
-<li><strong>基群管理</strong>（00:14:25 - 00:14:52）</li>
-<li><strong>Explain API和Shut filtering</strong>（00:14:55 - 00:15:02）</li>
-<li><strong>基群备份与恢复</strong>（00:15:04 - 00:15:08）</li>
-<li><strong>Elasticsearch认证考试内容</strong>（00:15:13 - 00:15:42）</li>
+<li><strong>Elasticsearch认证考试技巧</strong></li>
+<li><strong>Elasticsearch认证考试考点</strong></li>
+<li><strong>字段类型自动设置</strong></li>
+<li><strong>Index Template和Index Alias</strong></li>
+<li><strong>Reindex API和Pipeline</strong></li>
+<li><strong>Pipeline操作示例</strong></li>
+<li><strong>BlueQuery和参数使用</strong></li>
+<li><strong>multimatch知识点</strong></li>
+<li><strong>nested object的使用</strong></li>
+<li><strong>analyzer和reindex</strong></li>
+<li><strong>基群管理</strong></li>
+<li><strong>Explain API和Shut filtering</strong></li>
+<li><strong>基群备份与恢复</strong></li>
+<li><strong>Elasticsearch认证考试内容</strong></li>
 </ul>
-<h2 id="s103">原理解释</h2>
-<h3 id="s106">Elasticsearch认证考试技巧</h3>
+<h2 id="s98">原理解释</h2>
+<h3 id="s101">Elasticsearch认证考试技巧</h3>
 <p>讲解了Elasticsearch认证考试的技巧，包括考试流程、考场规则、时间分配、文档查阅、考试题型等。</p>
-<h3 id="s112">Elasticsearch认证考试考点</h3>
+<h3 id="s107">Elasticsearch认证考试考点</h3>
 <p>详细讲解了考试涉及的六个方面，包括安装配置、索引管理、查询、聚合、映射分词、集群管理等。</p>
-<h3 id="s118">字段类型自动设置</h3>
+<h3 id="s113">字段类型自动设置</h3>
 <p>当文档中的字段名以int下滑线开头时，需要能够知道如何将该类型自动设置成一个Integer。</p>
-<h3 id="s124">Index Template和Index Alias</h3>
+<h3 id="s119">Index Template和Index Alias</h3>
 <p>可能会考到Index Template相关题目，同时结合Index Template去设置一些相关的一些Index Alias。</p>
-<h3 id="s130">Reindex API和Pipeline</h3>
+<h3 id="s125">Reindex API和Pipeline</h3>
 <p>当Analyzer以及相应的字段的类型发生变更时，需要知道如何使用Reindex API，并定义一个pipeline与之结合，对数据做重新的index。</p>
-<h3 id="s136">Pipeline操作示例</h3>
+<h3 id="s131">Pipeline操作示例</h3>
 <p>创建一个pipeline，将指定字段的值全部改成大写，若文档不包含batch number字段则增加该字段并设置为1，若已存在则增加1。</p>
-<h3 id="s142">BlueQuery和参数使用</h3>
+<h3 id="s137">BlueQuery和参数使用</h3>
 <p>可能会要求你写一个BlueQuery，并掌握使用minimum should match等参数。</p>
-<h3 id="s148">multimatch知识点</h3>
+<h3 id="s143">multimatch知识点</h3>
 <p>可能会考到multimatch相关知识点，需要对此有很好的掌握。</p>
-<h3 id="s154">nested object的使用</h3>
+<h3 id="s149">nested object的使用</h3>
 <p>需要知道在什么情况下会需要使用nested object，并如何定义文档以支持nested object，以及如何写出相应的query查询nested object中的文档。</p>
-<h3 id="s160">analyzer和reindex</h3>
+<h3 id="s155">analyzer和reindex</h3>
 <p>结合文档写出相应的analyzer，写完后可能需要对文档做一个reindex。</p>
-<h3 id="s166">基群管理</h3>
+<h3 id="s161">基群管理</h3>
 <p>可能考察如何配置hot warm架构的基群，以及配置跨基群的搜索。若基群状态为红色，需要进行诊断和修复，如shadow filtering设置错误导致分片无法分配。</p>
-<h3 id="s172">Explain API和Shut filtering</h3>
+<h3 id="s167">Explain API和Shut filtering</h3>
 <p>需要掌握如何通过Explain API找到基群问题的真正原因，并使用Shut filtering相关的API进行设定。</p>
-<h3 id="s178">基群备份与恢复</h3>
+<h3 id="s173">基群备份与恢复</h3>
 <p>可能考察如何对机群做备份以及相应的恢复。</p>
-<h3 id="s184">Elasticsearch认证考试内容</h3>
+<h3 id="s179">Elasticsearch认证考试内容</h3>
 <p>考试可能会考察非常多的知识点，需要认真复习每个知识点，考试时认真审题，遇到不会的题目不要慌张，仔细分析，即使给出部分解答也可以获得相应分数。</p>
-<h2 id="s190">技术实现过程</h2>
-<h3 id="s193">Elasticsearch认证考试技巧</h3>
+<h2 id="s185">技术实现过程</h2>
+<h3 id="s188">Elasticsearch认证考试技巧</h3>
 <ul>
 <li>提前20分钟进入考场，配合监考老师进行远程环境检测</li>
 <li>桌面必须整洁，不能放置任何书本和显示器</li>
@@ -79,7 +76,7 @@
 <li>考试会根据完成程度给出分数</li>
 <li>考试形式分为两类：完成任务和写出query</li>
 </ul>
-<h3 id="s243">Elasticsearch认证考试考点</h3>
+<h3 id="s238">Elasticsearch认证考试考点</h3>
 <ul>
 <li>掌握安装配置知识，如配置机群、节点角色、安全设置</li>
 <li>掌握索引文档、mapping配置、文档CRUD操作</li>
@@ -94,81 +91,81 @@
 <li>掌握集群管理，如分片分配、Shield Allocation Awareness</li>
 <li>掌握集群备份恢复、cross cluster search配置</li>
 </ul>
-<h3 id="s308">字段类型自动设置</h3>
+<h3 id="s303">字段类型自动设置</h3>
 <ul>
 <li>字段名以int下滑线开头</li>
 <li>自动设置成Integer</li>
 </ul>
-<h3 id="s323">Index Template和Index Alias</h3>
+<h3 id="s318">Index Template和Index Alias</h3>
 <ul>
 <li>Index Template相关题目</li>
 <li>设置Index Alias</li>
 </ul>
-<h3 id="s338">Reindex API和Pipeline</h3>
+<h3 id="s333">Reindex API和Pipeline</h3>
 <ul>
 <li>Reindex API</li>
 <li>定义pipeline</li>
 <li>结合reindex API</li>
 </ul>
-<h3 id="s358">Pipeline操作示例</h3>
+<h3 id="s353">Pipeline操作示例</h3>
 <ul>
 <li>创建pipeline</li>
 <li>字段值转大写</li>
 <li>batch number字段处理</li>
 </ul>
-<h3 id="s378">BlueQuery和参数使用</h3>
+<h3 id="s373">BlueQuery和参数使用</h3>
 <ul>
 <li>BlueQuery</li>
 <li>minimum should match参数</li>
 </ul>
-<h3 id="s393">multimatch知识点</h3>
+<h3 id="s388">multimatch知识点</h3>
 <ul>
 <li>multimatch知识点</li>
 </ul>
-<h3 id="s403">nested object的使用</h3>
+<h3 id="s398">nested object的使用</h3>
 <ul>
 <li>nested object使用场景</li>
 <li>定义支持nested object的文档</li>
 <li>查询nested object的query</li>
 </ul>
-<h3 id="s423">analyzer和reindex</h3>
+<h3 id="s418">analyzer和reindex</h3>
 <ul>
 <li>analyzer</li>
 <li>reindex</li>
 </ul>
-<h3 id="s438">基群管理</h3>
+<h3 id="s433">基群管理</h3>
 <ul>
 <li>hot warm架构配置</li>
 <li>跨基群搜索</li>
 <li>基群状态诊断</li>
 <li>shadow filtering修复</li>
 </ul>
-<h3 id="s463">Explain API和Shut filtering</h3>
+<h3 id="s458">Explain API和Shut filtering</h3>
 <ul>
 <li>Explain API</li>
 <li>Shut filtering API</li>
 </ul>
-<h3 id="s478">基群备份与恢复</h3>
+<h3 id="s473">基群备份与恢复</h3>
 <ul>
 <li>基群备份</li>
 <li>恢复</li>
 </ul>
-<h3 id="s493">Elasticsearch认证考试内容</h3>
+<h3 id="s488">Elasticsearch认证考试内容</h3>
 <ul>
 <li>考试知识点广泛</li>
 <li>认真复习</li>
 <li>审题</li>
 <li>部分解答可得分</li>
 </ul>
-<h2 id="s518">代码及关键配置</h2>
+<h2 id="s513">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s524">技术细节和注意事项</h2>
+<h2 id="s519">技术细节和注意事项</h2>
 <ul>
 <li>考试中需注意审题，避免因审题错误失分</li>
 <li>考试中只提供JSON数据，不需要包含POST和URL数据</li>
 <li>考试中需注意文档的查找效率</li>
 </ul>
-<h2 id="s544">本节知识点总结</h2>
+<h2 id="s539">本节知识点总结</h2>
 <ul>
 <li>考试需提前20分钟到场，配合环境检测，桌面整洁，不能放置任何书本和显示器。</li>
 <li>考试涉及安装配置、索引管理、查询、聚合、映射分词、集群管理等六个方面。</li>
@@ -179,16 +176,10 @@
 <li>BlueQuery需掌握minimum should match等参数的使用。</li>
 <li>multimatch知识点需熟练掌握。</li>
 </ul>
-<h2 id="s589">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 097 节（lesson_097）</li>
-<li>视频时间：00:00:00 - 00:15:56</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-a3a5cc7ab9c271.html">← 上一篇<b>Elastic认证介绍</b></a><a href="n-faf3b453bd98ac.html">下一篇 →<b>集群数据备份</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s103">原理解释</a><a href="#s106">Elasticsearch认证考试技巧</a><a href="#s112">Elasticsearch认证考试考点</a><a href="#s118">字段类型自动设置</a><a href="#s124">Index Template和Index Alias</a><a href="#s130">Reindex API和Pipeline</a><a href="#s136">Pipeline操作示例</a><a href="#s142">BlueQuery和参数使用</a><a href="#s148">multimatch知识点</a><a href="#s154">nested object的使用</a><a href="#s160">analyzer和reindex</a><a href="#s166">基群管理</a><a href="#s172">Explain API和Shut filtering</a><a href="#s178">基群备份与恢复</a><a href="#s184">Elasticsearch认证考试内容</a><a href="#s190">技术实现过程</a><a href="#s193">Elasticsearch认证考试技巧</a><a href="#s243">Elasticsearch认证考试考点</a><a href="#s308">字段类型自动设置</a><a href="#s323">Index Template和Index Alias</a><a href="#s338">Reindex API和Pipeline</a><a href="#s358">Pipeline操作示例</a><a href="#s378">BlueQuery和参数使用</a><a href="#s393">multimatch知识点</a><a href="#s403">nested object的使用</a><a href="#s423">analyzer和reindex</a><a href="#s438">基群管理</a><a href="#s463">Explain API和Shut filtering</a><a href="#s478">基群备份与恢复</a><a href="#s493">Elasticsearch认证考试内容</a><a href="#s518">代码及关键配置</a><a href="#s524">技术细节和注意事项</a><a href="#s544">本节知识点总结</a><a href="#s589">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s98">原理解释</a><a href="#s101">Elasticsearch认证考试技巧</a><a href="#s107">Elasticsearch认证考试考点</a><a href="#s113">字段类型自动设置</a><a href="#s119">Index Template和Index Alias</a><a href="#s125">Reindex API和Pipeline</a><a href="#s131">Pipeline操作示例</a><a href="#s137">BlueQuery和参数使用</a><a href="#s143">multimatch知识点</a><a href="#s149">nested object的使用</a><a href="#s155">analyzer和reindex</a><a href="#s161">基群管理</a><a href="#s167">Explain API和Shut filtering</a><a href="#s173">基群备份与恢复</a><a href="#s179">Elasticsearch认证考试内容</a><a href="#s185">技术实现过程</a><a href="#s188">Elasticsearch认证考试技巧</a><a href="#s238">Elasticsearch认证考试考点</a><a href="#s303">字段类型自动设置</a><a href="#s318">Index Template和Index Alias</a><a href="#s333">Reindex API和Pipeline</a><a href="#s353">Pipeline操作示例</a><a href="#s373">BlueQuery和参数使用</a><a href="#s388">multimatch知识点</a><a href="#s398">nested object的使用</a><a href="#s418">analyzer和reindex</a><a href="#s433">基群管理</a><a href="#s458">Explain API和Shut filtering</a><a href="#s473">基群备份与恢复</a><a href="#s488">Elasticsearch认证考试内容</a><a href="#s513">代码及关键配置</a><a href="#s519">技术细节和注意事项</a><a href="#s539">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

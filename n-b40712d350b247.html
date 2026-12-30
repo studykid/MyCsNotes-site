@@ -1,46 +1,43 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 015 节 ｜ 时长：00:11:03"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b40712d350b247.html"><meta property="og:type" content="article"><meta property="og:title" content="URISearch详解 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 015 节 ｜ 时长：00:11:03"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b40712d350b247.html"><title>URISearch详解 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="URI-Search通过URI参数实现搜索功能，支持多种查询类型和参数，如Q、DF、Sought、from、size、Profit等，同时包含查询执行过程、Term Query、Phrase Query、范围查询、通配符查询和模糊匹配等内容"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-b40712d350b247.html"><meta property="og:type" content="article"><meta property="og:title" content="URISearch详解 · MyCsNotes"><meta property="og:description" content="URI-Search通过URI参数实现搜索功能，支持多种查询类型和参数，如Q、DF、Sought、from、size、Profit等，同时包含查询执行过程、Term Query、Phrase Query、范围查询、通配符查询和模糊匹配等内容"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-b40712d350b247.html"><title>URISearch详解 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-b40712d350b247.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>URISearch详解</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-b40712d350b247.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>URISearch详解</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-b40712d350b247.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">URI-Search</a><a href="#s67">查询参数与执行过程</a><a href="#s73">Term Query 和 Phrase Query</a><a href="#s79">范围查询与数学运算符</a><a href="#s85">通配符查询与模糊匹配</a><a href="#s91">技术实现过程</a><a href="#s94">URI-Search</a><a href="#s124">查询参数与执行过程</a><a href="#s144">Term Query 和 Phrase Query</a><a href="#s169">范围查询与数学运算符</a><a href="#s184">通配符查询与模糊匹配</a><a href="#s199">代码及关键配置</a><a href="#s205">技术细节和注意事项</a><a href="#s252">本节知识点总结</a><a href="#s297">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 015 节 ｜ 时长：00:11:03</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">URI-Search</a><a href="#s62">查询参数与执行过程</a><a href="#s68">Term Query 和 Phrase Query</a><a href="#s74">范围查询与数学运算符</a><a href="#s80">通配符查询与模糊匹配</a><a href="#s86">技术实现过程</a><a href="#s89">URI-Search</a><a href="#s119">查询参数与执行过程</a><a href="#s139">Term Query 和 Phrase Query</a><a href="#s164">范围查询与数学运算符</a><a href="#s179">通配符查询与模糊匹配</a><a href="#s194">代码及关键配置</a><a href="#s200">技术细节和注意事项</a><a href="#s247">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>URI-Search通过URI参数实现搜索功能，支持多种查询类型和参数，如Q、DF、Sought、from、size、Profit等，同时包含查询执行过程、Term Query、Phrase Query、范围查询、通配符查询和模糊匹配等内容。</p>
 <ul>
 <li>通过URI的参数实现搜索，包含多个参数如Q、DF、Sought、from、size、Profit等。</li>
 <li>通过Profile参数查看查询执行过程，了解查询如何被Elasticsearch处理。</li>
 <li>Term Query用于精确匹配，Phrase Query用于短语匹配，需注意分组和引号的使用。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>URI-Search</strong>（00:00:00 - 00:10:56）</li>
-<li><strong>查询参数与执行过程</strong>（00:00:55 - 00:02:15）</li>
-<li><strong>Term Query 和 Phrase Query</strong>（00:03:30 - 00:06:05）</li>
-<li><strong>范围查询与数学运算符</strong>（00:08:08 - 00:08:15）</li>
-<li><strong>通配符查询与模糊匹配</strong>（00:08:43 - 00:08:50）</li>
+<li><strong>URI-Search</strong></li>
+<li><strong>查询参数与执行过程</strong></li>
+<li><strong>Term Query 和 Phrase Query</strong></li>
+<li><strong>范围查询与数学运算符</strong></li>
+<li><strong>通配符查询与模糊匹配</strong></li>
 </ul>
-<h2 id="s58">原理解释</h2>
-<h3 id="s61">URI-Search</h3>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">URI-Search</h3>
 <p>通过URI的参数实现搜索，包含多个参数如Q、DF、Sought、from、size、Profit等。</p>
-<h3 id="s67">查询参数与执行过程</h3>
+<h3 id="s62">查询参数与执行过程</h3>
 <p>通过Profile参数查看查询执行过程，了解查询如何被Elasticsearch处理。</p>
-<h3 id="s73">Term Query 和 Phrase Query</h3>
+<h3 id="s68">Term Query 和 Phrase Query</h3>
 <p>Term Query用于精确匹配，Phrase Query用于短语匹配，需注意分组和引号的使用。</p>
-<h3 id="s79">范围查询与数学运算符</h3>
+<h3 id="s74">范围查询与数学运算符</h3>
 <p>URI查询支持范围查询和数学运算符，如大于、小于等。</p>
-<h3 id="s85">通配符查询与模糊匹配</h3>
+<h3 id="s80">通配符查询与模糊匹配</h3>
 <p>支持通配符查询和模糊匹配，用于处理拼写错误或近似查询。</p>
-<h2 id="s91">技术实现过程</h2>
-<h3 id="s94">URI-Search</h3>
+<h2 id="s86">技术实现过程</h2>
+<h3 id="s89">URI-Search</h3>
 <ul>
 <li>URI-Search通过URI参数实现搜索</li>
 <li>Q代表搜索查询语句，使用QueryStream的Syntax</li>
@@ -48,32 +45,32 @@
 <li>Sought用于排序，from和size用于分页</li>
 <li>Profit参数用于查看查询执行过程</li>
 </ul>
-<h3 id="s124">查询参数与执行过程</h3>
+<h3 id="s119">查询参数与执行过程</h3>
 <ul>
 <li>Profile参数用于查看查询执行过程</li>
 <li>查询执行过程可能涉及disjunctionmaxquery、term query等</li>
 <li>查询结果可能包含多个字段的匹配</li>
 </ul>
-<h3 id="s144">Term Query 和 Phrase Query</h3>
+<h3 id="s139">Term Query 和 Phrase Query</h3>
 <ul>
 <li>Term Query用于精确匹配，Phrase Query用于短语匹配</li>
 <li>Phrase Query需用引号括起，Term Query需用括号分组</li>
 <li>布尔操作符如and、all、not用于组合查询条件</li>
 <li>加号和减号分别代表must和must not</li>
 </ul>
-<h3 id="s169">范围查询与数学运算符</h3>
+<h3 id="s164">范围查询与数学运算符</h3>
 <ul>
 <li>支持范围查询，如年份范围</li>
 <li>支持数学运算符，如大于某数值</li>
 </ul>
-<h3 id="s184">通配符查询与模糊匹配</h3>
+<h3 id="s179">通配符查询与模糊匹配</h3>
 <ul>
 <li>支持通配符查询，如以特定字符开头的term</li>
 <li>支持模糊匹配，如使用波浪号表示近似匹配</li>
 </ul>
-<h2 id="s199">代码及关键配置</h2>
+<h2 id="s194">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s205">技术细节和注意事项</h2>
+<h2 id="s200">技术细节和注意事项</h2>
 <ul>
 <li>不指定DF字段时ES会对所有字段查询，性能可能不佳</li>
 <li>分组和引号的使用对查询结果有重要影响</li>
@@ -88,7 +85,7 @@
 <li>花购号</li>
 </ul>
 </blockquote>
-<h2 id="s252">本节知识点总结</h2>
+<h2 id="s247">本节知识点总结</h2>
 <ul>
 <li>URI-Search通过URI参数实现搜索，包含Q、DF、Sought、from、size、Profit等参数。</li>
 <li>Q代表搜索查询语句，使用QueryStream的Syntax，DF指定默认字段，不指定时对所有字段查询。</li>
@@ -99,16 +96,10 @@
 <li>支持范围查询，如年份范围，以及数学运算符，如大于某数值。</li>
 <li>支持通配符查询，如以特定字符开头的term，以及模糊匹配，如使用波浪号表示近似匹配。</li>
 </ul>
-<h2 id="s297">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 015 节（lesson_015）</li>
-<li>视频时间：00:00:00 - 00:11:03</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-8bba2a86cc6469.html">← 上一篇<b>文档的基本CRUD与批量操作</b></a><a href="n-7f33c327bbb643.html">下一篇 →<b>RequestBody与QueryDSL简介</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">URI-Search</a><a href="#s67">查询参数与执行过程</a><a href="#s73">Term Query 和 Phrase Query</a><a href="#s79">范围查询与数学运算符</a><a href="#s85">通配符查询与模糊匹配</a><a href="#s91">技术实现过程</a><a href="#s94">URI-Search</a><a href="#s124">查询参数与执行过程</a><a href="#s144">Term Query 和 Phrase Query</a><a href="#s169">范围查询与数学运算符</a><a href="#s184">通配符查询与模糊匹配</a><a href="#s199">代码及关键配置</a><a href="#s205">技术细节和注意事项</a><a href="#s252">本节知识点总结</a><a href="#s297">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">URI-Search</a><a href="#s62">查询参数与执行过程</a><a href="#s68">Term Query 和 Phrase Query</a><a href="#s74">范围查询与数学运算符</a><a href="#s80">通配符查询与模糊匹配</a><a href="#s86">技术实现过程</a><a href="#s89">URI-Search</a><a href="#s119">查询参数与执行过程</a><a href="#s139">Term Query 和 Phrase Query</a><a href="#s164">范围查询与数学运算符</a><a href="#s179">通配符查询与模糊匹配</a><a href="#s194">代码及关键配置</a><a href="#s200">技术细节和注意事项</a><a href="#s247">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

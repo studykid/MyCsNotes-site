@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了Spring Boot Actuator提供的多种端点及其配置与应用，用于监控和管理应用程序状态。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-aaff728db9d25e.html"><meta property="og:type" content="article"><meta property="og:title" content="认识SpringBoot的各类ActuatorEndpoint · MyCsNotes"><meta property="og:description" content="本节介绍了Spring Boot Actuator提供的多种端点及其配置与应用，用于监控和管理应用程序状态。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-aaff728db9d25e.html"><title>认识SpringBoot的各类ActuatorEndpoint · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了Spring Boot Actuator提供的多种端点及其配置与应用，用于监控和管理应用程序状态。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-aaff728db9d25e.html"><meta property="og:type" content="article"><meta property="og:title" content="认识Spring Boot的各类ActuatorEndpoint · MyCsNotes"><meta property="og:description" content="本节介绍了Spring Boot Actuator提供的多种端点及其配置与应用，用于监控和管理应用程序状态。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-aaff728db9d25e.html"><title>认识Spring Boot的各类ActuatorEndpoint · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-aaff728db9d25e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>认识SpringBoot的各类ActuatorEndpoint</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>认识Spring Boot的各类ActuatorEndpoint</h1>
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-aaff728db9d25e.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Boot Actuator Endpoint（00:00:00 - 00:05:42）</a><a href="#s107">Actuator Endpoint 配置（00:05:22 - 00:05:39）</a><a href="#s152">Actuator Endpoint 示例（00:05:39 - 00:07:59）</a><a href="#s180">Actuator Endpoint 应用（00:07:59 - 00:08:28）</a><a href="#s203">本节知识点总结</a><a href="#s223">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Boot Actuator Endpoint</a><a href="#s107">Actuator Endpoint 配置</a><a href="#s152">Actuator Endpoint 示例</a><a href="#s180">Actuator Endpoint 应用</a><a href="#s203">本节知识点总结</a></details>
 <div class="body"><p>本节介绍了Spring Boot Actuator提供的多种端点及其配置与应用，用于监控和管理应用程序状态。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring Boot Actuator Endpoint（00:00:00 - 00:05:42）</h3>
+<h3 id="s6">Spring Boot Actuator Endpoint</h3>
 <p>讲解了Spring Boot Actuator提供的各种Endpoint，用于监控和管理应用程序，包括健康检查、日志调整、缓存信息、配置项查看、HTTP Trace、ThreadDump、HeapDump等。部分Endpoint默认开启，部分需要配置。</p>
 <ul>
 <li>Spring Boot Actuator提供用于监控和管理应用程序的Endpoint</li>
@@ -37,7 +37,7 @@
 <p>management.endpoint.*</p>
 <p><strong>配置</strong></p>
 <p>management.endpoint.web.exclusal.include</p>
-<h3 id="s107">Actuator Endpoint 配置（00:05:22 - 00:05:39）</h3>
+<h3 id="s107">Actuator Endpoint 配置</h3>
 <p>讲解如何通过配置关闭健康检查端点，并配置暴露的端点，以及如何访问这些端点。</p>
 <ul>
 <li>将 health.enabled 设置为 false 可以关闭健康检查端点</li>
@@ -50,7 +50,7 @@
 <p>health.enabled=false</p>
 <p><strong>配置</strong></p>
 <p>management.endpoint.web.exclusal.include</p>
-<h3 id="s152">Actuator Endpoint 示例（00:05:39 - 00:07:59）</h3>
+<h3 id="s152">Actuator Endpoint 示例</h3>
 <p>展示如何查看 Actuator 的端点信息，以及如何通过不同方式访问这些端点。</p>
 <ul>
 <li>查看 Mappings 可以看到所有入口</li>
@@ -58,7 +58,7 @@
 <li>可以通过 HTTP、J Console 或 J Visual VM 访问这些端点</li>
 <li>J Console 可以查看本地进程和相关信息</li>
 </ul>
-<h3 id="s180">Actuator Endpoint 应用（00:07:59 - 00:08:28）</h3>
+<h3 id="s180">Actuator Endpoint 应用</h3>
 <p>说明 Actuator 端点的作用以及如何通过这些端点了解应用程序状态。</p>
 <ul>
 <li>Actuator 端点可以帮助了解应用程序的应用状况</li>
@@ -71,12 +71,10 @@
 <li>通过配置可以关闭健康检查端点并选择性暴露其他端点</li>
 <li>Actuator端点可提供缓存、条件判断、配置项等信息，有助于了解应用程序状态</li>
 </ul>
-<h2 id="s223">来源</h2>
-<p>玩转Spring全家桶 · 第 075 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>自动配置</h3><div><a href="n-2f56b82b088c65.html">Spring Boot 自动配置原理</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
 <div class="adj"><a href="n-ff6b5881e7df17.html">← 上一篇<b>理解配置背后的PropertySource抽象</b></a><a href="n-b16072f82aeaaa.html">下一篇 →<b>动手定制自己的HealthIndicator</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Boot Actuator Endpoint（00:00:00 - 00:05:42）</a><a href="#s107">Actuator Endpoint 配置（00:05:22 - 00:05:39）</a><a href="#s152">Actuator Endpoint 示例（00:05:39 - 00:07:59）</a><a href="#s180">Actuator Endpoint 应用（00:07:59 - 00:08:28）</a><a href="#s203">本节知识点总结</a><a href="#s223">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Boot Actuator Endpoint</a><a href="#s107">Actuator Endpoint 配置</a><a href="#s152">Actuator Endpoint 示例</a><a href="#s180">Actuator Endpoint 应用</a><a href="#s203">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

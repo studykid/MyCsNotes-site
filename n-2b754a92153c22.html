@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中构造器注入与Set注入的差异及其在实际应用中的选择依据，揭示了官方文档与作者初衷可能存在的理解偏差。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2b754a92153c22.html"><meta property="og:type" content="article"><meta property="og:title" content="构造器注入VS.Setter注入：为什么Spring官方文档的解读会与作者的初心出现偏差？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中构造器注入与Set注入的差异及其在实际应用中的选择依据，揭示了官方文档与作者初衷可能存在的理解偏差。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2b754a92153c22.html"><title>构造器注入VS.Setter注入：为什么Spring官方文档的解读会与作者的初心出现偏差？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中构造器注入与Set注入的差异及其在实际应用中的选择依据，揭示了官方文档与作者初衷可能存在的理解偏差。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-2b754a92153c22.html"><meta property="og:type" content="article"><meta property="og:title" content="构造器注入VS.Setter注入 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中构造器注入与Set注入的差异及其在实际应用中的选择依据，揭示了官方文档与作者初衷可能存在的理解偏差。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-2b754a92153c22.html"><title>构造器注入VS.Setter注入 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-2b754a92153c22.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>构造器注入VS.Setter注入：为什么Spring官方文档的解读会与作者的初心出现偏差？</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-2b754a92153c22.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>构造器注入VS.Setter注入</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-2b754a92153c22.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">构造器注入与Set注入比较（00:00:00 - 00:03:24）</a><a href="#s54">依赖注入（00:03:24 - 00:03:34）</a><a href="#s72">Set注入的优点（00:03:51 - 00:05:44）</a><a href="#s100">类型转换（00:05:32 - 00:06:02）</a><a href="#s118">类型转换与容器适配（00:05:55 - 00:06:12）</a><a href="#s156">Spring框架（00:06:12 - 00:06:22）</a><a href="#s174">Bean context与application context（00:06:12 - 00:06:36）</a><a href="#s197">set方法与构造器参数（00:06:36 - 00:07:18）</a><a href="#s230">set方法的依赖顺序（00:07:18 - 00:08:09）</a><a href="#s258">set方法的使用与构造器（00:08:09 - 00:08:48）</a><a href="#s281">构造器的优势（00:08:48 - 00:09:18）</a><a href="#s294">不可变对象（00:09:18 - 00:09:35）</a><a href="#s327">构造器与注入方式（00:09:35 - 00:12:45）</a><a href="#s360">构造器注入与set注入（00:12:18 - 00:13:08）</a><a href="#s398">本节知识点总结</a><a href="#s418">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">构造器注入与Set注入比较</a><a href="#s54">依赖注入</a><a href="#s72">Set注入的优点</a><a href="#s100">类型转换</a><a href="#s118">类型转换与容器适配</a><a href="#s156">Spring框架</a><a href="#s174">Bean context与application context</a><a href="#s197">set方法与构造器参数</a><a href="#s230">set方法的依赖顺序</a><a href="#s258">set方法的使用与构造器</a><a href="#s281">构造器的优势</a><a href="#s294">不可变对象</a><a href="#s327">构造器与注入方式</a><a href="#s360">构造器注入与set注入</a><a href="#s398">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring框架中构造器注入与Set注入的差异及其在实际应用中的选择依据，揭示了官方文档与作者初衷可能存在的理解偏差。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">构造器注入与Set注入比较（00:00:00 - 00:03:24）</h3>
+<h3 id="s6">构造器注入与Set注入比较</h3>
 <p>课程讨论了构造器注入和Set注入的优缺点，引用了Spring官方文档和Spring作者的书籍观点进行比较。</p>
 <ul>
 <li>Spring官方鼓励使用构造器注入</li>
@@ -24,13 +24,13 @@
 <li>使用@Required注解可以设置依赖是否为必填</li>
 <li>Set注入使对象更可配置</li>
 </ul>
-<h3 id="s54">依赖注入（00:03:24 - 00:03:34）</h3>
+<h3 id="s54">依赖注入</h3>
 <p>依赖注入可能被重新注入在某个时候，如果再来一次可能会有新的对象变化。</p>
 <ul>
 <li>依赖注入可能被重新注入</li>
 <li>再次注入可能导致对象变化</li>
 </ul>
-<h3 id="s72">Set注入的优点（00:03:51 - 00:05:44）</h3>
+<h3 id="s72">Set注入的优点</h3>
 <p>Set注入的优点包括JavaBeans属性、自文档方式、继承机制、类型转换等。</p>
 <ul>
 <li>JavaBeans属性支持ID</li>
@@ -38,13 +38,13 @@
 <li>继承机制</li>
 <li>类型转换</li>
 </ul>
-<h3 id="s100">类型转换（00:05:32 - 00:06:02）</h3>
+<h3 id="s100">类型转换</h3>
 <p>Set注入方法可以进行类型转换，例如将字符串转换为对象，支持简单类型判断。</p>
 <ul>
 <li>set a value方法支持任意类型</li>
 <li>类型转换包括int、long、枚举类型</li>
 </ul>
-<h3 id="s118">类型转换与容器适配（00:05:55 - 00:06:12）</h3>
+<h3 id="s118">类型转换与容器适配</h3>
 <p>可以实现通用性的类型转换，如持久类型转换为int、long或枚举类型。在Spring中做了大量适配，使得已存在的交互Bean次能够继续使用，无需修改。</p>
 <ul>
 <li>持久类型转换成int类型</li>
@@ -54,20 +54,20 @@
 <li>交互Bean次能够继续使用</li>
 <li>无需任何修改</li>
 </ul>
-<h3 id="s156">Spring框架（00:06:12 - 00:06:22）</h3>
+<h3 id="s156">Spring框架</h3>
 <p>Spring框架做了大量适配，使得已有的交互Bean次能够在容器中继续使用。</p>
 <ul>
 <li>Spring框架做了大量适配</li>
 <li>交互Bean次在容器中继续使用</li>
 </ul>
-<h3 id="s174">Bean context与application context（00:06:12 - 00:06:36）</h3>
+<h3 id="s174">Bean context与application context</h3>
 <p>Bean context被认为是Bean的一个上下文，与application context有类似之处。在这一点上，它讲的是通常来说，一个set之后会有个类似于get的方式。</p>
 <ul>
 <li>Bean context是Bean的上下文</li>
 <li>Bean context与application context有类似之处</li>
 <li>set之后会有get的方式</li>
 </ul>
-<h3 id="s197">set方法与构造器参数（00:06:36 - 00:07:18）</h3>
+<h3 id="s197">set方法与构造器参数</h3>
 <p>set方法可以覆盖对象的初始值，而构造器参数难以做到这一点。建议将构造参数用final定义。set方法的顺序无法确认，而构造器参数的顺序有保证。</p>
 <ul>
 <li>set方法可以覆盖初始值</li>
@@ -76,7 +76,7 @@
 <li>set方法顺序无法确认</li>
 <li>构造器参数顺序有保证</li>
 </ul>
-<h3 id="s230">set方法的依赖顺序（00:07:18 - 00:08:09）</h3>
+<h3 id="s230">set方法的依赖顺序</h3>
 <p>set方法的调用顺序没有契约约束，而构造器参数的顺序有语法保证。Spring提供了一种机制，通过接口实现某些特性，但该契约不是强制保证正确性。</p>
 <ul>
 <li>set方法调用顺序无契约约束</li>
@@ -84,19 +84,19 @@
 <li>Spring提供机制通过接口实现特性</li>
 <li>契约不是强制保证正确性</li>
 </ul>
-<h3 id="s258">set方法的使用与构造器（00:08:09 - 00:08:48）</h3>
+<h3 id="s258">set方法的使用与构造器</h3>
 <p>并非所有set方法都是必要的，使用前并非每次都需要调用。构造器通常已经确认好了对象的状态。</p>
 <ul>
 <li>并非所有set方法都是必要的</li>
 <li>使用前并非每次都需要调用</li>
 <li>构造器通常已经确认对象状态</li>
 </ul>
-<h3 id="s281">构造器的优势（00:08:48 - 00:09:18）</h3>
+<h3 id="s281">构造器的优势</h3>
 <p>构造器能够确保每个被管理的对象有个比较一致的状态。</p>
 <ul>
 <li>构造器能够确保对象状态一致</li>
 </ul>
-<h3 id="s294">不可变对象（00:09:18 - 00:09:35）</h3>
+<h3 id="s294">不可变对象</h3>
 <p>在复值字段中，通常会将其声明为final，这样一旦创建后字段就不会改变，从县城安全和未来可变性的角度是比较好的做法。</p>
 <ul>
 <li>复值字段通常声明为final</li>
@@ -105,7 +105,7 @@
 <li>Java中没有传值引用，只有传引用</li>
 <li>修改对象需要重新生成新对象</li>
 </ul>
-<h3 id="s327">构造器与注入方式（00:09:35 - 00:12:45）</h3>
+<h3 id="s327">构造器与注入方式</h3>
 <p>讨论了构造器注入和set注入的优缺点，以及它们在代码复杂度和可读性上的差异。</p>
 <ul>
 <li>构造器注入和set注入都可以减少代码量</li>
@@ -114,7 +114,7 @@
 <li>构造器参数名称在某些情况下可以显示</li>
 <li>构造器注入可以避免状态不确定性被修改</li>
 </ul>
-<h3 id="s360">构造器注入与set注入（00:12:18 - 00:13:08）</h3>
+<h3 id="s360">构造器注入与set注入</h3>
 <p>讨论构造器注入和set注入的优缺点，认为选择取决于具体情况，构造器注入可以避免状态不确定性问题，set注入则便于后期修改和修复。</p>
 <ul>
 <li>构造器注入可以避免很多尴尬的问题</li>
@@ -130,12 +130,10 @@
 <li>Set注入的调用顺序无契约约束，而构造器参数顺序有语法保证，影响依赖注入的确定性。</li>
 <li>Spring官方鼓励构造器注入，但Set注入在某些场景下更灵活，如需要后期修改或配置注入。</li>
 </ul>
-<h2 id="s418">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 020 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-d48d4b642b78dd.html">← 上一篇<b>依赖查找VS.依赖注入：为什么Spring总会强调后者，而选择性忽视前者？</b></a><a href="n-fc14efbd2f8ea9.html">下一篇 →<b>面试题精选</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">构造器注入与Set注入比较（00:00:00 - 00:03:24）</a><a href="#s54">依赖注入（00:03:24 - 00:03:34）</a><a href="#s72">Set注入的优点（00:03:51 - 00:05:44）</a><a href="#s100">类型转换（00:05:32 - 00:06:02）</a><a href="#s118">类型转换与容器适配（00:05:55 - 00:06:12）</a><a href="#s156">Spring框架（00:06:12 - 00:06:22）</a><a href="#s174">Bean context与application context（00:06:12 - 00:06:36）</a><a href="#s197">set方法与构造器参数（00:06:36 - 00:07:18）</a><a href="#s230">set方法的依赖顺序（00:07:18 - 00:08:09）</a><a href="#s258">set方法的使用与构造器（00:08:09 - 00:08:48）</a><a href="#s281">构造器的优势（00:08:48 - 00:09:18）</a><a href="#s294">不可变对象（00:09:18 - 00:09:35）</a><a href="#s327">构造器与注入方式（00:09:35 - 00:12:45）</a><a href="#s360">构造器注入与set注入（00:12:18 - 00:13:08）</a><a href="#s398">本节知识点总结</a><a href="#s418">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>IoC 容器</h3><div><a href="n-e38dfe6f98dffb.html">使用Spring IoC容器</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-d48d4b642b78dd.html">← 上一篇<b>依赖查找VS.依赖注入</b></a><a href="n-fc14efbd2f8ea9.html">下一篇 →<b>IoC 容器常见问题</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">构造器注入与Set注入比较</a><a href="#s54">依赖注入</a><a href="#s72">Set注入的优点</a><a href="#s100">类型转换</a><a href="#s118">类型转换与容器适配</a><a href="#s156">Spring框架</a><a href="#s174">Bean context与application context</a><a href="#s197">set方法与构造器参数</a><a href="#s230">set方法的依赖顺序</a><a href="#s258">set方法的使用与构造器</a><a href="#s281">构造器的优势</a><a href="#s294">不可变对象</a><a href="#s327">构造器与注入方式</a><a href="#s360">构造器注入与set注入</a><a href="#s398">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

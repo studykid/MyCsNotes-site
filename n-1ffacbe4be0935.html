@@ -1,40 +1,37 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 071 节 ｜ 时长：00:17:49"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1ffacbe4be0935.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序API之网络设备信息 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 071 节 ｜ 时长：00:17:49"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1ffacbe4be0935.html"><title>微信小程序API之网络设备信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了微信小程序中获取设备系统信息、网络状态以及判断API可用性的相关API及其使用方法。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1ffacbe4be0935.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序API之网络设备信息 · MyCsNotes"><meta property="og:description" content="本节介绍了微信小程序中获取设备系统信息、网络状态以及判断API可用性的相关API及其使用方法。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1ffacbe4be0935.html"><title>微信小程序API之网络设备信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-1ffacbe4be0935.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序API之网络设备信息</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序API之网络设备信息</h1>
 <div class="info">约 6 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-1ffacbe4be0935.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">设备类API的使用</a><a href="#s57">系统信息获取</a><a href="#s63">网络状态获取</a><a href="#s69">技术实现过程</a><a href="#s72">设备类API的使用</a><a href="#s107">系统信息获取</a><a href="#s162">网络状态获取</a><a href="#s192">代码及关键配置</a><a href="#s195">设备类API的使用</a><a href="#s199">设备类API的使用</a><a href="#s203">设备类API的使用</a><a href="#s207">设备类API的使用</a><a href="#s211">设备类API的使用</a><a href="#s215">设备类API的使用</a><a href="#s219">设备类API的使用</a><a href="#s223">设备类API的使用</a><a href="#s227">设备类API的使用</a><a href="#s231">网络状态获取</a><a href="#s235">网络状态获取</a><a href="#s239">网络状态获取</a><a href="#s243">网络状态获取</a><a href="#s247">技术细节和注意事项</a><a href="#s299">本节知识点总结</a><a href="#s334">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 071 节 ｜ 时长：00:17:49</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s43">原理解释</a><a href="#s46">设备类API的使用</a><a href="#s52">系统信息获取</a><a href="#s58">网络状态获取</a><a href="#s64">技术实现过程</a><a href="#s67">设备类API的使用</a><a href="#s102">系统信息获取</a><a href="#s157">网络状态获取</a><a href="#s187">代码及关键配置</a><a href="#s190">设备类API的使用</a><a href="#s194">设备类API的使用</a><a href="#s198">设备类API的使用</a><a href="#s202">设备类API的使用</a><a href="#s206">设备类API的使用</a><a href="#s210">设备类API的使用</a><a href="#s214">设备类API的使用</a><a href="#s218">设备类API的使用</a><a href="#s222">设备类API的使用</a><a href="#s226">网络状态获取</a><a href="#s230">网络状态获取</a><a href="#s234">网络状态获取</a><a href="#s238">网络状态获取</a><a href="#s242">技术细节和注意事项</a><a href="#s294">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了微信小程序中获取设备系统信息、网络状态以及判断API可用性的相关API及其使用方法。</p>
 <ul>
 <li>讲解了如何通过设备类API获取系统信息，以及如何判断API在不同设备上的可用性。</li>
 <li>讲解了通过get system info API获取设备系统信息的方法，包括字体大小、语言、设备型号、像素比、平台、屏幕尺寸、状态栏高度、系统版本、微信客户端版本、窗口尺寸等信息。</li>
 <li>介绍了通过微信.get network type API获取网络状态的方法，包括网络类型、监听网络变化事件，以及相关回调函数的使用。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>设备类API的使用</strong>（00:00:00 - 00:11:47）</li>
-<li><strong>系统信息获取</strong>（00:11:11 - 00:12:39）</li>
-<li><strong>网络状态获取</strong>（00:13:55 - 00:17:41）</li>
+<li><strong>设备类API的使用</strong></li>
+<li><strong>系统信息获取</strong></li>
+<li><strong>网络状态获取</strong></li>
 </ul>
-<h2 id="s48">原理解释</h2>
-<h3 id="s51">设备类API的使用</h3>
+<h2 id="s43">原理解释</h2>
+<h3 id="s46">设备类API的使用</h3>
 <p>讲解了如何通过设备类API获取系统信息，以及如何判断API在不同设备上的可用性。</p>
-<h3 id="s57">系统信息获取</h3>
+<h3 id="s52">系统信息获取</h3>
 <p>讲解了通过get system info API获取设备系统信息的方法，包括字体大小、语言、设备型号、像素比、平台、屏幕尺寸、状态栏高度、系统版本、微信客户端版本、窗口尺寸等信息。</p>
-<h3 id="s63">网络状态获取</h3>
+<h3 id="s58">网络状态获取</h3>
 <p>介绍了通过微信.get network type API获取网络状态的方法，包括网络类型、监听网络变化事件，以及相关回调函数的使用。</p>
-<h2 id="s69">技术实现过程</h2>
-<h3 id="s72">设备类API的使用</h3>
+<h2 id="s64">技术实现过程</h2>
+<h3 id="s67">设备类API的使用</h3>
 <ul>
 <li>使用微信.getsysteminfo API获取系统信息</li>
 <li>该API接受一个object类型的参数，包含success、fail、complete回调函数</li>
@@ -43,7 +40,7 @@
 <li>使用微信.canIUse API判断某个API或组件在当前版本是否可用</li>
 <li>canIUse API的调用方式包括通过点号连字符查询API或组件及其属性</li>
 </ul>
-<h3 id="s107">系统信息获取</h3>
+<h3 id="s102">系统信息获取</h3>
 <ul>
 <li>字体大小与微信客户端设置一致</li>
 <li>蓝轨制表示系统语言</li>
@@ -56,7 +53,7 @@
 <li>Version字段表示微信客户端版本</li>
 <li>Window Hat和Window West表示窗口尺寸</li>
 </ul>
-<h3 id="s162">网络状态获取</h3>
+<h3 id="s157">网络状态获取</h3>
 <ul>
 <li>通过微信.get network type API获取网络类型</li>
 <li>网络类型包括WiFi、2G、3G、4G、unknown</li>
@@ -64,47 +61,47 @@
 <li>回调参数包括isconnected和networktype</li>
 <li>示例代码展示API调用及返回结果</li>
 </ul>
-<h2 id="s192">代码及关键配置</h2>
-<h3 id="s195">设备类API的使用</h3>
+<h2 id="s187">代码及关键配置</h2>
+<h3 id="s190">设备类API的使用</h3>
 <pre><code>微信.getsysteminfo
 </code></pre>
-<h3 id="s199">设备类API的使用</h3>
+<h3 id="s194">设备类API的使用</h3>
 <pre><code>微信.getSystemInfosync
 </code></pre>
-<h3 id="s203">设备类API的使用</h3>
+<h3 id="s198">设备类API的使用</h3>
 <pre><code>微信.canIUse
 </code></pre>
-<h3 id="s207">设备类API的使用</h3>
+<h3 id="s202">设备类API的使用</h3>
 <pre><code>systeminfo.model
 </code></pre>
-<h3 id="s211">设备类API的使用</h3>
+<h3 id="s206">设备类API的使用</h3>
 <pre><code>systeminfo.language
 </code></pre>
-<h3 id="s215">设备类API的使用</h3>
+<h3 id="s210">设备类API的使用</h3>
 <pre><code>systeminfo.version
 </code></pre>
-<h3 id="s219">设备类API的使用</h3>
+<h3 id="s214">设备类API的使用</h3>
 <pre><code>systeminfo.windowWidth
 </code></pre>
-<h3 id="s223">设备类API的使用</h3>
+<h3 id="s218">设备类API的使用</h3>
 <pre><code>systeminfo.screenWidth
 </code></pre>
-<h3 id="s227">设备类API的使用</h3>
+<h3 id="s222">设备类API的使用</h3>
 <pre><code>systeminfo.pixelRatio
 </code></pre>
-<h3 id="s231">网络状态获取</h3>
+<h3 id="s226">网络状态获取</h3>
 <pre><code>hasNetworkTab
 </code></pre>
-<h3 id="s235">网络状态获取</h3>
+<h3 id="s230">网络状态获取</h3>
 <pre><code>getNetwork Type
 </code></pre>
-<h3 id="s239">网络状态获取</h3>
+<h3 id="s234">网络状态获取</h3>
 <pre><code>clear
 </code></pre>
-<h3 id="s243">网络状态获取</h3>
+<h3 id="s238">网络状态获取</h3>
 <pre><code>OnNetworkStatusChange
 </code></pre>
-<h2 id="s247">技术细节和注意事项</h2>
+<h2 id="s242">技术细节和注意事项</h2>
 <ul>
 <li>课程此处未展开解释API的具体调用示例</li>
 <li>课程此处未展开解释canIUse API的具体调用参数组合</li>
@@ -120,7 +117,7 @@
 <li>Pixel Reto</li>
 </ul>
 </blockquote>
-<h2 id="s299">本节知识点总结</h2>
+<h2 id="s294">本节知识点总结</h2>
 <ul>
 <li>使用微信.getsysteminfo API获取系统信息，返回字段包括brand、model、pixelRatio、screenWidth、screenHeight、windowWidth、windowHeight、statusBarHeight、language、version、system、platform等。</li>
 <li>使用微信.getSystemInfosync同步获取系统信息，适用于需要同步返回结果的场景。</li>
@@ -129,16 +126,10 @@
 <li>监听网络变化事件使用onnetworkstatuschange API，回调参数包括isconnected和networktype。</li>
 <li>字体大小与微信客户端设置一致，蓝轨制表示系统语言，猫斗字段表示设备型号，Pixel Reto表示设备像素比，Planform表示平台，Screen Hat和Screen Wave表示屏幕高度和宽度。</li>
 </ul>
-<h2 id="s334">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 071 节（lesson_071）</li>
-<li>视频时间：00:00:00 - 00:17:49</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-187203ed8303ee.html">← 上一篇<b>微信小程序API之地图控制</b></a><a href="n-569feaed620cbd.html">下一篇 →<b>微信小程序API之加速度计应用</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">设备类API的使用</a><a href="#s57">系统信息获取</a><a href="#s63">网络状态获取</a><a href="#s69">技术实现过程</a><a href="#s72">设备类API的使用</a><a href="#s107">系统信息获取</a><a href="#s162">网络状态获取</a><a href="#s192">代码及关键配置</a><a href="#s195">设备类API的使用</a><a href="#s199">设备类API的使用</a><a href="#s203">设备类API的使用</a><a href="#s207">设备类API的使用</a><a href="#s211">设备类API的使用</a><a href="#s215">设备类API的使用</a><a href="#s219">设备类API的使用</a><a href="#s223">设备类API的使用</a><a href="#s227">设备类API的使用</a><a href="#s231">网络状态获取</a><a href="#s235">网络状态获取</a><a href="#s239">网络状态获取</a><a href="#s243">网络状态获取</a><a href="#s247">技术细节和注意事项</a><a href="#s299">本节知识点总结</a><a href="#s334">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s43">原理解释</a><a href="#s46">设备类API的使用</a><a href="#s52">系统信息获取</a><a href="#s58">网络状态获取</a><a href="#s64">技术实现过程</a><a href="#s67">设备类API的使用</a><a href="#s102">系统信息获取</a><a href="#s157">网络状态获取</a><a href="#s187">代码及关键配置</a><a href="#s190">设备类API的使用</a><a href="#s194">设备类API的使用</a><a href="#s198">设备类API的使用</a><a href="#s202">设备类API的使用</a><a href="#s206">设备类API的使用</a><a href="#s210">设备类API的使用</a><a href="#s214">设备类API的使用</a><a href="#s218">设备类API的使用</a><a href="#s222">设备类API的使用</a><a href="#s226">网络状态获取</a><a href="#s230">网络状态获取</a><a href="#s234">网络状态获取</a><a href="#s238">网络状态获取</a><a href="#s242">技术细节和注意事项</a><a href="#s294">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

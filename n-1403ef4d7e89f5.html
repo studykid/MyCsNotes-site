@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 059 节 ｜ 时长：00:05:03"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1403ef4d7e89f5.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序开放能力组件之web-view · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 059 节 ｜ 时长：00:05:03"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1403ef4d7e89f5.html"><title>微信小程序开放能力组件之web-view · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了微信小程序中WebView组件的配置与使用，包括业务域名配置、消息通信、跳转接口及JSSDK功能支持。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1403ef4d7e89f5.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序开放能力组件之web-view · MyCsNotes"><meta property="og:description" content="本节介绍了微信小程序中WebView组件的配置与使用，包括业务域名配置、消息通信、跳转接口及JSSDK功能支持。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1403ef4d7e89f5.html"><title>微信小程序开放能力组件之web-view · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-1403ef4d7e89f5.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序开放能力组件之web-view</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序开放能力组件之web-view</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-1403ef4d7e89f5.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">WebView组件配置与使用</a><a href="#s37">技术实现过程</a><a href="#s40">WebView组件配置与使用</a><a href="#s80">代码及关键配置</a><a href="#s86">技术细节和注意事项</a><a href="#s108">本节知识点总结</a><a href="#s143">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 059 节 ｜ 时长：00:05:03</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">WebView组件配置与使用</a><a href="#s32">技术实现过程</a><a href="#s35">WebView组件配置与使用</a><a href="#s75">代码及关键配置</a><a href="#s81">技术细节和注意事项</a><a href="#s103">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了微信小程序中WebView组件的配置与使用，包括业务域名配置、消息通信、跳转接口及JSSDK功能支持。</p>
 <ul>
 <li>通过WebView组件加载外部网页需要配置业务域名，并通过特定接口实现通信。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>WebView组件配置与使用</strong>（00:00:00 - 00:04:56）</li>
+<li><strong>WebView组件配置与使用</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">WebView组件配置与使用</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">WebView组件配置与使用</h3>
 <p>通过WebView组件加载外部网页需要配置业务域名，并通过特定接口实现通信。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">WebView组件配置与使用</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">WebView组件配置与使用</h3>
 <ul>
 <li>WebView组件需要配置业务域名，需在小程序管理后台添加域名并上传验证文件</li>
 <li>通过band属性绑定bandmessage事件，实现网页向小程序发送postmessage消息</li>
@@ -36,9 +33,9 @@
 <li>通过Unshare App Message方法获取当前WebView的URL，用于页面转发信息携带</li>
 <li>外部网页可通过window.vx.js.environment变量判断是否在小程序环境中</li>
 </ul>
-<h2 id="s80">代码及关键配置</h2>
+<h2 id="s75">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s86">技术细节和注意事项</h2>
+<h2 id="s81">技术细节和注意事项</h2>
 <ul>
 <li>课程此处未展开解释</li>
 </ul>
@@ -48,7 +45,7 @@
 <li>JSSDK 1.3.2</li>
 </ul>
 </blockquote>
-<h2 id="s108">本节知识点总结</h2>
+<h2 id="s103">本节知识点总结</h2>
 <ul>
 <li>WebView组件需要配置业务域名，需在小程序管理后台添加域名并上传验证文件</li>
 <li>通过band属性绑定bandmessage事件，实现网页向小程序发送postmessage消息</li>
@@ -57,16 +54,10 @@
 <li>WebView组件提供图像、音频、地理位置等接口，支持多种功能</li>
 <li>通过Unshare App Message方法获取当前WebView的URL，用于页面转发信息携带</li>
 </ul>
-<h2 id="s143">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 059 节（lesson_059）</li>
-<li>视频时间：00:00:00 - 00:05:03</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-60f49d70ae219c.html">← 上一篇<b>微信小程序开放能力组件之open-data</b></a><a href="n-df1b763f28410a.html">下一篇 →<b>微信小程序之API概述</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">WebView组件配置与使用</a><a href="#s37">技术实现过程</a><a href="#s40">WebView组件配置与使用</a><a href="#s80">代码及关键配置</a><a href="#s86">技术细节和注意事项</a><a href="#s108">本节知识点总结</a><a href="#s143">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">WebView组件配置与使用</a><a href="#s32">技术实现过程</a><a href="#s35">WebView组件配置与使用</a><a href="#s75">代码及关键配置</a><a href="#s81">技术细节和注意事项</a><a href="#s103">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

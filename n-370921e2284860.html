@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过面试题形式探讨了Spring框架中注解、事件监听及编程模型的应用与实现。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-370921e2284860.html"><meta property="og:type" content="article"><meta property="og:title" content="面试题精选 · MyCsNotes"><meta property="og:description" content="本节通过面试题形式探讨了Spring框架中注解、事件监听及编程模型的应用与实现。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-370921e2284860.html"><title>面试题精选 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过面试题形式探讨了Spring框架中注解、事件监听及编程模型的应用与实现。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-370921e2284860.html"><meta property="og:type" content="article"><meta property="og:title" content="注解常见问题 · MyCsNotes"><meta property="og:description" content="本节通过面试题形式探讨了Spring框架中注解、事件监听及编程模型的应用与实现。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-370921e2284860.html"><title>注解常见问题 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-370921e2284860.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>面试题精选</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>注解常见问题</h1>
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-370921e2284860.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring 注解和编程模型（00:00:00 - 00:03:54）</a><a href="#s39">Event Listener 实现（00:03:31 - 00:09:42）</a><a href="#s237">事件处理与适配器（00:09:20 - 00:09:56）</a><a href="#s260">eVid lesson注解处理（00:10:21 - 00:10:23）</a><a href="#s273">at post source工作原理（00:10:28 - 00:10:32）</a><a href="#s286">Spring注解相关议题（00:10:56 - 00:11:11）</a><a href="#s314">本节知识点总结</a><a href="#s334">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring 注解和编程模型</a><a href="#s39">Event Listener 实现</a><a href="#s237">事件处理与适配器</a><a href="#s260">eVid lesson注解处理</a><a href="#s273">at post source工作原理</a><a href="#s286">Spring注解相关议题</a><a href="#s314">本节知识点总结</a></details>
 <div class="body"><p>本节通过面试题形式探讨了Spring框架中注解、事件监听及编程模型的应用与实现。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring 注解和编程模型（00:00:00 - 00:03:54）</h3>
+<h3 id="s6">Spring 注解和编程模型</h3>
 <p>讲解了Spring注解及其编程模型，通过面试题的方式深入讨论相关概念。</p>
 <ul>
 <li>Spring的模式注解或范式注解是指同一个意思</li>
@@ -21,7 +21,7 @@
 <li>component passion的注解属于模式注解</li>
 <li>在更深的应用中涉及组合相关议题</li>
 </ul>
-<h3 id="s39">Event Listener 实现（00:03:31 - 00:09:42）</h3>
+<h3 id="s39">Event Listener 实现</h3>
 <p>讨论了在Transsectional和DefaultEventLatement Factory中的实现方式，以及如何通过反射API判断方法是否支持事件监听，创建Laysian的实现过程。</p>
 <ul>
 <li>在Transsectional和DefaultEventLatement Factory中实现事件监听</li>
@@ -63,24 +63,24 @@
 <li>迭代各种方法</li>
 <li>将数据添加到应用上线网中</li>
 </ul>
-<h3 id="s237">事件处理与适配器（00:09:20 - 00:09:56）</h3>
+<h3 id="s237">事件处理与适配器</h3>
 <p>通过迭代方法将数据添加到应用上线网中，标记Evened Listener的方法变为application lesson的适配器，完成操作。当发生任何事件时，全网广播各种类型的事件。</p>
 <ul>
 <li>迭代方法将数据添加到应用上线网中</li>
 <li>标记Evened Listener的方法变为application lesson的适配器</li>
 <li>当发生任何事件时，全网广播各种类型的事件</li>
 </ul>
-<h3 id="s260">eVid lesson注解处理（00:10:21 - 00:10:23）</h3>
+<h3 id="s260">eVid lesson注解处理</h3>
 <p>通过分析了解到eVid lesson标准方法注解是如何进行处理的。</p>
 <ul>
 <li>了解eVid lesson标准方法注解的处理方式</li>
 </ul>
-<h3 id="s273">at post source工作原理（00:10:28 - 00:10:32）</h3>
+<h3 id="s273">at post source工作原理</h3>
 <p>at post source的工作原理与configuration class post precision有密切关系，答案会在下掌揭晓。</p>
 <ul>
 <li>at post source的工作原理与configuration class post precision有密切关系</li>
 </ul>
-<h3 id="s286">Spring注解相关议题（00:10:56 - 00:11:11）</h3>
+<h3 id="s286">Spring注解相关议题</h3>
 <p>讨论关于Spring注解相关的一些议题，接下来会继续讨论Spring的Evignment抽象，包括Spring的配置和一些profile的相关议题，尤其是外部号配置。</p>
 <ul>
 <li>讨论Spring注解相关议题</li>
@@ -94,12 +94,10 @@
 <li>事件监听通过反射API实现，包含过滤和转换两层语义，方法被标记为适配器以处理事件。</li>
 <li>Spring注解议题涵盖配置、profile及外部配置，涉及Evignment抽象和BeanFactoryPostPrecision等概念。</li>
 </ul>
-<h2 id="s334">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 213 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-94df394e197beb.html">← 上一篇<b>课外资料：SpringBoot和SpringCloud是怎样在Spring注解内核上扩展的</b></a><a href="n-05585b9b53f11c.html">下一篇 →<b>理解SpringEnvironment抽象</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring 注解和编程模型（00:00:00 - 00:03:54）</a><a href="#s39">Event Listener 实现（00:03:31 - 00:09:42）</a><a href="#s237">事件处理与适配器（00:09:20 - 00:09:56）</a><a href="#s260">eVid lesson注解处理（00:10:21 - 00:10:23）</a><a href="#s273">at post source工作原理（00:10:28 - 00:10:32）</a><a href="#s286">Spring注解相关议题（00:10:56 - 00:11:11）</a><a href="#s314">本节知识点总结</a><a href="#s334">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>注解</h3><div><a href="n-1a9cebcc2ef6cc.html">Spring注解属性覆盖（AttributeOverrides）</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-94df394e197beb.html">← 上一篇<b>课外资料：Spring Boot和Spring Cloud是怎样在Spring注解内核上扩展的</b></a><a href="n-05585b9b53f11c.html">下一篇 →<b>理解SpringEnvironment抽象</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring 注解和编程模型</a><a href="#s39">Event Listener 实现</a><a href="#s237">事件处理与适配器</a><a href="#s260">eVid lesson注解处理</a><a href="#s273">at post source工作原理</a><a href="#s286">Spring注解相关议题</a><a href="#s314">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

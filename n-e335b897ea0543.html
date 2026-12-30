@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了构造器注入相较于SET注入的优势及实现方式，强调其在依赖注入中的确定性和代码可维护性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e335b897ea0543.html"><meta property="og:type" content="article"><meta property="og:title" content="构造器依赖注入：官方为什么推荐使用构造器注入？ · MyCsNotes"><meta property="og:description" content="本节探讨了构造器注入相较于SET注入的优势及实现方式，强调其在依赖注入中的确定性和代码可维护性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e335b897ea0543.html"><title>构造器依赖注入：官方为什么推荐使用构造器注入？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了构造器注入相较于SET注入的优势及实现方式，强调其在依赖注入中的确定性和代码可维护性。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-e335b897ea0543.html"><meta property="og:type" content="article"><meta property="og:title" content="构造器依赖注入 · MyCsNotes"><meta property="og:description" content="本节探讨了构造器注入相较于SET注入的优势及实现方式，强调其在依赖注入中的确定性和代码可维护性。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-e335b897ea0543.html"><title>构造器依赖注入 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-e335b897ea0543.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>构造器依赖注入：官方为什么推荐使用构造器注入？</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-e335b897ea0543.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>构造器依赖注入</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-e335b897ea0543.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">构造器注入（00:00:00 - 00:03:18）</a><a href="#s84">依赖注入方式（00:03:18 - 00:08:30）</a><a href="#s152">本节知识点总结</a><a href="#s172">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">构造器注入</a><a href="#s84">依赖注入方式</a><a href="#s152">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了构造器注入相较于SET注入的优势及实现方式，强调其在依赖注入中的确定性和代码可维护性。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">构造器注入（00:00:00 - 00:03:18）</h3>
+<h3 id="s6">构造器注入</h3>
 <p>构造器注入与SET注入在实现手法上没有本质区别，分为手动模式和制度模式。手动模式包括XML、加法注解以及API的方式，其中有一种特殊类型使用ByType模式进行依赖绑定。</p>
 <ul>
 <li>构造器注入与SET注入在实现手法上没有本质区别</li>
@@ -30,7 +30,7 @@
 <li>通过注解方式操作，将set改为constructor</li>
 <li>修改方式与之前类似，只需调整部分代码</li>
 </ul>
-<h3 id="s84">依赖注入方式（00:03:18 - 00:08:30）</h3>
+<h3 id="s84">依赖注入方式</h3>
 <p>讲解了依赖注入的两种方式：by name或by type，以及constructor方式。通过修改代码实现从set方式到构造器方式的转换，并验证了构造器方式的正确性。</p>
 <ul>
 <li>主动调用set方法或构造器</li>
@@ -52,12 +52,10 @@
 <li>构造器注入的实现方式包括手动模式和制度模式，其中API方式更加简单</li>
 <li>构造器注入与SET注入在实现手法上没有本质区别，但构造器注入更推荐使用</li>
 </ul>
-<h2 id="s172">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 056 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-95e7daebe77ca8.html">← 上一篇<b>Setter方法依赖注入：Setter注入的原理是什么？</b></a><a href="n-ab47772685e1a4.html">下一篇 →<b>字段注入：为什么Spring官方文档没有单独列举这种注入方式？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">构造器注入（00:00:00 - 00:03:18）</a><a href="#s84">依赖注入方式（00:03:18 - 00:08:30）</a><a href="#s152">本节知识点总结</a><a href="#s172">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>依赖注入</h3><div><a href="n-19b905c3996cb5.html">依赖注入的类型与选择</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-95e7daebe77ca8.html">← 上一篇<b>Setter方法依赖注入</b></a><a href="n-ab47772685e1a4.html">下一篇 →<b>字段注入：为什么Spring官方文档没有单独列举这种注入方式？</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">构造器注入</a><a href="#s84">依赖注入方式</a><a href="#s152">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

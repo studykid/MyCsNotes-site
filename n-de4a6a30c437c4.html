@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Spring框架使用ApplicationEvent而非EventObject，是因为ApplicationEvent扩展了时间戳特性以记录事件构造时间。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-de4a6a30c437c4.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring标准事件-ApplicationEvent：为什么不用EventObject？ · MyCsNotes"><meta property="og:description" content="Spring框架使用ApplicationEvent而非EventObject，是因为ApplicationEvent扩展了时间戳特性以记录事件构造时间。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-de4a6a30c437c4.html"><title>Spring标准事件-ApplicationEvent：为什么不用EventObject？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Spring框架使用ApplicationEvent而非EventObject，是因为ApplicationEvent扩展了时间戳特性以记录事件构造时间。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-de4a6a30c437c4.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring标准事件-ApplicationEvent · MyCsNotes"><meta property="og:description" content="Spring框架使用ApplicationEvent而非EventObject，是因为ApplicationEvent扩展了时间戳特性以记录事件构造时间。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-de4a6a30c437c4.html"><title>Spring标准事件-ApplicationEvent · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-de4a6a30c437c4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Spring标准事件-ApplicationEvent：为什么不用EventObject？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring标准事件-ApplicationEvent</h1>
 <div class="info">约 2 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-de4a6a30c437c4.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">ApplicationEvent（00:00:00 - 00:00:04）</a><a href="#s39">ApplicationContextEvent（00:00:17 - 00:00:36）</a><a href="#s67">本节知识点总结</a><a href="#s87">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">ApplicationEvent</a><a href="#s39">ApplicationContextEvent</a><a href="#s67">本节知识点总结</a></details>
 <div class="body"><p>Spring框架使用ApplicationEvent而非EventObject，是因为ApplicationEvent扩展了时间戳特性以记录事件构造时间。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">ApplicationEvent（00:00:00 - 00:00:04）</h3>
+<h3 id="s6">ApplicationEvent</h3>
 <p>ApplicationEvent是Spring的标准事件，继承了EventObject，并扩展了时间戳特性</p>
 <ul>
 <li>ApplicationEvent继承EventObject</li>
@@ -21,7 +21,7 @@
 <li>ApplicationEvent是抽象类</li>
 <li>EventObject是实际类</li>
 </ul>
-<h3 id="s39">ApplicationContextEvent（00:00:17 - 00:00:36）</h3>
+<h3 id="s39">ApplicationContextEvent</h3>
 <p>ApplicationEvent的扩展，用于与应用上下文交互，传递应用上下文对象</p>
 <ul>
 <li>ApplicationContextEvent是ApplicationEvent的扩展</li>
@@ -35,12 +35,10 @@
 <li>ApplicationContextEvent是ApplicationEvent的扩展，用于与应用上下文交互</li>
 <li>ApplicationEvent是抽象类，而EventObject是实际类</li>
 </ul>
-<h2 id="s87">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 185 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-ce8592ac4c1aeb.html">← 上一篇<b>面向注解的事件-监听器设计模式：便利也会带来伤害？</b></a><a href="n-6d074a23e97700.html">下一篇 →<b>基于接口的Spring事件监听器：ApplicationListener为什么选择单事件监听模式？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">ApplicationEvent（00:00:00 - 00:00:04）</a><a href="#s39">ApplicationContextEvent（00:00:17 - 00:00:36）</a><a href="#s67">本节知识点总结</a><a href="#s87">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>专题延伸</h3><div><a href="n-1859c44296c959.html">Java事件-监听器编程模型</a><a href="n-56bc0c28a8e6fb.html">面向接口的事件-监听器设计模式</a><a href="n-ce8592ac4c1aeb.html">面向注解的事件-监听器设计模式</a><a href="n-6d074a23e97700.html">基于接口的Spring事件监听器</a><a href="n-8c2b8d43e80ec3.html">基于注解的Spring事件监听器</a><a href="n-f44b47e4df43fc.html">注册SpringApplicationListener</a><a href="n-e9051ab59c9c14.html">Spring事件发布器</a><a href="n-7b8fd1dfe5226f.html">Spring层次性上下文事件传播</a><a href="n-0fa0f85179992a.html">Spring内建事件（Built-inEvents）：为什么ContextStartedEvent和ContextSto</a><a href="n-6cc2e093868db3.html">Spring4.2Payload事件</a><a href="n-28c541bec1d60e.html">自定义Spring事件</a><a href="n-1acaec989b48da.html">依赖注入ApplicationEventPublisher</a><a href="n-9cdb2199e3d45d.html">依赖查找ApplicationEventPublisher</a><a href="n-97158dc7018dd7.html">ApplicationEventPublisher底层实现：ApplicationEventMulticaster也是J</a><a href="n-6ddf1d3baee045.html">同步和异步Spring事件广播</a><a href="n-ff79531ec8ff72.html">Spring4.1事件异常处理</a><a href="n-c58bed2cc8884a.html">Spring事件-监听器实现原理</a><a href="n-6cb773ebbb00e5.html">课外资料：Spring Boot和Spring Cloud事件也是Spring事件？</a><a href="n-fbc38a43a713bb.html">事件机制常见问题</a></div></div><div><h3>框架概览</h3><div><a href="n-8e812fcb465ead.html">Spring</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-ce8592ac4c1aeb.html">← 上一篇<b>面向注解的事件-监听器设计模式</b></a><a href="n-6d074a23e97700.html">下一篇 →<b>基于接口的Spring事件监听器</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">ApplicationEvent</a><a href="#s39">ApplicationContextEvent</a><a href="#s67">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,49 +1,46 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 090 节 ｜ 时长：00:11:41"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5591ddbc601766.html"><meta property="og:type" content="article"><meta property="og:title" content="小程序之WePY框架介绍 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 090 节 ｜ 时长：00:11:41"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5591ddbc601766.html"><title>小程序之WePY框架介绍 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="介绍WePY框架及其相关技术要点，包括框架特性、项目创建与运行、事件操作、网络请求优化及文档查阅。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-5591ddbc601766.html"><meta property="og:type" content="article"><meta property="og:title" content="小程序之WePY框架介绍 · MyCsNotes"><meta property="og:description" content="介绍WePY框架及其相关技术要点，包括框架特性、项目创建与运行、事件操作、网络请求优化及文档查阅。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-5591ddbc601766.html"><title>小程序之WePY框架介绍 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-5591ddbc601766.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>小程序之WePY框架介绍</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-5591ddbc601766.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>小程序之WePY框架介绍</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-5591ddbc601766.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s63">原理解释</a><a href="#s66">Vipay框架特性</a><a href="#s72">Vipay框架项目创建</a><a href="#s78">微配框架项目创建与运行</a><a href="#s84">微配框架事件操作</a><a href="#s90">微配框架网络请求优化</a><a href="#s96">微配框架文档与用法</a><a href="#s102">技术实现过程</a><a href="#s105">Vipay框架特性</a><a href="#s160">Vipay框架项目创建</a><a href="#s215">微配框架项目创建与运行</a><a href="#s230">微配框架事件操作</a><a href="#s240">微配框架网络请求优化</a><a href="#s250">微配框架文档与用法</a><a href="#s270">代码及关键配置</a><a href="#s273">Vipay框架项目创建</a><a href="#s277">Vipay框架项目创建</a><a href="#s281">技术细节和注意事项</a><a href="#s333">本节知识点总结</a><a href="#s368">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 090 节 ｜ 时长：00:11:41</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Vipay框架特性</a><a href="#s67">Vipay框架项目创建</a><a href="#s73">微配框架项目创建与运行</a><a href="#s79">微配框架事件操作</a><a href="#s85">微配框架网络请求优化</a><a href="#s91">微配框架文档与用法</a><a href="#s97">技术实现过程</a><a href="#s100">Vipay框架特性</a><a href="#s155">Vipay框架项目创建</a><a href="#s210">微配框架项目创建与运行</a><a href="#s225">微配框架事件操作</a><a href="#s235">微配框架网络请求优化</a><a href="#s245">微配框架文档与用法</a><a href="#s265">代码及关键配置</a><a href="#s268">Vipay框架项目创建</a><a href="#s272">Vipay框架项目创建</a><a href="#s276">技术细节和注意事项</a><a href="#s328">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>介绍WePY框架及其相关技术要点，包括框架特性、项目创建与运行、事件操作、网络请求优化及文档查阅。</p>
 <ul>
 <li>Vipay是腾讯开源的微信小程序组件化开发框架，具有九大特性。</li>
 <li>通过NPM安装全局命令行工具VPay CLI，使用VPay init命令创建项目，生成对应目录结构。</li>
 <li>通过微配框架创建项目后，可以在开发者工具上运行。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>Vipay框架特性</strong>（00:00:00 - 00:11:30）</li>
-<li><strong>Vipay框架项目创建</strong>（00:03:34 - 00:11:30）</li>
-<li><strong>微配框架项目创建与运行</strong>（00:10:58 - 00:11:05）</li>
-<li><strong>微配框架事件操作</strong>（00:11:05 - 00:11:09）</li>
-<li><strong>微配框架网络请求优化</strong>（00:11:12 - 00:11:15）</li>
-<li><strong>微配框架文档与用法</strong>（00:11:23 - 00:11:30）</li>
+<li><strong>Vipay框架特性</strong></li>
+<li><strong>Vipay框架项目创建</strong></li>
+<li><strong>微配框架项目创建与运行</strong></li>
+<li><strong>微配框架事件操作</strong></li>
+<li><strong>微配框架网络请求优化</strong></li>
+<li><strong>微配框架文档与用法</strong></li>
 </ul>
-<h2 id="s63">原理解释</h2>
-<h3 id="s66">Vipay框架特性</h3>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">Vipay框架特性</h3>
 <p>Vipay是腾讯开源的微信小程序组件化开发框架，具有九大特性。</p>
-<h3 id="s72">Vipay框架项目创建</h3>
+<h3 id="s67">Vipay框架项目创建</h3>
 <p>通过NPM安装全局命令行工具VPay CLI，使用VPay init命令创建项目，生成对应目录结构。</p>
-<h3 id="s78">微配框架项目创建与运行</h3>
+<h3 id="s73">微配框架项目创建与运行</h3>
 <p>通过微配框架创建项目后，可以在开发者工具上运行。</p>
-<h3 id="s84">微配框架事件操作</h3>
+<h3 id="s79">微配框架事件操作</h3>
 <p>微配框架的事件操作可以正常运行。</p>
-<h3 id="s90">微配框架网络请求优化</h3>
+<h3 id="s85">微配框架网络请求优化</h3>
 <p>微配框架在网络请求上有对立优化。</p>
-<h3 id="s96">微配框架文档与用法</h3>
+<h3 id="s91">微配框架文档与用法</h3>
 <p>微配框架的官方文档网站可以查阅其功能特性和基本用法。</p>
-<h2 id="s102">技术实现过程</h2>
-<h3 id="s105">Vipay框架特性</h3>
+<h2 id="s97">技术实现过程</h2>
+<h3 id="s100">Vipay框架特性</h3>
 <ul>
 <li>开发风格接近Viu框架</li>
 <li>支持组件props传值、自定义事件、mixing混入、计算属性函数computed、slot内容分发</li>
@@ -56,7 +53,7 @@
 <li>提供插件功能（文件压缩、图片压缩、内容替换等）</li>
 <li>框架体积小（压缩后24.3K）</li>
 </ul>
-<h3 id="s160">Vipay框架项目创建</h3>
+<h3 id="s155">Vipay框架项目创建</h3>
 <ul>
 <li>需要安装VPay CLI命令行工具</li>
 <li>1.7.0版本后使用VPay init命令生成项目</li>
@@ -69,33 +66,33 @@
 <li>编译后的代码存放在DIST目录</li>
 <li>开发者工具添加项目时需选择dist目录</li>
 </ul>
-<h3 id="s215">微配框架项目创建与运行</h3>
+<h3 id="s210">微配框架项目创建与运行</h3>
 <ul>
 <li>通过微配框架创建项目</li>
 <li>在开发者工具上运行项目</li>
 </ul>
-<h3 id="s230">微配框架事件操作</h3>
+<h3 id="s225">微配框架事件操作</h3>
 <ul>
 <li>微配框架的事件操作</li>
 </ul>
-<h3 id="s240">微配框架网络请求优化</h3>
+<h3 id="s235">微配框架网络请求优化</h3>
 <ul>
 <li>微配框架在网络请求上的对立优化</li>
 </ul>
-<h3 id="s250">微配框架文档与用法</h3>
+<h3 id="s245">微配框架文档与用法</h3>
 <ul>
 <li>微配框架官方文档网站</li>
 <li>查阅功能特性</li>
 <li>查阅基本用法</li>
 </ul>
-<h2 id="s270">代码及关键配置</h2>
-<h3 id="s273">Vipay框架项目创建</h3>
+<h2 id="s265">代码及关键配置</h2>
+<h3 id="s268">Vipay框架项目创建</h3>
 <pre><code>VPay init
 </code></pre>
-<h3 id="s277">Vipay框架项目创建</h3>
+<h3 id="s272">Vipay框架项目创建</h3>
 <pre><code>NPM install
 </code></pre>
-<h2 id="s281">技术细节和注意事项</h2>
+<h2 id="s276">技术细节和注意事项</h2>
 <ul>
 <li>需关闭ES6转ES5、样式自动补权、代码自动压缩选项</li>
 <li>添加项目时不能选择根目录或SRC目录</li>
@@ -111,7 +108,7 @@
 <li>VPayBuild</li>
 </ul>
 </blockquote>
-<h2 id="s333">本节知识点总结</h2>
+<h2 id="s328">本节知识点总结</h2>
 <ul>
 <li>Vipay是腾讯开源的微信小程序组件化开发框架，具有九大特性，包括开发风格接近Viu框架、支持组件props传值、自定义事件、mixing混入、计算属性函数computed、slot内容分发、组件化开发解决组件隔离、嵌套和通信问题、支持NPM包资源，自动处理依赖关系、支持Promise函数，解决回调嵌套问题、支持ES6语法开发，提升效率。</li>
 <li>通过NPM安装全局命令行工具VPay CLI，使用VPay init命令创建项目，生成对应目录结构，项目文件以.wpy为后缀，支持单文件模式开发，app.wpy文件包含样式、脚本配置，小程序页面文件包含style、template、script三部分，组件文件包含style、template、script三部分。</li>
@@ -120,16 +117,10 @@
 <li>微配框架在网络请求上有对立优化。</li>
 <li>微配框架的官方文档网站可以查阅其功能特性和基本用法。</li>
 </ul>
-<h2 id="s368">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 090 节（lesson_090）</li>
-<li>视频时间：00:00:00 - 00:11:41</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-a70f9338563166.html">← 上一篇<b>小程序实战项目小书架之已购书籍模块</b></a><a href="n-41e014984402d0.html">下一篇 →<b>小程序之性能优化</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s63">原理解释</a><a href="#s66">Vipay框架特性</a><a href="#s72">Vipay框架项目创建</a><a href="#s78">微配框架项目创建与运行</a><a href="#s84">微配框架事件操作</a><a href="#s90">微配框架网络请求优化</a><a href="#s96">微配框架文档与用法</a><a href="#s102">技术实现过程</a><a href="#s105">Vipay框架特性</a><a href="#s160">Vipay框架项目创建</a><a href="#s215">微配框架项目创建与运行</a><a href="#s230">微配框架事件操作</a><a href="#s240">微配框架网络请求优化</a><a href="#s250">微配框架文档与用法</a><a href="#s270">代码及关键配置</a><a href="#s273">Vipay框架项目创建</a><a href="#s277">Vipay框架项目创建</a><a href="#s281">技术细节和注意事项</a><a href="#s333">本节知识点总结</a><a href="#s368">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">Vipay框架特性</a><a href="#s67">Vipay框架项目创建</a><a href="#s73">微配框架项目创建与运行</a><a href="#s79">微配框架事件操作</a><a href="#s85">微配框架网络请求优化</a><a href="#s91">微配框架文档与用法</a><a href="#s97">技术实现过程</a><a href="#s100">Vipay框架特性</a><a href="#s155">Vipay框架项目创建</a><a href="#s210">微配框架项目创建与运行</a><a href="#s225">微配框架事件操作</a><a href="#s235">微配框架网络请求优化</a><a href="#s245">微配框架文档与用法</a><a href="#s265">代码及关键配置</a><a href="#s268">Vipay框架项目创建</a><a href="#s272">Vipay框架项目创建</a><a href="#s276">技术细节和注意事项</a><a href="#s328">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

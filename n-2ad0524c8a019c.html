@@ -5,14 +5,14 @@
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>ExtensibleXMLauthoring扩展原理</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-2ad0524c8a019c.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>ExtensibleXMLauthoring扩展原理</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-2ad0524c8a019c.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring XML扩展原理（00:00:00 - 00:05:13）</a><a href="#s83">BeanDefinition解析过程（00:04:47 - 00:10:28）</a><a href="#s141">BeanDefinition Pass类（00:10:03 - 00:13:42）</a><a href="#s184">本节知识点总结</a><a href="#s204">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring XML扩展原理</a><a href="#s83">BeanDefinition解析过程</a><a href="#s141">BeanDefinition Pass类</a><a href="#s184">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring框架中XML扩展的实现机制，包括触发方式、解析流程及自定义元素的处理。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring XML扩展原理（00:00:00 - 00:05:13）</h3>
+<h3 id="s6">Spring XML扩展原理</h3>
 <p>讨论了Spring XML扩展的基本操作和原理，包括触发机制、解析过程以及与传统Spring应用的差异。</p>
 <ul>
 <li>Extensible XM-Othwin扩散原理由触发机制实现</li>
@@ -33,7 +33,7 @@
 <p>ParserCustomElement</p>
 <p><strong>代码</strong></p>
 <p>loadBing Definition</p>
-<h3 id="s83">BeanDefinition解析过程（00:04:47 - 00:10:28）</h3>
+<h3 id="s83">BeanDefinition解析过程</h3>
 <p>讲解了BeanDefinition的解析过程，包括调用load BeanDefinition方法，解析XML配置文件，处理namespace和自定义元素。</p>
 <ul>
 <li>调用load BeanDefinition方法</li>
@@ -47,7 +47,7 @@
 <li>传递ReadContext和ContainingBeingDefinition</li>
 <li>调用parser方法返回BeanDefinition</li>
 </ul>
-<h3 id="s141">BeanDefinition Pass类（00:10:03 - 00:13:42）</h3>
+<h3 id="s141">BeanDefinition Pass类</h3>
 <p>讲解了BeanDefinition pass类的结构和操作流程，包括initial方法、pass方法以及如何处理XML元素。</p>
 <ul>
 <li>进入ubtract BeanDefinition pass类</li>
@@ -64,12 +64,10 @@
 <li>解析过程涉及namespace处理和自定义元素的解析与实例化</li>
 <li>BeanDefinition Pass类负责构造BeanDefinition并处理XML元素</li>
 </ul>
-<h2 id="s204">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 119 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>配置元信息</h3><div><a href="n-bba9f960bb4c56.html">Spring Bean配置元信息底层实现之XML资源</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
 <div class="adj"><a href="n-4fe204e683550e.html">← 上一篇<b>基于ExtensibleXMLauthoring扩展SpringXML元素</b></a><a href="n-f581ec6efb222f.html">下一篇 →<b>基于Properties资源装载外部化配置</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring XML扩展原理（00:00:00 - 00:05:13）</a><a href="#s83">BeanDefinition解析过程（00:04:47 - 00:10:28）</a><a href="#s141">BeanDefinition Pass类（00:10:03 - 00:13:42）</a><a href="#s184">本节知识点总结</a><a href="#s204">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring XML扩展原理</a><a href="#s83">BeanDefinition解析过程</a><a href="#s141">BeanDefinition Pass类</a><a href="#s184">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

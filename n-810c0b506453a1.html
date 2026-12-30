@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何通过XML资源装载Spring Bean配置元信息并进行解析与注册的问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-810c0b506453a1.html"><meta property="og:type" content="article"><meta property="og:title" content="基于XML资源装载SpringBean配置元信息 · MyCsNotes"><meta property="og:description" content="本节解决如何通过XML资源装载Spring Bean配置元信息并进行解析与注册的问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-810c0b506453a1.html"><title>基于XML资源装载SpringBean配置元信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何通过XML资源装载Spring Bean配置元信息并进行解析与注册的问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-810c0b506453a1.html"><meta property="og:type" content="article"><meta property="og:title" content="基于XML资源装载Spring Bean配置元信息 · MyCsNotes"><meta property="og:description" content="本节解决如何通过XML资源装载Spring Bean配置元信息并进行解析与注册的问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-810c0b506453a1.html"><title>基于XML资源装载Spring Bean配置元信息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-810c0b506453a1.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>基于XML资源装载SpringBean配置元信息</h1>
-<div class="info">约 10 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-810c0b506453a1.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>基于XML资源装载Spring Bean配置元信息</h1>
+<div class="info">约 9 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-810c0b506453a1.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring容器配置元件（00:00:00 - 00:06:13）</a><a href="#s99">依赖查找与注入时机（00:05:51 - 00:06:16）</a><a href="#s122">并定义的注册与初始化（00:06:16 - 00:07:14）</a><a href="#s145">XML方式与W3C标准（00:07:14 - 00:08:06）</a><a href="#s173">元素解析与标签名称（00:08:06 - 00:08:59）</a><a href="#s201">BeanDefinition document reader（00:08:59 - 00:12:07）</a><a href="#s234">reach tree方法（00:11:38 - 00:11:43）</a><a href="#s252">注册与处理readed context（00:11:57 - 00:12:11）</a><a href="#s270">document结构与根元素（00:12:24 - 00:12:34）</a><a href="#s298">examen文件结构（00:13:06 - 00:13:19）</a><a href="#s316">BeanDefinition与profile属性（00:13:26 - 00:13:41）</a><a href="#s334">profile属性的匹配规则（00:13:51 - 00:14:27）</a><a href="#s352">环境定义与解析（00:14:42 - 00:15:03）</a><a href="#s375">Bindifilation解析（00:15:04 - 00:15:31）</a><a href="#s398">Bean元素解析（00:15:42 - 00:15:54）</a><a href="#s421">当前元素处理（00:15:57 - 00:16:26）</a><a href="#s439">Bean定义（00:17:01 - 00:17:34）</a><a href="#s457">BeanDefinition Holder 和 BeanDefinition 的区别（00:17:14 - 00:17:24）</a><a href="#s480">BeanDefinition Holder 的处理流程（00:17:24 - 00:17:54）</a><a href="#s503">BeanDefinition Reader 方法（00:17:54 - 00:18:25）</a><a href="#s521">ParseBinDeflationElement（00:19:28 - 00:19:36）</a><a href="#s549">本节知识点总结</a><a href="#s559">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring容器配置元件</a><a href="#s99">依赖查找与注入时机</a><a href="#s122">并定义的注册与初始化</a><a href="#s145">XML方式与W3C标准</a><a href="#s173">元素解析与标签名称</a><a href="#s201">BeanDefinition document reader</a><a href="#s234">reach tree方法</a><a href="#s252">注册与处理readed context</a><a href="#s270">document结构与根元素</a><a href="#s298">examen文件结构</a><a href="#s316">BeanDefinition与profile属性</a><a href="#s334">profile属性的匹配规则</a><a href="#s352">环境定义与解析</a><a href="#s375">Bindifilation解析</a><a href="#s398">Bean元素解析</a><a href="#s421">当前元素处理</a><a href="#s439">Bean定义</a><a href="#s457">BeanDefinition Holder 和 BeanDefinition 的区别</a><a href="#s480">BeanDefinition Holder 的处理流程</a><a href="#s503">BeanDefinition Reader 方法</a><a href="#s521">ParseBinDeflationElement</a><a href="#s549">本节知识点总结</a></details>
 <div class="body"><p>本节解决如何通过XML资源装载Spring Bean配置元信息并进行解析与注册的问题。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring容器配置元件（00:00:00 - 00:06:13）</h3>
+<h3 id="s6">Spring容器配置元件</h3>
 <p>讨论Spring容器配置元件，特别是通过XML方式加载Bean信息</p>
 <ul>
 <li>通过XML方式加载Spring Bean配置信息</li>
@@ -33,21 +33,21 @@
 <li>Bean定义是至上而下的，先读先做</li>
 <li>Bean定义的加载顺序可能受依赖查找或注入时机影响</li>
 </ul>
-<h3 id="s99">依赖查找与注入时机（00:05:51 - 00:06:16）</h3>
+<h3 id="s99">依赖查找与注入时机</h3>
 <p>依赖查找和注入的时机取决于用户的代码行为，因此是不确定的。使用Application Context进行加载时，会在refresh过程中通过BinDeflection的顺序进行初始化。</p>
 <ul>
 <li>依赖查找和注入的时机取决于用户的代码行为</li>
 <li>使用Application Context进行加载时会在refresh过程中初始化</li>
 <li>初始化过程由BinDeflection的顺序进行</li>
 </ul>
-<h3 id="s122">并定义的注册与初始化（00:06:16 - 00:07:14）</h3>
+<h3 id="s122">并定义的注册与初始化</h3>
 <p>并定义的注册和初始化过程需要通过注册中心进行，注册中心有一个register方法用于注册并定义。BeanDefinition方法用于注册单个或多个并定义。</p>
 <ul>
 <li>并定义需要通过注册中心进行注册</li>
 <li>注册中心有一个register方法用于注册并定义</li>
 <li>BeanDefinition方法用于注册单个或多个并定义</li>
 </ul>
-<h3 id="s145">XML方式与W3C标准（00:07:14 - 00:08:06）</h3>
+<h3 id="s145">XML方式与W3C标准</h3>
 <p>XML方式通过Done的方式进行操作，也提到了W3C标准。API属于ORG W3C Done包下的Done API，通过Import Source方式进行读取。</p>
 <ul>
 <li>XML方式通过Done的方式进行操作</li>
@@ -55,7 +55,7 @@
 <li>API属于ORG W3C Done包下的Done API</li>
 <li>通过Import Source方式进行读取</li>
 </ul>
-<h3 id="s173">元素解析与标签名称（00:08:06 - 00:08:59）</h3>
+<h3 id="s173">元素解析与标签名称</h3>
 <p>通过getElements方法可以获取相关元素的细节，包括ElementName或标签名称。例如，查找Bean相关元素，返回所有Bean的Element，并解析定义。</p>
 <ul>
 <li>通过getElements方法获取相关元素的细节</li>
@@ -63,7 +63,7 @@
 <li>查找Bean相关元素，返回所有Bean的Element</li>
 <li>解析定义，得到Bean实例</li>
 </ul>
-<h3 id="s201">BeanDefinition document reader（00:08:59 - 00:12:07）</h3>
+<h3 id="s201">BeanDefinition document reader</h3>
 <p>讲解了BeanDefinition document reader的实现，包括创建实例、统计已找到的Bean deflation数量，以及如何处理文档结构和相关资源。</p>
 <ul>
 <li>创建一个实例</li>
@@ -72,19 +72,19 @@
 <li>创建过程中会呈现相关细节</li>
 <li>资源被丢进read context</li>
 </ul>
-<h3 id="s234">reach tree方法（00:11:38 - 00:11:43）</h3>
+<h3 id="s234">reach tree方法</h3>
 <p>reach tree方法会将信息返回，返回前说明read之前关联过bintinflation</p>
 <ul>
 <li>reach tree方法会将信息返回</li>
 <li>返回前说明read之前关联过bintinflation</li>
 </ul>
-<h3 id="s252">注册与处理readed context（00:11:57 - 00:12:11）</h3>
+<h3 id="s252">注册与处理readed context</h3>
 <p>注册后将readed context丢入，处理过程中会将readed context丢入并进行分析</p>
 <ul>
 <li>注册后将readed context丢入</li>
 <li>处理过程中会将readed context丢入并进行分析</li>
 </ul>
-<h3 id="s270">document结构与根元素（00:12:24 - 00:12:34）</h3>
+<h3 id="s270">document结构与根元素</h3>
 <p>document结构指的是文档结构，根元素是文档的根元素，根元素在XML中只有一个，HTML中可以有多个子元素</p>
 <ul>
 <li>document结构指的是文档结构</li>
@@ -92,78 +92,78 @@
 <li>XML中只有一个根元素</li>
 <li>HTML中可以有多个子元素</li>
 </ul>
-<h3 id="s298">examen文件结构（00:13:06 - 00:13:19）</h3>
+<h3 id="s298">examen文件结构</h3>
 <p>examen文件中Bean是根标签，指标签可能是context或Bean或其他</p>
 <ul>
 <li>examen文件中Bean是根标签</li>
 <li>指标签可能是context或Bean或其他</li>
 </ul>
-<h3 id="s316">BeanDefinition与profile属性（00:13:26 - 00:13:41）</h3>
+<h3 id="s316">BeanDefinition与profile属性</h3>
 <p>BeanDefinition会解析属性的默认值，profile属性通过指定环境来匹配</p>
 <ul>
 <li>BeanDefinition会解析属性的默认值</li>
 <li>profile属性通过指定环境来匹配</li>
 </ul>
-<h3 id="s334">profile属性的匹配规则（00:13:51 - 00:14:27）</h3>
+<h3 id="s334">profile属性的匹配规则</h3>
 <p>profile属性指定后，可以通过逗号或分号分隔多个值，匹配时会根据指定的环境进行匹配</p>
 <ul>
 <li>profile属性指定后，可以通过逗号或分号分隔多个值</li>
 <li>匹配时会根据指定的环境进行匹配</li>
 </ul>
-<h3 id="s352">环境定义与解析（00:14:42 - 00:15:03）</h3>
+<h3 id="s352">环境定义与解析</h3>
 <p>讲解了如何定义多个环境，如production、线上和开放环境，并比较evernment。如果接受则继续，否则返回。</p>
 <ul>
 <li>定义多个环境如production、线上和开放环境</li>
 <li>比较evernment</li>
 <li>接受则继续，否则return</li>
 </ul>
-<h3 id="s375">Bindifilation解析（00:15:04 - 00:15:31）</h3>
+<h3 id="s375">Bindifilation解析</h3>
 <p>讲解了Bindifilation解析的基本结构，忽略相关细节，如DefaultLenspace，并提到自定义Element和MonoElement。</p>
 <ul>
 <li>Bindifilation解析的基本结构</li>
 <li>忽略DefaultLenspace细节</li>
 <li>自定义Element和MonoElement</li>
 </ul>
-<h3 id="s398">Bean元素解析（00:15:42 - 00:15:54）</h3>
+<h3 id="s398">Bean元素解析</h3>
 <p>讲解了Bean元素的解析，指出它不是通过examate扩展，而是内部约定规则，涉及导入其他examate文件、alias和Beans。</p>
 <ul>
 <li>Bean元素不是通过examate扩展</li>
 <li>内部约定规则</li>
 <li>导入其他examate文件、alias和Beans</li>
 </ul>
-<h3 id="s421">当前元素处理（00:15:57 - 00:16:26）</h3>
+<h3 id="s421">当前元素处理</h3>
 <p>讲解了当前元素的处理，包括配置文件匹配，以及当前元素的children或child的notes，可能为Beans、alias或import元素。</p>
 <ul>
 <li>当前元素的children或child的notes</li>
 <li>可能为Beans、alias或import元素</li>
 </ul>
-<h3 id="s439">Bean定义（00:17:01 - 00:17:34）</h3>
+<h3 id="s439">Bean定义</h3>
 <p>讲解了Bean定义，包括BeanDefinition Holder和BeanDefinition的区别，以及其包含的元素。</p>
 <ul>
 <li>BeanDefinition Holder和BeanDefinition的区别</li>
 <li>包含Bean定义、Bean名称和Alias</li>
 </ul>
-<h3 id="s457">BeanDefinition Holder 和 BeanDefinition 的区别（00:17:14 - 00:17:24）</h3>
+<h3 id="s457">BeanDefinition Holder 和 BeanDefinition 的区别</h3>
 <p>BeanDefinition Holder 和 BeanDefinition 的区别非常小，BeanDefinition Holder 是一个数据结构，用于存储 Bean 名称、Alias 和 BeanDefinition。</p>
 <ul>
 <li>BeanDefinition Holder 是一个数据结构</li>
 <li>包含 Bean 名称、Alias 和 BeanDefinition</li>
 <li>用于存储和操作 Bean 定义</li>
 </ul>
-<h3 id="s480">BeanDefinition Holder 的处理流程（00:17:24 - 00:17:54）</h3>
+<h3 id="s480">BeanDefinition Holder 的处理流程</h3>
 <p>BeanDefinition Holder 会通过装潢模式进行加工，加工完成后进行注册，注册过程包括注册 Bean deflation 和 Bean alias。</p>
 <ul>
 <li>通过装潢模式进行加工</li>
 <li>加工完成后进行注册</li>
 <li>注册 Bean deflation 和 Bean alias</li>
 </ul>
-<h3 id="s503">BeanDefinition Reader 方法（00:17:54 - 00:18:25）</h3>
+<h3 id="s503">BeanDefinition Reader 方法</h3>
 <p>readedbin definition 方法用于解析和注册 BeanDefinition holder，包括 Bean 名称、alias 和 BeanDefinition。</p>
 <ul>
 <li>readedbin definition 方法用于解析和注册</li>
 <li>包含 Bean 名称、alias 和 BeanDefinition</li>
 </ul>
-<h3 id="s521">ParseBinDeflationElement（00:19:28 - 00:19:36）</h3>
+<h3 id="s521">ParseBinDeflationElement</h3>
 <p>ParseBinDeflationElement 是一个简单的映射过程，用于处理元信息。</p>
 <ul>
 <li>ParseBinDeflationElement 是一个简单的映射过程</li>
@@ -175,12 +175,10 @@
 <ul>
 <li>BeanDefinition Holder 是一个数据结构，用于存储 Bean 名称、Alias 和 BeanDefinition。</li>
 </ul>
-<h2 id="s559">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 110 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-f0bbac1ac1e553.html">← 上一篇<b>Spring容器配置元信息</b></a><a href="n-4474d54d7c8735.html">下一篇 →<b>基于Properties资源装载SpringBean配置元信息：为什么Spring官方不推荐？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring容器配置元件（00:00:00 - 00:06:13）</a><a href="#s99">依赖查找与注入时机（00:05:51 - 00:06:16）</a><a href="#s122">并定义的注册与初始化（00:06:16 - 00:07:14）</a><a href="#s145">XML方式与W3C标准（00:07:14 - 00:08:06）</a><a href="#s173">元素解析与标签名称（00:08:06 - 00:08:59）</a><a href="#s201">BeanDefinition document reader（00:08:59 - 00:12:07）</a><a href="#s234">reach tree方法（00:11:38 - 00:11:43）</a><a href="#s252">注册与处理readed context（00:11:57 - 00:12:11）</a><a href="#s270">document结构与根元素（00:12:24 - 00:12:34）</a><a href="#s298">examen文件结构（00:13:06 - 00:13:19）</a><a href="#s316">BeanDefinition与profile属性（00:13:26 - 00:13:41）</a><a href="#s334">profile属性的匹配规则（00:13:51 - 00:14:27）</a><a href="#s352">环境定义与解析（00:14:42 - 00:15:03）</a><a href="#s375">Bindifilation解析（00:15:04 - 00:15:31）</a><a href="#s398">Bean元素解析（00:15:42 - 00:15:54）</a><a href="#s421">当前元素处理（00:15:57 - 00:16:26）</a><a href="#s439">Bean定义（00:17:01 - 00:17:34）</a><a href="#s457">BeanDefinition Holder 和 BeanDefinition 的区别（00:17:14 - 00:17:24）</a><a href="#s480">BeanDefinition Holder 的处理流程（00:17:24 - 00:17:54）</a><a href="#s503">BeanDefinition Reader 方法（00:17:54 - 00:18:25）</a><a href="#s521">ParseBinDeflationElement（00:19:28 - 00:19:36）</a><a href="#s549">本节知识点总结</a><a href="#s559">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>配置元信息</h3><div><a href="n-bba9f960bb4c56.html">Spring Bean配置元信息底层实现之XML资源</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-f0bbac1ac1e553.html">← 上一篇<b>Spring容器配置元信息</b></a><a href="n-4474d54d7c8735.html">下一篇 →<b>基于Properties资源装载Spring Bean配置元信息</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring容器配置元件</a><a href="#s99">依赖查找与注入时机</a><a href="#s122">并定义的注册与初始化</a><a href="#s145">XML方式与W3C标准</a><a href="#s173">元素解析与标签名称</a><a href="#s201">BeanDefinition document reader</a><a href="#s234">reach tree方法</a><a href="#s252">注册与处理readed context</a><a href="#s270">document结构与根元素</a><a href="#s298">examen文件结构</a><a href="#s316">BeanDefinition与profile属性</a><a href="#s334">profile属性的匹配规则</a><a href="#s352">环境定义与解析</a><a href="#s375">Bindifilation解析</a><a href="#s398">Bean元素解析</a><a href="#s421">当前元素处理</a><a href="#s439">Bean定义</a><a href="#s457">BeanDefinition Holder 和 BeanDefinition 的区别</a><a href="#s480">BeanDefinition Holder 的处理流程</a><a href="#s503">BeanDefinition Reader 方法</a><a href="#s521">ParseBinDeflationElement</a><a href="#s549">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

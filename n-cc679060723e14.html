@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="位图为编号分配一个二进制位。把 0 到 1023 的编号是否出现过记下来，原始位数据只需 128 字节。它省去为每个编号分别保存键的开销，前提是编号范围可控。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-cc679060723e14.html"><meta property="og:type" content="article"><meta property="og:title" content="位图 · MyCsNotes"><meta property="og:description" content="位图为编号分配一个二进制位。把 0 到 1023 的编号是否出现过记下来，原始位数据只需 128 字节。它省去为每个编号分别保存键的开销，前提是编号范围可控。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-cc679060723e14.html"><title>位图 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-cc679060723e14.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　数据结构与算法　/　跨领域概念</div><h1>位图</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-cc679060723e14.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">手算同一个位置</a><a href="#s9">同一算法在两层系统里的含义</a><a href="#s65">自测</a></details>
+<div class="body"><p>位图为编号分配一个二进制位。把 0 到 1023 的编号是否出现过记下来，原始位数据只需 128 字节。它省去为每个编号分别保存键的开销，前提是编号范围可控。</p>
+<h2 id="s3">手算同一个位置</h2>
+<p>每个字使用 64 位时，编号 130 属于第 2 个字的第 2 位，两者都从零开始。Java 中用 <code>words[130 &gt;&gt;&gt; 6] |= 1L &lt;&lt; (130 &amp; 63)</code> 置位。若两个线程对同一个字中的不同位做普通读改写，仍有可能丢掉一次更新。可以用 <a href="n-22716b885e5bbc.html">CAS</a> 失败重试或分区写入。</p>
+<h2 id="s9">同一算法在两层系统里的含义</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>编号怎样产生</th>
+<th>置位说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JVM 标记位图</td>
+<td>将堆内对象起始地址相对区域基址的偏移按对齐粒度换算</td>
+<td>在这一轮标记中对象已被标记</td>
+</tr>
+<tr>
+<td>操作系统管理页框的简化模型</td>
+<td>物理地址除以页大小得到页框号</td>
+<td>按本例约定，该页框已分配</td>
+</tr>
+<tr>
+<td>集合判重</td>
+<td>直接使用有界整数</td>
+<td>这个值已经出现</td>
+</tr>
+</tbody>
+</table>
+<p>找空位时可先跳过全满的字，再对这个字取反并数尾随零。最后一个字如有填充位，必须先屏蔽或检查结果范围。页框空闲模型只展示一种分配思路，实际系统也会结合空闲链表等结构。对象尚未标记也不等于所在页框可回收。</p>
+<h2 id="s65">自测</h2>
+<p>如果只出现两个编号 1 和十亿，直接按最大编号建位图会浪费多少空间？约 125 MB 的原始位数据。此时可以考虑 <a href="n-b51b862c82d4ee.html">Map</a> 或分段表示。</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>算法练习</h3><div><a href="n-916c1f7774347f.html">练习 08 · 哈希表与位图</a></div></div><div><h3>JVM 标记</h3><div><a href="n-a5b1281e2b87b5.html">Java 垃圾回收算法知识点总结</a></div></div><div><h3>页框管理</h3><div><a href="n-927832b17d6669.html">虚拟内存管理</a></div></div><div><h3>并发置位</h3><div><a href="n-22716b885e5bbc.html">CAS</a></div></div><div><h3>文中引用</h3><div><a href="n-22716b885e5bbc.html">CAS</a><a href="n-b51b862c82d4ee.html">Map</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e33495ce5293d6.html">LRU</a></section>
+<div class="adj"><a href="n-b51b862c82d4ee.html">← 上一篇<b>Map</b></a><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">手算同一个位置</a><a href="#s9">同一算法在两层系统里的含义</a><a href="#s65">自测</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

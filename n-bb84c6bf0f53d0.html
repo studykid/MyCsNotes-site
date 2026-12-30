@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 080 节 ｜ 时长：00:05:11"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bb84c6bf0f53d0.html"><meta property="og:type" content="article"><meta property="og:title" content="使用IndexPattern配置数据 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 080 节 ｜ 时长：00:05:11"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bb84c6bf0f53d0.html"><title>使用IndexPattern配置数据 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了如何在Kibana中配置Index Pattern，包括数据准备、Mapping设定、数据导入及创建Index Pattern的相关步骤。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bb84c6bf0f53d0.html"><meta property="og:type" content="article"><meta property="og:title" content="使用IndexPattern配置数据 · MyCsNotes"><meta property="og:description" content="本节讲解了如何在Kibana中配置Index Pattern，包括数据准备、Mapping设定、数据导入及创建Index Pattern的相关步骤。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bb84c6bf0f53d0.html"><title>使用IndexPattern配置数据 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-bb84c6bf0f53d0.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>使用IndexPattern配置数据</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-bb84c6bf0f53d0.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>使用IndexPattern配置数据</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-bb84c6bf0f53d0.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Kibana Index Pattern 配置</a><a href="#s37">技术实现过程</a><a href="#s40">Kibana Index Pattern 配置</a><a href="#s85">代码及关键配置</a><a href="#s88">Kibana Index Pattern 配置</a><a href="#s92">Kibana Index Pattern 配置</a><a href="#s96">技术细节和注意事项</a><a href="#s106">本节知识点总结</a><a href="#s141">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 080 节 ｜ 时长：00:05:11</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">Kibana Index Pattern 配置</a><a href="#s32">技术实现过程</a><a href="#s35">Kibana Index Pattern 配置</a><a href="#s80">代码及关键配置</a><a href="#s83">Kibana Index Pattern 配置</a><a href="#s87">Kibana Index Pattern 配置</a><a href="#s91">技术细节和注意事项</a><a href="#s101">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节讲解了如何在Kibana中配置Index Pattern，包括数据准备、Mapping设定、数据导入及创建Index Pattern的相关步骤。</p>
 <ul>
 <li>在Kibana中进行Index Pattern的配置，包括导入测试数据、创建Index Pattern以及相关设置。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>Kibana Index Pattern 配置</strong>（00:00:00 - 00:05:33）</li>
+<li><strong>Kibana Index Pattern 配置</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">Kibana Index Pattern 配置</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">Kibana Index Pattern 配置</h3>
 <p>在Kibana中进行Index Pattern的配置，包括导入测试数据、创建Index Pattern以及相关设置。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">Kibana Index Pattern 配置</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">Kibana Index Pattern 配置</h3>
 <ul>
 <li>在Kibana中进行Index Pattern的配置</li>
 <li>需要准备测试数据</li>
@@ -37,18 +34,18 @@
 <li>设置字段类型和格式</li>
 <li>使用scripted fields和sauce filtering技术</li>
 </ul>
-<h2 id="s85">代码及关键配置</h2>
-<h3 id="s88">Kibana Index Pattern 配置</h3>
+<h2 id="s80">代码及关键配置</h2>
+<h3 id="s83">Kibana Index Pattern 配置</h3>
 <pre><code>通过这条命令就可以以一个Buck API的方式把logs当中的日志信息导入elasticsearch
 </code></pre>
-<h3 id="s92">Kibana Index Pattern 配置</h3>
+<h3 id="s87">Kibana Index Pattern 配置</h3>
 <pre><code>执行一条命令把账户相关信息导入elasticsearch
 </code></pre>
-<h2 id="s96">技术细节和注意事项</h2>
+<h2 id="s91">技术细节和注意事项</h2>
 <ul>
 <li>课程此处未展开解释</li>
 </ul>
-<h2 id="s106">本节知识点总结</h2>
+<h2 id="s101">本节知识点总结</h2>
 <ul>
 <li>在Kibana中进行Index Pattern的配置</li>
 <li>需要准备测试数据</li>
@@ -57,16 +54,10 @@
 <li>创建Index Pattern用于数据展示和分析</li>
 <li>选择时间戳字段</li>
 </ul>
-<h2 id="s141">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 080 节（lesson_080）</li>
-<li>视频时间：00:00:00 - 00:05:11</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-163e2a2fea17df.html">← 上一篇<b>Beats介绍</b></a><a href="n-4aacc14a3d63d2.html">下一篇 →<b>使用KibanaDiscover探索数据</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Kibana Index Pattern 配置</a><a href="#s37">技术实现过程</a><a href="#s40">Kibana Index Pattern 配置</a><a href="#s85">代码及关键配置</a><a href="#s88">Kibana Index Pattern 配置</a><a href="#s92">Kibana Index Pattern 配置</a><a href="#s96">技术细节和注意事项</a><a href="#s106">本节知识点总结</a><a href="#s141">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">Kibana Index Pattern 配置</a><a href="#s32">技术实现过程</a><a href="#s35">Kibana Index Pattern 配置</a><a href="#s80">代码及关键配置</a><a href="#s83">Kibana Index Pattern 配置</a><a href="#s87">Kibana Index Pattern 配置</a><a href="#s91">技术细节和注意事项</a><a href="#s101">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

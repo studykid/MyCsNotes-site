@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="两个线程同时要修改队列。线程 A 持锁，线程 B 取锁失败。B 可以在 CPU 上反复检查锁，也可以登记等待并暂停运行。先短暂自旋，超过预算后进入等待队列，是把两种做法组合起来的一种策略。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-af470a7d2322b9.html"><meta property="og:type" content="article"><meta property="og:title" content="自旋与阻塞 · MyCsNotes"><meta property="og:description" content="两个线程同时要修改队列。线程 A 持锁，线程 B 取锁失败。B 可以在 CPU 上反复检查锁，也可以登记等待并暂停运行。先短暂自旋，超过预算后进入等待队列，是把两种做法组合起来的一种策略。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-af470a7d2322b9.html"><title>自旋与阻塞 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
+<body data-id="n-af470a7d2322b9.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
+<nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
+<form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
+<button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
+<div class="layout">
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">系统原理　/　操作系统</div><h1>自旋与阻塞</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-af470a7d2322b9.html">在图谱中探索 ↗</a></div>
+
+
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">手算等待成本</a><a href="#s51">在 JVM 和操作系统里追同一个问题</a><a href="#s66">为什么不能直接检查一次就睡眠</a></details>
+<div class="body"><p>两个线程同时要修改队列。线程 A 持锁，线程 B 取锁失败。B 可以在 CPU 上反复检查锁，也可以登记等待并暂停运行。先短暂自旋，超过预算后进入等待队列，是把两种做法组合起来的一种策略。</p>
+<h2 id="s3">手算等待成本</h2>
+<p>假设一次挂起和唤醒额外花费 4 微秒，自旋预算为 2 微秒。这些数字只用于推演，不能当成机器参数。</p>
+<table>
+<thead>
+<tr>
+<th>持锁者还要运行多久</th>
+<th>立即阻塞</th>
+<th>先自旋再阻塞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 微秒</td>
+<td>约 5 微秒后继续</td>
+<td>约 1 微秒拿到锁，但占用 CPU</td>
+</tr>
+<tr>
+<td>50 微秒</td>
+<td>约 54 微秒后继续</td>
+<td>仍约 54 微秒，另有 2 微秒忙等</td>
+</tr>
+</tbody>
+</table>
+<p>第二行中，假定持锁者在另一颗 CPU 上一直运行，忙等与临界区重叠。若两线程争抢同一颗 CPU，忙等可能反而拖慢解锁。判断策略时还要看 CPU 是否饱和。</p>
+<h2 id="s51">在 JVM 和操作系统里追同一个问题</h2>
+<ul>
+<li><strong>JVM</strong>。以 HotSpot 的监视器竞争为例，运行时可以在进入阻塞路径之前尝试自旋。Java 代码依赖的是互斥与可见性语义，无法据此断言每次 synchronized 都会自旋固定次数。沿 <a href="n-22716b885e5bbc.html">CAS</a> 看一次原子尝试，再看 <a href="n-2fd4c23efc9dfd.html">调度延迟与热点线程</a> 如何区分忙等和等待调度。</li>
+<li><strong>操作系统</strong>。在允许睡眠的上下文中，互斥锁可以结合竞争时自旋与等待队列。不能睡眠的内核路径则要选符合上下文约束的同步原语。单纯的自旋锁不会因为等得久就自动变成可睡眠的互斥锁。对照 <a href="n-3524379bd9aa17.html">并发原语与同步锁</a> 和 <a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a>。</li>
+</ul>
+<h2 id="s66">为什么不能直接检查一次就睡眠</h2>
+<p>B 看见锁仍被占用，A 随即释放锁并尝试唤醒等待者，此时 B 尚未登记。若 B 接下来无条件睡眠，就可能错过通知。正确的等待协议需要协调登记、重新检查条件和休眠。被唤醒后仍须重新竞争，唤醒本身不授予所有权。</p>
+</div>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>原子尝试</h3><div><a href="n-22716b885e5bbc.html">CAS</a></div></div><div><h3>JVM 诊断</h3><div><a href="n-2fd4c23efc9dfd.html">调度延迟与热点线程</a></div></div><div><h3>操作系统</h3><div><a href="n-3524379bd9aa17.html">并发原语与同步锁</a></div></div><div><h3>调度成本</h3><div><a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a></div></div><div><h3>执行模型</h3><div><a href="n-8cb774e91a3ace.html">进程与线程模型</a></div></div><div><h3>文中引用</h3><div><a href="n-22716b885e5bbc.html">CAS</a><a href="n-2fd4c23efc9dfd.html">调度延迟与热点线程</a><a href="n-3524379bd9aa17.html">并发原语与同步锁</a><a href="n-4f67d3b5aae246.html">Linux 平均负载与上下文切换</a></div></div></section>
+
+<div class="adj"><span></span><span></span></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">手算等待成本</a><a href="#s51">在 JVM 和操作系统里追同一个问题</a><a href="#s66">为什么不能直接检查一次就睡眠</a><a href="#">↑ 回到顶部</a></aside>
+<button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
+</div></body></html>

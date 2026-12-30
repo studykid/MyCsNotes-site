@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要讲解Spring Validation在不同场景下的应用及其实现机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6ab983603865f4.html"><meta property="og:type" content="article"><meta property="og:title" content="面试题精选 · MyCsNotes"><meta property="og:description" content="本节主要讲解Spring Validation在不同场景下的应用及其实现机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6ab983603865f4.html"><title>面试题精选 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要讲解Spring Validation在不同场景下的应用及其实现机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6ab983603865f4.html"><meta property="og:type" content="article"><meta property="og:title" content="校验常见问题 · MyCsNotes"><meta property="og:description" content="本节主要讲解Spring Validation在不同场景下的应用及其实现机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6ab983603865f4.html"><title>校验常见问题 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-6ab983603865f4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>面试题精选</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>校验常见问题</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-6ab983603865f4.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Validation接口（00:00:18 - 00:00:28）</a><a href="#s49">Spring Validation核心组件（00:01:09 - 00:01:43）</a><a href="#s112">Spring Validation适配（00:01:56 - 00:02:21）</a><a href="#s145">Spring Validation过程（00:02:28 - 00:03:04）</a><a href="#s178">Spring Validation与数据绑定（00:02:56 - 00:03:02）</a><a href="#s184">本节知识点总结</a><a href="#s204">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Validation接口</a><a href="#s49">Spring Validation核心组件</a><a href="#s112">Spring Validation适配</a><a href="#s145">Spring Validation过程</a><a href="#s178">Spring Validation与数据绑定</a><a href="#s184">本节知识点总结</a></details>
 <div class="body"><p>本节主要讲解Spring Validation在不同场景下的应用及其实现机制。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring Validation接口（00:00:18 - 00:00:28）</h3>
+<h3 id="s6">Spring Validation接口</h3>
 <p>Spring的Validation接口是用于验证的，但需要避免与其他框架的Validate整合。validator框架有很多，如Apache的validator、Bean Validation等，它们提供了现成的验证规则，可以简化操作。</p>
 <ul>
 <li>Spring的Validation接口</li>
@@ -23,7 +23,7 @@
 <li>现成的验证规则</li>
 <li>简化操作</li>
 </ul>
-<h3 id="s49">Spring Validation核心组件（00:01:09 - 00:01:43）</h3>
+<h3 id="s49">Spring Validation核心组件</h3>
 <p>Spring Validation的核心组件包括容器、收集错误的容器、Aeros对象、BeanProperties、bonding without对象、错误描述（全局错误和属性错误）等。field错误指的是非静态字段，命名可能不够准确。</p>
 <ul>
 <li>核心组件</li>
@@ -38,7 +38,7 @@
 <li>field错误</li>
 <li>非静态字段</li>
 </ul>
-<h3 id="s112">Spring Validation适配（00:01:56 - 00:02:21）</h3>
+<h3 id="s112">Spring Validation适配</h3>
 <p>Spring Validation的适配包括local validation和message validation。message validation通过alp方式拦截标注了validated注解的方法。</p>
 <ul>
 <li>适配</li>
@@ -47,7 +47,7 @@
 <li>alp方式</li>
 <li>validated注解</li>
 </ul>
-<h3 id="s145">Spring Validation过程（00:02:28 - 00:03:04）</h3>
+<h3 id="s145">Spring Validation过程</h3>
 <p>Spring Validation过程通过AOP触发，包括方法参数上的验证。早期的实现与数据绑定相关，错误会与Aeros和Validate相关。</p>
 <ul>
 <li>验证过程</li>
@@ -56,7 +56,7 @@
 <li>数据绑定</li>
 <li>错误与Aeros和Validate相关</li>
 </ul>
-<h3 id="s178">Spring Validation与数据绑定（00:02:56 - 00:03:02）</h3>
+<h3 id="s178">Spring Validation与数据绑定</h3>
 <p>Spring的验证与数据绑定密切相关，数据绑定过程中会出现各种错误，这些错误与Aeros和Validate有关。</p>
 <h2 id="s184">本节知识点总结</h2>
 <ul>
@@ -64,12 +64,10 @@
 <li>验证过程通过AOP触发，涉及方法参数验证和数据绑定</li>
 <li>错误信息与Aeros和Validate相关，需注意命名准确性</li>
 </ul>
-<h2 id="s204">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 149 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-057cc5fbd5dbdd.html">← 上一篇<b>Validator的救赎：如果没有BeanValidation，Validator将会在哪里吗？</b></a><a href="n-6d86f47b4062ad.html">下一篇 →<b>Spring数据绑定使用场景：为什么官方文档描述一笔带过？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Validation接口（00:00:18 - 00:00:28）</a><a href="#s49">Spring Validation核心组件（00:01:09 - 00:01:43）</a><a href="#s112">Spring Validation适配（00:01:56 - 00:02:21）</a><a href="#s145">Spring Validation过程（00:02:28 - 00:03:04）</a><a href="#s178">Spring Validation与数据绑定（00:02:56 - 00:03:02）</a><a href="#s184">本节知识点总结</a><a href="#s204">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>校验</h3><div><a href="n-d40cad22573378.html">Errors接口设计</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-057cc5fbd5dbdd.html">← 上一篇<b>Validator的救赎</b></a><a href="n-6d86f47b4062ad.html">下一篇 →<b>Spring数据绑定使用场景</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Validation接口</a><a href="#s49">Spring Validation核心组件</a><a href="#s112">Spring Validation适配</a><a href="#s145">Spring Validation过程</a><a href="#s178">Spring Validation与数据绑定</a><a href="#s184">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

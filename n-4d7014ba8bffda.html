@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 007 节 ｜ 时长：00:02:38"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4d7014ba8bffda.html"><meta property="og:type" content="article"><meta property="og:title" content="小程序配置文件介绍 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 007 节 ｜ 时长：00:02:38"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4d7014ba8bffda.html"><title>小程序配置文件介绍 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="介绍了微信小程序的配置文件及其配置项，包括全局配置和页面配置。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-4d7014ba8bffda.html"><meta property="og:type" content="article"><meta property="og:title" content="小程序配置文件介绍 · MyCsNotes"><meta property="og:description" content="介绍了微信小程序的配置文件及其配置项，包括全局配置和页面配置。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-4d7014ba8bffda.html"><title>小程序配置文件介绍 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-4d7014ba8bffda.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>小程序配置文件介绍</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-4d7014ba8bffda.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>小程序配置文件介绍</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-4d7014ba8bffda.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">小程序配置文件</a><a href="#s37">技术实现过程</a><a href="#s40">小程序配置文件</a><a href="#s90">代码及关键配置</a><a href="#s93">小程序配置文件（配置）</a><a href="#s97">小程序配置文件（配置）</a><a href="#s101">小程序配置文件（配置）</a><a href="#s105">小程序配置文件（配置）</a><a href="#s109">小程序配置文件（配置）</a><a href="#s113">小程序配置文件（配置）</a><a href="#s117">技术细节和注意事项</a><a href="#s132">本节知识点总结</a><a href="#s167">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 007 节 ｜ 时长：00:02:38</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">小程序配置文件</a><a href="#s32">技术实现过程</a><a href="#s35">小程序配置文件</a><a href="#s85">代码及关键配置</a><a href="#s88">小程序配置文件（配置）</a><a href="#s92">小程序配置文件（配置）</a><a href="#s96">小程序配置文件（配置）</a><a href="#s100">小程序配置文件（配置）</a><a href="#s104">小程序配置文件（配置）</a><a href="#s108">小程序配置文件（配置）</a><a href="#s112">技术细节和注意事项</a><a href="#s127">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>介绍了微信小程序的配置文件及其配置项，包括全局配置和页面配置。</p>
 <ul>
 <li>讲解了微信小程序的配置文件及其配置项</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>小程序配置文件</strong>（00:00:00 - 00:02:31）</li>
+<li><strong>小程序配置文件</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">小程序配置文件</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">小程序配置文件</h3>
 <p>讲解了微信小程序的配置文件及其配置项</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">小程序配置文件</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">小程序配置文件</h3>
 <ul>
 <li>小程序的配置文件有两个：app.json（全局配置）和页面配置文件</li>
 <li>全局配置文件包含Pages、TypeBar、NetworkTimeout、Debug和Window配置项</li>
@@ -38,31 +35,31 @@
 <li>页面配置文件可以覆盖全局配置项</li>
 <li>页面配置项包含DisableScroll用于设置页面是否开启滚动</li>
 </ul>
-<h2 id="s90">代码及关键配置</h2>
-<h3 id="s93">小程序配置文件（配置）</h3>
+<h2 id="s85">代码及关键配置</h2>
+<h3 id="s88">小程序配置文件（配置）</h3>
 <pre><code>Pages
 </code></pre>
-<h3 id="s97">小程序配置文件（配置）</h3>
+<h3 id="s92">小程序配置文件（配置）</h3>
 <pre><code>TypeBar
 </code></pre>
-<h3 id="s101">小程序配置文件（配置）</h3>
+<h3 id="s96">小程序配置文件（配置）</h3>
 <pre><code>NetworkTimeout
 </code></pre>
-<h3 id="s105">小程序配置文件（配置）</h3>
+<h3 id="s100">小程序配置文件（配置）</h3>
 <pre><code>Debug
 </code></pre>
-<h3 id="s109">小程序配置文件（配置）</h3>
+<h3 id="s104">小程序配置文件（配置）</h3>
 <pre><code>Window
 </code></pre>
-<h3 id="s113">小程序配置文件（配置）</h3>
+<h3 id="s108">小程序配置文件（配置）</h3>
 <pre><code>DisableScroll
 </code></pre>
-<h2 id="s117">技术细节和注意事项</h2>
+<h2 id="s112">技术细节和注意事项</h2>
 <ul>
 <li>页面配置项会覆盖全局配置项</li>
 <li>Window配置项包括导航栏背景颜色、标题颜色、标题文字内容、窗体背景颜色、下拉刷新表现等</li>
 </ul>
-<h2 id="s132">本节知识点总结</h2>
+<h2 id="s127">本节知识点总结</h2>
 <ul>
 <li>小程序的配置文件有两个：app.json（全局配置）和页面配置文件</li>
 <li>全局配置文件包含Pages、TypeBar、NetworkTimeout、Debug和Window配置项</li>
@@ -71,16 +68,10 @@
 <li>NetworkTimeout用于设置网络请求的超时时间</li>
 <li>Debug模式用于在开发者工具控制台打印调试信息</li>
 </ul>
-<h2 id="s167">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 007 节（lesson_007）</li>
-<li>视频时间：00:00:00 - 00:02:38</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-a9cc10447c4fda.html">← 上一篇<b>小程序代码结构简介</b></a><a href="n-4026fd42cddd41.html">下一篇 →<b>开发者工具详解（一）</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">小程序配置文件</a><a href="#s37">技术实现过程</a><a href="#s40">小程序配置文件</a><a href="#s90">代码及关键配置</a><a href="#s93">小程序配置文件（配置）</a><a href="#s97">小程序配置文件（配置）</a><a href="#s101">小程序配置文件（配置）</a><a href="#s105">小程序配置文件（配置）</a><a href="#s109">小程序配置文件（配置）</a><a href="#s113">小程序配置文件（配置）</a><a href="#s117">技术细节和注意事项</a><a href="#s132">本节知识点总结</a><a href="#s167">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">小程序配置文件</a><a href="#s32">技术实现过程</a><a href="#s35">小程序配置文件</a><a href="#s85">代码及关键配置</a><a href="#s88">小程序配置文件（配置）</a><a href="#s92">小程序配置文件（配置）</a><a href="#s96">小程序配置文件（配置）</a><a href="#s100">小程序配置文件（配置）</a><a href="#s104">小程序配置文件（配置）</a><a href="#s108">小程序配置文件（配置）</a><a href="#s112">技术细节和注意事项</a><a href="#s127">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,25 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Prototype作用域下Bean在不同场景中创建新实例的机制及其实现方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6da350bc848719.html"><meta property="og:type" content="article"><meta property="og:title" content="prototype-Bean作用域：原型Bean在哪些场景下会创建新的实例？ · MyCsNotes"><meta property="og:description" content="本节探讨了Prototype作用域下Bean在不同场景中创建新实例的机制及其实现方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6da350bc848719.html"><title>prototype-Bean作用域：原型Bean在哪些场景下会创建新的实例？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Prototype作用域下Bean在不同场景中创建新实例的机制及其实现方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6da350bc848719.html"><meta property="og:type" content="article"><meta property="og:title" content="prototype-Bean作用域 · MyCsNotes"><meta property="og:description" content="本节探讨了Prototype作用域下Bean在不同场景中创建新实例的机制及其实现方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6da350bc848719.html"><title>prototype-Bean作用域 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-6da350bc848719.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>prototype-Bean作用域：原型Bean在哪些场景下会创建新的实例？</h1>
-<div class="info">约 7 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-6da350bc848719.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>prototype-Bean作用域</h1>
+<div class="info">约 6 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-6da350bc848719.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Prototype作用域（00:00:00 - 00:10:00）</a><a href="#s29">依赖查找与注入（00:09:21 - 00:14:27）</a><a href="#s97">依赖注入与对象生命周期（00:14:27 - 00:19:06）</a><a href="#s155">Prototype生命周期与销毁（00:18:32 - 00:23:12）</a><a href="#s228">依赖注入与容器配置（00:23:12 - 00:27:15）</a><a href="#s281">Prototype销毁操作（00:26:44 - 00:26:54）</a><a href="#s304">Users处理（00:26:57 - 00:27:40）</a><a href="#s332">BeanDefinition获取（00:27:47 - 00:28:57）</a><a href="#s360">Prototype对象处理（00:29:02 - 00:29:30）</a><a href="#s388">Bean生命周期（00:29:51 - 00:31:17）</a><a href="#s411">本节知识点总结</a><a href="#s431">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Prototype作用域</a><a href="#s29">依赖查找与注入</a><a href="#s97">依赖注入与对象生命周期</a><a href="#s155">Prototype生命周期与销毁</a><a href="#s228">依赖注入与容器配置</a><a href="#s281">Prototype销毁操作</a><a href="#s304">Users处理</a><a href="#s332">BeanDefinition获取</a><a href="#s360">Prototype对象处理</a><a href="#s388">Bean生命周期</a><a href="#s411">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Prototype作用域下Bean在不同场景中创建新实例的机制及其实现方式。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Prototype作用域（00:00:00 - 00:10:00）</h3>
+<h3 id="s6">Prototype作用域</h3>
 <p>Prototype作用域与Singleton作用域相反，每个Bean在依赖查找时会生成新的对象而不是共享对象。通过IsPrototype字段来描述这种作用域方式。</p>
 <ul>
 <li>Prototype作用域与Singleton作用域相反</li>
 <li>每个Bean在依赖查找时生成新的对象</li>
 <li>通过IsPrototype字段描述作用域方式</li>
 </ul>
-<h3 id="s29">依赖查找与注入（00:09:21 - 00:14:27）</h3>
+<h3 id="s29">依赖查找与注入</h3>
 <p>讲解了依赖查找和依赖注入的机制，以及它们在不同作用域下的行为差异。</p>
 <ul>
 <li>未指定Primary会导致理论上的报错</li>
@@ -35,7 +35,7 @@
 <li>Prototype的依赖查找和注入均生成新对象</li>
 <li>连接方式（如outware和map）用于注入多个对象</li>
 </ul>
-<h3 id="s97">依赖注入与对象生命周期（00:14:27 - 00:19:06）</h3>
+<h3 id="s97">依赖注入与对象生命周期</h3>
 <p>讲解了依赖注入中Sync和Prototype两种类型对象的区别，以及它们在容器中的生命周期管理问题。</p>
 <ul>
 <li>Sync user和pilot type user的区别</li>
@@ -49,7 +49,7 @@
 <li>Prototype对象不会执行destroy方法</li>
 <li>需要重新运行代码验证initial和destroy方法的执行情况</li>
 </ul>
-<h3 id="s155">Prototype生命周期与销毁（00:18:32 - 00:23:12）</h3>
+<h3 id="s155">Prototype生命周期与销毁</h3>
 <p>Prototype不会执行destroy方法，但会执行初始化方法回调。通过avail回调可以区分Bean的名称，实现标识。</p>
 <ul>
 <li>Prototype不会执行destroy</li>
@@ -66,7 +66,7 @@
 <li>BinPostPersensor有两个生命阶段：before initializing和after initializing</li>
 <li>初速化之后通常用于做一些文章，但初速化之后病通常被别人使用，不适合销毁数据</li>
 </ul>
-<h3 id="s228">依赖注入与容器配置（00:23:12 - 00:27:15）</h3>
+<h3 id="s228">依赖注入与容器配置</h3>
 <p>讲解如何在原有代码基础上实现依赖注入，涉及配置application context、BeanFactory post processor的使用以及如何实现特定方法。</p>
 <ul>
 <li>添加BeanFactory post processor</li>
@@ -79,14 +79,14 @@
 <li>destroy方法</li>
 <li>判断users中的scope等于port type</li>
 </ul>
-<h3 id="s281">Prototype销毁操作（00:26:44 - 00:26:54）</h3>
+<h3 id="s281">Prototype销毁操作</h3>
 <p>讲解如何对Prototype进行销毁操作，包括使用this.destroy和分别进行destroy的方法。</p>
 <ul>
 <li>使用this.destroy进行销毁</li>
 <li>分别进行destroy操作</li>
 <li>操作后可以进行后续操作</li>
 </ul>
-<h3 id="s304">Users处理（00:26:57 - 00:27:40）</h3>
+<h3 id="s304">Users处理</h3>
 <p>讲解如何处理users，需要判断其中哪个是scope等于port type，并通过BeanDefinition进行操作。</p>
 <ul>
 <li>需要判断users中哪个是scope等于port type</li>
@@ -94,7 +94,7 @@
 <li>需要注入AutoWale</li>
 <li>BeanFactory是resolvable dependency</li>
 </ul>
-<h3 id="s332">BeanDefinition获取（00:27:47 - 00:28:57）</h3>
+<h3 id="s332">BeanDefinition获取</h3>
 <p>讲解如何获取BeanDefinition，并通过getBean definition进行操作。</p>
 <ul>
 <li>通过getBean definition获取BeanDefinition</li>
@@ -102,7 +102,7 @@
 <li>因为out-wired时必然存在</li>
 <li>不会抛出no suchbin definition exception</li>
 </ul>
-<h3 id="s360">Prototype对象处理（00:29:02 - 00:29:30）</h3>
+<h3 id="s360">Prototype对象处理</h3>
 <p>讲解如何处理Prototype对象，包括判断其scope并进行操作。</p>
 <ul>
 <li>判断对象是否是Prototype</li>
@@ -110,7 +110,7 @@
 <li>使用entry.set进行存储</li>
 <li>通过entry.getvalue进行查询</li>
 </ul>
-<h3 id="s388">Bean生命周期（00:29:51 - 00:31:17）</h3>
+<h3 id="s388">Bean生命周期</h3>
 <p>讲解Bean的生命周期，包括销毁过程和Scope的应用方法。</p>
 <ul>
 <li>外围Bean销毁时，Prototype全部被销毁</li>
@@ -123,12 +123,10 @@
 <li>Prototype对象的生命周期由容器管理初始化，但不执行销毁方法</li>
 <li>通过BeanDefinition和Scope标识区分不同作用域下的对象</li>
 </ul>
-<h2 id="s431">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 081 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-785e55b4f320e2.html">← 上一篇<b>singleton-Bean作用域：单例Bean在当前Spring应用真是唯一的吗？</b></a><a href="n-daf98948381d90.html">下一篇 →<b>request-Bean作用域：requestBean会在每次HTTP请求创建新的实例吗？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Prototype作用域（00:00:00 - 00:10:00）</a><a href="#s29">依赖查找与注入（00:09:21 - 00:14:27）</a><a href="#s97">依赖注入与对象生命周期（00:14:27 - 00:19:06）</a><a href="#s155">Prototype生命周期与销毁（00:18:32 - 00:23:12）</a><a href="#s228">依赖注入与容器配置（00:23:12 - 00:27:15）</a><a href="#s281">Prototype销毁操作（00:26:44 - 00:26:54）</a><a href="#s304">Users处理（00:26:57 - 00:27:40）</a><a href="#s332">BeanDefinition获取（00:27:47 - 00:28:57）</a><a href="#s360">Prototype对象处理（00:29:02 - 00:29:30）</a><a href="#s388">Bean生命周期（00:29:51 - 00:31:17）</a><a href="#s411">本节知识点总结</a><a href="#s431">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>作用域</h3><div><a href="n-7bebc88ce9a487.html">Spring Bean作用域</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-785e55b4f320e2.html">← 上一篇<b>singleton-Bean作用域</b></a><a href="n-daf98948381d90.html">下一篇 →<b>request-Bean作用域</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Prototype作用域</a><a href="#s29">依赖查找与注入</a><a href="#s97">依赖注入与对象生命周期</a><a href="#s155">Prototype生命周期与销毁</a><a href="#s228">依赖注入与容器配置</a><a href="#s281">Prototype销毁操作</a><a href="#s304">Users处理</a><a href="#s332">BeanDefinition获取</a><a href="#s360">Prototype对象处理</a><a href="#s388">Bean生命周期</a><a href="#s411">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 061 节 ｜ 时长：00:06:49"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-af1bdd55117e02.html"><meta property="og:type" content="article"><meta property="og:title" content="分片设计及管理 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 061 节 ｜ 时长：00:06:49"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-af1bdd55117e02.html"><title>分片设计及管理 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节讲解了Elasticsearch中分片的设定与管理，包括分片数的设定建议、分片的优缺点以及副本分片的影响。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-af1bdd55117e02.html"><meta property="og:type" content="article"><meta property="og:title" content="分片设计及管理 · MyCsNotes"><meta property="og:description" content="本节讲解了Elasticsearch中分片的设定与管理，包括分片数的设定建议、分片的优缺点以及副本分片的影响。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-af1bdd55117e02.html"><title>分片设计及管理 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-af1bdd55117e02.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>分片设计及管理</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-af1bdd55117e02.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>分片设计及管理</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-af1bdd55117e02.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">分片设定与管理</a><a href="#s37">技术实现过程</a><a href="#s40">分片设定与管理</a><a href="#s80">代码及关键配置</a><a href="#s83">分片设定与管理（配置）</a><a href="#s87">分片设定与管理（配置）</a><a href="#s91">技术细节和注意事项</a><a href="#s128">本节知识点总结</a><a href="#s163">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 061 节 ｜ 时长：00:06:49</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">分片设定与管理</a><a href="#s32">技术实现过程</a><a href="#s35">分片设定与管理</a><a href="#s75">代码及关键配置</a><a href="#s78">分片设定与管理（配置）</a><a href="#s82">分片设定与管理（配置）</a><a href="#s86">技术细节和注意事项</a><a href="#s123">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节讲解了Elasticsearch中分片的设定与管理，包括分片数的设定建议、分片的优缺点以及副本分片的影响。</p>
 <ul>
 <li>讲解了Elasticsearch中分片的设定和管理，包括默认分片数的变化、单分片的优缺点、分片数过多的问题以及分片数的设定建议。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>分片设定与管理</strong>（00:00:00 - 00:06:42）</li>
+<li><strong>分片设定与管理</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">分片设定与管理</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">分片设定与管理</h3>
 <p>讲解了Elasticsearch中分片的设定和管理，包括默认分片数的变化、单分片的优缺点、分片数过多的问题以及分片数的设定建议。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">分片设定与管理</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">分片设定与管理</h3>
 <ul>
 <li>ES早期版本默认创建5个分片，7.0版本后改为1个分片</li>
 <li>单个分片可解决查询和聚合不准的问题，但无法实现水平扩展</li>
@@ -36,14 +33,14 @@
 <li>副本分片可提高可用性但会占用资源，影响写入性能</li>
 <li>可通过配置参数控制分片分布，如totalshardpernode和index routing allocation</li>
 </ul>
-<h2 id="s80">代码及关键配置</h2>
-<h3 id="s83">分片设定与管理（配置）</h3>
+<h2 id="s75">代码及关键配置</h2>
+<h3 id="s78">分片设定与管理（配置）</h3>
 <pre><code>totalshardpernode
 </code></pre>
-<h3 id="s87">分片设定与管理（配置）</h3>
+<h3 id="s82">分片设定与管理（配置）</h3>
 <pre><code>index routing allocation
 </code></pre>
-<h2 id="s91">技术细节和注意事项</h2>
+<h2 id="s86">技术细节和注意事项</h2>
 <ul>
 <li>分片数过多会增加性能开销和Master节点负担</li>
 <li>副本分片会影响写入性能</li>
@@ -56,7 +53,7 @@
 <li>Shot</li>
 </ul>
 </blockquote>
-<h2 id="s128">本节知识点总结</h2>
+<h2 id="s123">本节知识点总结</h2>
 <ul>
 <li>ES早期版本默认创建5个分片，7.0版本后改为1个分片</li>
 <li>单个分片可解决查询和聚合不准的问题，但无法实现水平扩展</li>
@@ -65,16 +62,10 @@
 <li>推荐日志类应用单分片不超过50GB，搜索类应用不超过20GB</li>
 <li>副本分片可提高可用性但会占用资源，影响写入性能</li>
 </ul>
-<h2 id="s163">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 061 节（lesson_061）</li>
-<li>视频时间：00:00:00 - 00:06:49</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-b0ffd04c68e725.html">← 上一篇<b>Hot&amp;Warm架构与ShardFiltering</b></a><a href="n-042a4d38cb4d73.html">下一篇 →<b>如何对集群进行容量规划</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">分片设定与管理</a><a href="#s37">技术实现过程</a><a href="#s40">分片设定与管理</a><a href="#s80">代码及关键配置</a><a href="#s83">分片设定与管理（配置）</a><a href="#s87">分片设定与管理（配置）</a><a href="#s91">技术细节和注意事项</a><a href="#s128">本节知识点总结</a><a href="#s163">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">分片设定与管理</a><a href="#s32">技术实现过程</a><a href="#s35">分片设定与管理</a><a href="#s75">代码及关键配置</a><a href="#s78">分片设定与管理（配置）</a><a href="#s82">分片设定与管理（配置）</a><a href="#s86">技术细节和注意事项</a><a href="#s123">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

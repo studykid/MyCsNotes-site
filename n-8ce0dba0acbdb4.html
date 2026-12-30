@@ -1,112 +1,109 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 003 节 ｜ 时长：00:09:42"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8ce0dba0acbdb4.html"><meta property="og:type" content="article"><meta property="og:title" content="Elasticsearch简介及其发展历史 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 003 节 ｜ 时长：00:09:42"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8ce0dba0acbdb4.html"><title>Elasticsearch简介及其发展历史 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Elasticsearch是一个开源的分布式搜索引擎，由Elastic公司开发并维护，广泛应用于多个行业，具有良好的市场反馈和持续的版本升级。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-8ce0dba0acbdb4.html"><meta property="og:type" content="article"><meta property="og:title" content="Elasticsearch简介及其发展历史 · MyCsNotes"><meta property="og:description" content="Elasticsearch是一个开源的分布式搜索引擎，由Elastic公司开发并维护，广泛应用于多个行业，具有良好的市场反馈和持续的版本升级。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-8ce0dba0acbdb4.html"><title>Elasticsearch简介及其发展历史 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-8ce0dba0acbdb4.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>Elasticsearch简介及其发展历史</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>Elasticsearch简介及其发展历史</h1>
 <div class="info">约 7 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-8ce0dba0acbdb4.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">Elasticsearch的发展历史和Elastic公司</a><a href="#s82">Elasticsearch的用户和市场地位</a><a href="#s88">Elasticsearch的起源和特性</a><a href="#s94">Elasticsearch的分布式架构</a><a href="#s100">Elasticsearch的集成接入</a><a href="#s106">Elasticsearch的基本功能</a><a href="#s112">Elasticsearch的版本升级</a><a href="#s118">Elasticsearch的市场反馈</a><a href="#s124">技术实现过程</a><a href="#s127">Elasticsearch的发展历史和Elastic公司</a><a href="#s152">Elasticsearch的用户和市场地位</a><a href="#s172">Elasticsearch的起源和特性</a><a href="#s197">Elasticsearch的分布式架构</a><a href="#s217">Elasticsearch的集成接入</a><a href="#s237">Elasticsearch的基本功能</a><a href="#s252">Elasticsearch的版本升级</a><a href="#s272">Elasticsearch的市场反馈</a><a href="#s287">代码及关键配置</a><a href="#s293">技术细节和注意事项</a><a href="#s308">本节知识点总结</a><a href="#s343">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 003 节 ｜ 时长：00:09:42</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s68">原理解释</a><a href="#s71">Elasticsearch的发展历史和Elastic公司</a><a href="#s77">Elasticsearch的用户和市场地位</a><a href="#s83">Elasticsearch的起源和特性</a><a href="#s89">Elasticsearch的分布式架构</a><a href="#s95">Elasticsearch的集成接入</a><a href="#s101">Elasticsearch的基本功能</a><a href="#s107">Elasticsearch的版本升级</a><a href="#s113">Elasticsearch的市场反馈</a><a href="#s119">技术实现过程</a><a href="#s122">Elasticsearch的发展历史和Elastic公司</a><a href="#s147">Elasticsearch的用户和市场地位</a><a href="#s167">Elasticsearch的起源和特性</a><a href="#s192">Elasticsearch的分布式架构</a><a href="#s212">Elasticsearch的集成接入</a><a href="#s232">Elasticsearch的基本功能</a><a href="#s247">Elasticsearch的版本升级</a><a href="#s267">Elasticsearch的市场反馈</a><a href="#s282">代码及关键配置</a><a href="#s288">技术细节和注意事项</a><a href="#s303">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>Elasticsearch是一个开源的分布式搜索引擎，由Elastic公司开发并维护，广泛应用于多个行业，具有良好的市场反馈和持续的版本升级。</p>
 <ul>
 <li>Elasticsearch是一个开源的软件，其背后的公司Elastic在纽约上市，上市首日涨幅达94%。Elasticsearch的下载量超过3.5亿次，有10万社区成员和7200订阅用户，分布在全球100多个国家。Elastic公司提供云服务，与亚马逊、微软、腾讯、阿里巴巴等有合作。</li>
 <li>Elasticsearch被GitHub、维基百科等知名公司使用，DB Ranking将其列为搜索引擎分类的第一名。Elasticsearch与Splunk、Solr等产品竞争，但Elasticsearch的使用率在Google Trends上持续上升。</li>
 <li>Elasticsearch起源于Lucene，由Sean Barnum开发。Elasticsearch支持分布式和水平扩展，提供RESTful接口，降低学习曲线，支持多种编程语言。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>Elasticsearch的发展历史和Elastic公司</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的用户和市场地位</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的起源和特性</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的分布式架构</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的集成接入</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的基本功能</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的版本升级</strong>（00:00:00 - 00:09:34）</li>
-<li><strong>Elasticsearch的市场反馈</strong>（00:00:00 - 00:09:34）</li>
+<li><strong>Elasticsearch的发展历史和Elastic公司</strong></li>
+<li><strong>Elasticsearch的用户和市场地位</strong></li>
+<li><strong>Elasticsearch的起源和特性</strong></li>
+<li><strong>Elasticsearch的分布式架构</strong></li>
+<li><strong>Elasticsearch的集成接入</strong></li>
+<li><strong>Elasticsearch的基本功能</strong></li>
+<li><strong>Elasticsearch的版本升级</strong></li>
+<li><strong>Elasticsearch的市场反馈</strong></li>
 </ul>
-<h2 id="s73">原理解释</h2>
-<h3 id="s76">Elasticsearch的发展历史和Elastic公司</h3>
+<h2 id="s68">原理解释</h2>
+<h3 id="s71">Elasticsearch的发展历史和Elastic公司</h3>
 <p>Elasticsearch是一个开源的软件，其背后的公司Elastic在纽约上市，上市首日涨幅达94%。Elasticsearch的下载量超过3.5亿次，有10万社区成员和7200订阅用户，分布在全球100多个国家。Elastic公司提供云服务，与亚马逊、微软、腾讯、阿里巴巴等有合作。</p>
-<h3 id="s82">Elasticsearch的用户和市场地位</h3>
+<h3 id="s77">Elasticsearch的用户和市场地位</h3>
 <p>Elasticsearch被GitHub、维基百科等知名公司使用，DB Ranking将其列为搜索引擎分类的第一名。Elasticsearch与Splunk、Solr等产品竞争，但Elasticsearch的使用率在Google Trends上持续上升。</p>
-<h3 id="s88">Elasticsearch的起源和特性</h3>
+<h3 id="s83">Elasticsearch的起源和特性</h3>
 <p>Elasticsearch起源于Lucene，由Sean Barnum开发。Elasticsearch支持分布式和水平扩展，提供RESTful接口，降低学习曲线，支持多种编程语言。</p>
-<h3 id="s94">Elasticsearch的分布式架构</h3>
+<h3 id="s89">Elasticsearch的分布式架构</h3>
 <p>Elasticsearch支持集群扩展，可从单个节点扩展到数百个节点。支持不同节点类型和热温架构部署。</p>
-<h3 id="s100">Elasticsearch的集成接入</h3>
+<h3 id="s95">Elasticsearch的集成接入</h3>
 <p>Elasticsearch提供RESTful接口，支持多种编程语言，包括Java、.NET、Python、Ruby、PHP等。最新版本支持JDBC和ODBC接入。</p>
-<h3 id="s106">Elasticsearch的基本功能</h3>
+<h3 id="s101">Elasticsearch的基本功能</h3>
 <p>Elasticsearch提供搜索和聚合功能，支持分布式存储和集群管理。可用于实现旅馆搜索和价格区间统计。</p>
-<h3 id="s112">Elasticsearch的版本升级</h3>
+<h3 id="s107">Elasticsearch的版本升级</h3>
 <p>Elasticsearch版本从0.4到7.0逐步升级，每个版本在性能、功能和安全性方面都有改进。最新版本7.1支持K8S部署和安全功能。</p>
-<h3 id="s118">Elasticsearch的市场反馈</h3>
+<h3 id="s113">Elasticsearch的市场反馈</h3>
 <p>Elasticsearch在2010年发布，2012年成立公司。用户反馈良好，得益于用户体验和产品愿景，使其成为非数据科学家也能使用的工具。</p>
-<h2 id="s124">技术实现过程</h2>
-<h3 id="s127">Elasticsearch的发展历史和Elastic公司</h3>
+<h2 id="s119">技术实现过程</h2>
+<h3 id="s122">Elasticsearch的发展历史和Elastic公司</h3>
 <ul>
 <li>Elasticsearch是开源软件，Elastic公司已上市</li>
 <li>Elasticsearch下载量超过3.5亿次</li>
 <li>Elasticsearch有10万社区成员和7200订阅用户</li>
 <li>Elastic公司提供云服务，与多家企业合作</li>
 </ul>
-<h3 id="s152">Elasticsearch的用户和市场地位</h3>
+<h3 id="s147">Elasticsearch的用户和市场地位</h3>
 <ul>
 <li>GitHub和维基百科使用Elasticsearch</li>
 <li>Elasticsearch在DB Ranking中位列第一</li>
 <li>Elasticsearch与Splunk、Solr竞争</li>
 </ul>
-<h3 id="s172">Elasticsearch的起源和特性</h3>
+<h3 id="s167">Elasticsearch的起源和特性</h3>
 <ul>
 <li>Elasticsearch起源于Lucene</li>
 <li>Elasticsearch支持分布式和水平扩展</li>
 <li>Elasticsearch提供RESTful接口</li>
 <li>Elasticsearch支持多种编程语言</li>
 </ul>
-<h3 id="s197">Elasticsearch的分布式架构</h3>
+<h3 id="s192">Elasticsearch的分布式架构</h3>
 <ul>
 <li>Elasticsearch支持集群扩展</li>
 <li>支持不同节点类型</li>
 <li>支持热温架构部署</li>
 </ul>
-<h3 id="s217">Elasticsearch的集成接入</h3>
+<h3 id="s212">Elasticsearch的集成接入</h3>
 <ul>
 <li>Elasticsearch提供RESTful接口</li>
 <li>支持多种编程语言</li>
 <li>支持JDBC和ODBC接入</li>
 </ul>
-<h3 id="s237">Elasticsearch的基本功能</h3>
+<h3 id="s232">Elasticsearch的基本功能</h3>
 <ul>
 <li>Elasticsearch提供搜索和聚合功能</li>
 <li>支持分布式存储和集群管理</li>
 </ul>
-<h3 id="s252">Elasticsearch的版本升级</h3>
+<h3 id="s247">Elasticsearch的版本升级</h3>
 <ul>
 <li>Elasticsearch版本从0.4到7.0逐步升级</li>
 <li>每个版本在性能、功能和安全性方面有改进</li>
 <li>最新版本支持K8S部署和安全功能</li>
 </ul>
-<h3 id="s272">Elasticsearch的市场反馈</h3>
+<h3 id="s267">Elasticsearch的市场反馈</h3>
 <ul>
 <li>Elasticsearch在2010年发布，2012年成立公司</li>
 <li>用户反馈良好，得益于用户体验和产品愿景</li>
 </ul>
-<h2 id="s287">代码及关键配置</h2>
+<h2 id="s282">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s293">技术细节和注意事项</h2>
+<h2 id="s288">技术细节和注意事项</h2>
 <blockquote>
 <p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
 <ul>
 <li>ELASTICSERCE</li>
 </ul>
 </blockquote>
-<h2 id="s308">本节知识点总结</h2>
+<h2 id="s303">本节知识点总结</h2>
 <ul>
 <li>Elasticsearch是开源软件，Elastic公司已上市，下载量超过3.5亿次，拥有10万社区成员和7200订阅用户。</li>
 <li>Elasticsearch被GitHub、维基百科等知名公司使用，在DB Ranking中位列搜索引擎分类的第一名。</li>
@@ -115,16 +112,10 @@
 <li>Elasticsearch提供搜索和聚合功能，支持分布式存储和集群管理，可用于实现旅馆搜索和价格区间统计。</li>
 <li>Elasticsearch版本从0.4到7.0逐步升级，每个版本在性能、功能和安全性方面都有改进，最新版本支持K8S部署和安全功能。</li>
 </ul>
-<h2 id="s343">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 003 节（lesson_003）</li>
-<li>视频时间：00:00:00 - 00:09:42</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a><a href="n-8bba2a86cc6469.html">文档的基本CRUD与批量操作</a></section>
-<div class="adj"><a href="n-98bae43cae2893.html">← 上一篇<b>内容综述及学习建议</b></a><a href="n-012b860bcafa28.html">下一篇 →<b>ElasticStack家族成员及其应用场景</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">Elasticsearch的发展历史和Elastic公司</a><a href="#s82">Elasticsearch的用户和市场地位</a><a href="#s88">Elasticsearch的起源和特性</a><a href="#s94">Elasticsearch的分布式架构</a><a href="#s100">Elasticsearch的集成接入</a><a href="#s106">Elasticsearch的基本功能</a><a href="#s112">Elasticsearch的版本升级</a><a href="#s118">Elasticsearch的市场反馈</a><a href="#s124">技术实现过程</a><a href="#s127">Elasticsearch的发展历史和Elastic公司</a><a href="#s152">Elasticsearch的用户和市场地位</a><a href="#s172">Elasticsearch的起源和特性</a><a href="#s197">Elasticsearch的分布式架构</a><a href="#s217">Elasticsearch的集成接入</a><a href="#s237">Elasticsearch的基本功能</a><a href="#s252">Elasticsearch的版本升级</a><a href="#s272">Elasticsearch的市场反馈</a><a href="#s287">代码及关键配置</a><a href="#s293">技术细节和注意事项</a><a href="#s308">本节知识点总结</a><a href="#s343">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a><a href="n-8bba2a86cc6469.html">文档的基本CRUD与批量操作</a></section>
+<div class="adj"><a href="n-98bae43cae2893.html">← 上一篇<b>Elasticsearch 学习路径与实践环境</b></a><a href="n-012b860bcafa28.html">下一篇 →<b>ElasticStack家族成员及其应用场景</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s68">原理解释</a><a href="#s71">Elasticsearch的发展历史和Elastic公司</a><a href="#s77">Elasticsearch的用户和市场地位</a><a href="#s83">Elasticsearch的起源和特性</a><a href="#s89">Elasticsearch的分布式架构</a><a href="#s95">Elasticsearch的集成接入</a><a href="#s101">Elasticsearch的基本功能</a><a href="#s107">Elasticsearch的版本升级</a><a href="#s113">Elasticsearch的市场反馈</a><a href="#s119">技术实现过程</a><a href="#s122">Elasticsearch的发展历史和Elastic公司</a><a href="#s147">Elasticsearch的用户和市场地位</a><a href="#s167">Elasticsearch的起源和特性</a><a href="#s192">Elasticsearch的分布式架构</a><a href="#s212">Elasticsearch的集成接入</a><a href="#s232">Elasticsearch的基本功能</a><a href="#s247">Elasticsearch的版本升级</a><a href="#s267">Elasticsearch的市场反馈</a><a href="#s282">代码及关键配置</a><a href="#s288">技术细节和注意事项</a><a href="#s303">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

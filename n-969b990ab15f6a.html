@@ -1,36 +1,33 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 056 节 ｜ 时长：00:14:26"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-969b990ab15f6a.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序地图组件map · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 056 节 ｜ 时长：00:14:26"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-969b990ab15f6a.html"><title>微信小程序地图组件map · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了微信小程序地图组件的使用方法与交互设置，包括Map标签、属性配置、事件绑定等内容。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-969b990ab15f6a.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序地图组件map · MyCsNotes"><meta property="og:description" content="本节介绍了微信小程序地图组件的使用方法与交互设置，包括Map标签、属性配置、事件绑定等内容。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-969b990ab15f6a.html"><title>微信小程序地图组件map · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-969b990ab15f6a.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序地图组件map</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-969b990ab15f6a.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序地图组件map</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-969b990ab15f6a.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s23">核心技术概念</a><a href="#s38">原理解释</a><a href="#s41">地图组件使用</a><a href="#s47">地图组件设置与交互</a><a href="#s53">技术实现过程</a><a href="#s56">地图组件使用</a><a href="#s96">地图组件设置与交互</a><a href="#s136">代码及关键配置</a><a href="#s142">技术细节和注意事项</a><a href="#s192">本节知识点总结</a><a href="#s237">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 056 节 ｜ 时长：00:14:26</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s18">核心技术概念</a><a href="#s33">原理解释</a><a href="#s36">地图组件使用</a><a href="#s42">地图组件设置与交互</a><a href="#s48">技术实现过程</a><a href="#s51">地图组件使用</a><a href="#s91">地图组件设置与交互</a><a href="#s131">代码及关键配置</a><a href="#s137">技术细节和注意事项</a><a href="#s187">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了微信小程序地图组件的使用方法与交互设置，包括Map标签、属性配置、事件绑定等内容。</p>
 <ul>
 <li>讲解了小程序中地图组件的使用方法，包括Map标签、属性设置、事件绑定等。</li>
 <li>讲解了在地图组件中设置position、icon path、scale缩放级别，并绑定事件处理逻辑。</li>
 </ul>
-<h2 id="s23">核心技术概念</h2>
+<h2 id="s18">核心技术概念</h2>
 <ul>
-<li><strong>地图组件使用</strong>（00:00:00 - 00:12:01）</li>
-<li><strong>地图组件设置与交互</strong>（00:11:30 - 00:14:18）</li>
+<li><strong>地图组件使用</strong></li>
+<li><strong>地图组件设置与交互</strong></li>
 </ul>
-<h2 id="s38">原理解释</h2>
-<h3 id="s41">地图组件使用</h3>
+<h2 id="s33">原理解释</h2>
+<h3 id="s36">地图组件使用</h3>
 <p>讲解了小程序中地图组件的使用方法，包括Map标签、属性设置、事件绑定等。</p>
-<h3 id="s47">地图组件设置与交互</h3>
+<h3 id="s42">地图组件设置与交互</h3>
 <p>讲解了在地图组件中设置position、icon path、scale缩放级别，并绑定事件处理逻辑。</p>
-<h2 id="s53">技术实现过程</h2>
-<h3 id="s56">地图组件使用</h3>
+<h2 id="s48">技术实现过程</h2>
+<h3 id="s51">地图组件使用</h3>
 <ul>
 <li>地图组件通过Map标签展示</li>
 <li>Map组件提供了多个属性，如Lentitude、Scale、Markers等</li>
@@ -40,7 +37,7 @@
 <li>contrules属性用于设置空间，包含ID、位置、图标路径等属性</li>
 <li>Map组件支持多种事件，如MARKOTAP、CALLOUT TAP等</li>
 </ul>
-<h3 id="s96">地图组件设置与交互</h3>
+<h3 id="s91">地图组件设置与交互</h3>
 <ul>
 <li>设置position和icon path</li>
 <li>设置scale缩放级别，绑定到Data对象的Scale变量</li>
@@ -50,9 +47,9 @@
 <li>绑定RegionChange事件，用于监听视野变化</li>
 <li>RegionChange事件分为begin和end两个阶段</li>
 </ul>
-<h2 id="s136">代码及关键配置</h2>
+<h2 id="s131">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s142">技术细节和注意事项</h2>
+<h2 id="s137">技术细节和注意事项</h2>
 <blockquote>
 <p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
 <ul>
@@ -66,7 +63,7 @@
 <li>BAN</li>
 </ul>
 </blockquote>
-<h2 id="s192">本节知识点总结</h2>
+<h2 id="s187">本节知识点总结</h2>
 <ul>
 <li>地图组件通过Map标签展示，支持多种属性配置，如Lentitude、Scale、Markers等。</li>
 <li>Markers属性用于设置标记点，包含ID、经纬度、图标路径等属性。</li>
@@ -77,16 +74,10 @@
 <li>左侧Mac组件绑定Ctrl Tab事件，触发tap control函数，根据control id执行放大或缩小地图视野的操作。</li>
 <li>绑定RegionChange事件，用于监听地图视野变化。</li>
 </ul>
-<h2 id="s237">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 056 节（lesson_056）</li>
-<li>视频时间：00:00:00 - 00:14:26</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-28c259c12baed2.html">← 上一篇<b>微信小程序媒体组件之live-player和live-pusher</b></a><a href="n-e9d5895baf4dc0.html">下一篇 →<b>微信小程序画布组件canvas</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s23">核心技术概念</a><a href="#s38">原理解释</a><a href="#s41">地图组件使用</a><a href="#s47">地图组件设置与交互</a><a href="#s53">技术实现过程</a><a href="#s56">地图组件使用</a><a href="#s96">地图组件设置与交互</a><a href="#s136">代码及关键配置</a><a href="#s142">技术细节和注意事项</a><a href="#s192">本节知识点总结</a><a href="#s237">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s18">核心技术概念</a><a href="#s33">原理解释</a><a href="#s36">地图组件使用</a><a href="#s42">地图组件设置与交互</a><a href="#s48">技术实现过程</a><a href="#s51">地图组件使用</a><a href="#s91">地图组件设置与交互</a><a href="#s131">代码及关键配置</a><a href="#s137">技术细节和注意事项</a><a href="#s187">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

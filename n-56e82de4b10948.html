@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中如何通过注解实现@Resource和@EJB等通用注解的注入机制，涉及生命周期回调、注解顺序控制及实现原理。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-56e82de4b10948.html"><meta property="og:type" content="article"><meta property="og:title" content="Java通用注解注入原理：Spring是如何实现@Resource和@EJB等注解注入的？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中如何通过注解实现@Resource和@EJB等通用注解的注入机制，涉及生命周期回调、注解顺序控制及实现原理。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-56e82de4b10948.html"><title>Java通用注解注入原理：Spring是如何实现@Resource和@EJB等注解注入的？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中如何通过注解实现@Resource和@EJB等通用注解的注入机制，涉及生命周期回调、注解顺序控制及实现原理。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-56e82de4b10948.html"><meta property="og:type" content="article"><meta property="og:title" content="Java通用注解注入原理 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中如何通过注解实现@Resource和@EJB等通用注解的注入机制，涉及生命周期回调、注解顺序控制及实现原理。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-56e82de4b10948.html"><title>Java通用注解注入原理 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-56e82de4b10948.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>Java通用注解注入原理：Spring是如何实现@Resource和@EJB等注解注入的？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Java通用注解注入原理</h1>
 <div class="info">约 7 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-56e82de4b10948.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Java通用注解（00:00:00 - 00:05:44）</a><a href="#s69">Postprocessor和Outworld Annotation（00:05:25 - 00:08:09）</a><a href="#s137">initial type 的使用场景（00:08:09 - 00:08:35）</a><a href="#s160">invoke 方法的调用（00:08:35 - 00:09:09）</a><a href="#s183">LevelSigle Element 的调用（00:09:09 - 00:09:49）</a><a href="#s206">负类和负类的执行顺序（00:09:49 - 00:10:08）</a><a href="#s224">生命中心流程（00:10:08 - 00:10:30）</a><a href="#s252">PostContract 和 Predestroy 注解（00:10:39 - 00:10:54）</a><a href="#s258">注解的顺序控制（00:10:41 - 00:10:54）</a><a href="#s306">生命周期回调（00:12:42 - 00:12:54）</a><a href="#s329">本节知识点总结</a><a href="#s344">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Java通用注解</a><a href="#s69">Postprocessor和Outworld Annotation</a><a href="#s137">initial type 的使用场景</a><a href="#s160">invoke 方法的调用</a><a href="#s183">LevelSigle Element 的调用</a><a href="#s206">负类和负类的执行顺序</a><a href="#s224">生命中心流程</a><a href="#s252">PostContract 和 Predestroy 注解</a><a href="#s258">注解的顺序控制</a><a href="#s306">生命周期回调</a><a href="#s329">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring框架中如何通过注解实现@Resource和@EJB等通用注解的注入机制，涉及生命周期回调、注解顺序控制及实现原理。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Java通用注解（00:00:00 - 00:05:44）</h3>
+<h3 id="s6">Java通用注解</h3>
 <p>Java通用注解主要指Java GDK6以后引用到Java API里面的一个注解方式，而非Java1的API。其中包括Resource注解、web service inference API、EJB注解等。</p>
 <ul>
 <li>通用注解包括Resource注解、web service inference API、EJB注解</li>
@@ -27,7 +27,7 @@
 <li>Outwild中使用Injection Metadata，comment中使用Lifecycle Metal Data</li>
 <li>Nive Cycle包含初始化和消费阶段，有Initionizer和DestroyMust方法</li>
 </ul>
-<h3 id="s69">Postprocessor和Outworld Annotation（00:05:25 - 00:08:09）</h3>
+<h3 id="s69">Postprocessor和Outworld Annotation</h3>
 <p>讲解了postprocessor和outworld annotation的实现方式，它们使用相似的方法，但postprocessor在comment中多了一个生命周期方法，如postcontract和preydestroy。</p>
 <ul>
 <li>postprocessor和outworld annotation实现方式相似</li>
@@ -43,34 +43,34 @@
 <li>resource支持在type级别、自断级别和方法级别</li>
 <li>Altwell Identification和Being Prosperous的理解比较简单</li>
 </ul>
-<h3 id="s137">initial type 的使用场景（00:08:09 - 00:08:35）</h3>
+<h3 id="s137">initial type 的使用场景</h3>
 <p>initial type 在读取数据后用于构建 life cycle element，仅用于构建，不允许注入到资段上。</p>
 <ul>
 <li>读取数据用于构建 life cycle element</li>
 <li>数据仅用于构建</li>
 <li>不允许注入到资段上</li>
 </ul>
-<h3 id="s160">invoke 方法的调用（00:08:35 - 00:09:09）</h3>
+<h3 id="s160">invoke 方法的调用</h3>
 <p>invoke 方法在构建 LiveSafeMail 的 data 时调用，用于构建原信息，通过 Gelphus 的 API 实现。</p>
 <ul>
 <li>invoke 方法用于构建原信息</li>
 <li>通过 Gelphus 的 API 实现</li>
 <li>包含注写的原信息</li>
 </ul>
-<h3 id="s183">LevelSigle Element 的调用（00:09:09 - 00:09:49）</h3>
+<h3 id="s183">LevelSigle Element 的调用</h3>
 <p>LevelSigle Element 在特定场合调用，其 invoke 方法分别对应 initial 和 destroy 方法。</p>
 <ul>
 <li>LevelSigle Element 在特定场合调用</li>
 <li>invoke 方法对应 initial 和 destroy</li>
 <li>一次性操作多个方法</li>
 </ul>
-<h3 id="s206">负类和负类的执行顺序（00:09:49 - 00:10:08）</h3>
+<h3 id="s206">负类和负类的执行顺序</h3>
 <p>负类和负类的执行顺序取决于其地位关系，先执行子类后执行负类。</p>
 <ul>
 <li>负类和负类的执行顺序取决于地位关系</li>
 <li>先执行子类后执行负类</li>
 </ul>
-<h3 id="s224">生命中心流程（00:10:08 - 00:10:30）</h3>
+<h3 id="s224">生命中心流程</h3>
 <p>生命中心流程包括 beforeinitializing 和 after 的调用，以及 beforedistracing 的调用。</p>
 <ul>
 <li>
@@ -86,9 +86,9 @@
 <p>与 destructionavail 相呼应</p>
 </li>
 </ul>
-<h3 id="s252">PostContract 和 Predestroy 注解（00:10:39 - 00:10:54）</h3>
+<h3 id="s252">PostContract 和 Predestroy 注解</h3>
 <p>PostContract 和 Predestroy 注解依赖于 Spring 标准的 API 实现。</p>
-<h3 id="s258">注解的顺序控制（00:10:41 - 00:10:54）</h3>
+<h3 id="s258">注解的顺序控制</h3>
 <p>PostContract和Predestroy注解依赖于Spring标准的API实现，其顺序由order参数控制，order参数定义了优先级，数值越小优先级越高。默认情况下，order值为最小优先级减三，即倒数第四位。</p>
 <ul>
 <li>
@@ -116,7 +116,7 @@
 <p>顺序控制需要回到实现类</p>
 </li>
 </ul>
-<h3 id="s306">生命周期回调（00:12:42 - 00:12:54）</h3>
+<h3 id="s306">生命周期回调</h3>
 <p>Comment注解除了依赖注入外，还涉及生命周期管理，包括PostContract和Predestroy的处理流程，同时结合了并PostPerset API的扩展指令实现生命周期回调。</p>
 <ul>
 <li>Comment注解涉及生命周期管理</li>
@@ -128,12 +128,10 @@
 <li>PostConstruct和Predestroy是Java通用注解的生命周期回调方法，分别在初始化和销毁前执行。</li>
 <li>PostContract和Predestroy注解依赖于Spring标准的API实现，其执行顺序由order参数控制。</li>
 </ul>
-<h2 id="s344">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 068 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-1f7581d245bea5.html">← 上一篇<b>JSR-330@Inject注入：@Inject与@Autowired的注入原理有怎样的联系？</b></a><a href="n-e7c62df5720f16.html">下一篇 →<b>自定义依赖注入注解：如何最简化实现自定义依赖注入注解？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Java通用注解（00:00:00 - 00:05:44）</a><a href="#s69">Postprocessor和Outworld Annotation（00:05:25 - 00:08:09）</a><a href="#s137">initial type 的使用场景（00:08:09 - 00:08:35）</a><a href="#s160">invoke 方法的调用（00:08:35 - 00:09:09）</a><a href="#s183">LevelSigle Element 的调用（00:09:09 - 00:09:49）</a><a href="#s206">负类和负类的执行顺序（00:09:49 - 00:10:08）</a><a href="#s224">生命中心流程（00:10:08 - 00:10:30）</a><a href="#s252">PostContract 和 Predestroy 注解（00:10:39 - 00:10:54）</a><a href="#s258">注解的顺序控制（00:10:41 - 00:10:54）</a><a href="#s306">生命周期回调（00:12:42 - 00:12:54）</a><a href="#s329">本节知识点总结</a><a href="#s344">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>依赖注入</h3><div><a href="n-19b905c3996cb5.html">依赖注入的类型与选择</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-1f7581d245bea5.html">← 上一篇<b>JSR-330@Inject注入</b></a><a href="n-e7c62df5720f16.html">下一篇 →<b>自定义依赖注入注解</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Java通用注解</a><a href="#s69">Postprocessor和Outworld Annotation</a><a href="#s137">initial type 的使用场景</a><a href="#s160">invoke 方法的调用</a><a href="#s183">LevelSigle Element 的调用</a><a href="#s206">负类和负类的执行顺序</a><a href="#s224">生命中心流程</a><a href="#s252">PostContract 和 Predestroy 注解</a><a href="#s258">注解的顺序控制</a><a href="#s306">生命周期回调</a><a href="#s329">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

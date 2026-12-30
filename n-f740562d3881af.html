@@ -1,50 +1,47 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 084 节 ｜ 时长：00:08:45"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f740562d3881af.html"><meta property="og:type" content="article"><meta property="og:title" content="用Monitoring和Alerting监控Elasticsearch集群 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 084 节 ｜ 时长：00:08:45"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f740562d3881af.html"><title>用Monitoring和Alerting监控Elasticsearch集群 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何利用Xpack的监控和报警功能对Elasticsearch集群进行监控，并通过Kibana界面查看监控数据，同时提及了Elasticsearch的试用期功能。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-f740562d3881af.html"><meta property="og:type" content="article"><meta property="og:title" content="用Monitoring和Alerting监控Elasticsearch集群 · MyCsNotes"><meta property="og:description" content="本节介绍了如何利用Xpack的监控和报警功能对Elasticsearch集群进行监控，并通过Kibana界面查看监控数据，同时提及了Elasticsearch的试用期功能。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-f740562d3881af.html"><title>用Monitoring和Alerting监控Elasticsearch集群 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-f740562d3881af.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>用Monitoring和Alerting监控Elasticsearch集群</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-f740562d3881af.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>用Monitoring和Alerting监控Elasticsearch集群</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-f740562d3881af.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">Xpack监控功能</a><a href="#s62">Watcher报警机制</a><a href="#s68">Kibana监控界面</a><a href="#s74">试用功能</a><a href="#s80">技术实现过程</a><a href="#s83">Xpack监控功能</a><a href="#s108">Watcher报警机制</a><a href="#s138">Kibana监控界面</a><a href="#s168">试用功能</a><a href="#s188">代码及关键配置</a><a href="#s194">技术细节和注意事项</a><a href="#s241">本节知识点总结</a><a href="#s266">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 084 节 ｜ 时长：00:08:45</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">Xpack监控功能</a><a href="#s57">Watcher报警机制</a><a href="#s63">Kibana监控界面</a><a href="#s69">试用功能</a><a href="#s75">技术实现过程</a><a href="#s78">Xpack监控功能</a><a href="#s103">Watcher报警机制</a><a href="#s133">Kibana监控界面</a><a href="#s163">试用功能</a><a href="#s183">代码及关键配置</a><a href="#s189">技术细节和注意事项</a><a href="#s236">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了如何利用Xpack的监控和报警功能对Elasticsearch集群进行监控，并通过Kibana界面查看监控数据，同时提及了Elasticsearch的试用期功能。</p>
 <ul>
 <li>Xpack提供免费的机群监控功能，可以在每个ES机群上开启配置以实现自我监控和报警。在生产环境中建议搭建专门的监控集群以减少被监控集群的负载和数据量。</li>
 <li>Xpack支持通过Watcher功能实现报警，Watcher由trigger、input、condition、action五部分组成，可定义查询条件并触发具体动作如邮件或Slack通知。</li>
 <li>Kibana提供stack monitoring界面，可查看集群整体指标、节点级别监控、索引级别监控及Kibana自身监控。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>Xpack监控功能</strong>（00:00:00 - 00:09:14）</li>
-<li><strong>Watcher报警机制</strong>（00:00:00 - 00:09:14）</li>
-<li><strong>Kibana监控界面</strong>（00:00:00 - 00:09:14）</li>
-<li><strong>试用功能</strong>（00:00:00 - 00:09:14）</li>
+<li><strong>Xpack监控功能</strong></li>
+<li><strong>Watcher报警机制</strong></li>
+<li><strong>Kibana监控界面</strong></li>
+<li><strong>试用功能</strong></li>
 </ul>
-<h2 id="s53">原理解释</h2>
-<h3 id="s56">Xpack监控功能</h3>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">Xpack监控功能</h3>
 <p>Xpack提供免费的机群监控功能，可以在每个ES机群上开启配置以实现自我监控和报警。在生产环境中建议搭建专门的监控集群以减少被监控集群的负载和数据量。</p>
-<h3 id="s62">Watcher报警机制</h3>
+<h3 id="s57">Watcher报警机制</h3>
 <p>Xpack支持通过Watcher功能实现报警，Watcher由trigger、input、condition、action五部分组成，可定义查询条件并触发具体动作如邮件或Slack通知。</p>
-<h3 id="s68">Kibana监控界面</h3>
+<h3 id="s63">Kibana监控界面</h3>
 <p>Kibana提供stack monitoring界面，可查看集群整体指标、节点级别监控、索引级别监控及Kibana自身监控。</p>
-<h3 id="s74">试用功能</h3>
+<h3 id="s69">试用功能</h3>
 <p>Elasticsearch提供30天的试用期，期间可使用部分高级功能如机器学习、高级安全等。</p>
-<h2 id="s80">技术实现过程</h2>
-<h3 id="s83">Xpack监控功能</h3>
+<h2 id="s75">技术实现过程</h2>
+<h3 id="s78">Xpack监控功能</h3>
 <ul>
 <li>Xpack提供免费的机群监控功能</li>
 <li>每个ES机群可开启配置实现自我监控</li>
 <li>生产环境建议搭建专门监控集群</li>
 <li>监控集群可减少被监控集群的负载和数据量</li>
 </ul>
-<h3 id="s108">Watcher报警机制</h3>
+<h3 id="s103">Watcher报警机制</h3>
 <ul>
 <li>Watcher由trigger、input、condition、action五部分组成</li>
 <li>trigger定义触发频率，如每五分钟检查</li>
@@ -52,7 +49,7 @@
 <li>condition定义查询是否满足，如大于1000条返回</li>
 <li>action定义具体动作，如发送邮件或触发警报</li>
 </ul>
-<h3 id="s138">Kibana监控界面</h3>
+<h3 id="s133">Kibana监控界面</h3>
 <ul>
 <li>Kibana提供stack monitoring界面</li>
 <li>可查看集群整体指标，包括search rate和latency</li>
@@ -60,15 +57,15 @@
 <li>支持索引级别监控，包括内存、磁盘和segment情况</li>
 <li>可查看Kibana自身监控信息</li>
 </ul>
-<h3 id="s168">试用功能</h3>
+<h3 id="s163">试用功能</h3>
 <ul>
 <li>Elasticsearch提供30天试用期</li>
 <li>试用期间可使用机器学习、高级安全等功能</li>
 <li>试用账号在2019年国庆节过期</li>
 </ul>
-<h2 id="s188">代码及关键配置</h2>
+<h2 id="s183">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s194">技术细节和注意事项</h2>
+<h2 id="s189">技术细节和注意事项</h2>
 <ul>
 <li>Xpack默认每10秒抓取数据</li>
 <li>被监控集群出现问题时无法获取监控数据</li>
@@ -83,23 +80,17 @@
 <li>Elastik Search</li>
 </ul>
 </blockquote>
-<h2 id="s241">本节知识点总结</h2>
+<h2 id="s236">本节知识点总结</h2>
 <ul>
 <li>Xpack提供免费的机群监控功能，每个ES机群可开启配置实现自我监控，生产环境建议搭建专门监控集群以减少被监控集群的负载和数据量。</li>
 <li>Watcher报警机制由trigger、input、condition、action五部分组成，可定义查询条件并触发具体动作如邮件或Slack通知。</li>
 <li>Kibana提供stack monitoring界面，可查看集群整体指标、节点级别监控、索引级别监控及Kibana自身监控信息。</li>
 <li>Elasticsearch提供30天试用期，期间可使用部分高级功能如机器学习、高级安全等，试用账号在2019年国庆节过期。</li>
 </ul>
-<h2 id="s266">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 084 节（lesson_084）</li>
-<li>视频时间：00:00:00 - 00:08:45</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-6730c6fdf4cce1.html">← 上一篇<b>构建Dashboard</b></a><a href="n-1160f524019676.html">下一篇 →<b>用APM进行程序性能监控</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">Xpack监控功能</a><a href="#s62">Watcher报警机制</a><a href="#s68">Kibana监控界面</a><a href="#s74">试用功能</a><a href="#s80">技术实现过程</a><a href="#s83">Xpack监控功能</a><a href="#s108">Watcher报警机制</a><a href="#s138">Kibana监控界面</a><a href="#s168">试用功能</a><a href="#s188">代码及关键配置</a><a href="#s194">技术细节和注意事项</a><a href="#s241">本节知识点总结</a><a href="#s266">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">Xpack监控功能</a><a href="#s57">Watcher报警机制</a><a href="#s63">Kibana监控界面</a><a href="#s69">试用功能</a><a href="#s75">技术实现过程</a><a href="#s78">Xpack监控功能</a><a href="#s103">Watcher报警机制</a><a href="#s133">Kibana监控界面</a><a href="#s163">试用功能</a><a href="#s183">代码及关键配置</a><a href="#s189">技术细节和注意事项</a><a href="#s236">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

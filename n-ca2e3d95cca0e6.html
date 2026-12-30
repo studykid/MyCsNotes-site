@@ -1,41 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 027 节 ｜ 时长：00:05:43"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ca2e3d95cca0e6.html"><meta property="og:type" content="article"><meta property="og:title" content="生命周期 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 027 节 ｜ 时长：00:05:43"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ca2e3d95cca0e6.html"><title>生命周期 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了小程序的生命周期，包括应用生命周期和页面生命周期中的钩子函数及其调用时机。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-ca2e3d95cca0e6.html"><meta property="og:type" content="article"><meta property="og:title" content="生命周期 · MyCsNotes"><meta property="og:description" content="本节介绍了小程序的生命周期，包括应用生命周期和页面生命周期中的钩子函数及其调用时机。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-ca2e3d95cca0e6.html"><title>生命周期 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-ca2e3d95cca0e6.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>生命周期</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>生命周期</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-20 <a id="explore" href="index.html?v=graph&amp;n=n-ca2e3d95cca0e6.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">小程序生命周期</a><a href="#s37">技术实现过程</a><a href="#s40">小程序生命周期</a><a href="#s65">代码及关键配置</a><a href="#s71">技术细节和注意事项</a><a href="#s96">本节知识点总结</a><a href="#s126">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 027 节 ｜ 时长：00:05:43</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">小程序生命周期</a><a href="#s32">技术实现过程</a><a href="#s35">小程序生命周期</a><a href="#s60">代码及关键配置</a><a href="#s66">技术细节和注意事项</a><a href="#s91">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了小程序的生命周期，包括应用生命周期和页面生命周期中的钩子函数及其调用时机。</p>
 <ul>
 <li>小程序的生命周期分为小程序应用生命周期和小程序的页面生命周期。应用生命周期包含四个钩子：onLaunch、onShow、onHide和onError。页面生命周期包含五个钩子：onUnload、onUnshow、onUnready、onUnhide和onUnUnload。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>小程序生命周期</strong>（00:00:01 - 00:06:11）</li>
+<li><strong>小程序生命周期</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">小程序生命周期</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">小程序生命周期</h3>
 <p>小程序的生命周期分为小程序应用生命周期和小程序的页面生命周期。应用生命周期包含四个钩子：onLaunch、onShow、onHide和onError。页面生命周期包含五个钩子：onUnload、onUnshow、onUnready、onUnhide和onUnUnload。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">小程序生命周期</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">小程序生命周期</h3>
 <ul>
 <li>小程序应用生命周期包含onLaunch、onShow、onHide和onError四个钩子</li>
 <li>onLaunch在小程序初始化时调用，onShow在小程序显示时调用，onHide在小程序进入后台时调用，onError在发生错误时调用</li>
 <li>小程序页面生命周期包含onUnload、onUnshow、onUnready、onUnhide和onUnUnload五个钩子</li>
 <li>onUnload在页面初次加载时调用，onUnshow在页面显示时调用，onUnready在页面初次渲染完成时调用，onUnhide在页面从后台回到前台时调用，onUnUnload在页面关闭时调用</li>
 </ul>
-<h2 id="s65">代码及关键配置</h2>
+<h2 id="s60">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s71">技术细节和注意事项</h2>
+<h2 id="s66">技术细节和注意事项</h2>
 <blockquote>
 <p>[待核实] 以下内容疑似语音识别误差或表述不清，未擅自更正：</p>
 <ul>
@@ -44,7 +41,7 @@
 <li>App Service县程</li>
 </ul>
 </blockquote>
-<h2 id="s96">本节知识点总结</h2>
+<h2 id="s91">本节知识点总结</h2>
 <ul>
 <li>小程序的生命周期分为应用生命周期和页面生命周期。</li>
 <li>应用生命周期包含四个钩子：onLaunch、onShow、onHide和onError。</li>
@@ -52,16 +49,10 @@
 <li>页面生命周期包含五个钩子：onUnload、onUnshow、onUnready、onUnhide和onUnUnload。</li>
 <li>onUnload在页面初次加载时调用，onUnshow在页面显示时调用，onUnready在页面初次渲染完成时调用，onUnhide在页面从后台回到前台时调用，onUnUnload在页面关闭时调用</li>
 </ul>
-<h2 id="s126">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 027 节（lesson_027）</li>
-<li>视频时间：00:00:00 - 00:05:43</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-6f35344c9728cf.html">← 上一篇<b>小程序加载机制</b></a><a href="n-6fec93dc9a5fd7.html">下一篇 →<b>页面路由</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">小程序生命周期</a><a href="#s37">技术实现过程</a><a href="#s40">小程序生命周期</a><a href="#s65">代码及关键配置</a><a href="#s71">技术细节和注意事项</a><a href="#s96">本节知识点总结</a><a href="#s126">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">小程序生命周期</a><a href="#s32">技术实现过程</a><a href="#s35">小程序生命周期</a><a href="#s60">代码及关键配置</a><a href="#s66">技术细节和注意事项</a><a href="#s91">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

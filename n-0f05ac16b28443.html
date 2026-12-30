@@ -1,25 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要讲解如何通过WebFlux替代SpringMVC实现异步非阻塞的Web服务，并涉及项目依赖配置、分层结构、模型定义、数据库操作及各层实现细节。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0f05ac16b28443.html"><meta property="og:type" content="article"><meta property="og:title" content="使用WebFlux代替SpringMVC（下） · MyCsNotes"><meta property="og:description" content="本节主要讲解如何通过WebFlux替代SpringMVC实现异步非阻塞的Web服务，并涉及项目依赖配置、分层结构、模型定义、数据库操作及各层实现细节。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0f05ac16b28443.html"><title>使用WebFlux代替SpringMVC（下） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节主要讲解如何通过WebFlux替代SpringMVC实现异步非阻塞的Web服务，并涉及项目依赖配置、分层结构、模型定义、数据库操作及各层实现细节。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-0f05ac16b28443.html"><meta property="og:type" content="article"><meta property="og:title" content="使用WebFlux代替Spring MVC（下） · MyCsNotes"><meta property="og:description" content="本节主要讲解如何通过WebFlux替代SpringMVC实现异步非阻塞的Web服务，并涉及项目依赖配置、分层结构、模型定义、数据库操作及各层实现细节。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-0f05ac16b28443.html"><title>使用WebFlux代替Spring MVC（下） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-0f05ac16b28443.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用WebFlux代替SpringMVC（下）</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>使用WebFlux代替Spring MVC（下）</h1>
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-0f05ac16b28443.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">WebFlex基于注解的用法（00:00:00 - 00:00:06）</a><a href="#s29">项目依赖配置（00:00:12 - 00:00:46）</a><a href="#s57">项目结构（00:00:48 - 00:01:13）</a><a href="#s80">模型和数据库操作（00:01:15 - 00:03:48）</a><a href="#s123">Service层实现（00:03:54 - 00:05:00）</a><a href="#s166">Controller层实现（00:05:00 - 00:05:47）</a><a href="#s204">R2DBC配置（00:05:54 - 00:06:51）</a><a href="#s227">本节知识点总结</a><a href="#s247">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">WebFlex基于注解的用法</a><a href="#s29">项目依赖配置</a><a href="#s57">项目结构</a><a href="#s80">模型和数据库操作</a><a href="#s123">Service层实现</a><a href="#s166">Controller层实现</a><a href="#s204">R2DBC配置</a><a href="#s227">本节知识点总结</a></details>
 <div class="body"><p>本节主要讲解如何通过WebFlux替代SpringMVC实现异步非阻塞的Web服务，并涉及项目依赖配置、分层结构、模型定义、数据库操作及各层实现细节。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">WebFlex基于注解的用法（00:00:00 - 00:00:06）</h3>
+<h3 id="s6">WebFlex基于注解的用法</h3>
 <p>课程中以基于注解的方式讲解WebFlex的用法，并提供了一个例子，位于第八章的WebFlex Wait Service中。</p>
 <ul>
 <li>基于注解的方式为主</li>
 <li>例子位于第八章的WebFlex Wait Service中</li>
 <li>代码需要clone下来</li>
 </ul>
-<h3 id="s29">项目依赖配置（00:00:12 - 00:00:46）</h3>
+<h3 id="s29">项目依赖配置</h3>
 <p>讲解了项目中使用的依赖项，包括Spring Boot的StarterWebFlex、R2DBC以及相关支持。</p>
 <ul>
 <li>引入Spring Boot的StarterWebFlex</li>
@@ -27,14 +27,14 @@
 <li>需要在Repository仓中引入Spring的Milestone仓库</li>
 <li>包含基本的HR数据库支持和Lambook依赖</li>
 </ul>
-<h3 id="s57">项目结构（00:00:48 - 00:01:13）</h3>
+<h3 id="s57">项目结构</h3>
 <p>介绍了项目的分层结构，包括controller层、modular repository和service层。</p>
 <ul>
 <li>分层结构包括controller层、modular repository和service层</li>
 <li>对MoneyLay提供支持，包括serializer和desserializer</li>
 <li>使用R2DBC需要converter</li>
 </ul>
-<h3 id="s80">模型和数据库操作（00:01:15 - 00:03:48）</h3>
+<h3 id="s80">模型和数据库操作</h3>
 <p>讲解了模型的定义和数据库操作，包括Coffee和Coffee Order的模型，以及使用R2DBC进行数据库查询。</p>
 <ul>
 <li>Coffee和Coffee Order模型使用了Spring Data的注解</li>
@@ -45,7 +45,7 @@
 <li>将查询结果塞入order的item中</li>
 <li>返回model或flux类型</li>
 </ul>
-<h3 id="s123">Service层实现（00:03:54 - 00:05:00）</h3>
+<h3 id="s123">Service层实现</h3>
 <p>讲解了Service层的实现，包括对repository的封装和数据库操作的实现。</p>
 <ul>
 <li>Copy Service对repository进行简单封装</li>
@@ -56,7 +56,7 @@
 <li>将结果作为items属性塞入order对象</li>
 <li>调用order repository的save方法</li>
 </ul>
-<h3 id="s166">Controller层实现（00:05:00 - 00:05:47）</h3>
+<h3 id="s166">Controller层实现</h3>
 <p>讲解了Controller层的实现，包括对service的调用和返回结果的处理。</p>
 <ul>
 <li>Coffee Controller调用Coffee Service</li>
@@ -66,7 +66,7 @@
 <li>创建order对象并返回ID</li>
 <li>通过ID进行查找</li>
 </ul>
-<h3 id="s204">R2DBC配置（00:05:54 - 00:06:51）</h3>
+<h3 id="s204">R2DBC配置</h3>
 <p>讲解了R2DBC的配置，以及程序的运行效果。</p>
 <ul>
 <li>在waiter service application中对R2DBC进行配置</li>
@@ -79,12 +79,10 @@
 <li>项目依赖包括Spring Boot的StarterWebFlex、R2DBC及其相关支持，需在Repository仓中引入Spring的Milestone仓库。</li>
 <li>R2DBC配置与之前课程基本相同，程序运行效果通过Postman发起请求进行演示。</li>
 </ul>
-<h2 id="s247">来源</h2>
-<p>玩转Spring全家桶 · 第 065 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
-<div class="adj"><a href="n-d5d8df3fe6c64a.html">← 上一篇<b>使用WebFlux代替SpringMVC（上）</b></a><a href="n-bfa22cda88ddbf.html">下一篇 →<b>SpringBucks实战项目进度小结</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">WebFlex基于注解的用法（00:00:00 - 00:00:06）</a><a href="#s29">项目依赖配置（00:00:12 - 00:00:46）</a><a href="#s57">项目结构（00:00:48 - 00:01:13）</a><a href="#s80">模型和数据库操作（00:01:15 - 00:03:48）</a><a href="#s123">Service层实现（00:03:54 - 00:05:00）</a><a href="#s166">Controller层实现（00:05:00 - 00:05:47）</a><a href="#s204">R2DBC配置（00:05:54 - 00:06:51）</a><a href="#s227">本节知识点总结</a><a href="#s247">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>REST</h3><div><a href="n-47c5078fbf303e.html">REST 服务的接口设计（上）</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-d5d8df3fe6c64a.html">← 上一篇<b>使用WebFlux代替Spring MVC（上）</b></a><a href="n-bfa22cda88ddbf.html">下一篇 →<b>订单服务中的REST 服务</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">WebFlex基于注解的用法</a><a href="#s29">项目依赖配置</a><a href="#s57">项目结构</a><a href="#s80">模型和数据库操作</a><a href="#s123">Service层实现</a><a href="#s166">Controller层实现</a><a href="#s204">R2DBC配置</a><a href="#s227">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

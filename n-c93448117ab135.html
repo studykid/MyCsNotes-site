@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何使用Spring Data REST简化RESTful接口的创建，并实现基于超媒体的微服务。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c93448117ab135.html"><meta property="og:type" content="article"><meta property="og:title" content="使用SpringDataREST实现简单的超媒体服务（上） · MyCsNotes"><meta property="og:description" content="本节介绍了如何使用Spring Data REST简化RESTful接口的创建，并实现基于超媒体的微服务。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c93448117ab135.html"><title>使用SpringDataREST实现简单的超媒体服务（上） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何使用Spring Data REST简化RESTful接口的创建，并实现基于超媒体的微服务。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-c93448117ab135.html"><meta property="og:type" content="article"><meta property="og:title" content="使用Spring DataREST实现简单的超媒体服务（上） · MyCsNotes"><meta property="og:description" content="本节介绍了如何使用Spring Data REST简化RESTful接口的创建，并实现基于超媒体的微服务。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-c93448117ab135.html"><title>使用Spring DataREST实现简单的超媒体服务（上） · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-c93448117ab135.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用SpringDataREST实现简单的超媒体服务（上）</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>使用Spring DataREST实现简单的超媒体服务（上）</h1>
 <div class="info">约 2 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-c93448117ab135.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Data REST（00:00:00 - 00:07:00）</a><a href="#s44">Spring Data REST（00:06:23 - 00:07:28）</a><a href="#s67">本节知识点总结</a><a href="#s87">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Data REST</a><a href="#s44">Spring Data REST</a><a href="#s67">本节知识点总结</a></details>
 <div class="body"><p>本节介绍了如何使用Spring Data REST简化RESTful接口的创建，并实现基于超媒体的微服务。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring Data REST（00:00:00 - 00:07:00）</h3>
+<h3 id="s6">Spring Data REST</h3>
 <p>Spring Data REST 是 Spring 提供的一个工具，用于构建基于超媒体驱动的微服务。它通过自动配置简化了 RESTful 接口的创建，并支持 HAL 格式。</p>
 <ul>
 <li>Spring Data REST 可以将 Repository 自动转换为 RESTful 接口</li>
@@ -22,7 +22,7 @@
 <li>支持分页查询，可以通过参数设置页码和每页数量</li>
 <li>支持自定义的搜索方法，如根据名称查找 Coffee</li>
 </ul>
-<h3 id="s44">Spring Data REST（00:06:23 - 00:07:28）</h3>
+<h3 id="s44">Spring Data REST</h3>
 <p>通过Spring Data REST提供的途径进行数据访问和搜索，包括根据超媒体目录进行访问和搜索，以及通过编程方式用客户端进行访问。</p>
 <ul>
 <li>通过Spring Data REST的启动服务后，可以根据超媒体目录进行访问</li>
@@ -35,12 +35,10 @@
 <li>支持HAL格式，包含链接、嵌入资源和资源状态</li>
 <li>可以通过RepositoryRestResource注解定制REST接口的路径</li>
 </ul>
-<h2 id="s87">来源</h2>
-<p>玩转Spring全家桶 · 第 061 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
-<div class="adj"><a href="n-ae5f8d4704844b.html">← 上一篇<b>什么是HATEOAS</b></a><a href="n-99629b506ddce7.html">下一篇 →<b>使用SpringDataREST实现简单的超媒体服务(下)</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Data REST（00:00:00 - 00:07:00）</a><a href="#s44">Spring Data REST（00:06:23 - 00:07:28）</a><a href="#s67">本节知识点总结</a><a href="#s87">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>REST</h3><div><a href="n-47c5078fbf303e.html">REST 服务的接口设计（上）</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-ae5f8d4704844b.html">← 上一篇<b>什么是HATEOAS</b></a><a href="n-99629b506ddce7.html">下一篇 →<b>使用Spring DataREST实现简单的超媒体服务(下)</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Data REST</a><a href="#s44">Spring Data REST</a><a href="#s67">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

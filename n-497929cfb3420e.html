@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何在XML和Java注解场景中通过Resource对象实现依赖注入的问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-497929cfb3420e.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖注入SpringResource：如何在XML和Java注解场景注入Resource对象？ · MyCsNotes"><meta property="og:description" content="本节解决如何在XML和Java注解场景中通过Resource对象实现依赖注入的问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-497929cfb3420e.html"><title>依赖注入SpringResource：如何在XML和Java注解场景注入Resource对象？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节解决如何在XML和Java注解场景中通过Resource对象实现依赖注入的问题。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-497929cfb3420e.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖注入SpringResource · MyCsNotes"><meta property="og:description" content="本节解决如何在XML和Java注解场景中通过Resource对象实现依赖注入的问题。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-497929cfb3420e.html"><title>依赖注入SpringResource · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-497929cfb3420e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>依赖注入SpringResource：如何在XML和Java注解场景注入Resource对象？</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>依赖注入SpringResource</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-497929cfb3420e.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Resource依赖注入（00:00:00 - 00:08:51）</a><a href="#s157">依赖注入与配置（00:08:12 - 00:09:24）</a><a href="#s210">本节知识点总结</a><a href="#s230">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Resource依赖注入</a><a href="#s157">依赖注入与配置</a><a href="#s210">本节知识点总结</a></details>
 <div class="body"><p>本节解决如何在XML和Java注解场景中通过Resource对象实现依赖注入的问题。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Resource依赖注入（00:00:00 - 00:08:51）</h3>
+<h3 id="s6">Resource依赖注入</h3>
 <p>讨论如何通过API方式查询资源并进行依赖注入，特别是通过AddValue和OutValue注解进行操作，以及与外部配置的关联。</p>
 <ul>
 <li>通过API方式进行查询</li>
@@ -51,7 +51,7 @@
 <p>default properties</p>
 <p><strong>配置</strong></p>
 <p>UTF-8</p>
-<h3 id="s157">依赖注入与配置（00:08:12 - 00:09:24）</h3>
+<h3 id="s157">依赖注入与配置</h3>
 <p>讲解了依赖注入的使用方式，包括单个对象和集合对象的依赖注入，以及如何通过配置进行外部化配置。</p>
 <ul>
 <li>代码复制后需要替换部分内容</li>
@@ -70,12 +70,10 @@
 <li>依赖注入可通过postconstruct进行输出，支持外部配置和资源的注入</li>
 <li>依赖注入支持单个对象和集合对象的注入，如connection、list、set等方式</li>
 </ul>
-<h2 id="s230">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 131 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-aba349ca690262.html">← 上一篇<b>Spring通配路径模式扩展：如何扩展路径匹配的规则？</b></a><a href="n-c7c60167af3807.html">下一篇 →<b>依赖注入ResourceLoader：除了ResourceLoaderAware回调注入，还有哪些注入方法？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Resource依赖注入（00:00:00 - 00:08:51）</a><a href="#s157">依赖注入与配置（00:08:12 - 00:09:24）</a><a href="#s210">本节知识点总结</a><a href="#s230">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>资源加载</h3><div><a href="n-3b96e442e3a36e.html">Spring通配路径资源加载器</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-aba349ca690262.html">← 上一篇<b>Spring通配路径模式扩展</b></a><a href="n-c7c60167af3807.html">下一篇 →<b>依赖注入ResourceLoader</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Resource依赖注入</a><a href="#s157">依赖注入与配置</a><a href="#s210">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,46 +1,43 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 066 节 ｜ 时长：00:25:02"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bbccfaad332478.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序API之视频控制 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 066 节 ｜ 时长：00:25:02"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bbccfaad332478.html"><title>微信小程序API之视频控制 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了微信小程序中视频和音频控制的相关API，包括创建上下文对象、选择与保存视频、控制视频组件行为及实例实现。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-bbccfaad332478.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序API之视频控制 · MyCsNotes"><meta property="og:description" content="本节介绍了微信小程序中视频和音频控制的相关API，包括创建上下文对象、选择与保存视频、控制视频组件行为及实例实现。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-bbccfaad332478.html"><title>微信小程序API之视频控制 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-bbccfaad332478.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序API之视频控制</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-bbccfaad332478.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序API之视频控制</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-bbccfaad332478.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">微信小程序音频组件控制</a><a href="#s67">微信小程序视频选择与处理</a><a href="#s73">视频选择与保存</a><a href="#s79">视频组件控制</a><a href="#s85">视频组件实例</a><a href="#s91">技术实现过程</a><a href="#s94">微信小程序音频组件控制</a><a href="#s134">微信小程序视频选择与处理</a><a href="#s169">视频选择与保存</a><a href="#s189">视频组件控制</a><a href="#s239">视频组件实例</a><a href="#s259">代码及关键配置</a><a href="#s265">技术细节和注意事项</a><a href="#s302">本节知识点总结</a><a href="#s337">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 066 节 ｜ 时长：00:25:02</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">微信小程序音频组件控制</a><a href="#s62">微信小程序视频选择与处理</a><a href="#s68">视频选择与保存</a><a href="#s74">视频组件控制</a><a href="#s80">视频组件实例</a><a href="#s86">技术实现过程</a><a href="#s89">微信小程序音频组件控制</a><a href="#s129">微信小程序视频选择与处理</a><a href="#s164">视频选择与保存</a><a href="#s184">视频组件控制</a><a href="#s234">视频组件实例</a><a href="#s254">代码及关键配置</a><a href="#s260">技术细节和注意事项</a><a href="#s297">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了微信小程序中视频和音频控制的相关API，包括创建上下文对象、选择与保存视频、控制视频组件行为及实例实现。</p>
 <ul>
 <li>通过微信小程序的audio组件，可以使用API来控制音频的表现。</li>
 <li>通过微信小程序的API选择视频文件，并处理相关参数。</li>
 <li>通过调用微信Save Video to Photos Album API保存视频文件，选择视频后打印出视频信息，包括视频长度、封面路径等。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>微信小程序音频组件控制</strong>（00:00:00 - 00:00:04）</li>
-<li><strong>微信小程序视频选择与处理</strong>（00:00:04 - 00:12:04）</li>
-<li><strong>视频选择与保存</strong>（00:11:32 - 00:13:13）</li>
-<li><strong>视频组件控制</strong>（00:15:15 - 00:25:02）</li>
-<li><strong>视频组件实例</strong>（00:17:32 - 00:23:21）</li>
+<li><strong>微信小程序音频组件控制</strong></li>
+<li><strong>微信小程序视频选择与处理</strong></li>
+<li><strong>视频选择与保存</strong></li>
+<li><strong>视频组件控制</strong></li>
+<li><strong>视频组件实例</strong></li>
 </ul>
-<h2 id="s58">原理解释</h2>
-<h3 id="s61">微信小程序音频组件控制</h3>
+<h2 id="s53">原理解释</h2>
+<h3 id="s56">微信小程序音频组件控制</h3>
 <p>通过微信小程序的audio组件，可以使用API来控制音频的表现。</p>
-<h3 id="s67">微信小程序视频选择与处理</h3>
+<h3 id="s62">微信小程序视频选择与处理</h3>
 <p>通过微信小程序的API选择视频文件，并处理相关参数。</p>
-<h3 id="s73">视频选择与保存</h3>
+<h3 id="s68">视频选择与保存</h3>
 <p>通过调用微信Save Video to Photos Album API保存视频文件，选择视频后打印出视频信息，包括视频长度、封面路径等。</p>
-<h3 id="s79">视频组件控制</h3>
+<h3 id="s74">视频组件控制</h3>
 <p>通过微信CreateVideoContext API控制视频组件行为，包括播放、暂停、跳转、倍速播放、全屏等。</p>
-<h3 id="s85">视频组件实例</h3>
+<h3 id="s80">视频组件实例</h3>
 <p>通过VXML文件定义视频组件，设置ID、SRC、弹幕属性等，并通过JS文件实现视频组件的控制逻辑。</p>
-<h2 id="s91">技术实现过程</h2>
-<h3 id="s94">微信小程序音频组件控制</h3>
+<h2 id="s86">技术实现过程</h2>
+<h3 id="s89">微信小程序音频组件控制</h3>
 <ul>
 <li>使用createaudiocontext创建音频上下文对象</li>
 <li>通过上下文对象的方法控制音频表现</li>
@@ -50,7 +47,7 @@
 <li>音频组件支持播放、暂停、停止等方法</li>
 <li>音频组件支持事件监听，如播放状态变化、错误、加载中等</li>
 </ul>
-<h3 id="s134">微信小程序视频选择与处理</h3>
+<h3 id="s129">微信小程序视频选择与处理</h3>
 <ul>
 <li>使用choosevideo API选择视频，支持从相册或相机拍摄</li>
 <li>choosevideo API支持设置视频来源类型、压缩、最大拍摄时间等参数</li>
@@ -59,13 +56,13 @@
 <li>视频选择参数包括sourceType、compress、maxDuration等</li>
 <li>选择视频后返回的参数包括filePath、duration、size等</li>
 </ul>
-<h3 id="s169">视频选择与保存</h3>
+<h3 id="s164">视频选择与保存</h3>
 <ul>
 <li>调用微信Save Video to Photos Album API保存视频</li>
 <li>打印视频信息，包括视频长度、封面路径等</li>
 <li>保存视频后可在本地文件夹查看</li>
 </ul>
-<h3 id="s189">视频组件控制</h3>
+<h3 id="s184">视频组件控制</h3>
 <ul>
 <li>使用CreateVideoContext API创建视频组件上下文对象</li>
 <li>视频组件支持play、pause、seek、send弹幕、playback rate、request full screen等方法</li>
@@ -77,15 +74,15 @@
 <li>1.5倍速播放功能</li>
 <li>request fullscreen方法在微信开发者工具上不被支持</li>
 </ul>
-<h3 id="s239">视频组件实例</h3>
+<h3 id="s234">视频组件实例</h3>
 <ul>
 <li>VXML文件中定义视频组件，设置ID、SRC、弹幕属性等</li>
 <li>通过JS文件实现视频组件的控制逻辑，包括发送弹幕、播放、暂停、跳转、倍速播放、全屏等</li>
 <li>通过事件回调实现视频组件的交互功能</li>
 </ul>
-<h2 id="s259">代码及关键配置</h2>
+<h2 id="s254">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s265">技术细节和注意事项</h2>
+<h2 id="s260">技术细节和注意事项</h2>
 <ul>
 <li>微信.createaudiocontext API能力有限，只提供四个方法</li>
 <li>create inner audio context API支持更多属性和方法</li>
@@ -98,7 +95,7 @@
 <li>ELASTICSERCE</li>
 </ul>
 </blockquote>
-<h2 id="s302">本节知识点总结</h2>
+<h2 id="s297">本节知识点总结</h2>
 <ul>
 <li>使用createAudioContext创建音频上下文对象，通过上下文对象的方法控制音频表现。</li>
 <li>使用chooseVideo API选择视频，支持从相册或相机拍摄，并设置视频来源类型、压缩、最大拍摄时间等参数。</li>
@@ -107,16 +104,10 @@
 <li>通过VXML文件定义视频组件，设置ID、SRC、弹幕属性等，并通过JS文件实现视频组件的控制逻辑。</li>
 <li>视频播放和暂停操作，弹幕按钮的功能及弹幕消息显示，支持的倍速播放速率包括0.5倍、0.8倍、1倍、1.25倍和1.5倍。</li>
 </ul>
-<h2 id="s337">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 066 节（lesson_066）</li>
-<li>视频时间：00:00:00 - 00:25:02</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-85a1ab6de4fe25.html">← 上一篇<b>微信小程序API之音频控制</b></a><a href="n-922759803ca024.html">下一篇 →<b>微信小程序API之实时音视频</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">微信小程序音频组件控制</a><a href="#s67">微信小程序视频选择与处理</a><a href="#s73">视频选择与保存</a><a href="#s79">视频组件控制</a><a href="#s85">视频组件实例</a><a href="#s91">技术实现过程</a><a href="#s94">微信小程序音频组件控制</a><a href="#s134">微信小程序视频选择与处理</a><a href="#s169">视频选择与保存</a><a href="#s189">视频组件控制</a><a href="#s239">视频组件实例</a><a href="#s259">代码及关键配置</a><a href="#s265">技术细节和注意事项</a><a href="#s302">本节知识点总结</a><a href="#s337">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">微信小程序音频组件控制</a><a href="#s62">微信小程序视频选择与处理</a><a href="#s68">视频选择与保存</a><a href="#s74">视频组件控制</a><a href="#s80">视频组件实例</a><a href="#s86">技术实现过程</a><a href="#s89">微信小程序音频组件控制</a><a href="#s129">微信小程序视频选择与处理</a><a href="#s164">视频选择与保存</a><a href="#s184">视频组件控制</a><a href="#s234">视频组件实例</a><a href="#s254">代码及关键配置</a><a href="#s260">技术细节和注意事项</a><a href="#s297">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

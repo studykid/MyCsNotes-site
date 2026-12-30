@@ -1,43 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 091 节 ｜ 时长：00:13:09"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-41e014984402d0.html"><meta property="og:type" content="article"><meta property="og:title" content="小程序之性能优化 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 091 节 ｜ 时长：00:13:09"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-41e014984402d0.html"><title>小程序之性能优化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节内容围绕小程序性能优化展开，涵盖页面跳转、图片加载、分包加载等多个方面的优化策略。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-41e014984402d0.html"><meta property="og:type" content="article"><meta property="og:title" content="小程序之性能优化 · MyCsNotes"><meta property="og:description" content="本节内容围绕小程序性能优化展开，涵盖页面跳转、图片加载、分包加载等多个方面的优化策略。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-41e014984402d0.html"><title>小程序之性能优化 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-41e014984402d0.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>小程序之性能优化</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-41e014984402d0.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>小程序之性能优化</h1>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-41e014984402d0.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序页面跳转优化</a><a href="#s62">小程序图片优化策略</a><a href="#s68">小程序分包加载优化</a><a href="#s74">小程序分包加载</a><a href="#s80">技术实现过程</a><a href="#s83">小程序页面跳转优化</a><a href="#s113">小程序图片优化策略</a><a href="#s128">小程序分包加载优化</a><a href="#s148">小程序分包加载</a><a href="#s173">代码及关键配置</a><a href="#s176">小程序页面跳转优化</a><a href="#s180">小程序页面跳转优化</a><a href="#s184">小程序页面跳转优化</a><a href="#s188">小程序页面跳转优化</a><a href="#s192">技术细节和注意事项</a><a href="#s249">本节知识点总结</a><a href="#s284">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 091 节 ｜ 时长：00:13:09</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">小程序页面跳转优化</a><a href="#s57">小程序图片优化策略</a><a href="#s63">小程序分包加载优化</a><a href="#s69">小程序分包加载</a><a href="#s75">技术实现过程</a><a href="#s78">小程序页面跳转优化</a><a href="#s108">小程序图片优化策略</a><a href="#s123">小程序分包加载优化</a><a href="#s143">小程序分包加载</a><a href="#s168">代码及关键配置</a><a href="#s171">小程序页面跳转优化</a><a href="#s175">小程序页面跳转优化</a><a href="#s179">小程序页面跳转优化</a><a href="#s183">小程序页面跳转优化</a><a href="#s187">技术细节和注意事项</a><a href="#s244">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节内容围绕小程序性能优化展开，涵盖页面跳转、图片加载、分包加载等多个方面的优化策略。</p>
 <ul>
 <li>讲解了小程序页面跳转时的加载速度问题，并提出优化方法。</li>
 <li>讲解了微信小程序中图片优化的相关策略。</li>
 <li>讲解了微信小程序的分包加载优化方案。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>小程序页面跳转优化</strong>（00:00:00 - 00:11:30）</li>
-<li><strong>小程序图片优化策略</strong>（00:10:17 - 00:10:38）</li>
-<li><strong>小程序分包加载优化</strong>（00:10:40 - 00:11:30）</li>
-<li><strong>小程序分包加载</strong>（00:10:57 - 00:13:02）</li>
+<li><strong>小程序页面跳转优化</strong></li>
+<li><strong>小程序图片优化策略</strong></li>
+<li><strong>小程序分包加载优化</strong></li>
+<li><strong>小程序分包加载</strong></li>
 </ul>
-<h2 id="s53">原理解释</h2>
-<h3 id="s56">小程序页面跳转优化</h3>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">小程序页面跳转优化</h3>
 <p>讲解了小程序页面跳转时的加载速度问题，并提出优化方法。</p>
-<h3 id="s62">小程序图片优化策略</h3>
+<h3 id="s57">小程序图片优化策略</h3>
 <p>讲解了微信小程序中图片优化的相关策略。</p>
-<h3 id="s68">小程序分包加载优化</h3>
+<h3 id="s63">小程序分包加载优化</h3>
 <p>讲解了微信小程序的分包加载优化方案。</p>
-<h3 id="s74">小程序分包加载</h3>
+<h3 id="s69">小程序分包加载</h3>
 <p>小程序推出了分包加载的优化方案，首次启动时先下载主包，进入分包页面时再下载对应的分包。主包和分包的分配是根据功能模块和页面划分的，开发者可以按需加载代码包。</p>
-<h2 id="s80">技术实现过程</h2>
-<h3 id="s83">小程序页面跳转优化</h3>
+<h2 id="s75">技术实现过程</h2>
+<h3 id="s78">小程序页面跳转优化</h3>
 <ul>
 <li>小程序页面跳转时存在300-400毫秒的延迟</li>
 <li>数据请求需要100-200毫秒，导致总延迟达500-600毫秒</li>
@@ -45,38 +42,38 @@
 <li>使用PageManager对象存储和获取预加载数据</li>
 <li>利用Promise对象实现异步请求的链式调用</li>
 </ul>
-<h3 id="s113">小程序图片优化策略</h3>
+<h3 id="s108">小程序图片优化策略</h3>
 <ul>
 <li>手评图片建议本地加载以提高渲染速度</li>
 <li>内容类图片建议迁移到CDN节点以减少代码包大小</li>
 </ul>
-<h3 id="s128">小程序分包加载优化</h3>
+<h3 id="s123">小程序分包加载优化</h3>
 <ul>
 <li>微信小程序限制代码包大小为2MB</li>
 <li>分包加载方案允许主包和分包分开下载</li>
 <li>主包在首次启动时下载，分包在进入对应页面时下载</li>
 </ul>
-<h3 id="s148">小程序分包加载</h3>
+<h3 id="s143">小程序分包加载</h3>
 <ul>
 <li>小程序分包加载优化方案</li>
 <li>首次启动下载主包，进入分包页面时下载对应分包</li>
 <li>主包和分包根据功能模块和页面划分</li>
 <li>按需加载代码包以扩展功能和服务</li>
 </ul>
-<h2 id="s173">代码及关键配置</h2>
-<h3 id="s176">小程序页面跳转优化</h3>
+<h2 id="s168">代码及关键配置</h2>
+<h3 id="s171">小程序页面跳转优化</h3>
 <pre><code>navigate2
 </code></pre>
-<h3 id="s180">小程序页面跳转优化</h3>
+<h3 id="s175">小程序页面跳转优化</h3>
 <pre><code>request
 </code></pre>
-<h3 id="s184">小程序页面跳转优化</h3>
+<h3 id="s179">小程序页面跳转优化</h3>
 <pre><code>FPromise
 </code></pre>
-<h3 id="s188">小程序页面跳转优化</h3>
+<h3 id="s183">小程序页面跳转优化</h3>
 <pre><code>PageManager
 </code></pre>
-<h2 id="s192">技术细节和注意事项</h2>
+<h2 id="s187">技术细节和注意事项</h2>
 <ul>
 <li>小程序每个页面的配置方法接受一个object参数</li>
 <li>微信小程序在页面访问时会重新创建对象实例</li>
@@ -93,7 +90,7 @@
 <li>ELASTICSERCE</li>
 </ul>
 </blockquote>
-<h2 id="s249">本节知识点总结</h2>
+<h2 id="s244">本节知识点总结</h2>
 <ul>
 <li>小程序页面跳转时存在300-400毫秒的延迟，数据请求需要100-200毫秒，总延迟可达500-600毫秒。</li>
 <li>通过预加载下一个页面的数据来优化跳转速度，使用PageManager对象存储和获取预加载数据。</li>
@@ -102,16 +99,10 @@
 <li>微信小程序限制代码包大小为2MB，分包加载方案允许主包和分包分开下载。</li>
 <li>主包在首次启动时下载，分包在进入对应页面时下载，主包和分包根据功能模块和页面划分，按需加载代码包以扩展功能和服务。</li>
 </ul>
-<h2 id="s284">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 091 节（lesson_091）</li>
-<li>视频时间：00:00:00 - 00:13:09</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
-<div class="adj"><a href="n-5591ddbc601766.html">← 上一篇<b>小程序之WePY框架介绍</b></a><a href="n-c48bb05695a1e2.html">下一篇 →<b>9小时搞定微信小程序开发 · 目录</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序页面跳转优化</a><a href="#s62">小程序图片优化策略</a><a href="#s68">小程序分包加载优化</a><a href="#s74">小程序分包加载</a><a href="#s80">技术实现过程</a><a href="#s83">小程序页面跳转优化</a><a href="#s113">小程序图片优化策略</a><a href="#s128">小程序分包加载优化</a><a href="#s148">小程序分包加载</a><a href="#s173">代码及关键配置</a><a href="#s176">小程序页面跳转优化</a><a href="#s180">小程序页面跳转优化</a><a href="#s184">小程序页面跳转优化</a><a href="#s188">小程序页面跳转优化</a><a href="#s192">技术细节和注意事项</a><a href="#s249">本节知识点总结</a><a href="#s284">来源</a><a href="#">↑ 回到顶部</a></aside>
+<div class="adj"><a href="n-5591ddbc601766.html">← 上一篇<b>小程序之WePY框架介绍</b></a><a href="n-c48bb05695a1e2.html">下一篇 →<b>微信小程序 · 目录</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">小程序页面跳转优化</a><a href="#s57">小程序图片优化策略</a><a href="#s63">小程序分包加载优化</a><a href="#s69">小程序分包加载</a><a href="#s75">技术实现过程</a><a href="#s78">小程序页面跳转优化</a><a href="#s108">小程序图片优化策略</a><a href="#s123">小程序分包加载优化</a><a href="#s143">小程序分包加载</a><a href="#s168">代码及关键配置</a><a href="#s171">小程序页面跳转优化</a><a href="#s175">小程序页面跳转优化</a><a href="#s179">小程序页面跳转优化</a><a href="#s183">小程序页面跳转优化</a><a href="#s187">技术细节和注意事项</a><a href="#s244">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring Cloud中配置管理的抽象机制及其在不同后端和环境下的实现方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-25ed18a0cb0fa2.html"><meta property="og:type" content="article"><meta property="og:title" content="深入理解SpringCloud的配置抽象 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring Cloud中配置管理的抽象机制及其在不同后端和环境下的实现方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-25ed18a0cb0fa2.html"><title>深入理解SpringCloud的配置抽象 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring Cloud中配置管理的抽象机制及其在不同后端和环境下的实现方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-25ed18a0cb0fa2.html"><meta property="og:type" content="article"><meta property="og:title" content="深入理解Spring Cloud的配置抽象 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring Cloud中配置管理的抽象机制及其在不同后端和环境下的实现方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-25ed18a0cb0fa2.html"><title>深入理解Spring Cloud的配置抽象 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-25ed18a0cb0fa2.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>深入理解SpringCloud的配置抽象</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>深入理解Spring Cloud的配置抽象</h1>
 <div class="info">约 6 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-25ed18a0cb0fa2.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Config 的配置管理（00:00:00 - 00:05:38）</a><a href="#s59">Spring Cloud Config Server（00:05:20 - 00:05:46）</a><a href="#s102">Spring Cloud Config Server特性（00:05:46 - 00:07:36）</a><a href="#s140">ZooKeeperConfig（00:07:37 - 00:11:11）</a><a href="#s168">配置刷新机制（00:10:41 - 00:11:19）</a><a href="#s191">配置组合与优先级（00:11:22 - 00:12:12）</a><a href="#s221">Spring Cloud Configure配置加载顺序（00:12:35 - 00:12:57）</a><a href="#s239">本节知识点总结</a><a href="#s259">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Config 的配置管理</a><a href="#s59">Spring Cloud Config Server</a><a href="#s102">Spring Cloud Config Server特性</a><a href="#s140">ZooKeeperConfig</a><a href="#s168">配置刷新机制</a><a href="#s191">配置组合与优先级</a><a href="#s221">Spring Cloud Configure配置加载顺序</a><a href="#s239">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring Cloud中配置管理的抽象机制及其在不同后端和环境下的实现方式。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring Cloud Config 的配置管理（00:00:00 - 00:05:38）</h3>
+<h3 id="s6">Spring Cloud Config 的配置管理</h3>
 <p>Spring Cloud Config 提供了在分布式系统中管理外部配置的机制，并支持配置变更后的实时生效。</p>
 <ul>
 <li>Spring Cloud Config 提供了与 Spring Property Source 相兼容的抽象</li>
@@ -25,7 +25,7 @@
 <li>Beta Remote Environment 通过拼接 URI 进行 HTTP 请求获取环境信息</li>
 <li>使用 Rest Template 进行远程 HTTP 请求获取环境对象</li>
 </ul>
-<h3 id="s59">Spring Cloud Config Server（00:05:20 - 00:05:46）</h3>
+<h3 id="s59">Spring Cloud Config Server</h3>
 <p>Spring Cloud Config Server支持多种后端，通过environment repository抽象这些后端，使用rest template获取不同的environment。演示过git，其他后端可查阅文档。Volt是一个安全加密存储软件，由Console公司开发，适合金融公司使用。配置需要加密保护，可使用加密机扩展Spring Cloud Config Server。</p>
 <ul>
 <li>支持多种backend</li>
@@ -36,7 +36,7 @@
 <li>加密机可扩展Config Server</li>
 <li>配置需要加密保护</li>
 </ul>
-<h3 id="s102">Spring Cloud Config Server特性（00:05:46 - 00:07:36）</h3>
+<h3 id="s102">Spring Cloud Config Server特性</h3>
 <p>Spring Cloud Config Server支持SSH、代理、配置加密特性，提供encrypt和decrypt URI，用于加密配置存储。配置变更时需访问应用的Refresh Endpoint，但集群刷新可通过Spring Cloud Bus的Refresh Remote Application Event实现。</p>
 <ul>
 <li>支持SSH和代理</li>
@@ -46,7 +46,7 @@
 <li>集群刷新使用Spring Cloud Bus</li>
 <li>Refresh Remote Application Event</li>
 </ul>
-<h3 id="s140">ZooKeeperConfig（00:07:37 - 00:11:11）</h3>
+<h3 id="s140">ZooKeeperConfig</h3>
 <p>ZooKeeperConfig通过ZooKeeperConfigure Bootstrap Configuration注册PropertySourceLocator，获取ZooKeeper的PropertySource。通过ConfigureWatcher监听配置节点变化，实时刷新内存中的值。</p>
 <ul>
 <li>通过ZooKeeperConfigure Bootstrap Configuration注册PropertySourceLocator</li>
@@ -54,14 +54,14 @@
 <li>注册ConfigureWatcher监听配置节点</li>
 <li>实时刷新内存中的值</li>
 </ul>
-<h3 id="s168">配置刷新机制（00:10:41 - 00:11:19）</h3>
+<h3 id="s168">配置刷新机制</h3>
 <p>通过refresh event实现配置刷新，使用configure watcher实现tree catch listener，通过配置节点的变更信息进行refresh。</p>
 <ul>
 <li>refresh event用于触发配置刷新</li>
 <li>通过configure watcher实现tree catch listener</li>
 <li>通过配置节点的变更信息进行refresh</li>
 </ul>
-<h3 id="s191">配置组合与优先级（00:11:22 - 00:12:12）</h3>
+<h3 id="s191">配置组合与优先级</h3>
 <ul>
 <li>优先级最高的配置是应用名-profile下的配置</li>
 <li>其次是应用的通用配置</li>
@@ -69,7 +69,7 @@
 <li>最后是application</li>
 <li>配置加载顺序是从上往下查找</li>
 </ul>
-<h3 id="s221">Spring Cloud Configure配置加载顺序（00:12:35 - 00:12:57）</h3>
+<h3 id="s221">Spring Cloud Configure配置加载顺序</h3>
 <p>Spring Cloud Configure的配置加载顺序与前面所述的配置组合加载顺序一致，通过PropertySource实现配置加载。</p>
 <ul>
 <li>Spring Cloud Configure的配置加载顺序与配置组合加载顺序一致</li>
@@ -81,12 +81,10 @@
 <li>Config Server支持多种后端，如Git，并可通过加密机扩展实现配置加密。</li>
 <li>配置刷新通过refresh event和configure watcher实现，支持集群环境下的远程刷新。</li>
 </ul>
-<h2 id="s259">来源</h2>
-<p>玩转Spring全家桶 · 第 110 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>集中配置</h3><div><a href="n-2d0a95434eec0f.html">基于Git的配置中心（上）</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
 <div class="adj"><a href="n-aad04d565a1af1.html">← 上一篇<b>基于Zookeeper的配置中心</b></a><a href="n-98d355e2ce1774.html">下一篇 →<b>基于Consul的配置中心</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Config 的配置管理（00:00:00 - 00:05:38）</a><a href="#s59">Spring Cloud Config Server（00:05:20 - 00:05:46）</a><a href="#s102">Spring Cloud Config Server特性（00:05:46 - 00:07:36）</a><a href="#s140">ZooKeeperConfig（00:07:37 - 00:11:11）</a><a href="#s168">配置刷新机制（00:10:41 - 00:11:19）</a><a href="#s191">配置组合与优先级（00:11:22 - 00:12:12）</a><a href="#s221">Spring Cloud Configure配置加载顺序（00:12:35 - 00:12:57）</a><a href="#s239">本节知识点总结</a><a href="#s259">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring Cloud Config 的配置管理</a><a href="#s59">Spring Cloud Config Server</a><a href="#s102">Spring Cloud Config Server特性</a><a href="#s140">ZooKeeperConfig</a><a href="#s168">配置刷新机制</a><a href="#s191">配置组合与优先级</a><a href="#s221">Spring Cloud Configure配置加载顺序</a><a href="#s239">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

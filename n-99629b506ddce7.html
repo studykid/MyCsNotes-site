@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过客户端操作和代码实现，展示了如何利用Spring Data REST和HAL格式进行资源链接操作，实现超媒体服务的交互。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-99629b506ddce7.html"><meta property="og:type" content="article"><meta property="og:title" content="使用SpringDataREST实现简单的超媒体服务(下) · MyCsNotes"><meta property="og:description" content="本节通过客户端操作和代码实现，展示了如何利用Spring Data REST和HAL格式进行资源链接操作，实现超媒体服务的交互。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-99629b506ddce7.html"><title>使用SpringDataREST实现简单的超媒体服务(下) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节通过客户端操作和代码实现，展示了如何利用Spring Data REST和HAL格式进行资源链接操作，实现超媒体服务的交互。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-99629b506ddce7.html"><meta property="og:type" content="article"><meta property="og:title" content="使用Spring DataREST实现简单的超媒体服务(下) · MyCsNotes"><meta property="og:description" content="本节通过客户端操作和代码实现，展示了如何利用Spring Data REST和HAL格式进行资源链接操作，实现超媒体服务的交互。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-99629b506ddce7.html"><title>使用Spring DataREST实现简单的超媒体服务(下) · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-99629b506ddce7.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　玩转Spring全家桶</div><h1>使用SpringDataREST实现简单的超媒体服务(下)</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 应用开发</div><h1>使用Spring DataREST实现简单的超媒体服务(下)</h1>
 <div class="info">约 3 分钟阅读 · 更新于 2026-12-26 <a id="explore" href="index.html?v=graph&amp;n=n-99629b506ddce7.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">客户端访问服务端资源（00:00:00 - 00:06:58）</a><a href="#s34">示例项目结构（00:00:42 - 00:01:48）</a><a href="#s62">客户端操作示例（00:02:31 - 00:04:54）</a><a href="#s90">代码实现（00:05:22 - 00:06:35）</a><a href="#s113">REST操作示例（00:06:28 - 00:09:23）</a><a href="#s156">本节知识点总结</a><a href="#s176">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">客户端访问服务端资源</a><a href="#s34">示例项目结构</a><a href="#s62">客户端操作示例</a><a href="#s90">代码实现</a><a href="#s113">REST操作示例</a><a href="#s156">本节知识点总结</a></details>
 <div class="body"><p>本节通过客户端操作和代码实现，展示了如何利用Spring Data REST和HAL格式进行资源链接操作，实现超媒体服务的交互。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">客户端访问服务端资源（00:00:00 - 00:06:58）</h3>
+<h3 id="s6">客户端访问服务端资源</h3>
 <p>通过编程方式使用客户端访问服务端资源，需要增强Jackson以支持HAL，并通过RestTemplate或WebClient进行链接操作。</p>
 <ul>
 <li>增强Jackson以支持HAL</li>
@@ -20,7 +20,7 @@
 <li>使用RestTemplate或WebClient进行链接访问</li>
 <li>通过GET、POST、PUT、DELETE等操作实现目标</li>
 </ul>
-<h3 id="s34">示例项目结构（00:00:42 - 00:01:48）</h3>
+<h3 id="s34">示例项目结构</h3>
 <p>第八章提供了一个Hetios Custom Service示例，包含POM文件、模型类、依赖项和配置。</p>
 <ul>
 <li>引入StarterWeb提供RestTemplate支持</li>
@@ -28,7 +28,7 @@
 <li>包含Jodamoney和HTTPClient依赖</li>
 <li>注册Jackson2HAL module以支持HAL</li>
 </ul>
-<h3 id="s62">客户端操作示例（00:02:31 - 00:04:54）</h3>
+<h3 id="s62">客户端操作示例</h3>
 <p>通过Postman演示如何创建Coffee和CoffeeOrder，并展示如何通过链接操作获取和修改数据。</p>
 <ul>
 <li>通过Postman向Coffee UI发送POST操作创建Coffee</li>
@@ -36,14 +36,14 @@
 <li>通过items链接添加新的Coffee</li>
 <li>返回204 no content表示操作成功</li>
 </ul>
-<h3 id="s90">代码实现（00:05:22 - 00:06:35）</h3>
+<h3 id="s90">代码实现</h3>
 <p>代码中通过ResourcesLink获取link，并使用RestTemplate进行POST操作。</p>
 <ul>
 <li>向Root UI发起GET请求获取ResourcesLink</li>
 <li>通过getlink操作获取对应link</li>
 <li>构造CoffeeOrder对象并使用RestTemplate Exchange进行POST操作</li>
 </ul>
-<h3 id="s113">REST操作示例（00:06:28 - 00:09:23）</h3>
+<h3 id="s113">REST操作示例</h3>
 <p>通过构造Coffee Order对象，使用Rest Template Exchange进行POST操作，获取新的Order对象。添加Items时与Postman操作一致，通过提交Coffee的连接实现。返回值类型使用字符串简化。</p>
 <ul>
 <li>构造Coffee Order对象</li>
@@ -60,12 +60,10 @@
 <li>通过RestTemplate或WebClient进行链接操作，实现资源的动态访问</li>
 <li>客户端操作需通过GET获取资源链接，再通过POST、PUT等方法进行数据操作</li>
 </ul>
-<h2 id="s176">来源</h2>
-<p>玩转Spring全家桶 · 第 062 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">玩转Spring全家桶 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring课程介绍</a><a href="n-a389b366dfb951.html">一起认识Spring家族的主要成员</a><a href="n-d808b469603165.html">跟着Spring了解技术趋势</a><a href="n-8a3068c90a652a.html">编写你的第一个Spring程序</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
-<div class="adj"><a href="n-c93448117ab135.html">← 上一篇<b>使用SpringDataREST实现简单的超媒体服务（上）</b></a><a href="n-97d7cb2cb02fb9.html">下一篇 →<b>分布式环境中如何解决Session的问题</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">客户端访问服务端资源（00:00:00 - 00:06:58）</a><a href="#s34">示例项目结构（00:00:42 - 00:01:48）</a><a href="#s62">客户端操作示例（00:02:31 - 00:04:54）</a><a href="#s90">代码实现（00:05:22 - 00:06:35）</a><a href="#s113">REST操作示例（00:06:28 - 00:09:23）</a><a href="#s156">本节知识点总结</a><a href="#s176">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>REST</h3><div><a href="n-47c5078fbf303e.html">REST 服务的接口设计（上）</a></div></div><div><h3>引用本文</h3><div><a href="n-75e0b80c37422e.html">Spring 应用开发 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-bfd5841e393fe8.html">Spring 应用技术栈</a><a href="n-a389b366dfb951.html">Spring 生态的模块分工</a><a href="n-d808b469603165.html">Spring 与 Java 技术演进</a><a href="n-8a3068c90a652a.html">Spring 应用的启动入口</a><a href="n-032b38ebf95afd.html">如何配置单数据源</a></section>
+<div class="adj"><a href="n-c93448117ab135.html">← 上一篇<b>使用Spring DataREST实现简单的超媒体服务（上）</b></a><a href="n-97d7cb2cb02fb9.html">下一篇 →<b>分布式环境中如何解决Session的问题</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">客户端访问服务端资源</a><a href="#s34">示例项目结构</a><a href="#s62">客户端操作示例</a><a href="#s90">代码实现</a><a href="#s113">REST操作示例</a><a href="#s156">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

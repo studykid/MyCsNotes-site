@@ -1,32 +1,32 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring Bean属性赋值前阶段中，PropertyValues是否可以在配置后被修改的可能性及相关机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6853454017fd4e.html"><meta property="og:type" content="article"><meta property="og:title" content="SpringBean属性赋值前阶段：配置后的PropertyValues还有机会修改吗？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring Bean属性赋值前阶段中，PropertyValues是否可以在配置后被修改的可能性及相关机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6853454017fd4e.html"><title>SpringBean属性赋值前阶段：配置后的PropertyValues还有机会修改吗？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring Bean属性赋值前阶段中，PropertyValues是否可以在配置后被修改的可能性及相关机制。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6853454017fd4e.html"><meta property="og:type" content="article"><meta property="og:title" content="Spring Bean属性赋值前阶段 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring Bean属性赋值前阶段中，PropertyValues是否可以在配置后被修改的可能性及相关机制。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6853454017fd4e.html"><title>Spring Bean属性赋值前阶段 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-6853454017fd4e.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>SpringBean属性赋值前阶段：配置后的PropertyValues还有机会修改吗？</h1>
-<div class="info">约 7 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-6853454017fd4e.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>Spring Bean属性赋值前阶段</h1>
+<div class="info">约 6 分钟阅读 · 更新于 2026-12-25 <a id="explore" href="index.html?v=graph&amp;n=n-6853454017fd4e.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring属性的负值和生命周期（00:00:00 - 00:00:05）</a><a href="#s29">Purpose Values和publet value（00:00:05 - 00:00:15）</a><a href="#s52">Spring版本与Post Processor方法（00:00:15 - 00:00:32）</a><a href="#s80">Post Processor方法参数和功能（00:00:32 - 00:02:11）</a><a href="#s108">Post Processor方法的使用和注意事项（00:02:11 - 00:04:20）</a><a href="#s136">对象属性的植入和跳过机制（00:04:20 - 00:05:15）</a><a href="#s159">behold对象的处理（00:05:15 - 00:06:11）</a><a href="#s182">对象属性配置（00:05:59 - 00:09:56）</a><a href="#s215">属性注入与配置（00:09:56 - 00:13:49）</a><a href="#s293">不可变对象操作（00:13:12 - 00:17:11）</a><a href="#s326">构造器注入（00:17:11 - 00:17:26）</a><a href="#s349">Post Procedure（00:17:26 - 00:17:49）</a><a href="#s367">对象创建与属性复制（00:17:49 - 00:19:14）</a><a href="#s390">Apply 方法（00:19:14 - 00:19:26）</a><a href="#s408">Apply Purpose Value（00:19:59 - 00:21:24）</a><a href="#s441">Post Processor 和 Purpose Values（00:20:11 - 00:20:22）</a><a href="#s459">本节知识点总结</a><a href="#s479">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring属性的负值和生命周期</a><a href="#s29">Purpose Values和publet value</a><a href="#s52">Spring版本与Post Processor方法</a><a href="#s80">Post Processor方法参数和功能</a><a href="#s108">Post Processor方法的使用和注意事项</a><a href="#s136">对象属性的植入和跳过机制</a><a href="#s159">behold对象的处理</a><a href="#s182">对象属性配置</a><a href="#s215">属性注入与配置</a><a href="#s293">不可变对象操作</a><a href="#s326">构造器注入</a><a href="#s349">Post Procedure</a><a href="#s367">对象创建与属性复制</a><a href="#s390">Apply 方法</a><a href="#s408">Apply Purpose Value</a><a href="#s441">Post Processor 和 Purpose Values</a><a href="#s459">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring Bean属性赋值前阶段中，PropertyValues是否可以在配置后被修改的可能性及相关机制。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring属性的负值和生命周期（00:00:00 - 00:00:05）</h3>
+<h3 id="s6">Spring属性的负值和生命周期</h3>
 <p>讨论了Spring属性的负值阶段和其生命周期，包括负值前的回调和相关细节。</p>
 <ul>
 <li>Spring属性的负值阶段</li>
 <li>负值前的回调</li>
 <li>负值前的生命周期</li>
 </ul>
-<h3 id="s29">Purpose Values和publet value（00:00:05 - 00:00:15）</h3>
+<h3 id="s29">Purpose Values和publet value</h3>
 <p>介绍了Purpose Values和publet value的概念，以及它们在构造器中的对应项constructor values。</p>
 <ul>
 <li>Purpose Values</li>
 <li>publet value</li>
 <li>constructor values</li>
 </ul>
-<h3 id="s52">Spring版本与Post Processor方法（00:00:15 - 00:00:32）</h3>
+<h3 id="s52">Spring版本与Post Processor方法</h3>
 <p>讨论了不同Spring版本中Post Processor方法的实现和命名问题，以及Java DOC的描述。</p>
 <ul>
 <li>Spring 1.2到5.0版本的Post Processor方法</li>
@@ -34,7 +34,7 @@
 <li>方法命名问题</li>
 <li>Java DOC描述</li>
 </ul>
-<h3 id="s80">Post Processor方法参数和功能（00:00:32 - 00:02:11）</h3>
+<h3 id="s80">Post Processor方法参数和功能</h3>
 <p>详细说明了Post Processor方法的参数及其功能，包括Purity Values、Purpose Descriptor等。</p>
 <ul>
 <li>Post Processor方法参数</li>
@@ -42,7 +42,7 @@
 <li>Purpose Descriptor</li>
 <li>方法功能描述</li>
 </ul>
-<h3 id="s108">Post Processor方法的使用和注意事项（00:02:11 - 00:04:20）</h3>
+<h3 id="s108">Post Processor方法的使用和注意事项</h3>
 <p>讨论了Post Processor方法的使用场景、输入输出值以及注意事项，如force参数的影响。</p>
 <ul>
 <li>Post Processor方法的使用场景</li>
@@ -50,21 +50,21 @@
 <li>force参数的影响</li>
 <li>方法调用条件</li>
 </ul>
-<h3 id="s136">对象属性的植入和跳过机制（00:04:20 - 00:05:15）</h3>
+<h3 id="s136">对象属性的植入和跳过机制</h3>
 <p>讨论了对象属性植入的跳过机制，包括user对象和superuser对象的处理方式。</p>
 <ul>
 <li>user对象的属性植入跳过</li>
 <li>superuser对象的属性植入跳过</li>
 <li>跳过机制的实现方式</li>
 </ul>
-<h3 id="s159">behold对象的处理（00:05:15 - 00:06:11）</h3>
+<h3 id="s159">behold对象的处理</h3>
 <p>讨论了behold对象的处理方式，包括拦截和复制操作。</p>
 <ul>
 <li>behold对象的处理</li>
 <li>拦截操作</li>
 <li>复制操作</li>
 </ul>
-<h3 id="s182">对象属性配置（00:05:59 - 00:09:56）</h3>
+<h3 id="s182">对象属性配置</h3>
 <p>讲解如何配置对象属性，包括通过XML和API方式设置属性值，并讨论如何处理未配置属性的情况。</p>
 <ul>
 <li>userholder对象的属性是空对象</li>
@@ -73,7 +73,7 @@
 <li>通过multip操作输入属性值</li>
 <li>属性值可以是字符串、long类型或number类型</li>
 </ul>
-<h3 id="s215">属性注入与配置（00:09:56 - 00:13:49）</h3>
+<h3 id="s215">属性注入与配置</h3>
 <p>讲解了如何通过注入属性来修改对象的值，并通过配置文件进行设置。</p>
 <ul>
 <li>将LUMBER的字注入进去</li>
@@ -91,7 +91,7 @@
 <li>创建对象防止空值</li>
 <li>添加和替换操作</li>
 </ul>
-<h3 id="s293">不可变对象操作（00:13:12 - 00:17:11）</h3>
+<h3 id="s293">不可变对象操作</h3>
 <p>讲解如何对不可变对象进行属性替换操作，包括判断属性是否存在、移除旧属性、添加新属性等步骤。</p>
 <ul>
 <li>不可变对象的属性不能直接修改</li>
@@ -100,33 +100,33 @@
 <li>不可变对象的值不允许改变</li>
 <li>不可变对象的值替换需要通过移除和添加操作实现</li>
 </ul>
-<h3 id="s326">构造器注入（00:17:11 - 00:17:26）</h3>
+<h3 id="s326">构造器注入</h3>
 <p>通过构造器方式注入属性，导致某些判断失效，因为它既不是通过名称也不是通过类型的方式进行注入。</p>
 <ul>
 <li>通过构造器注入</li>
 <li>判断失效</li>
 <li>不是通过名称或类型的方式</li>
 </ul>
-<h3 id="s349">Post Procedure（00:17:26 - 00:17:49）</h3>
+<h3 id="s349">Post Procedure</h3>
 <p>当post procedure方法返回空时，会清除属性；当不返回空时，会使用属性。</p>
 <ul>
 <li>post procedure方法返回空时清除属性</li>
 <li>不返回空时使用属性</li>
 </ul>
-<h3 id="s367">对象创建与属性复制（00:17:49 - 00:19:14）</h3>
+<h3 id="s367">对象创建与属性复制</h3>
 <p>创建对象后，通过apply方法将属性复制到目标对象中，如number和description。</p>
 <ul>
 <li>创建对象</li>
 <li>apply方法复制属性</li>
 <li>复制到目标对象</li>
 </ul>
-<h3 id="s390">Apply 方法（00:19:14 - 00:19:26）</h3>
+<h3 id="s390">Apply 方法</h3>
 <p>apply 方法用于将属性值应用到目标对象中，如定vapor。</p>
 <ul>
 <li>apply 方法用于应用属性值</li>
 <li>应用到定vapor</li>
 </ul>
-<h3 id="s408">Apply Purpose Value（00:19:59 - 00:21:24）</h3>
+<h3 id="s408">Apply Purpose Value</h3>
 <p>讲解了Apply Purpose Value的概念及其在代码中的实现，包括其与Post的Processor和Purpose values的关系，以及Apply方法的作用。</p>
 <ul>
 <li>Apply Purpose Value是Post的Processor的一部分</li>
@@ -135,7 +135,7 @@
 <li>复制前的阶段通过Instination of VL和Post-Prescesor Publish方法进行回调</li>
 <li>可以动态调整原始配置中的Presces Value</li>
 </ul>
-<h3 id="s441">Post Processor 和 Purpose Values（00:20:11 - 00:20:22）</h3>
+<h3 id="s441">Post Processor 和 Purpose Values</h3>
 <p>Post Processor 和 Purpose Values 的实现类似，均使用到一个 appliance。</p>
 <ul>
 <li>Post Processor 和 Purpose Values 实现类似</li>
@@ -147,12 +147,10 @@
 <li>Apply Purpose Value是Post Processor的一部分，用于将配置属性值复制到目标对象中。</li>
 <li>不可变对象的属性替换需要通过移除旧属性并添加新属性实现，不能直接修改。</li>
 </ul>
-<h2 id="s479">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 096 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-7e411914ef6f7f.html">← 上一篇<b>SpringBean实例化后阶段：Bean实例化后是否一定被是使用吗？</b></a><a href="n-238e3b426f436b.html">下一篇 →<b>Aware接口回调阶段：众多Aware接口回调的顺序是安排的？</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring属性的负值和生命周期（00:00:00 - 00:00:05）</a><a href="#s29">Purpose Values和publet value（00:00:05 - 00:00:15）</a><a href="#s52">Spring版本与Post Processor方法（00:00:15 - 00:00:32）</a><a href="#s80">Post Processor方法参数和功能（00:00:32 - 00:02:11）</a><a href="#s108">Post Processor方法的使用和注意事项（00:02:11 - 00:04:20）</a><a href="#s136">对象属性的植入和跳过机制（00:04:20 - 00:05:15）</a><a href="#s159">behold对象的处理（00:05:15 - 00:06:11）</a><a href="#s182">对象属性配置（00:05:59 - 00:09:56）</a><a href="#s215">属性注入与配置（00:09:56 - 00:13:49）</a><a href="#s293">不可变对象操作（00:13:12 - 00:17:11）</a><a href="#s326">构造器注入（00:17:11 - 00:17:26）</a><a href="#s349">Post Procedure（00:17:26 - 00:17:49）</a><a href="#s367">对象创建与属性复制（00:17:49 - 00:19:14）</a><a href="#s390">Apply 方法（00:19:14 - 00:19:26）</a><a href="#s408">Apply Purpose Value（00:19:59 - 00:21:24）</a><a href="#s441">Post Processor 和 Purpose Values（00:20:11 - 00:20:22）</a><a href="#s459">本节知识点总结</a><a href="#s479">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>生命周期</h3><div><a href="n-c6c20e3144876e.html">Bean 初始化回调的执行顺序</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-7e411914ef6f7f.html">← 上一篇<b>Spring Bean实例化后阶段</b></a><a href="n-238e3b426f436b.html">下一篇 →<b>Aware接口回调阶段</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring属性的负值和生命周期</a><a href="#s29">Purpose Values和publet value</a><a href="#s52">Spring版本与Post Processor方法</a><a href="#s80">Post Processor方法参数和功能</a><a href="#s108">Post Processor方法的使用和注意事项</a><a href="#s136">对象属性的植入和跳过机制</a><a href="#s159">behold对象的处理</a><a href="#s182">对象属性配置</a><a href="#s215">属性注入与配置</a><a href="#s293">不可变对象操作</a><a href="#s326">构造器注入</a><a href="#s349">Post Procedure</a><a href="#s367">对象创建与属性复制</a><a href="#s390">Apply 方法</a><a href="#s408">Apply Purpose Value</a><a href="#s441">Post Processor 和 Purpose Values</a><a href="#s459">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,68 +1,65 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 080 节 ｜ 时长：00:12:54"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-696ba75b292e54.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序开放功能之模板消息 · MyCsNotes"><meta property="og:description" content="课程：9小时搞定微信小程序开发 ｜ 课时：第 080 节 ｜ 时长：00:12:54"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-696ba75b292e54.html"><title>微信小程序开放功能之模板消息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="微信小程序模板消息功能通过预设的模板实现消息通知，需满足特定触发条件并返回结果。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-696ba75b292e54.html"><meta property="og:type" content="article"><meta property="og:title" content="微信小程序开放功能之模板消息 · MyCsNotes"><meta property="og:description" content="微信小程序模板消息功能通过预设的模板实现消息通知，需满足特定触发条件并返回结果。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-696ba75b292e54.html"><title>微信小程序开放功能之模板消息 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-696ba75b292e54.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　9小时搞定微信小程序开发</div><h1>微信小程序开放功能之模板消息</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　微信小程序</div><h1>微信小程序开放功能之模板消息</h1>
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-696ba75b292e54.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序模板消息功能</a><a href="#s62">母版消息的触发与字段说明</a><a href="#s68">母版消息的返回结果</a><a href="#s74">母版消息的使用流程</a><a href="#s80">技术实现过程</a><a href="#s83">小程序模板消息功能</a><a href="#s108">母版消息的触发与字段说明</a><a href="#s133">母版消息的返回结果</a><a href="#s143">母版消息的使用流程</a><a href="#s158">代码及关键配置</a><a href="#s164">技术细节和注意事项</a><a href="#s211">本节知识点总结</a><a href="#s246">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：9小时搞定微信小程序开发 ｜ 课时：第 080 节 ｜ 时长：00:12:54</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">小程序模板消息功能</a><a href="#s57">母版消息的触发与字段说明</a><a href="#s63">母版消息的返回结果</a><a href="#s69">母版消息的使用流程</a><a href="#s75">技术实现过程</a><a href="#s78">小程序模板消息功能</a><a href="#s103">母版消息的触发与字段说明</a><a href="#s128">母版消息的返回结果</a><a href="#s138">母版消息的使用流程</a><a href="#s153">代码及关键配置</a><a href="#s159">技术细节和注意事项</a><a href="#s206">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>微信小程序模板消息功能通过预设的模板实现消息通知，需满足特定触发条件并返回结果。</p>
 <ul>
 <li>小程序通过开放接口类的母版消息功能实现消息通知，消息只能在微信内的服务通知内收到，下发条件为用户支付或提交表单，跳转能力只能跳转到小程序内的页面。</li>
 <li>触发母版消息需要携带prepaid ID或submate事件传入的form ID。data字段是一个对象，用于定义母版消息中每个关键词的内容和颜色。emphasis keyword字段表示需要放大的关键词。</li>
 <li>发送母版消息会返回error code和error message，表示发送结果。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>小程序模板消息功能</strong>（00:00:00 - 00:11:54）</li>
-<li><strong>母版消息的触发与字段说明</strong>（00:11:23 - 00:11:42）</li>
-<li><strong>母版消息的返回结果</strong>（00:11:42 - 00:12:15）</li>
-<li><strong>母版消息的使用流程</strong>（00:12:19 - 00:12:38）</li>
+<li><strong>小程序模板消息功能</strong></li>
+<li><strong>母版消息的触发与字段说明</strong></li>
+<li><strong>母版消息的返回结果</strong></li>
+<li><strong>母版消息的使用流程</strong></li>
 </ul>
-<h2 id="s53">原理解释</h2>
-<h3 id="s56">小程序模板消息功能</h3>
+<h2 id="s48">原理解释</h2>
+<h3 id="s51">小程序模板消息功能</h3>
 <p>小程序通过开放接口类的母版消息功能实现消息通知，消息只能在微信内的服务通知内收到，下发条件为用户支付或提交表单，跳转能力只能跳转到小程序内的页面。</p>
-<h3 id="s62">母版消息的触发与字段说明</h3>
+<h3 id="s57">母版消息的触发与字段说明</h3>
 <p>触发母版消息需要携带prepaid ID或submate事件传入的form ID。data字段是一个对象，用于定义母版消息中每个关键词的内容和颜色。emphasis keyword字段表示需要放大的关键词。</p>
-<h3 id="s68">母版消息的返回结果</h3>
+<h3 id="s63">母版消息的返回结果</h3>
 <p>发送母版消息会返回error code和error message，表示发送结果。</p>
-<h3 id="s74">母版消息的使用流程</h3>
+<h3 id="s69">母版消息的使用流程</h3>
 <p>小程序给用户发送母版消息的流程以及各个接口的使用方法。</p>
-<h2 id="s80">技术实现过程</h2>
-<h3 id="s83">小程序模板消息功能</h3>
+<h2 id="s75">技术实现过程</h2>
+<h3 id="s78">小程序模板消息功能</h3>
 <ul>
 <li>模板消息功能用于实现消息通知</li>
 <li>消息只能在微信服务通知内收到</li>
 <li>下发条件为用户支付或提交表单</li>
 <li>跳转能力仅限于小程序内页面</li>
 </ul>
-<h3 id="s108">母版消息的触发与字段说明</h3>
+<h3 id="s103">母版消息的触发与字段说明</h3>
 <ul>
 <li>触发母版消息需要携带prepaid ID</li>
 <li>表单提交场景下需要带上submate事件传入的form ID</li>
 <li>data字段是一个对象，用于定义关键词内容和颜色</li>
 <li>emphasis keyword字段表示需要放大的关键词</li>
 </ul>
-<h3 id="s133">母版消息的返回结果</h3>
+<h3 id="s128">母版消息的返回结果</h3>
 <ul>
 <li>发送母版消息会返回error code和error message</li>
 </ul>
-<h3 id="s143">母版消息的使用流程</h3>
+<h3 id="s138">母版消息的使用流程</h3>
 <ul>
 <li>小程序给用户发送母版消息的流程</li>
 <li>各个接口的使用方法</li>
 </ul>
-<h2 id="s158">代码及关键配置</h2>
+<h2 id="s153">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s164">技术细节和注意事项</h2>
+<h2 id="s159">技术细节和注意事项</h2>
 <ul>
 <li>需要获取母版ID</li>
 <li>需要Access Token作为接口调用凭证</li>
@@ -77,7 +74,7 @@
 <li>submate事件</li>
 </ul>
 </blockquote>
-<h2 id="s211">本节知识点总结</h2>
+<h2 id="s206">本节知识点总结</h2>
 <ul>
 <li>模板消息功能用于实现消息通知，消息只能在微信服务通知内收到</li>
 <li>触发母版消息需要携带prepaid ID或表单提交场景下带上submate事件传入的form ID</li>
@@ -86,16 +83,10 @@
 <li>发送母版消息会返回error code和error message表示发送结果</li>
 <li>小程序给用户发送母版消息的流程以及各个接口的使用方法</li>
 </ul>
-<h2 id="s246">来源</h2>
-<ul>
-<li>课程：9小时搞定微信小程序开发</li>
-<li>课时：第 080 节（lesson_080）</li>
-<li>视频时间：00:00:00 - 00:12:54</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">9小时搞定微信小程序开发 · 目录</a></div></div></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-c48bb05695a1e2.html">微信小程序 · 目录</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-56cfed1a4e222f.html">小程序的背景</a><a href="n-804cbe3e6fc125.html">什么是小程序</a><a href="n-9398a9a16d81e5.html">小程序生态及应用前景</a><a href="n-8bba5178b73b7d.html">小程序开发前的准备</a><a href="n-80a1fc9ca2a111.html">安装微信开发者工具</a></section>
 <div class="adj"><a href="n-88dd0c00dc6b05.html">← 上一篇<b>微信小程序开放功能之微信支付</b></a><a href="n-617c274165bd7a.html">下一篇 →<b>微信小程序开放功能之转发分享</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s53">原理解释</a><a href="#s56">小程序模板消息功能</a><a href="#s62">母版消息的触发与字段说明</a><a href="#s68">母版消息的返回结果</a><a href="#s74">母版消息的使用流程</a><a href="#s80">技术实现过程</a><a href="#s83">小程序模板消息功能</a><a href="#s108">母版消息的触发与字段说明</a><a href="#s133">母版消息的返回结果</a><a href="#s143">母版消息的使用流程</a><a href="#s158">代码及关键配置</a><a href="#s164">技术细节和注意事项</a><a href="#s211">本节知识点总结</a><a href="#s246">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s48">原理解释</a><a href="#s51">小程序模板消息功能</a><a href="#s57">母版消息的触发与字段说明</a><a href="#s63">母版消息的返回结果</a><a href="#s69">母版消息的使用流程</a><a href="#s75">技术实现过程</a><a href="#s78">小程序模板消息功能</a><a href="#s103">母版消息的触发与字段说明</a><a href="#s128">母版消息的返回结果</a><a href="#s138">母版消息的使用流程</a><a href="#s153">代码及关键配置</a><a href="#s159">技术细节和注意事项</a><a href="#s206">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

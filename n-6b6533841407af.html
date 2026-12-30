@@ -1,58 +1,55 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 092 节 ｜ 时长：00:13:44"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6b6533841407af.html"><meta property="og:type" content="article"><meta property="og:title" content="搭建你的电影搜索服务 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 092 节 ｜ 时长：00:13:44"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6b6533841407af.html"><title>搭建你的电影搜索服务 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了如何构建电影搜索服务，包括前端和后端UI开发、搜索相关性优化及监控方法。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-6b6533841407af.html"><meta property="og:type" content="article"><meta property="og:title" content="搭建你的电影搜索服务 · MyCsNotes"><meta property="og:description" content="本节介绍了如何构建电影搜索服务，包括前端和后端UI开发、搜索相关性优化及监控方法。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-6b6533841407af.html"><title>搭建你的电影搜索服务 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-6b6533841407af.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>搭建你的电影搜索服务</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-6b6533841407af.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>搭建你的电影搜索服务</h1>
+<div class="info">约 5 分钟阅读 · 更新于 2026-12-22 <a id="explore" href="index.html?v=graph&amp;n=n-6b6533841407af.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s78">原理解释</a><a href="#s81">构建电影搜索服务</a><a href="#s87">APP Search的Reference UI</a><a href="#s93">Reactive Search</a><a href="#s99">Reference UI的使用</a><a href="#s105">APP Search的后台管理</a><a href="#s111">同义词管理</a><a href="#s117">Curation和相关性调整</a><a href="#s123">统计分析</a><a href="#s129">搜索相关性与转换率分析</a><a href="#s135">技术实现过程</a><a href="#s138">构建电影搜索服务</a><a href="#s168">APP Search的Reference UI</a><a href="#s193">Reactive Search</a><a href="#s208">Reference UI的使用</a><a href="#s233">APP Search的后台管理</a><a href="#s253">同义词管理</a><a href="#s268">Curation和相关性调整</a><a href="#s283">统计分析</a><a href="#s298">搜索相关性与转换率分析</a><a href="#s313">代码及关键配置</a><a href="#s319">技术细节和注意事项</a><a href="#s325">本节知识点总结</a><a href="#s370">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 092 节 ｜ 时长：00:13:44</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">构建电影搜索服务</a><a href="#s82">APP Search的Reference UI</a><a href="#s88">Reactive Search</a><a href="#s94">Reference UI的使用</a><a href="#s100">APP Search的后台管理</a><a href="#s106">同义词管理</a><a href="#s112">Curation和相关性调整</a><a href="#s118">统计分析</a><a href="#s124">搜索相关性与转换率分析</a><a href="#s130">技术实现过程</a><a href="#s133">构建电影搜索服务</a><a href="#s163">APP Search的Reference UI</a><a href="#s188">Reactive Search</a><a href="#s203">Reference UI的使用</a><a href="#s228">APP Search的后台管理</a><a href="#s248">同义词管理</a><a href="#s263">Curation和相关性调整</a><a href="#s278">统计分析</a><a href="#s293">搜索相关性与转换率分析</a><a href="#s308">代码及关键配置</a><a href="#s314">技术细节和注意事项</a><a href="#s320">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了如何构建电影搜索服务，包括前端和后端UI开发、搜索相关性优化及监控方法。</p>
 <ul>
 <li>课程中讲解了如何构建一个电影搜索服务，包括前端和后端的UI开发，以及搜索相关性的改进和监控。</li>
 <li>通过APP Search的Reference UI功能，可以生成前端的搜索体验代码骨架，基于Search UI库，该库由Elastic Search开发并开源。</li>
 <li>Reactive Search是一个基于Elastic Search的开源产品，可以帮助快速开发前端搜索体验。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>构建电影搜索服务</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>APP Search的Reference UI</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>Reactive Search</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>Reference UI的使用</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>APP Search的后台管理</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>同义词管理</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>Curation和相关性调整</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>统计分析</strong>（00:00:00 - 00:13:14）</li>
-<li><strong>搜索相关性与转换率分析</strong>（00:12:44 - 00:13:36）</li>
+<li><strong>构建电影搜索服务</strong></li>
+<li><strong>APP Search的Reference UI</strong></li>
+<li><strong>Reactive Search</strong></li>
+<li><strong>Reference UI的使用</strong></li>
+<li><strong>APP Search的后台管理</strong></li>
+<li><strong>同义词管理</strong></li>
+<li><strong>Curation和相关性调整</strong></li>
+<li><strong>统计分析</strong></li>
+<li><strong>搜索相关性与转换率分析</strong></li>
 </ul>
-<h2 id="s78">原理解释</h2>
-<h3 id="s81">构建电影搜索服务</h3>
+<h2 id="s73">原理解释</h2>
+<h3 id="s76">构建电影搜索服务</h3>
 <p>课程中讲解了如何构建一个电影搜索服务，包括前端和后端的UI开发，以及搜索相关性的改进和监控。</p>
-<h3 id="s87">APP Search的Reference UI</h3>
+<h3 id="s82">APP Search的Reference UI</h3>
 <p>通过APP Search的Reference UI功能，可以生成前端的搜索体验代码骨架，基于Search UI库，该库由Elastic Search开发并开源。</p>
-<h3 id="s93">Reactive Search</h3>
+<h3 id="s88">Reactive Search</h3>
 <p>Reactive Search是一个基于Elastic Search的开源产品，可以帮助快速开发前端搜索体验。</p>
-<h3 id="s99">Reference UI的使用</h3>
+<h3 id="s94">Reference UI的使用</h3>
 <p>通过APP Search的Reference UI，可以定义参数生成搜索体验，包括排序方式、过滤条件、URL定义等。</p>
-<h3 id="s105">APP Search的后台管理</h3>
+<h3 id="s100">APP Search的后台管理</h3>
 <p>APP Search的后台管理界面提供统计信息、文档schema管理、API日志管理等功能。</p>
-<h3 id="s111">同义词管理</h3>
+<h3 id="s106">同义词管理</h3>
 <p>通过APP Search的后台界面可以创建同义词，确保不同关键词能正确搜索到目标内容。</p>
-<h3 id="s117">Curation和相关性调整</h3>
+<h3 id="s112">Curation和相关性调整</h3>
 <p>通过Curation功能可以调整搜索结果的排名，通过Relevance Tuning调整字段的Boosting值。</p>
-<h3 id="s123">统计分析</h3>
+<h3 id="s118">统计分析</h3>
 <p>APP Search的统计分析功能可以监控查询的实际点击转换率，帮助评估搜索相关性。</p>
-<h3 id="s129">搜索相关性与转换率分析</h3>
+<h3 id="s124">搜索相关性与转换率分析</h3>
 <p>通过APP search的统计分析功能，可以监控查询的实际点击转换率。如果查询的转换率非常低，通常意味着搜索的相关性实现得不够理想。</p>
-<h2 id="s135">技术实现过程</h2>
-<h3 id="s138">构建电影搜索服务</h3>
+<h2 id="s130">技术实现过程</h2>
+<h3 id="s133">构建电影搜索服务</h3>
 <ul>
 <li>构建一个电影搜索服务</li>
 <li>构建全端的UI</li>
@@ -60,56 +57,56 @@
 <li>改进搜索的相关性</li>
 <li>监控搜索的实际效果</li>
 </ul>
-<h3 id="s168">APP Search的Reference UI</h3>
+<h3 id="s163">APP Search的Reference UI</h3>
 <ul>
 <li>APP Search的Reference UI功能</li>
 <li>生成前端的搜索体验代码骨架</li>
 <li>Search UI库由Elastic Search开发并开源</li>
 <li>Search UI支持定制以满足前端需求</li>
 </ul>
-<h3 id="s193">Reactive Search</h3>
+<h3 id="s188">Reactive Search</h3>
 <ul>
 <li>Reactive Search是一个基于Elastic Search的开源产品</li>
 <li>Reactive Search帮助快速开发前端搜索体验</li>
 </ul>
-<h3 id="s208">Reference UI的使用</h3>
+<h3 id="s203">Reference UI的使用</h3>
 <ul>
 <li>通过左边参数定义生成右边搜索体验</li>
 <li>支持基于相关度、受欢迎程度、播放时间、Roto总数等排序</li>
 <li>支持基于电影分类、拍摄国家、语言等过滤</li>
 <li>可以定义URL为RMDB的ID或IMDB的ID</li>
 </ul>
-<h3 id="s233">APP Search的后台管理</h3>
+<h3 id="s228">APP Search的后台管理</h3>
 <ul>
 <li>后台管理界面提供用户使用统计信息</li>
 <li>管理文档的schema和API日志</li>
 <li>支持对字段类型进行修改并重新索引</li>
 </ul>
-<h3 id="s253">同义词管理</h3>
+<h3 id="s248">同义词管理</h3>
 <ul>
 <li>创建同义词以确保不同关键词能正确搜索到目标内容</li>
 <li>测试同义词效果</li>
 </ul>
-<h3 id="s268">Curation和相关性调整</h3>
+<h3 id="s263">Curation和相关性调整</h3>
 <ul>
 <li>Curation功能可以调整搜索结果的排名</li>
 <li>Relevance Tuning调整字段的Boosting值</li>
 </ul>
-<h3 id="s283">统计分析</h3>
+<h3 id="s278">统计分析</h3>
 <ul>
 <li>统计分析功能监控查询的实际点击转换率</li>
 <li>低转换率可能意味着搜索相关性不佳</li>
 </ul>
-<h3 id="s298">搜索相关性与转换率分析</h3>
+<h3 id="s293">搜索相关性与转换率分析</h3>
 <ul>
 <li>通过APP search的统计分析功能监控查询的点击转换率</li>
 <li>低转换率可能表明搜索相关性不足</li>
 </ul>
-<h2 id="s313">代码及关键配置</h2>
+<h2 id="s308">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s319">技术细节和注意事项</h2>
+<h2 id="s314">技术细节和注意事项</h2>
 <p>（无）</p>
-<h2 id="s325">本节知识点总结</h2>
+<h2 id="s320">本节知识点总结</h2>
 <ul>
 <li>构建一个电影搜索服务包括前端和后端的UI开发，以及搜索相关性的改进和监控。</li>
 <li>APP Search的Reference UI功能可以生成前端的搜索体验代码骨架，基于Search UI库，该库由Elastic Search开发并开源。</li>
@@ -120,16 +117,10 @@
 <li>Curation功能可以调整搜索结果的排名，Relevance Tuning调整字段的Boosting值。</li>
 <li>统计分析功能监控查询的实际点击转换率，低转换率可能表明搜索相关性不足。</li>
 </ul>
-<h2 id="s370">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 092 节（lesson_092）</li>
-<li>视频时间：00:00:00 - 00:13:44</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-e4dc5ef844f05c.html">← 上一篇<b>将电影数据导入Elasticsearch</b></a><a href="n-bd999b6ba5d7a1.html">下一篇 →<b>需求分析及架构设计</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s78">原理解释</a><a href="#s81">构建电影搜索服务</a><a href="#s87">APP Search的Reference UI</a><a href="#s93">Reactive Search</a><a href="#s99">Reference UI的使用</a><a href="#s105">APP Search的后台管理</a><a href="#s111">同义词管理</a><a href="#s117">Curation和相关性调整</a><a href="#s123">统计分析</a><a href="#s129">搜索相关性与转换率分析</a><a href="#s135">技术实现过程</a><a href="#s138">构建电影搜索服务</a><a href="#s168">APP Search的Reference UI</a><a href="#s193">Reactive Search</a><a href="#s208">Reference UI的使用</a><a href="#s233">APP Search的后台管理</a><a href="#s253">同义词管理</a><a href="#s268">Curation和相关性调整</a><a href="#s283">统计分析</a><a href="#s298">搜索相关性与转换率分析</a><a href="#s313">代码及关键配置</a><a href="#s319">技术细节和注意事项</a><a href="#s325">本节知识点总结</a><a href="#s370">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s73">原理解释</a><a href="#s76">构建电影搜索服务</a><a href="#s82">APP Search的Reference UI</a><a href="#s88">Reactive Search</a><a href="#s94">Reference UI的使用</a><a href="#s100">APP Search的后台管理</a><a href="#s106">同义词管理</a><a href="#s112">Curation和相关性调整</a><a href="#s118">统计分析</a><a href="#s124">搜索相关性与转换率分析</a><a href="#s130">技术实现过程</a><a href="#s133">构建电影搜索服务</a><a href="#s163">APP Search的Reference UI</a><a href="#s188">Reactive Search</a><a href="#s203">Reference UI的使用</a><a href="#s228">APP Search的后台管理</a><a href="#s248">同义词管理</a><a href="#s263">Curation和相关性调整</a><a href="#s278">统计分析</a><a href="#s293">搜索相关性与转换率分析</a><a href="#s308">代码及关键配置</a><a href="#s314">技术细节和注意事项</a><a href="#s320">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

@@ -1,55 +1,52 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 026 节 ｜ 时长：00:08:50"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9e02321d814f67.html"><meta property="og:type" content="article"><meta property="og:title" content="搜索的相关性算分 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 026 节 ｜ 时长：00:08:50"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9e02321d814f67.html"><title>搜索的相关性算分 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了搜索相关性算分的核心算法及其配置方式，包括TF-IDF、BM25、Boosting参数和相关性计算方法。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9e02321d814f67.html"><meta property="og:type" content="article"><meta property="og:title" content="搜索的相关性算分 · MyCsNotes"><meta property="og:description" content="本节介绍了搜索相关性算分的核心算法及其配置方式，包括TF-IDF、BM25、Boosting参数和相关性计算方法。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9e02321d814f67.html"><title>搜索的相关性算分 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-9e02321d814f67.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>搜索的相关性算分</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>搜索的相关性算分</h1>
 <div class="info">约 5 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-9e02321d814f67.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s63">原理解释</a><a href="#s66">相关性算法</a><a href="#s72">TF-IDF算法</a><a href="#s78">BM25算法</a><a href="#s84">相关性计算</a><a href="#s90">Boosting参数</a><a href="#s96">相关性算法配置</a><a href="#s102">技术实现过程</a><a href="#s105">相关性算法</a><a href="#s125">TF-IDF算法</a><a href="#s155">BM25算法</a><a href="#s175">相关性计算</a><a href="#s195">Boosting参数</a><a href="#s220">相关性算法配置</a><a href="#s235">代码及关键配置</a><a href="#s241">技术细节和注意事项</a><a href="#s247">本节知识点总结</a><a href="#s282">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 026 节 ｜ 时长：00:08:50</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">相关性算法</a><a href="#s67">TF-IDF算法</a><a href="#s73">BM25算法</a><a href="#s79">相关性计算</a><a href="#s85">Boosting参数</a><a href="#s91">相关性算法配置</a><a href="#s97">技术实现过程</a><a href="#s100">相关性算法</a><a href="#s120">TF-IDF算法</a><a href="#s150">BM25算法</a><a href="#s170">相关性计算</a><a href="#s190">Boosting参数</a><a href="#s215">相关性算法配置</a><a href="#s230">代码及关键配置</a><a href="#s236">技术细节和注意事项</a><a href="#s242">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了搜索相关性算分的核心算法及其配置方式，包括TF-IDF、BM25、Boosting参数和相关性计算方法。</p>
 <ul>
 <li>相关性描述的是搜索语句与文档之间的匹配程度，ES会为每个查询条件和匹配文档计算相关性得分，本质是将最符合用户需求的文档排在最前面。</li>
 <li>在ES5之前，默认使用TF-IDF算法计算相关性得分，TF-IDF是信息检索领域的重要发明，通过TF（词频）和IDF（逆文档频率）计算相关性得分。</li>
 <li>从ES5.0开始，默认使用BM25算法替代TF-IDF，BM25对TF-IDF进行了优化，解决了TF无限增加时得分不断增长的问题。</li>
 </ul>
-<h2 id="s28">核心技术概念</h2>
+<h2 id="s23">核心技术概念</h2>
 <ul>
-<li><strong>相关性算法</strong>（00:00:00 - 00:00:05）</li>
-<li><strong>TF-IDF算法</strong>（00:00:05 - 00:00:16）</li>
-<li><strong>BM25算法</strong>（00:00:30 - 00:00:38）</li>
-<li><strong>相关性计算</strong>（00:04:05 - 00:04:49）</li>
-<li><strong>Boosting参数</strong>（00:07:36 - 00:08:05）</li>
-<li><strong>相关性算法配置</strong>（00:08:26 - 00:08:39）</li>
+<li><strong>相关性算法</strong></li>
+<li><strong>TF-IDF算法</strong></li>
+<li><strong>BM25算法</strong></li>
+<li><strong>相关性计算</strong></li>
+<li><strong>Boosting参数</strong></li>
+<li><strong>相关性算法配置</strong></li>
 </ul>
-<h2 id="s63">原理解释</h2>
-<h3 id="s66">相关性算法</h3>
+<h2 id="s58">原理解释</h2>
+<h3 id="s61">相关性算法</h3>
 <p>相关性描述的是搜索语句与文档之间的匹配程度，ES会为每个查询条件和匹配文档计算相关性得分，本质是将最符合用户需求的文档排在最前面。</p>
-<h3 id="s72">TF-IDF算法</h3>
+<h3 id="s67">TF-IDF算法</h3>
 <p>在ES5之前，默认使用TF-IDF算法计算相关性得分，TF-IDF是信息检索领域的重要发明，通过TF（词频）和IDF（逆文档频率）计算相关性得分。</p>
-<h3 id="s78">BM25算法</h3>
+<h3 id="s73">BM25算法</h3>
 <p>从ES5.0开始，默认使用BM25算法替代TF-IDF，BM25对TF-IDF进行了优化，解决了TF无限增加时得分不断增长的问题。</p>
-<h3 id="s84">相关性计算</h3>
+<h3 id="s79">相关性计算</h3>
 <p>相关性计算涉及TF、IDF、Boosting等参数，文档长度越短，相关度越高，可以通过Explain API查看相关性计算过程。</p>
-<h3 id="s90">Boosting参数</h3>
+<h3 id="s85">Boosting参数</h3>
 <p>Boosting参数可以控制相关度的算分结果，设置Boosting值大于1会增加字段对相关度的影响，介于0和1之间会降低影响，负数会产生负面影响。</p>
-<h3 id="s96">相关性算法配置</h3>
+<h3 id="s91">相关性算法配置</h3>
 <p>在索引创建时，可以通过Mapping对相关性算法参数进行控制和调整，查询时可以通过Boosting参数对每个字段进行设定。</p>
-<h2 id="s102">技术实现过程</h2>
-<h3 id="s105">相关性算法</h3>
+<h2 id="s97">技术实现过程</h2>
+<h3 id="s100">相关性算法</h3>
 <ul>
 <li>相关性描述的是搜索语句与文档之间的匹配程度</li>
 <li>ES会为每个查询条件和匹配文档计算相关性得分</li>
 <li>相关性得分本质是将最符合用户需求的文档排在最前面</li>
 </ul>
-<h3 id="s125">TF-IDF算法</h3>
+<h3 id="s120">TF-IDF算法</h3>
 <ul>
 <li>TF-IDF算法用于计算相关性得分</li>
 <li>TF代表搜索词在文档中的出现频率</li>
@@ -57,35 +54,35 @@
 <li>TF-IDF算法通过TF乘以IDF计算相关性得分</li>
 <li>TF-IDF被公认为信息检索领域的重要发明</li>
 </ul>
-<h3 id="s155">BM25算法</h3>
+<h3 id="s150">BM25算法</h3>
 <ul>
 <li>ES5.0后默认使用BM25算法</li>
 <li>BM25对TF-IDF进行了优化</li>
 <li>BM25解决了TF无限增加时得分不断增长的问题</li>
 </ul>
-<h3 id="s175">相关性计算</h3>
+<h3 id="s170">相关性计算</h3>
 <ul>
 <li>相关性计算涉及TF、IDF、Boosting等参数</li>
 <li>文档长度越短，相关度越高</li>
 <li>可以通过Explain API查看相关性计算过程</li>
 </ul>
-<h3 id="s195">Boosting参数</h3>
+<h3 id="s190">Boosting参数</h3>
 <ul>
 <li>Boosting参数可以控制相关度的算分结果</li>
 <li>Boosting值大于1会增加字段对相关度的影响</li>
 <li>Boosting值介于0和1之间会降低影响</li>
 <li>Boosting值为负数会产生负面影响</li>
 </ul>
-<h3 id="s220">相关性算法配置</h3>
+<h3 id="s215">相关性算法配置</h3>
 <ul>
 <li>在索引创建时，可以通过Mapping对相关性算法参数进行控制和调整</li>
 <li>查询时可以通过Boosting参数对每个字段进行设定</li>
 </ul>
-<h2 id="s235">代码及关键配置</h2>
+<h2 id="s230">代码及关键配置</h2>
 <p>（原文未给出代码或配置）</p>
-<h2 id="s241">技术细节和注意事项</h2>
+<h2 id="s236">技术细节和注意事项</h2>
 <p>（无）</p>
-<h2 id="s247">本节知识点总结</h2>
+<h2 id="s242">本节知识点总结</h2>
 <ul>
 <li>相关性描述的是搜索语句与文档之间的匹配程度，ES会为每个查询条件和匹配文档计算相关性得分，本质是将最符合用户需求的文档排在最前面。</li>
 <li>TF-IDF算法用于计算相关性得分，TF代表搜索词在文档中的出现频率，IDF代表搜索词在所有文档中的出现频率，TF-IDF算法通过TF乘以IDF计算相关性得分，TF-IDF被公认为信息检索领域的重要发明。</li>
@@ -94,16 +91,10 @@
 <li>Boosting参数可以控制相关度的算分结果，设置Boosting值大于1会增加字段对相关度的影响，介于0和1之间会降低影响，负数会产生负面影响。</li>
 <li>在索引创建时，可以通过Mapping对相关性算法参数进行控制和调整，查询时可以通过Boosting参数对每个字段进行设定。</li>
 </ul>
-<h2 id="s282">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 026 节（lesson_026）</li>
-<li>视频时间：00:00:00 - 00:08:50</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
 <div class="adj"><a href="n-d1fad68f1d9175.html">← 上一篇<b>结构化搜索</b></a><a href="n-2528a024c43acd.html">下一篇 →<b>Query&amp;Filtering与多字符串多字段查询</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s28">核心技术概念</a><a href="#s63">原理解释</a><a href="#s66">相关性算法</a><a href="#s72">TF-IDF算法</a><a href="#s78">BM25算法</a><a href="#s84">相关性计算</a><a href="#s90">Boosting参数</a><a href="#s96">相关性算法配置</a><a href="#s102">技术实现过程</a><a href="#s105">相关性算法</a><a href="#s125">TF-IDF算法</a><a href="#s155">BM25算法</a><a href="#s175">相关性计算</a><a href="#s195">Boosting参数</a><a href="#s220">相关性算法配置</a><a href="#s235">代码及关键配置</a><a href="#s241">技术细节和注意事项</a><a href="#s247">本节知识点总结</a><a href="#s282">来源</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s23">核心技术概念</a><a href="#s58">原理解释</a><a href="#s61">相关性算法</a><a href="#s67">TF-IDF算法</a><a href="#s73">BM25算法</a><a href="#s79">相关性计算</a><a href="#s85">Boosting参数</a><a href="#s91">相关性算法配置</a><a href="#s97">技术实现过程</a><a href="#s100">相关性算法</a><a href="#s120">TF-IDF算法</a><a href="#s150">BM25算法</a><a href="#s170">相关性计算</a><a href="#s190">Boosting参数</a><a href="#s215">相关性算法配置</a><a href="#s230">代码及关键配置</a><a href="#s236">技术细节和注意事项</a><a href="#s242">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

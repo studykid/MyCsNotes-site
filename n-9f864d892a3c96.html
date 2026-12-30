@@ -1,32 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 056 节 ｜ 时长：00:11:35"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9f864d892a3c96.html"><meta property="og:type" content="article"><meta property="og:title" content="集群身份认证与用户鉴权 · MyCsNotes"><meta property="og:description" content="课程：Elasticsearch核心技术与实战 ｜ 课时：第 056 节 ｜ 时长：00:11:35"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9f864d892a3c96.html"><title>集群身份认证与用户鉴权 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节介绍了Elasticsearch的安全机制，包括身份认证、权限管理、数据加密和审计日志，以及实现安全需求的几种方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-9f864d892a3c96.html"><meta property="og:type" content="article"><meta property="og:title" content="集群身份认证与用户鉴权 · MyCsNotes"><meta property="og:description" content="本节介绍了Elasticsearch的安全机制，包括身份认证、权限管理、数据加密和审计日志，以及实现安全需求的几种方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-9f864d892a3c96.html"><title>集群身份认证与用户鉴权 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-9f864d892a3c96.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch核心技术与实战</div><h1>集群身份认证与用户鉴权</h1>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Elasticsearch 检索与运维</div><h1>集群身份认证与用户鉴权</h1>
 <div class="info">约 4 分钟阅读 · 更新于 2026-12-21 <a id="explore" href="index.html?v=graph&amp;n=n-9f864d892a3c96.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch安全机制</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch安全机制</a><a href="#s135">代码及关键配置</a><a href="#s138">Elasticsearch安全机制</a><a href="#s142">Elasticsearch安全机制</a><a href="#s146">Elasticsearch安全机制</a><a href="#s150">Elasticsearch安全机制</a><a href="#s154">Elasticsearch安全机制</a><a href="#s158">Elasticsearch安全机制（配置）</a><a href="#s162">Elasticsearch安全机制（配置）</a><a href="#s166">Elasticsearch安全机制（配置）</a><a href="#s170">技术细节和注意事项</a><a href="#s222">本节知识点总结</a><a href="#s257">来源</a></details>
-<div class="body"><blockquote>
-<p>课程：Elasticsearch核心技术与实战 ｜ 课时：第 056 节 ｜ 时长：00:11:35</p>
-</blockquote>
-<h2 id="s5">本节主要内容</h2>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">Elasticsearch安全机制</a><a href="#s32">技术实现过程</a><a href="#s35">Elasticsearch安全机制</a><a href="#s130">代码及关键配置</a><a href="#s133">Elasticsearch安全机制</a><a href="#s137">Elasticsearch安全机制</a><a href="#s141">Elasticsearch安全机制</a><a href="#s145">Elasticsearch安全机制</a><a href="#s149">Elasticsearch安全机制</a><a href="#s153">Elasticsearch安全机制（配置）</a><a href="#s157">Elasticsearch安全机制（配置）</a><a href="#s161">Elasticsearch安全机制（配置）</a><a href="#s165">技术细节和注意事项</a><a href="#s217">本节知识点总结</a></details>
+<div class="body"><h2 id="s0">核心问题</h2>
 <p>本节介绍了Elasticsearch的安全机制，包括身份认证、权限管理、数据加密和审计日志，以及实现安全需求的几种方式。</p>
 <ul>
 <li>讲解了Elasticsearch中安全机制的重要性，包括身份认证、权限管理、数据加密和审计日志。</li>
 </ul>
-<h2 id="s18">核心技术概念</h2>
+<h2 id="s13">核心技术概念</h2>
 <ul>
-<li><strong>Elasticsearch安全机制</strong>（00:00:00 - 00:11:27）</li>
+<li><strong>Elasticsearch安全机制</strong></li>
 </ul>
-<h2 id="s28">原理解释</h2>
-<h3 id="s31">Elasticsearch安全机制</h3>
+<h2 id="s23">原理解释</h2>
+<h3 id="s26">Elasticsearch安全机制</h3>
 <p>讲解了Elasticsearch中安全机制的重要性，包括身份认证、权限管理、数据加密和审计日志。</p>
-<h2 id="s37">技术实现过程</h2>
-<h3 id="s40">Elasticsearch安全机制</h3>
+<h2 id="s32">技术实现过程</h2>
+<h3 id="s35">Elasticsearch安全机制</h3>
 <ul>
 <li>Elasticsearch默认未开启安全功能，导致用户敏感信息泄露</li>
 <li>需要提供身份认证机制来验证用户合法性</li>
@@ -47,32 +44,32 @@
 <li>通过创建测试用户并赋予特定权限进行演示</li>
 <li>演示了用户权限不足时会触发安全异常</li>
 </ul>
-<h2 id="s135">代码及关键配置</h2>
-<h3 id="s138">Elasticsearch安全机制</h3>
+<h2 id="s130">代码及关键配置</h2>
+<h3 id="s133">Elasticsearch安全机制</h3>
 <pre><code>elasticsearch setpassword interactive
 </code></pre>
-<h3 id="s142">Elasticsearch安全机制</h3>
+<h3 id="s137">Elasticsearch安全机制</h3>
 <pre><code>elasticsearch-password-interactive
 </code></pre>
-<h3 id="s146">Elasticsearch安全机制</h3>
+<h3 id="s141">Elasticsearch安全机制</h3>
 <pre><code>elasticsearch.yaml
 </code></pre>
-<h3 id="s150">Elasticsearch安全机制</h3>
+<h3 id="s145">Elasticsearch安全机制</h3>
 <pre><code>elasticsearch.username
 </code></pre>
-<h3 id="s154">Elasticsearch安全机制</h3>
+<h3 id="s149">Elasticsearch安全机制</h3>
 <pre><code>elasticsearch.password
 </code></pre>
-<h3 id="s158">Elasticsearch安全机制（配置）</h3>
+<h3 id="s153">Elasticsearch安全机制（配置）</h3>
 <pre><code>xpacsecurity.enabled=true
 </code></pre>
-<h3 id="s162">Elasticsearch安全机制（配置）</h3>
+<h3 id="s157">Elasticsearch安全机制（配置）</h3>
 <pre><code>elasticsearch.username
 </code></pre>
-<h3 id="s166">Elasticsearch安全机制（配置）</h3>
+<h3 id="s161">Elasticsearch安全机制（配置）</h3>
 <pre><code>elasticsearch.password
 </code></pre>
-<h2 id="s170">技术细节和注意事项</h2>
+<h2 id="s165">技术细节和注意事项</h2>
 <ul>
 <li>默认安装时未提供安全保护</li>
 <li>配置server.host为0.0.0.0可能导致安全漏洞</li>
@@ -88,7 +85,7 @@
 <li>XPAC</li>
 </ul>
 </blockquote>
-<h2 id="s222">本节知识点总结</h2>
+<h2 id="s217">本节知识点总结</h2>
 <ul>
 <li>Elasticsearch默认未开启安全功能，可能导致用户敏感信息泄露</li>
 <li>需要提供身份认证机制来验证用户合法性</li>
@@ -97,16 +94,10 @@
 <li>需有审计日志机制记录集群操作</li>
 <li>可通过反向代理或社区安全插件实现基本安全需求</li>
 </ul>
-<h2 id="s257">来源</h2>
-<ul>
-<li>课程：Elasticsearch核心技术与实战</li>
-<li>课时：第 056 节（lesson_056）</li>
-<li>视频时间：00:00:00 - 00:11:35</li>
-</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch核心技术与实战 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">课程介绍</a><a href="n-98bae43cae2893.html">内容综述及学习建议</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
-<div class="adj"><a href="n-cfb6d428ac0f73.html">← 上一篇<b>第二部分总结回顾</b></a><a href="n-90a297312f91d5.html">下一篇 →<b>集群内部安全通信</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s5">本节主要内容</a><a href="#s18">核心技术概念</a><a href="#s28">原理解释</a><a href="#s31">Elasticsearch安全机制</a><a href="#s37">技术实现过程</a><a href="#s40">Elasticsearch安全机制</a><a href="#s135">代码及关键配置</a><a href="#s138">Elasticsearch安全机制</a><a href="#s142">Elasticsearch安全机制</a><a href="#s146">Elasticsearch安全机制</a><a href="#s150">Elasticsearch安全机制</a><a href="#s154">Elasticsearch安全机制</a><a href="#s158">Elasticsearch安全机制（配置）</a><a href="#s162">Elasticsearch安全机制（配置）</a><a href="#s166">Elasticsearch安全机制（配置）</a><a href="#s170">技术细节和注意事项</a><a href="#s222">本节知识点总结</a><a href="#s257">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-29711c525b113b.html">Elasticsearch 检索与运维 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-19d76cd95e58f6.html">Elasticsearch 的定位与使用场景</a><a href="n-98bae43cae2893.html">Elasticsearch 学习路径与实践环境</a><a href="n-8ce0dba0acbdb4.html">Elasticsearch简介及其发展历史</a><a href="n-012b860bcafa28.html">ElasticStack家族成员及其应用场景</a><a href="n-58e9cda21676f4.html">基本概念：节点、集群、分片及副本</a></section>
+<div class="adj"><a href="n-cfb6d428ac0f73.html">← 上一篇<b>查询与分布式检索回顾</b></a><a href="n-90a297312f91d5.html">下一篇 →<b>集群内部安全通信</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s0">核心问题</a><a href="#s13">核心技术概念</a><a href="#s23">原理解释</a><a href="#s26">Elasticsearch安全机制</a><a href="#s32">技术实现过程</a><a href="#s35">Elasticsearch安全机制</a><a href="#s130">代码及关键配置</a><a href="#s133">Elasticsearch安全机制</a><a href="#s137">Elasticsearch安全机制</a><a href="#s141">Elasticsearch安全机制</a><a href="#s145">Elasticsearch安全机制</a><a href="#s149">Elasticsearch安全机制</a><a href="#s153">Elasticsearch安全机制（配置）</a><a href="#s157">Elasticsearch安全机制（配置）</a><a href="#s161">Elasticsearch安全机制（配置）</a><a href="#s165">技术细节和注意事项</a><a href="#s217">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

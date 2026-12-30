@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中依赖查找和初始化过程中可能出现的异常及其处理方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d5d53a2e80d71.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖查找中的经典异常：Bean找不到？Bean不是唯一的？Bean创建失败？ · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中依赖查找和初始化过程中可能出现的异常及其处理方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d5d53a2e80d71.html"><title>依赖查找中的经典异常：Bean找不到？Bean不是唯一的？Bean创建失败？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了Spring框架中依赖查找和初始化过程中可能出现的异常及其处理方式。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-1d5d53a2e80d71.html"><meta property="og:type" content="article"><meta property="og:title" content="依赖查找中的经典异常 · MyCsNotes"><meta property="og:description" content="本节探讨了Spring框架中依赖查找和初始化过程中可能出现的异常及其处理方式。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-1d5d53a2e80d71.html"><title>依赖查找中的经典异常 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-1d5d53a2e80d71.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>依赖查找中的经典异常：Bean找不到？Bean不是唯一的？Bean创建失败？</h1>
-<div class="info">约 5 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-1d5d53a2e80d71.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>依赖查找中的经典异常</h1>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-1d5d53a2e80d71.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring依赖查询异常（00:00:00 - 00:06:15）</a><a href="#s49">异常处理与依赖查找（00:05:37 - 00:09:04）</a><a href="#s77">BIM定义与异常处理（00:09:04 - 00:12:25）</a><a href="#s110">接口注册与初始化失败（00:11:55 - 00:12:20）</a><a href="#s143">创建异常与初始化失败（00:13:16 - 00:13:49）</a><a href="#s176">初始化方法实现（00:14:03 - 00:15:19）</a><a href="#s209">异常处理与初始化（00:15:19 - 00:18:53）</a><a href="#s247">本节知识点总结</a><a href="#s267">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">Spring依赖查询异常</a><a href="#s49">异常处理与依赖查找</a><a href="#s77">BIM定义与异常处理</a><a href="#s110">接口注册与初始化失败</a><a href="#s143">创建异常与初始化失败</a><a href="#s176">初始化方法实现</a><a href="#s209">异常处理与初始化</a><a href="#s247">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了Spring框架中依赖查找和初始化过程中可能出现的异常及其处理方式。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">Spring依赖查询异常（00:00:00 - 00:06:15）</h3>
+<h3 id="s6">Spring依赖查询异常</h3>
 <p>讨论Spring框架中依赖查询时可能出现的异常类型及其触发条件</p>
 <ul>
 <li>No such BeanDefinition异常：当通过类型或名称查找Bean时找不到对应的定义</li>
@@ -23,7 +23,7 @@
 <li>依赖查找过程中可能抛出异常，需要进行异常处理</li>
 <li>通过类型安全的依赖查找方式可以捕获并处理异常</li>
 </ul>
-<h3 id="s49">异常处理与依赖查找（00:05:37 - 00:09:04）</h3>
+<h3 id="s49">异常处理与依赖查找</h3>
 <p>在try catch之后，通过类型查找依赖，例如.class，当存在多个类型时，会抛出异常。通过异常信息可以获取具体原因，如Bean name或Bean number found。异常信息包含类型、原因等参数，需要传递三个参数：个数、类型、原因。</p>
 <ul>
 <li>通过类型查找依赖</li>
@@ -31,7 +31,7 @@
 <li>异常信息包含类型、原因等参数</li>
 <li>需要传递三个参数：个数、类型、原因</li>
 </ul>
-<h3 id="s77">BIM定义与异常处理（00:09:04 - 00:12:25）</h3>
+<h3 id="s77">BIM定义与异常处理</h3>
 <p>讨论了BIM定义中的异常处理问题，特别是当B是抽象类或接口时的处理方式，以及如何避免使用非延迟化的病</p>
 <ul>
 <li>B是抽象类或接口时会出现尴尬情况</li>
@@ -40,7 +40,7 @@
 <li>使用builder方式操作BeanDefinition</li>
 <li>使用抽象类或接口进行注册</li>
 </ul>
-<h3 id="s110">接口注册与初始化失败（00:11:55 - 00:12:20）</h3>
+<h3 id="s110">接口注册与初始化失败</h3>
 <p>使用接口进行注册，由于接口无法初始化，会导致初始化失败，从而抛出异常。</p>
 <ul>
 <li>使用ChairSequence接口进行注册</li>
@@ -49,7 +49,7 @@
 <li>异常信息显示Failed to Incident，表明初始化失败</li>
 <li>接口无法初始化导致异常</li>
 </ul>
-<h3 id="s143">创建异常与初始化失败（00:13:16 - 00:13:49）</h3>
+<h3 id="s143">创建异常与初始化失败</h3>
 <p>创建过程中出现异常，通常是因为初始化过程中抛出异常。</p>
 <ul>
 <li>创建异常是初始化过程中产生的异常</li>
@@ -58,7 +58,7 @@
 <li>异常名称采用名词形式</li>
 <li>创建异常容易重现</li>
 </ul>
-<h3 id="s176">初始化方法实现（00:14:03 - 00:15:19）</h3>
+<h3 id="s176">初始化方法实现</h3>
 <p>通过不同的初始化方法实现，如标注post constructor、实现initializing Bean、覆盖after purpose set方法。</p>
 <ul>
 <li>初始化方法可以抛出显式异常</li>
@@ -67,7 +67,7 @@
 <li>实现initializing病时会抛出异常</li>
 <li>故意抛出异常以演示创建异常</li>
 </ul>
-<h3 id="s209">异常处理与初始化（00:15:19 - 00:18:53）</h3>
+<h3 id="s209">异常处理与初始化</h3>
 <p>在初始化方法回调时会抛出异常，注册时刷新也会出问题。异常会显示为trace，是底层异常。创建errorbin时会抛出Bean correction exception，说明初始化方法失败。非注解情况下方法可能不会被调用，需确认是否注册处理器。</p>
 <ul>
 <li>初始化方法回调时会抛出异常</li>
@@ -83,12 +83,10 @@
 <li>依赖查找过程中可能抛出运行时异常，需进行异常处理。</li>
 <li>接口注册可能导致初始化失败，抛出BingInstitinationException，需避免直接初始化接口。</li>
 </ul>
-<h2 id="s267">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 049 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-e2baed14560ed0.html">← 上一篇<b>内建可查找的依赖：哪些SpringIoC容器内建依赖可供查找？</b></a><a href="n-2063244672f5f9.html">下一篇 →<b>面试题精选</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring依赖查询异常（00:00:00 - 00:06:15）</a><a href="#s49">异常处理与依赖查找（00:05:37 - 00:09:04）</a><a href="#s77">BIM定义与异常处理（00:09:04 - 00:12:25）</a><a href="#s110">接口注册与初始化失败（00:11:55 - 00:12:20）</a><a href="#s143">创建异常与初始化失败（00:13:16 - 00:13:49）</a><a href="#s176">初始化方法实现（00:14:03 - 00:15:19）</a><a href="#s209">异常处理与初始化（00:15:19 - 00:18:53）</a><a href="#s247">本节知识点总结</a><a href="#s267">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>依赖查找</h3><div><a href="n-f242e4aa224fff.html">依赖查找与 Java 标准</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-e2baed14560ed0.html">← 上一篇<b>内建可查找的依赖</b></a><a href="n-2063244672f5f9.html">下一篇 →<b>依赖查找常见问题</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">Spring依赖查询异常</a><a href="#s49">异常处理与依赖查找</a><a href="#s77">BIM定义与异常处理</a><a href="#s110">接口注册与初始化失败</a><a href="#s143">创建异常与初始化失败</a><a href="#s176">初始化方法实现</a><a href="#s209">异常处理与初始化</a><a href="#s247">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>

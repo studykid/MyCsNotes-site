@@ -1,18 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了如何通过外部化配置作为依赖来源，利用@Value实现Spring Bean的配置注入。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-45913a975a9628.html"><meta property="og:type" content="article"><meta property="og:title" content="外部化配置作为依赖来源：@Value是如何将外部化配置注入SpringBean的？ · MyCsNotes"><meta property="og:description" content="本节探讨了如何通过外部化配置作为依赖来源，利用@Value实现Spring Bean的配置注入。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-45913a975a9628.html"><title>外部化配置作为依赖来源：@Value是如何将外部化配置注入SpringBean的？ · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="本节探讨了如何通过外部化配置作为依赖来源，利用@Value实现Spring Bean的配置注入。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-45913a975a9628.html"><meta property="og:type" content="article"><meta property="og:title" content="外部化配置作为依赖来源 · MyCsNotes"><meta property="og:description" content="本节探讨了如何通过外部化配置作为依赖来源，利用@Value实现Spring Bean的配置注入。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-45913a975a9628.html"><title>外部化配置作为依赖来源 · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-45913a975a9628.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
 <form action="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" name="q" placeholder="搜索笔记、知识点" autocomplete="off" aria-label="全文搜索"><kbd>/</kbd></form>
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
-<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　小马哥讲Spring核心编程思想</div><h1>外部化配置作为依赖来源：@Value是如何将外部化配置注入SpringBean的？</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-45913a975a9628.html">在图谱中探索 ↗</a></div>
+<main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">课程笔记　/　Spring 核心机制</div><h1>外部化配置作为依赖来源</h1>
+<div class="info">约 2 分钟阅读 · 更新于 2026-12-27 <a id="explore" href="index.html?v=graph&amp;n=n-45913a975a9628.html">在图谱中探索 ↗</a></div>
 <p class="notice">课程整理稿 · 技术细节请结合原课和官方文档核对。</p>
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">外泡配置作为依赖来源（00:00:00 - 00:08:48）</a><a href="#s34">乱码处理（00:08:21 - 00:08:59）</a><a href="#s62">依赖注入（00:08:59 - 00:12:07）</a><a href="#s105">外部配置作为依赖注入来源（00:12:07 - 00:12:20）</a><a href="#s128">本节知识点总结</a><a href="#s138">来源</a></details>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s3">核心技术概念</a><a href="#s6">外泡配置作为依赖来源</a><a href="#s34">乱码处理</a><a href="#s62">依赖注入</a><a href="#s105">外部配置作为依赖注入来源</a><a href="#s128">本节知识点总结</a></details>
 <div class="body"><p>本节探讨了如何通过外部化配置作为依赖来源，利用@Value实现Spring Bean的配置注入。</p>
 <h2 id="s3">核心技术概念</h2>
-<h3 id="s6">外泡配置作为依赖来源（00:00:00 - 00:08:48）</h3>
+<h3 id="s6">外泡配置作为依赖来源</h3>
 <p>外泡配置是Spring Boot中定义的一种非常规依赖来源，通过属性配置进行外挂或外放，脱离当前代码，不通过headcode方式，而是通过硬面码方式操作。</p>
 <ul>
 <li>外泡配置是Spring Boot中定义的一种非常规依赖来源</li>
@@ -20,7 +20,7 @@
 <li>脱离当前代码</li>
 <li>不通过headcode方式，而是通过硬面码方式操作</li>
 </ul>
-<h3 id="s34">乱码处理（00:08:21 - 00:08:59）</h3>
+<h3 id="s34">乱码处理</h3>
 <p>在Spring4版本之后，可以通过encoding参数处理乱码问题，默认使用UTF-M8编码，需注意名称错误并修改为Demo.name。</p>
 <ul>
 <li>Spring4版本之后有新的处理方式</li>
@@ -28,7 +28,7 @@
 <li>默认使用UTF-M8编码</li>
 <li>修改名称为Demo.name</li>
 </ul>
-<h3 id="s62">依赖注入（00:08:59 - 00:12:07）</h3>
+<h3 id="s62">依赖注入</h3>
 <p>依赖注入的方式与之前不同，涉及AutoVal实现和依赖解决逻辑，通过字段类型和注解实现进行处理。</p>
 <ul>
 <li>依赖注入的方式与之前不同</li>
@@ -39,7 +39,7 @@
 <li>embedded value resolve读取value信息</li>
 <li>emverted value resolve实现返回string value resolve对象</li>
 </ul>
-<h3 id="s105">外部配置作为依赖注入来源（00:12:07 - 00:12:20）</h3>
+<h3 id="s105">外部配置作为依赖注入来源</h3>
 <p>外部配置可以作为依赖注入的一个来源，Add Value的使用场景和依赖注入方式通过代码演示和语码分析得到提示。</p>
 <ul>
 <li>外部配置可以作为依赖注入来源</li>
@@ -50,12 +50,10 @@
 <ul>
 <li>外泡配置是Spring Boot中定义的一种非常规依赖来源，通过属性配置进行外挂或外放，脱离当前代码，不通过headcode方式，而是通过硬面码方式操作。</li>
 </ul>
-<h2 id="s138">来源</h2>
-<p>小马哥讲Spring核心编程思想 · 第 077 节</p>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">小马哥讲Spring核心编程思想 · 目录</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">课程介绍</a><a href="n-8dd51e3c346216.html">内容综述</a><a href="n-88977e45095e41.html">课前准备：学习三件套（工具、代码与大脑）</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性：Spring各个版本引入了哪些新特性？</a></section>
-<div class="adj"><a href="n-0be3a3f59b3dc7.html">← 上一篇<b>非Spring容器管理对象作为依赖来源：如何理解ResolvableDependency？</b></a><a href="n-cb8f66951470a9.html">下一篇 →<b>面试题精选</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">外泡配置作为依赖来源（00:00:00 - 00:08:48）</a><a href="#s34">乱码处理（00:08:21 - 00:08:59）</a><a href="#s62">依赖注入（00:08:59 - 00:12:07）</a><a href="#s105">外部配置作为依赖注入来源（00:12:07 - 00:12:20）</a><a href="#s128">本节知识点总结</a><a href="#s138">来源</a><a href="#">↑ 回到顶部</a></aside>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>依赖来源</h3><div><a href="n-b4f25f7c22428f.html">Spring容器管理和游离对象</a></div></div><div><h3>引用本文</h3><div><a href="n-960d0603ebca2e.html">Spring 核心机制 · 目录</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-e93f317962e0dc.html">Spring 框架的职责与设计取舍</a><a href="n-8dd51e3c346216.html">Spring 核心模块与依赖关系</a><a href="n-88977e45095e41.html">Spring 开发环境与示例准备</a><a href="n-d2917ef41e49e2.html">特性总览：核心特性、数据存储、Web技术、框架整合与测试</a><a href="n-ecef6a05c9c564.html">Spring版本特性</a></section>
+<div class="adj"><a href="n-0be3a3f59b3dc7.html">← 上一篇<b>非Spring容器管理对象作为依赖来源</b></a><a href="n-cb8f66951470a9.html">下一篇 →<b>依赖来源常见问题</b></a></div></article>
+<aside><div class="cap">本文目录</div><a href="#s3">核心技术概念</a><a href="#s6">外泡配置作为依赖来源</a><a href="#s34">乱码处理</a><a href="#s62">依赖注入</a><a href="#s105">外部配置作为依赖注入来源</a><a href="#s128">本节知识点总结</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
