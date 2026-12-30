@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="Hash+Map HashMap 实现 Map 接口，支持键值对的增删改查，键不可重复（重复则覆盖值）、值可重复，key 可为 null 且仅能有一个 null 键。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-7df2d00476f010.html"><meta property="og:type" content="article"><meta property="og:title" content="HashMap · MyCsNotes"><meta property="og:description" content="Hash+Map HashMap 实现 Map 接口，支持键值对的增删改查，键不可重复（重复则覆盖值）、值可重复，key 可为 null 且仅能有一个 null 键。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-7df2d00476f010.html"><title>HashMap · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c39"><meta name="referrer" content="no-referrer"><meta name="description" content="面试先答 HashMap 用键的哈希缩小查找范围，再判断键是否相等。分布良好时，查找和插入的期望成本很低，插入还要把偶尔的扩容成本摊到多次操作上。它允许一个 null 键和多个 null 值，不保证迭代顺序，也不为并发写提供安全保证。"><link rel="canonical" href="https://studykid.github.io/MyCsNotes-site/n-7df2d00476f010.html"><meta property="og:type" content="article"><meta property="og:title" content="HashMap · MyCsNotes"><meta property="og:description" content="面试先答 HashMap 用键的哈希缩小查找范围，再判断键是否相等。分布良好时，查找和插入的期望成本很低，插入还要把偶尔的扩容成本摊到多次操作上。它允许一个 null 键和多个 null 值，不保证迭代顺序，也不为并发写提供安全保证。"><meta property="og:url" content="https://studykid.github.io/MyCsNotes-site/n-7df2d00476f010.html"><title>HashMap · MyCsNotes</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/theme.css">
 <script defer src="assets/catalog.js"></script><script defer src="assets/search.js"></script><script defer src="assets/progress.js"></script><script defer src="assets/app.js"></script></head>
 <body data-id="n-7df2d00476f010.html"><header><a class="brand" href="index.html"><img src="assets/icon.svg" width="31" height="31" alt="">MyCsNotes</a>
 <nav id="links" aria-label="站点导航"><a data-key="paths" href="index.html?v=paths">学习路线</a><a data-key="graph" href="index.html?v=graph">知识图谱</a></nav>
@@ -6,88 +6,216 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库　/　集合</div><h1>HashMap</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-24 <a id="explore" href="index.html?v=graph&amp;n=n-7df2d00476f010.html">在图谱中探索 ↗</a></div>
+<div class="info">约 18 分钟阅读 · 更新于 2026-12-30 <a id="explore" href="index.html?v=graph&amp;n=n-7df2d00476f010.html">在图谱中探索 ↗</a></div>
 
 
-<details class="mobiletoc"><summary>本文目录</summary><a href="#s82">、默认装载因子 0.75 的设计缘由</a><a href="#s116">二、链表树化阈值 8 的设计缘由</a></details>
-<div class="body"><p>Hash+Map
-HashMap 实现 Map 接口，支持键值对的增删改查，键不可重复（重复则覆盖值）、值可重复，key 可为 null 且仅能有一个 null 键。</p>
-<p>基于哈希表实现，采用<strong>链表法（拉链法）</strong> 解决哈希冲突</p>
-<p>哈希函数</p>
-<ul>
-<li>
-<p>哈希值计算：<code>hash(key) = (key == null) ? 0 : (key.hashCode()) ^ (key.hashCode() &gt;&gt;&gt; 16)</code>，将 hashCode 高 16 位与低 16 位异或，充分利用所有位信息，让结果更随机。</p>
-</li>
-<li>
-<p>数组下标计算：利用位运算<code>hash(key) &amp; (n-1)</code>替代取模运算，<strong>前提是数组大小 n 为 2 的幂次方</strong>，该方式更高效。</p>
-</li>
-<li>
-<p>介绍了 Integer、String 类重写的 hashCode 方法，以及 null 键的哈希值固定为 0 的规则。</p>
-</li>
-<li>
-<p><strong>键的不可变性</strong></p>
-<ul>
-<li>Node 节点存储 key 的哈希值，查询时先对比哈希值（高效），哈希值相等再调用 equals 方法判等，过滤无效节点提升查询速度。</li>
-<li>推荐使用 Integer、String 等不可变类作为键，若使用自定义类，需重写 hashCode 和 equals 方法，且参与这两个方法实现的属性需设为不可变，避免键修改后无法查询。</li>
-</ul>
-</li>
-<li>
-<p><strong>装载因子</strong></p>
-<ul>
-<li>装载因子（默认 0.75）用于判断扩容时机，当元素个数超过<code>数组大小n * 装载因子</code>（阈值 threshold）时触发扩容。</li>
-<li>数组默认初始大小为 16，首次扩容阈值为 12；可通过构造函数自定义初始容量和装载因子，tableSizeFor 函数会将非 2 的幂次方的初始容量转为大于其的最小 2 的幂次方数。</li>
-<li>0.75 是时间与空间效率的权衡值，减小装载因子提升时间效率但增加空间消耗，增大则反之。</li>
-</ul>
-</li>
-<li>
-<p><strong>动态扩容</strong></p>
-<ul>
-<li>扩容时新建数组大小为原数组的 2 倍，将原节点搬移至新数组，JDK8 对下标计算做优化：通过<code>node.hash &amp; oldCap</code>判断，结果为 0 则下标不变，非 0 则下标为原下标 + oldCap。</li>
-<li>搬移时将原链表拆分为 lo（下标不变）和 hi（下标改变）两个链表，分别存入新数组对应位置。</li>
-</ul>
-</li>
-<li>
-<h2 id="s82">、默认装载因子 0.75 的设计缘由</h2>
-</li>
-</ul>
+<details class="mobiletoc"><summary>本文目录</summary><a href="#s6">从一道题推到 Map</a><a href="#s15">一次查询到底比较了什么</a><a href="#s46">实验一 · 同一引用、同一个桶，为什么还是找不到</a><a href="#s63">容量、阈值和代价</a><a href="#s75">实验二 · 扩容为什么只有两个去向</a><a href="#s92">实验三 · 第八个还是第九个</a><a href="#s128">复制、遍历与 JVM</a><a href="#s140">Spring 单例缓存的三种独立故障</a><a href="#s166">闭卷验收</a><a href="#s191">来源与取舍</a><a href="#s272">来源</a></details>
+<div class="body"><p><strong>面试先答</strong>　HashMap 用键的哈希缩小查找范围，再判断键是否相等。分布良好时，查找和插入的期望成本很低，插入还要把偶尔的扩容成本摊到多次操作上。它允许一个 null 键和多个 null 值，不保证迭代顺序，也不为并发写提供安全保证。</p>
+<p>先猜三个结果。把键从 1 改成 17，还在同一个桶里，能找到吗？容量翻倍，需要再问每个旧键一次 hashCode 吗？第 8 个碰撞键放进去会树化吗？下文用 OpenJDK 17.0.13 的三个小实验逐一回答。API 承诺与特定版本的实现要分开记。</p>
+<h2 id="s6">从一道题推到 Map</h2>
+<p>输入 7、2、7、7。只判断有没有重复，集合见过 7 就能提前结束。要回答每个数出现几次，就得保存从数字到次数的映射。每读一个数 x，执行 <code>counts.merge(x, 1, Integer::sum)</code>，最后 7 对应 3，2 对应 1。</p>
+<p>为什么不直接用数组？若值域固定为 0 到 99，数组计数简单、连续、没有装箱成本。若只有两个不同的数，其中一个是十亿，按最大值分配就很浪费。此时用 <a href="n-b51b862c82d4ee.html">Map</a> 表达需求，用 HashMap 保存实际出现的键。要按键排序或查范围，考虑有序映射。把计数改成保存“上次出现的位置”，就可以解决 <a href="n-f4023e091dcd25.html">滑动窗口与无重复子串</a>。同一种容器，保存的信息决定了能回答的问题。</p>
+<h2 id="s15">一次查询到底比较了什么</h2>
+<p>以容量 16 为例，把桶想成 16 个抽屉。键是姓名，哈希是分拣码，桶下标只是抽屉号。找到抽屉后还得核对姓名。分拣码相同不代表同一个人。</p>
 <ol>
-<li>
-<p><strong>核心原则</strong>：0.75 是权衡 HashMap<strong>时间效率</strong>和<strong>空间效率</strong>的结果，该解释来自 JDK8 HashMap 源码注释，高装载因子会降低空间开销但提升查询等操作成本，低装载因子则相反。</p>
-</li>
-<li>
-<p><strong>合理取值范围</strong>：装载因子的合理区间为 0.5~1，≤0.5 会造成严重空间浪费（如 0.5 时数组仅一半空间可用），≥1 会让哈希冲突概率大幅提升，即便链表法对冲突容忍度高，也会导致操作执行时间翻倍，性能显著下降。</p>
-</li>
-<li>
-<p><strong>关键选择依据</strong></p>
-<ul>
-<li>网传通过二项分布推导的说法不成立，其假设条件不合理；</li>
-<li>大概率是开发者在合理范围内的选择，且该值能保证<strong>扩容阈值 threshold（n*loadFactor）</strong> 始终为整数（HashMap 数组大小为 2 的幂次方）。</li>
-</ul>
-</li>
+<li>调用键的 hashCode 得到 32 位整数 h，计算 <code>h ^ (h &gt;&gt;&gt; 16)</code>。null 键的结果为 0。高位参与低位运算，减少只在高位不同的键扎堆的机会，不能消灭冲突。</li>
+<li>用 <code>(n - 1) &amp; hash</code> 取下标。n 是 2 的幂，掩码才恰好是连续的低位 1。容量 16 时，3 和 19 都进 3 号桶。它们的完整哈希不同。</li>
+<li>getNode 先检查首节点，再沿链或查树。对一个候选节点，先要求保存的哈希相等，然后才比较键引用是否相同，或查询键的 equals 是否成立。相等键必须给出相同哈希，反过来不成立。</li>
+<li>put 找到相等键会更新值，通常不增加 size。找不到才插入。get 返回 null 既可能是没有映射，也可能是存了 null；用 containsKey 区分。getOrDefault 对已映射到 null 的键仍返回 null。</li>
 </ol>
-<h2 id="s116">二、链表树化阈值 8 的设计缘由</h2>
+<p><strong>手算反例</strong>　若两个原始哈希分别是 0 和 65536，直接取低四位都为 0。扰动后分别是 0 和 65537，桶号变成 0 和 1。若两个对象都固定返回 1，扰动也帮不上忙。</p>
+<h2 id="s46">实验一 · 同一引用、同一个桶，为什么还是找不到</h2>
+<p>下面三个实验都可把代码保存为同名 Java 文件，用 JDK 17 执行。第一题运行 <code>java -ea HashMapProbe.java</code>。先预测第二次 put 会覆盖原值，还是新增映射。</p>
+<pre><code class="language-java">import java.util.*;
+public class HashMapProbe {
+    static final class K {
+        int id; K(int id) { this.id = id; }
+        public int hashCode() { return id; }
+        public boolean equals(Object o) { return o instanceof K x &amp;&amp; x.id == id; }
+    }
+    public static void main(String[] a) {
+        var m = new HashMap&lt;K, String&gt;();
+        var k = new K(1);
+        m.put(k, &quot;v1&quot;);
+        k.id = 17; // 1 与 17 在默认容量 16 下同桶：(hash &amp; 15) == 1
+        System.out.println(&quot;mutate get=&quot; + m.get(k) + &quot; size=&quot; + m.size());
+        assert m.get(k) == null &amp;&amp; m.size() == 1;
+        m.put(k, &quot;v17&quot;);
+        System.out.println(&quot;reput size=&quot; + m.size());
+        assert m.size() == 2;
+        k.id = 1;
+        System.out.println(&quot;restore get=&quot; + m.get(k));
+        assert &quot;v1&quot;.equals(m.get(k));
+        record R(int id) {}
+        var rm = new HashMap&lt;R, String&gt;();
+        rm.put(new R(1), &quot;v1&quot;);
+        System.out.println(&quot;record get=&quot; + rm.get(new R(1)) + &quot; size=&quot; + rm.size());
+        assert &quot;v1&quot;.equals(rm.get(new R(1))) &amp;&amp; rm.size() == 1;
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">mutate get=null size=1
+reput size=2
+restore get=v1
+record get=v1 size=1
+</code></pre>
+<p>第一次插入时节点记住了 1。修改后查找计算出 17，二者与 15 做位与都得到 1，但完整哈希检查已经失败，根本轮不到引用比较。再次写入会增加一个节点。改回 1 后查到旧值，另一个节点仍占空间。这里故意破坏键的约定，结果只说明该实现的故障路径，程序不能依赖这种行为。</p>
+<p><strong>怎么修</strong>　用稳定 ID 或仅含稳定字段的 record 作键。record 内部若引用可变列表，列表内容仍可能改变相等性。只改不参与相等性与哈希的头像字段不会产生上述问题。换成 ConcurrentHashMap 也不能修复不稳定的键。</p>
+<h2 id="s63">容量、阈值和代价</h2>
+<p>默认构造时延迟分配桶数组。首次普通插入得到容量 16，默认装载因子 0.75，阈值 12。分布正常且没有提前扩容时，插入第 13 个不同键才会触发翻倍。反复覆盖同一个键不增加映射数。冲突严重时还有另一条扩容路径，见实验三。</p>
+<p>0.75 是时间与空间的折中。较稀疏的表通常少查几个节点，但数组更大，遍历还要扫空桶。它不是为了保证阈值永远是整数，例如容量 2 乘以 0.75 等于 1.5。阈值在普通小容量分配时会转为整数。源码里的泊松近似描述的是理想随机散列下的桶占用，不能从它推导出唯一最优的树化阈值。</p>
+<p><strong>面试估算</strong>　预计写入 1,000 个不同键。按默认因子，先算 1,000 ÷ 0.75 向上取整得到 1,334，再向上找 2 的幂得到 2,048。用 <code>new HashMap&lt;&gt;(1000)</code> 首次通常只分配 1,024 个桶，阈值 768。初始容量参数不是承诺能免扩容的条目数。若键大量重复，应按不同键数估算。</p>
+<h2 id="s75">实验二 · 扩容为什么只有两个去向</h2>
+<p>从 16 到 32，掩码从二进制 01111 变成 11111，只多看一位。原桶号为 j，新增位为 0 时留在 j，为 1 时去 j + 16。于是旧桶 3 的四个节点按原顺序拆为两组，3 和 35 留下，19 和 51 移到 19。执行 <code>java -ea SplitProbe.java</code>。</p>
+<pre><code class="language-java">import java.util.HashMap;
+
+public class SplitProbe {
+    static int n;
+    static final class K {
+        final int h;
+        K(int h) { this.h = h; }
+        public int hashCode() { n++; return h; }
+        public boolean equals(Object o) { return o instanceof K k &amp;&amp; k.h == h; }
+    }
+    public static void main(String[] args) {
+        for (int hash = 0; hash &lt;= 65535; hash++) {
+            int oldIdx = hash &amp; 15;
+            int newIdx = (hash &amp; 16) == 0 ? oldIdx : oldIdx + 16;
+            if (newIdx != (hash &amp; 31)) throw new AssertionError(hash);
+        }
+        System.out.println(&quot;0..65535 split formula ok&quot;);
+        for (int hash : new int[] {3, 19, 35, 51}) {
+            int oldIdx = hash &amp; 15;
+            boolean stay = (hash &amp; 16) == 0;
+            System.out.println(&quot;hash=&quot; + hash + &quot; old=&quot; + oldIdx + (stay ? &quot; stay &quot; : &quot; move &quot;) + (stay ? oldIdx : oldIdx + 16));
+        }
+        HashMap&lt;K, Integer&gt; map = new HashMap&lt;&gt;(16);
+        for (int i = 0; i &lt; 12; i++) map.put(new K(i), i);
+        n = 0;
+        map.put(new K(12), 12);
+        System.out.println(&quot;resize hashCode calls=&quot; + n + &quot; size=&quot; + map.size());
+        if (n != 1) throw new AssertionError(&quot;old keys rehashed: &quot; + n);
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">0..65535 split formula ok
+hash=3 old=3 stay 3
+hash=19 old=3 move 19
+hash=35 old=3 stay 3
+hash=51 old=3 move 19
+resize hashCode calls=1 size=13
+</code></pre>
+<p>前半段穷举 65,536 个低位样本检验公式，后半段统计真实 put 的 hashCode 调用次数。计数 1 来自新键。OpenJDK 17 扩容拆链时读取节点保存的 hash，仍要扫描旧表和搬移引用。不要把“不重新调用旧键的方法”理解成扩容免费。</p>
+<p>为什么插入还能说均摊常数？在散列分布良好、按倍数增长时，历次搬移量近似 16 + 32 + 64 + …，总和与最终规模同阶。单次触发扩容的请求仍可能变慢。这个结论不保证每次插入的尾延迟。</p>
+<h2 id="s92">实验三 · 第八个还是第九个</h2>
+<p>固定每个键的哈希为 1，用不同 id 保证它们不相等。只比较两个入口，先看首个树节点出现时的映射数。执行 <code>java -ea BucketProbe.java</code>。</p>
+<pre><code class="language-java">import java.util.HashMap;
+
+public class BucketProbe {
+    record Key(int id) {
+        public int hashCode() { return 1; }
+    }
+    public static void main(String[] args) {
+        for (int capacity : new int[]{16, 64}) {
+            for (boolean compute : new boolean[]{false, true}) {
+                var map = new HashMap&lt;Key, Integer&gt;(capacity);
+                for (int i = 1; i &lt;= 12; i++) {
+                    Key key = new Key(i);
+                    if (compute) map.computeIfAbsent(key, Key::id);
+                    else map.put(key, i);
+                    var node = map.entrySet().iterator().next();
+                    if (node.getClass().getSimpleName().equals(&quot;TreeNode&quot;)) {
+                        System.out.println(capacity + (compute ? &quot; compute &quot; : &quot; put &quot;) + i);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p>预期输出</p>
+<pre><code class="language-text">16 put 11
+16 compute 10
+64 put 9
+64 compute 8
+</code></pre>
+<ul>
+<li>容量 64 时，putVal 从首节点开始，追加第九个节点时循环计数达到 7，调用 treeifyBin。已有键覆盖不走新增分支。</li>
+<li>computeIfAbsent 查找不存在的键时，把遍历过的首节点也计入。已有七个节点时计数已到 7，映射函数返回非空值，插入第八个即可尝试树化。返回 null 就不会新增映射。</li>
+<li>容量 16 时，前两次尝试树化分别先扩到 32 和 64。所有哈希都一样，扩容也拆不开，下一次才真正树化。因此输出分别是 11 和 10。</li>
+<li>实验观察内部条目类名，仅适用于对应实现。业务逻辑不应据此判断容器行为。扩容拆分树桶时，某侧节点数不超过 6 可以转回链表；普通删除还会检查树形，不能背成“删到 6 就一定退化”。</li>
+</ul>
+<p><strong>为什么不用树起步</strong>　短链结构简单，树节点要维护额外关系。树高受控也不代表每次 equals 比较都能排掉一半候选。若大量不同键的完整哈希相等，又没有可用的可比较顺序，查找可能搜索两侧子树。不要无条件承诺最坏查找一定为对数时间。</p>
+<h2 id="s128">复制、遍历与 JVM</h2>
+<p><strong>换一张表就能做快照吗？</strong> 设原表中订单号指向一个可变商品列表。用 <code>new HashMap&lt;&gt;(original)</code> 得到新表后，删除新表里的映射不会删除旧表的映射。但如果取出列表再添加商品，两张表会看到同一次修改。需要隔离时按业务选择不可变值、复制变化部分或深拷贝。付款历史不能只复制最外层容器。</p>
+<p><strong>为什么删了九成条目，遍历还慢？</strong> HashMap 的遍历成本与容量和条目数之和有关。删除和 clear 通常不会把大数组缩小。数组里放的是引用，节点、键和值可能分散在堆里，追指针也带来局部性成本。扩容过程中旧、新数组可能同时存活。估算内存应分别看数组、节点、键值对象及共享引用，不能把每条记录固定算成一个字节数。</p>
+<p>先看 <a href="n-712acb091985ec.html">堆内存增长排查</a> 中同负载下的回收基线，再沿引用链找持有者。若长期单例持有表，值就可能持续可达。若只是短时峰值后桶数组过大，可评估重建小表的复制成本、峰值和安全替换方式。遍历中要删除当前元素，可使用迭代器的 remove；快速失败只帮助发现错误，不能充当并发保护。</p>
+<h2 id="s140">Spring 单例缓存的三种独立故障</h2>
+<p>假设单例服务把某租户的用户资料放进实例字段 HashMap，键只有 userId。两个请求同时读到未命中，各发一次数据库查询。即便把 get 和 put 各自加锁，整个检查再加载的过程仍可能重复。</p>
 <ol>
-<li>
-<p><strong>设计目的</strong>：限定链表长度最大值，保证 HashMap 在<strong>最差情况下的性能</strong>，与装载因子（保证整体性能）形成互补。</p>
-</li>
-<li>
-<p><strong>核心理论支撑</strong>：链表长度的概率分布符合<strong>泊松分布</strong>，通过泊松分布公式可计算不同链表长度的出现概率。</p>
-</li>
-<li>
-<p><strong>具体计算与结论</strong></p>
-<ul>
-<li>以 HashMap 大部分情况下的链表平均长度 0.5 作为泊松分布的 λ 值（平均发生次数）；</li>
-<li>计算得出链表长度为 8 的发生概率仅为<strong>千万分之六</strong>，在哈希函数和装载因子设计合理的情况下，该情况极少发生，选择 8 能尽可能避免链表树化。</li>
-</ul>
-</li>
-<li>
-<p><strong>未选择更大数值的原因</strong>：在低概率前提下，需尽量控制链表最大长度，避免因链表过长导致性能下降，故选择更小的 8 而非 9 及以上数值。</p>
-</li>
+<li><strong>隔离</strong>　租户 A、B 都有用户 42。即使只有一个线程也会串数据。把租户和用户 ID 以及实际影响结果的权限维度纳入键，授权仍须单独检查。</li>
+<li><strong>并发</strong>　多线程共享可变表时要设计同步边界。Collections.synchronizedMap 保护单次操作，遍历通常仍需持有包装对象的锁。<a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a> 的 computeIfAbsent 可在单个实例内原子地建立映射，计算应短小。慢远程调用、失败重试和多实例协调需要另行设计。容器安全也不保证其中的可变值安全。</li>
+<li><strong>生命周期</strong>　换成并发容器并不会自动限定容量。对照 <a href="n-9442532a45768d.html">LinkedHashMap</a> 的访问顺序和淘汰策略，明确容量、过期、失效与监控。跨进程缓存还要面对 <a href="n-e1536ab6530c8b.html">旁路缓存与旧值回填</a> 中的并发时序，不能把本地原子操作外推到数据库和缓存之间。</li>
 </ol>
+<p><strong>版本追问</strong>　旧版 JDK 7 的头插迁移在并发扩容时可能形成链环。JDK 8 起拆链保留组内顺序，消除了那条特定路径。两个写入仍可能同时观察到空桶并互相覆盖。消除一个故障路径不等于获得并发安全。</p>
+<h2 id="s166">闭卷验收</h2>
+<ul>
+<li><strong>30 秒</strong>　用抽屉解释为什么不同键能进同一桶、同一桶为什么仍需检查完整哈希与相等性。</li>
+<li><strong>3 分钟</strong>　容量从 32 扩到 64，旧桶 5 内的哈希为 5、37、69。先手算，再把实验二改成掩码 31、63。正确结果为 5、37、5。</li>
+<li><strong>代码</strong>　打开图谱中的扩容练习，先手写查找、覆盖、插入和拆链。用缺失键、重复键、同桶异键、删除链首及扩容后读取做回归。</li>
+<li><strong>迁移</strong>　若系统只有一个请求线程，租户串读和内存增长是否仍会出现？会。能把错误分成隔离、并发和生命周期三类，才算回答了整个案例。</li>
+</ul>
+<h2 id="s191">来源与取舍</h2>
+<p>本页按问题合并材料，下面是本轮实际抽查的线索。页码指本地 PDF 页序，转录位置指片段内时间。保留材料编号供复核，原文和视频无需打开。</p>
+<table>
+<thead>
+<tr>
+<th>材料线索</th>
+<th>吸收的内容</th>
+<th>需要另外核对的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算法转录 3c444d3 开头、0958644 约 357 秒</td>
+<td>频率统计与判重</td>
+<td>何时只需要集合</td>
+</tr>
+<tr>
+<td>性能资料 8fd0f12 第 3、9、10 页</td>
+<td>冲突、扩容与容量</td>
+<td>用新增的一位推导拆链，区别于重新随机分配</td>
+</tr>
+<tr>
+<td>设计模式资料 4545164 第 8 至 10 页</td>
+<td>复制映射与快照</td>
+<td>键值对象能否共享</td>
+</tr>
+<tr>
+<td>并发资料 d1652f9 第 3、10 页</td>
+<td>同步包装和旧版扩容</td>
+<td>复合操作和版本差异</td>
+</tr>
+<tr>
+<td>OpenJDK 17 源码与本页实验</td>
+<td>getNode、putVal、resize、computeIfAbsent、TreeNode.find</td>
+<td>树化时机依调用路径而变</td>
+</tr>
+</tbody>
+</table>
+<p>本次对可检索文本做大小写无关的独立词匹配，排除连写及常见拆写的 LinkedHashMap、ConcurrentHashMap 后，110 份 PDF 和 9 份转录有命中。命中包含代码示例和顺带提及，未逐份完成内容验收。Spring 租户案例是为检验迁移能力设计的练习。</p>
+<h2 id="s272">来源</h2>
+<ul>
+<li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashMap.html">Java 17 HashMap API</a></li>
+<li><a rel="noreferrer" href="https://github.com/openjdk/jdk17u/blob/jdk-17.0.13%2B11/src/java.base/share/classes/java/util/HashMap.java">OpenJDK 17 HashMap 源码</a></li>
+</ul>
 </div>
-<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>抽象接口</h3><div><a href="n-b51b862c82d4ee.html">Map</a></div></div><div><h3>扩容练习</h3><div><a href="n-62e4ca39c36861.html">5215. 支持动态扩容的HashMap · Q08_05</a></div></div><div><h3>冲突处理</h3><div><a href="n-916c1f7774347f.html">练习 08 · 哈希表与位图</a></div></div><div><h3>路线前一篇</h3><div><a href="n-57fd6aa151e012.html">哈希表与两数之和</a><a href="n-7f4cee4508c627.html">泛型</a></div></div><div><h3>路线下一篇</h3><div><a href="n-9442532a45768d.html">LinkedHashMap</a></div></div><div><h3>引用本文</h3><div><a href="n-6313533233d954.html">5211. 设计哈希函数 · Q08_01</a><a href="n-c43c65081ba2be.html">5212. 基于链表法实现HashSet · Q08_02</a><a href="n-341b4d15b1f35f.html">5213. 基于开放寻址法实现HashSet · Q08_03</a><a href="n-a9e3996d1226ee.html">5214. 基于链表法实现HashMap · Q08_04</a><a href="n-62e4ca39c36861.html">5215. 支持动态扩容的HashMap · Q08_05</a><a href="n-187d2dff70e4c4.html">5216. 位图 · Q08_06</a><a href="n-916c1f7774347f.html">练习 08 · 哈希表与位图</a><a href="n-57fd6aa151e012.html">哈希表与两数之和</a><a href="n-b51b862c82d4ee.html">Map</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a><a href="n-11487601648c88.html">HashMap在不同JDK版本的进化历程</a></div></div><div><h3>相关面试题</h3><div><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a><a href="n-71a439947e0042.html">hashCode 和 equals 要配对实现 why</a></div></div></section>
-<section class="related"><h2>关联阅读</h2><a href="n-327d04df8fa21e.html">迭代器与结构修改</a><a href="n-d4ea0195531767.html">集合框架的物理结构 (Collections)</a></section>
+<section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>并发边界</h3><div><a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a></div></div><div><h3>访问顺序</h3><div><a href="n-9442532a45768d.html">LinkedHashMap</a></div></div><div><h3>长期持有</h3><div><a href="n-712acb091985ec.html">堆内存增长排查</a></div></div><div><h3>跨进程一致性</h3><div><a href="n-e1536ab6530c8b.html">旁路缓存与旧值回填</a></div></div><div><h3>保存位置</h3><div><a href="n-f4023e091dcd25.html">滑动窗口与无重复子串</a></div></div><div><h3>遍历删除</h3><div><a href="n-327d04df8fa21e.html">迭代器与结构修改</a></div></div><div><h3>抽象接口</h3><div><a href="n-b51b862c82d4ee.html">Map</a></div></div><div><h3>扩容练习</h3><div><a href="n-62e4ca39c36861.html">5215. 支持动态扩容的HashMap · Q08_05</a></div></div><div><h3>冲突处理</h3><div><a href="n-916c1f7774347f.html">练习 08 · 哈希表与位图</a></div></div><div><h3>路线前一篇</h3><div><a href="n-57fd6aa151e012.html">哈希表与两数之和</a><a href="n-7f4cee4508c627.html">泛型</a></div></div><div><h3>路线下一篇</h3><div><a href="n-9442532a45768d.html">LinkedHashMap</a></div></div><div><h3>文中引用</h3><div><a href="n-b51b862c82d4ee.html">Map</a><a href="n-f4023e091dcd25.html">滑动窗口与无重复子串</a><a href="n-712acb091985ec.html">堆内存增长排查</a><a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a><a href="n-9442532a45768d.html">LinkedHashMap</a><a href="n-e1536ab6530c8b.html">旁路缓存与旧值回填</a></div></div><div><h3>引用本文</h3><div><a href="n-6313533233d954.html">5211. 设计哈希函数 · Q08_01</a><a href="n-c43c65081ba2be.html">5212. 基于链表法实现HashSet · Q08_02</a><a href="n-341b4d15b1f35f.html">5213. 基于开放寻址法实现HashSet · Q08_03</a><a href="n-a9e3996d1226ee.html">5214. 基于链表法实现HashMap · Q08_04</a><a href="n-62e4ca39c36861.html">5215. 支持动态扩容的HashMap · Q08_05</a><a href="n-187d2dff70e4c4.html">5216. 位图 · Q08_06</a><a href="n-916c1f7774347f.html">练习 08 · 哈希表与位图</a><a href="n-57fd6aa151e012.html">哈希表与两数之和</a><a href="n-b51b862c82d4ee.html">Map</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a><a href="n-11487601648c88.html">HashMap在不同JDK版本的进化历程</a></div></div><div><h3>相关面试题</h3><div><a href="n-36b8a1b5552ddf.html">Lombok需要注意什么</a><a href="n-71a439947e0042.html">hashCode 和 equals 要配对实现 why</a></div></div></section>
+<section class="related"><h2>关联阅读</h2><a href="n-d4ea0195531767.html">集合框架的物理结构 (Collections)</a></section>
 <div class="adj"><span></span><a href="n-11487601648c88.html">下一篇 →<b>HashMap在不同JDK版本的进化历程</b></a></div></article>
-<aside><div class="cap">本文目录</div><a href="#s82">、默认装载因子 0.75 的设计缘由</a><a href="#s116">二、链表树化阈值 8 的设计缘由</a><a href="#">↑ 回到顶部</a></aside>
+<aside><div class="cap">本文目录</div><a href="#s6">从一道题推到 Map</a><a href="#s15">一次查询到底比较了什么</a><a href="#s46">实验一 · 同一引用、同一个桶，为什么还是找不到</a><a href="#s63">容量、阈值和代价</a><a href="#s75">实验二 · 扩容为什么只有两个去向</a><a href="#s92">实验三 · 第八个还是第九个</a><a href="#s128">复制、遍历与 JVM</a><a href="#s140">Spring 单例缓存的三种独立故障</a><a href="#s166">闭卷验收</a><a href="#s191">来源与取舍</a><a href="#s272">来源</a><a href="#">↑ 回到顶部</a></aside>
 <button id="outline">目录 ↑</button><dialog id="zoom"><button>关闭 ×</button><img alt=""></dialog></main>
 </div></body></html>
