@@ -331,10 +331,159 @@ if(!home){
  const node=graph?.[id]||{}
  return [...new Set([...(node.concepts||[]).map(e=>e.id),...(node.requires||[]),...(node.next||[]),...(node.links||[]),...(node.backlinks||[]),...(node.topics||[]),...(node.quizzes||[])])].filter(key=>map.has(key)&&key!==id)
  }
+let atlasObserver
+function drawAtlas(){
+ const board=el('section','','atlas')
+ board.setAttribute('aria-label','全站知识图谱，选择分区放大，选择知识点查看关联')
+ const make=(tag,attrs={})=>{
+  const x=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v)
+  return x
+ }
+ const svg=make('svg'),world=make('g'),labels=el('div','','atlas-labels'),tools=el('div','','atlas-tools')
+ svg.append(world);board.append(svg,labels,tools);list.append(board)
+ const groups=path.chapters.map((c,i)=>({name:c.title,ids:[...chapterIds[i],...c.extra]}))
+ const assigned=new Set(groups.flatMap(g=>g.ids))
+ for(const n of notes)if(!assigned.has(n.id)){
+  let g=groups.find(g=>g.name===n.cat)
+  if(!g){g={name:n.cat,ids:[]};groups.push(g)}
+  g.ids.push(n.id)
+ }
+ const colors=['#5275cb','#108f86','#8b60c6','#4186a7','#cb6640','#1d9280','#5470c3','#048a71','#b46095','#9465bf','#3479ae','#b57922','#018b95','#c55e54']
+ const points=new Map(),links=[],seen=new Set()
+ groups.forEach((g,i)=>{
+  g.color=colors[i%colors.length]
+  g.nodes=[]
+  for(const id of g.ids)if(map.has(id)&&!points.has(id)){
+   const p={id,g,name:map.get(id).title,adj:neighbors(id)}
+   points.set(id,p);g.nodes.push(p)
+  }
+  g.nodes.sort((a,b)=>b.adj.length-a.adj.length)
+ })
+ for(const p of points.values())for(const id of p.adj){
+  const key=[id,p.id].sort().join('|')
+  if(!seen.has(key)){links.push([p,points.get(id)]);seen.add(key)}
+ }
+ const href=p=>'index.html?v=graph&n='+encodeURIComponent(p.id)
+ let w,h,z=1,dx=0,dy=0,frame,selected
+ const highlight=make('path',{class:'atlas-highlight'})
+ function light(p){
+  highlight.setAttribute('d',p?p.adj.map(id=>{
+   const q=points.get(id)
+   return 'M'+p.x+' '+p.y+'L'+q.x+' '+q.y
+  }).join(''):'')
+ }
+ function identify(a,p){
+  a.onpointerenter=()=>light(p)
+  a.onpointerleave=()=>light()
+ }
+ function render(){
+  world.setAttribute('transform','translate('+dx+' '+dy+') scale('+z+')')
+  light();labels.replaceChildren()
+  const boxes=[]
+  for(const p of z<2?groups:points.values()){
+   const x=p.x*z+dx,y=p.y*z+dy
+   if(x<0||x>w||y<0||y>h)continue
+   if(p.id&&selected&&p.g!==selected)continue
+   const text=p.name
+   const width=p.id?Math.min(155,24+text.length*13):Math.min(180,w/3-6)
+   const left=Math.max(2,Math.min(w-width-2,x-width/2))
+   const top=p.id?y+7:y-13
+   if(p.id&&(top>h-28||boxes.some(([a,b,c])=>Math.abs(b-top)<29&&a<left+width+4&&c>left-4)))continue
+   boxes.push([left,top,left+width])
+   const tag=p.id?link(href(p),text,'atlas-note'):el('button',text,'atlas-group')
+   if(text==='面试题')tag.textContent='面试知识'
+   tag.title=p.id?text:text+' · '+p.nodes.length+' 篇，点击放大'
+   tag.style.cssText='left:'+(left+width/2)+'px;top:'+top+'px;max-width:'+width+'px;--tone:'+(p.g||p).color
+   if(p.id)identify(tag,p)
+   else tag.onclick=()=>{
+    zoom(Math.max(3,Math.min(w,h)*.46/p.r),x,y,w/2,h/2)
+    selected=p
+   }
+   labels.append(tag)
+  }
+ }
+ function layout(){
+  w=board.clientWidth;h=board.clientHeight
+  if(!w||!h)return
+  world.replaceChildren()
+  const cols=w>h*1.25?5:w>700?4:3,rows=Math.ceil(groups.length/cols)
+  const cw=w/cols,ch=(h-48)/rows
+  const gap=Math.floor(rows/2),missing=cols*rows-groups.length
+  let spokes='',route='',cross='',inside=''
+  const dots=make('g')
+  groups.forEach((g,i)=>{
+   const idx=i<gap*cols?i:i+missing,row=Math.floor(idx/cols)
+   let col=idx%cols
+   if(row===gap)col-=missing/2
+   if(row%2)col=cols-1-col
+   g.x=(col+.5)*cw;g.y=(row+.5)*ch+(col%2?-.04:.04)*ch
+   g.r=Math.min(cw,ch)*(.31+.15*Math.min(1,Math.sqrt(g.nodes.length/250)))
+   route+=(i?'L':'M')+g.x+' '+g.y
+   g.nodes.forEach((p,j)=>{
+    const angle=j*2.39996+i,r=g.r*Math.sqrt((j+2)/(g.nodes.length+1))
+    p.x=+(g.x+Math.cos(angle)*r).toFixed(2);p.y=+(g.y+Math.sin(angle)*r).toFixed(2)
+    spokes+='M'+g.x+' '+g.y+'L'+p.x+' '+p.y
+    const a=make('a',{href:href(p),'aria-label':p.name,tabindex:-1})
+    const title=make('title');title.textContent=p.name
+    a.append(title,make('circle',{cx:p.x,cy:p.y,r:Math.max(.85,Math.min(3.7,g.r/Math.sqrt(g.nodes.length)*.46)),fill:g.color}))
+    identify(a,p);dots.append(a)
+   })
+  })
+  for(const [a,b] of links){
+   const line='M'+a.x+' '+a.y+'L'+b.x+' '+b.y
+   if(a.g===b.g)inside+=line
+   else cross+=line
+  }
+  for(const [type,d] of Object.entries({route,spokes,inside,cross}))world.append(make('path',{class:'atlas-'+type,d}))
+  world.append(dots,highlight)
+  selected=null;z=1;dx=dy=0;render()
+ }
+ function zoom(value,x=w/2,y=h/2,toX=x,toY=y){
+  selected=null
+  const next=Math.min(56,Math.max(1,value))
+  dx=Math.max(w*(1-next),Math.min(0,toX-(x-dx)*next/z))
+  dy=Math.max(h*(1-next),Math.min(0,toY-(y-dy)*next/z))
+  z=next
+  cancelAnimationFrame(frame);frame=requestAnimationFrame(render)
+ }
+ for(const [name,title,action] of [['−','缩小',()=>zoom(z/1.6)],['全图','恢复全图',()=>zoom(1)],['+','放大',()=>zoom(z*1.6)]]){
+  const b=el('button',name);b.title=title;b.onclick=action;tools.append(b)
+ }
+ board.onwheel=e=>{
+  e.preventDefault()
+  const rect=board.getBoundingClientRect()
+  zoom(z*Math.exp(-e.deltaY*.002),e.clientX-rect.left,e.clientY-rect.top)
+ }
+ const active=new Map()
+ let moved=false
+ function gesture(){
+  const [a,b=a]=active.values()
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}
+ }
+ board.onpointerdown=e=>{
+  if(e.target.closest('.atlas-tools')||e.button!==0)return
+  if(!active.size)moved=false
+  else for(const id of active.keys())board.setPointerCapture(id)
+  active.set(e.pointerId,e)
+ }
+ board.onpointermove=e=>{
+  if(!active.has(e.pointerId))return
+  const a=gesture(),prev=active.get(e.pointerId)
+  if(!moved&&active.size===1&&Math.hypot(prev.x-e.x,prev.y-e.y)<5)return
+  moved=true;board.setPointerCapture(e.pointerId)
+  active.set(e.pointerId,e)
+  const b=gesture(),r=board.getBoundingClientRect()
+  zoom(z*b.d/a.d,a.x-r.left,a.y-r.top,b.x-r.left,b.y-r.top)
+ }
+ board.onpointerup=board.onpointercancel=e=>active.delete(e.pointerId)
+ board.addEventListener('click',e=>{if(moved&&e.detail&&!e.target.closest('.atlas-tools')){e.preventDefault();e.stopPropagation()}moved=false},true)
+ atlasObserver=new ResizeObserver(layout);atlasObserver.observe(board)
+}
 function drawGraph(focus){
  const href=id=>'index.html?v=graph&n='+encodeURIComponent(id)
- const current=map.get(focus)||notes.find(x=>x.title==='Map')||notes[0]
- if(!map.has(focus))history.replaceState(null,'',href(current.id))
+ const current=map.get(focus)
+ if(!current)return drawAtlas()
  const node=graph[current.id]||{}
  const kinds=[['requires','前置'],['next','后续'],['links','引用'],['backlinks','反向引用'],['topics','同专题'],['quizzes','面试题']]
  const edges=[],seen=new Set([current.id])
@@ -370,7 +519,7 @@ function drawGraph(focus){
   more.setAttribute('aria-label','第 '+(page+1)+' 组，共 '+pages+' 组，查看下一组关联')
   root.append(more)
  }
- board.append(svg,root)
+ board.append(svg,root,link('index.html?v=graph','← 全图','atlas-back'))
  const near=edges.slice(page*6,page*6+6)
  const slots=[[0,0],[0],[0,3],[0,2,4],[1,2,4,5],[0,1,2,4,5],[0,1,2,3,4,5]]
  near.forEach(({id,label},i)=>{
@@ -394,6 +543,7 @@ function drawGraph(focus){
  list.append(board)
 }
  async function draw(){
+ atlasObserver?.disconnect()
  const n=++rev,p=params(),q=p.get('q')||'',r=routes[p.get('route')],track=p.get('track')
  const interviewMode=p.get('v')==='interview'||(track==='R03'&&(p.has('drill')||location.hash==='#cases'))
  const graphMode=p.get('v')==='graph'&&!track&&!r
