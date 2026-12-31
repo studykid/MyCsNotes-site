@@ -332,112 +332,67 @@ if(!home){
  return [...new Set([...(node.concepts||[]).map(e=>e.id),...(node.requires||[]),...(node.next||[]),...(node.links||[]),...(node.backlinks||[]),...(node.topics||[]),...(node.quizzes||[])])].filter(key=>map.has(key)&&key!==id)
  }
 function drawGraph(focus){
- const cats=['全部',...new Set(notes.map(x=>x.cat))]
- const chips=el('div','','chips')
- const cat=cats.includes(params().get('cat'))?params().get('cat'):'全部'
  const href=id=>'index.html?v=graph&n='+encodeURIComponent(id)
- for(const name of cats){
-  const b=el('button',name,name===cat?'on':'')
-  b.onclick=()=>{
-   const u=new URLSearchParams({v:'graph'})
-   if(name!=='全部')u.set('cat',name)
-   history.pushState(null,'','?'+u);draw()
-  }
-  chips.append(b)
+ const current=map.get(focus)||notes.find(x=>x.title==='Map')||notes[0]
+ if(!map.has(focus))history.replaceState(null,'',href(current.id))
+ const node=graph[current.id]||{}
+ const kinds=[['requires','前置'],['next','后续'],['links','引用'],['backlinks','反向引用'],['topics','同专题'],['quizzes','面试题']]
+ const edges=[],seen=new Set([current.id])
+ function suggest(id,label){
+  if(map.has(id)&&!seen.has(id)){seen.add(id);edges.push({id,label})}
  }
- intro.append(el('h1','知识图谱'),el('p','点击相邻节点继续探索，或打开中心文章阅读全文。','search-notice'),chips)
- const starts=el('div','','chips concept-starts')
- const seeds=['Map','Spring','位图','LRU','自旋与阻塞','CAS','可达性分析知识点总结']
- for(const name of seeds){
-  const target=notes.find(n=>n.title===name)
-  if(target)starts.append(link(href(target.id),name==='可达性分析知识点总结'?'JVM 可达性':name))
+ for(const {id,label} of node.concepts||[])suggest(id,label)
+ for(const [k,label] of kinds)for(const id of node[k]||[])suggest(id,label)
+ for(const t of tracks){
+  const ids=t.stages.flatMap(s=>s.ids),i=ids.indexOf(current.id)
+  if(i>=0){suggest(ids[i-1],'路线前一篇');suggest(ids[i+1],'路线后一篇')}
  }
- if(cat==='全部')intro.append(starts)
- const pool=notes.filter(x=>cat==='全部'||x.cat===cat).sort((a,b)=>neighbors(b.id).length-neighbors(a.id).length||a.title.localeCompare(b.title,'zh'))
- const current=map.get(focus)||pool.find(x=>x.title==='Map')||pool[0]||notes[0]
- if(!map.has(focus))history.replaceState(null,'',href(current.id)+(cat==='全部'?'':'&cat='+encodeURIComponent(cat)))
- const board=el('div','','graph')
- const side=el('div')
- side.className='graph-index'
- side.append(el('h2','探索起点'))
- for(const x of [current,...pool.filter(n=>n!==current)]){
-  const a=link(href(x.id),x.title+(neighbors(x.id).length?' · '+neighbors(x.id).length+' 个关联':''),'row')
-  if(current&&x.id===current.id)a.classList.add('active')
-  side.append(a)
+ if(!edges.length){
+  for(const x of notes)if(x.topic===current.topic&&edges.length<6)suggest(x.id,'同主题推荐')
  }
- if(current){
-  const node=graph[current.id]||{}
-  const kinds=[['requires','前置'],['next','后续'],['links','引用'],['backlinks','反向引用'],['topics','同专题'],['quizzes','面试题']]
-  const edges=[...(node.concepts||[])],seen=new Set(edges.map(e=>e.id))
-  for(const [k,label] of kinds)for(const id of node[k]||[])if(map.has(id)&&id!==current.id&&!seen.has(id)){seen.add(id);edges.push({id,label})}
-  const direct=edges.length
-  function suggest(id,label){
-   if(map.has(id)&&id!==current.id&&!seen.has(id)){seen.add(id);edges.push({id,label})}
-  }
-  for(const t of tracks){
-   const ids=t.stages.flatMap(s=>s.ids),i=ids.indexOf(current.id)
-   if(i>=0){suggest(ids[i-1],'路线前一篇');suggest(ids[i+1],'路线后一篇')}
-  }
-  if(!edges.length){
-   for(const x of notes)if(x.topic===current.topic&&edges.length<6)suggest(x.id,'同主题推荐')
-  }
-  if(!edges.length){
-   for(const x of pool)if(x.cat===current.cat&&edges.length<3)suggest(x.id,'同分类推荐')
-  }
-  const near=edges.slice(0,6)
-  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg')
-  svg.setAttribute('viewBox','0 0 420 280')
-  svg.setAttribute('role','group')
-  svg.setAttribute('aria-label',current.title+' 的知识关联图')
-  const cx=210,cy=140,rx=118,ry=88
-  near.forEach((e,i)=>{
-   const ang=(Math.PI*2*i)/Math.max(near.length,1)-Math.PI/2,x=cx+Math.cos(ang)*rx,y=cy+Math.sin(ang)*ry
-   const line=document.createElementNS(NS,'line')
-   line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',x);line.setAttribute('y2',y)
-   svg.append(line)
-   if(node.concepts?.includes(e)){
-    const kind=document.createElementNS(NS,'text')
-    kind.setAttribute('x',cx+(x-cx)*.57)
-    kind.setAttribute('y',cy+(y-cy)*.57+3)
-    kind.setAttribute('text-anchor','middle')
-    kind.setAttribute('class','edge-name')
-    kind.textContent=e.label
-    svg.append(kind)
-   }
-   const title=map.get(e.id).title,a=document.createElementNS(NS,'a')
-   a.setAttribute('href',href(e.id));a.setAttribute('class','hop');a.setAttribute('aria-label',e.label+'：'+title)
-   const c=document.createElementNS(NS,'circle')
-   c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',9);a.append(c)
-   const t=document.createElementNS(NS,'text')
-   t.setAttribute('x',x);t.setAttribute('y',y+(Math.sin(ang)<-0.4?-14:24));t.setAttribute('text-anchor','middle')
-   t.textContent=title.length>8?title.slice(0,7)+'…':title;a.append(t);svg.append(a)
-  })
-  const mid=document.createElementNS(NS,'circle')
-  mid.setAttribute('cx',cx);mid.setAttribute('cy',cy);mid.setAttribute('r',18);svg.append(mid)
-  const lab=document.createElementNS(NS,'text')
-  lab.setAttribute('x',cx);lab.setAttribute('y',cy+31);lab.setAttribute('text-anchor','middle')
-  lab.textContent=current.title.length>10?current.title.slice(0,9)+'…':current.title;svg.append(lab)
-  const detail=el('div','','graph-detail')
-  const titleRow=el('div','','graph-title')
-  titleRow.append(el('h2',current.title),link(current.id,'阅读全文 →','cta'))
-  detail.append(el('small',current.topic),titleRow,el('p',current.summary||''),svg)
-  const testLink=drillBack(current.id)
-  if(testLink)titleRow.after(testLink)
-  const rel=el('div','','related')
-  rel.append(el('h2','关联探索'))
-  if(!near.length)rel.append(el('p','这篇笔记暂无可探索关联。'))
-  else if(!direct)rel.append(el('p','此处按学习路线或主题推荐。','search-notice'))
-  for(const e of edges){
-   const a=link(href(e.id),'','hop')
-   if(node.concepts?.includes(e))a.classList.add('concept-hop')
-   a.append(el('span',e.label),document.createTextNode(' · '+map.get(e.id).title))
-   rel.append(a)
-  }
-  detail.append(rel);board.append(detail)
+ if(!edges.length){
+  for(const x of notes)if(x.cat===current.cat&&edges.length<3)suggest(x.id,'同分类推荐')
  }
- board.append(side);list.append(board)
+ const board=el('section','','mindmap')
+ board.setAttribute('aria-label',current.title+' 的知识图谱')
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('aria-hidden','true')
+ const root=el('div','','map-node map-root')
+ const title=link(current.id,'','map-read')
+ title.append(el('span',current.title))
+ title.title=current.title
+ root.append(title)
+ const pages=Math.ceil(edges.length/6)
+ const page=Math.max(0,Math.min(pages-1,parseInt(params().get('page'),10)-1||0))
+ if(pages>1){
+  const more=link(href(current.id)+'&page='+((page+1)%pages+1),(page+1)+' / '+pages+'　›','map-more')
+  more.title='下一组关联'
+  more.setAttribute('aria-label','第 '+(page+1)+' 组，共 '+pages+' 组，查看下一组关联')
+  root.append(more)
+ }
+ board.append(svg,root)
+ const near=edges.slice(page*6,page*6+6)
+ const slots=[[0,0],[0],[0,3],[0,2,4],[1,2,4,5],[0,1,2,4,5],[0,1,2,3,4,5]]
+ near.forEach(({id,label},i)=>{
+  const [x,y]=[[50,10],[78,29],[78,71],[50,90],[22,71],[22,29]][slots[near.length][i]]
+  const line=document.createElementNS(svg.namespaceURI,'line')
+  for(const [key,value] of Object.entries({x1:50,y1:50,x2:x,y2:y}))line.setAttribute(key,value+'%')
+  svg.append(line)
+  const item=el('div','','map-node map-branch')
+  item.style.left=x+'%'
+  item.style.top=y+'%'
+  const name=map.get(id).title
+  const read=link(id,'','map-read')
+  read.title=name
+  read.append(el('small',label,'edge-name'),el('strong',name))
+  const hop=link(href(id),'→','map-hop')
+  hop.title='以「'+name+'」为中心展开'
+  hop.setAttribute('aria-label',hop.title)
+  item.append(read,hop)
+  board.append(item)
+ })
+ list.append(board)
 }
-
  async function draw(){
  const n=++rev,p=params(),q=p.get('q')||'',r=routes[p.get('route')],track=p.get('track')
  const interviewMode=p.get('v')==='interview'||(track==='R03'&&(p.has('drill')||location.hash==='#cases'))
