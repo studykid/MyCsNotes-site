@@ -182,6 +182,17 @@ if(!home){
   head.append(el('h1','面试知识'),el('p','先独立回答，再用实验验证。遇到不熟悉的概念，回到学习路线补课，或沿知识图谱继续探索。'))
   if(drills.length)head.append(drillEntry())
   intro.append(head)
+  const interviewTopics={
+   'n-36b8a1b5552ddf.html':['R10','使用 Lombok 时要注意什么？'],
+   'n-5be9ac7e56f53d.html':['R11','GET 和 POST 有什么区别？'],
+   'n-71a439947e0042.html':['R10','为什么重写 equals 时也要重写 hashCode？'],
+   'n-edbd2f75a53cae.html':['R03','Kafka 的关键配置有哪些？'],
+   'n-4d9dd152968b25.html':['R03','Spring Bean 的生命周期有哪些阶段？'],
+   'n-d0abf6783a8ea7.html':['R11','TCP 为什么三次握手、四次挥手？'],
+   'n-86aa67edc5d2cf.html':['R08','如何实现分布式事务？'],
+   'n-49addbac403e0e.html':['R02','如何统计海量数据中的字数？'],
+   'n-fafd093a841dee.html':['R10','线程池有哪些参数，分别起什么作用？']
+  }
   function section(title,items,key){
    if(!items.length)return
    const box=el('section','','case-index'),grid=el('div','','case-grid')
@@ -190,11 +201,14 @@ if(!home){
    for(const {id,anchor,question} of items){
     const note=map.get(id),card=el('div','','interview-card')
     const a=link(id+(anchor?'#'+anchor:''),'','case-link')
-    a.append(el('small',question?note.title:'面试问答'),el('b',question||note.title))
+    a.append(el('small',question?note.title:'面试问答'),el('b',question||interviewTopics[id]?.[1]||note.title))
     const refs=el('div','','interview-refs')
     const targets=[id,...(graph[id]?.topics||[])]
-    const route=tracks.find(t=>t.stages.some(s=>targets.some(x=>s.ids.includes(x))))
-    refs.append(link(route?'index.html?track='+route.id:view('paths'),route?route.title:'学习路线'),link('index.html?v=graph&n='+id,'知识图谱 ↗'))
+    const route=tracks.find(t=>t.id===interviewTopics[id]?.[0])||
+     tracks.find(t=>t.id==='R10'&&t.stages.some(s=>s.ids.includes(id)))||
+     tracks.find(t=>t.stages.some(s=>targets.some(x=>s.ids.includes(x))))||tracks.find(t=>t.id==='R10')
+    const hit=targets.find(x=>route.stages.some(s=>s.ids.includes(x)))
+    refs.append(link('index.html?track='+route.id+(hit?'#lesson-'+hit:''),route.title),link('index.html?v=graph&n='+id,'知识图谱 ↗'))
     card.append(a,refs);grid.append(card)
    }
    box.append(grid);list.append(box)
@@ -215,6 +229,7 @@ if(!home){
    phase.append(el('h2',String(i+1).padStart(2,'0')+'　'+title),el('p',goal))
    for(const key of ids){
     const note=map.get(key),row=el('div','','lesson'),box=el('input')
+    row.id='lesson-'+key
     box.type='checkbox'
     box.checked=done.has(key)
     box.setAttribute('aria-label','已完成 '+note.title)
@@ -232,6 +247,7 @@ if(!home){
    }
    list.append(phase)
   })
+  if(location.hash.startsWith('#lesson-'))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'}))
   if(track.specials.length)list.append(el('h2','延伸专题'),topicLinksFor(track.specials))
  }
  function mark(text,terms){
