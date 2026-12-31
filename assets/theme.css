@@ -384,3 +384,33 @@ aside{
 .interview-card:hover{border-color:var(--accent)}
 @media(max-width:530px){header>.brand{font-size:0;gap:0}header>nav#links{gap:2px}header>nav#links a{padding:8px 6px;white-space:nowrap}}
 .lesson:target{background:var(--soft);outline:2px solid var(--accent);border-radius:10px}
+
+.journey .cta{align-self:start;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.journey progress{width:100%;accent-color:var(--accent);height:9px}
+.timeline{position:relative;margin-top:6px}
+.timeline::before{content:"";position:absolute;inset:28px auto 40px 20px;border-left:2px solid var(--line)}
+.milestone{position:relative;padding:0 0 13px;scroll-margin-top:44px;min-width:0}
+.milestone>summary{display:flex;gap:18px;align-items:center;cursor:pointer;list-style:none;padding:13px 0}
+.milestone summary::-webkit-details-marker{display:none}
+.milestone>summary em{background:var(--panel);border:1px solid var(--line);border-radius:50%;font:600 14px/38px system-ui;width:40px;text-align:center;flex:none}
+.milestone.current>summary em,.milestone.complete>summary em{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.milestone>summary div{flex:1;min-width:0}
+.milestone>summary b{font-size:19px}
+.milestone>summary span{display:block;color:var(--muted);font-size:14px}
+.milestone>summary small{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.milestone>summary:after{content:"＋";color:var(--accent);font-size:19px}
+.milestone[open]>summary:after{content:"−"}
+.milestone>summary:hover b,.stage-next,.further summary,.path-actions a{color:var(--accent)}
+.milestone>:not(summary){margin:6px 0 14px 58px}
+.milestone .phase h2{font-size:16px}
+.further{padding:14px 16px;border-radius:12px;background:var(--panel)}
+.further summary{cursor:pointer;font-weight:600}
+.further details{margin-top:10px}
+.further a,.stage-next{display:block;padding:6px}
+.further a:target{background:var(--soft);outline:1px solid var(--accent)}
+.path-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:30px 0;padding:16px;background:var(--panel);border-radius:12px;flex-wrap:wrap}
+.path-actions input{accent-color:var(--accent)}
+@media(max-width:620px){.timeline::before{display:none}.milestone>:not(summary){margin-left:0}.milestone>summary{gap:8px;align-items:baseline}.milestone>summary b{font-size:17px}.milestone>summary em{width:32px;line-height:30px}.milestone>summary span{font-size:13px}.milestone>summary:after{font-size:15px}}
+.journey-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.journey-actions a.cta{color:#fff;background:#106957;padding:10px 18px}
+.journey-actions select{appearance:auto;max-width:100%;padding:9px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;font:inherit;cursor:pointer}
