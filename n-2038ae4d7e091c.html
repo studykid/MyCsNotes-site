@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>并发映射复合操作</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-2038ae4d7e091c.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-2038ae4d7e091c.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">结果与边界</a><a href="#s26">来源</a></details>
@@ -47,7 +47,69 @@ public class KeyTotals {
 <li>《Java并发编程实战》第 20 讲第 1 页，《程序员内功修炼》文件 49。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html">Java SE 17 · ConcurrentHashMap</a></li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>两个线程各加一，为什么结果只有 8？</h2><p>同一个键的值为 7。两个线程都完成 get 之后才允许 put，各自写入旧值加一。</p>
+ <details><summary>核对结果与原理</summary><p>两次写入的值都是 8。单次调用线程安全，读后再写却没有合成一个原子动作。用 ConcurrentHashMap.merge 可在一个键上原子累加。</p><pre><code>getPutAfterBothRead7=8
+mergeInitThenSum=1,2
+twoThreadsMerge=2000
+singleKeyMergeLeavesOther=7,0
+repeatedMergeCountsTwice=2</code></pre></details>
+ <details><summary>面试追问 · 换成 merge，重试同一个业务事件会自动去重吗？</summary><p>不会。每一次成功调用都会累加。业务还要按事件标识保证幂等。</p></details>
+ <details><summary>完整源码 · ConcurrentMapCompoundDemo.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea ConcurrentMapCompoundDemo.java</code></pre><pre><code>import java.util.concurrent.ConcurrentHashMap;
+
+public class ConcurrentMapCompoundDemo {
+    public static void main(String[] args) throws Exception {
+        var totals = new ConcurrentHashMap&lt;String, Integer&gt;();
+        totals.put(&quot;paid&quot;, 7);
+        int left = totals.get(&quot;paid&quot;);
+        int right = totals.get(&quot;paid&quot;);
+        assert left == 7;
+        assert right == 7;
+        totals.put(&quot;paid&quot;, left + 1);
+        totals.put(&quot;paid&quot;, right + 1);
+        assert totals.get(&quot;paid&quot;) == 8;
+        System.out.println(&quot;getPutAfterBothRead7=&quot; + totals.get(&quot;paid&quot;));
+
+        var merged = new ConcurrentHashMap&lt;String, Integer&gt;();
+        Integer first = merged.merge(&quot;paid&quot;, 1, Integer::sum);
+        Integer second = merged.merge(&quot;paid&quot;, 1, Integer::sum);
+        assert first == 1;
+        assert second == 2;
+        assert merged.get(&quot;paid&quot;) == 2;
+        System.out.println(&quot;mergeInitThenSum=&quot; + first + &quot;,&quot; + second);
+
+        var counts = new ConcurrentHashMap&lt;String, Integer&gt;();
+        Thread a = new Thread(() -&gt; {
+            for (int i = 0; i &lt; 1000; i++) {
+                counts.merge(&quot;paid&quot;, 1, Integer::sum);
+            }
+        });
+        Thread b = new Thread(() -&gt; {
+            for (int i = 0; i &lt; 1000; i++) {
+                counts.merge(&quot;paid&quot;, 1, Integer::sum);
+            }
+        });
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        assert counts.get(&quot;paid&quot;) == 2000;
+        System.out.println(&quot;twoThreadsMerge=&quot; + counts.get(&quot;paid&quot;));
+
+        var accounts = new ConcurrentHashMap&lt;String, Integer&gt;();
+        accounts.put(&quot;from&quot;, 10);
+        accounts.put(&quot;to&quot;, 0);
+        accounts.merge(&quot;from&quot;, -3, Integer::sum);
+        assert accounts.get(&quot;from&quot;) == 7;
+        assert accounts.get(&quot;to&quot;) == 0;
+        System.out.println(&quot;singleKeyMergeLeavesOther=&quot; + accounts.get(&quot;from&quot;) + &quot;,&quot; + accounts.get(&quot;to&quot;));
+
+        var deliveries = new ConcurrentHashMap&lt;String, Integer&gt;();
+        deliveries.merge(&quot;paid&quot;, 1, Integer::sum);
+        deliveries.merge(&quot;paid&quot;, 1, Integer::sum);
+        assert deliveries.get(&quot;paid&quot;) == 2;
+        System.out.println(&quot;repeatedMergeCountsTwice=&quot; + deliveries.get(&quot;paid&quot;));
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>底层协调</h3><div><a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a></div></div><div><h3>路线前一篇</h3><div><a href="n-134a6712037d55.html">CopyOnWriteArrayList</a></div></div><div><h3>文中引用</h3><div><a href="n-a0451b5b2af1c0.html">竞态</a><a href="n-7e2a368a088c54.html">幂等键</a><a href="n-0b23943212f239.html">ConcurrentSkipListMap</a><a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a></div></div><div><h3>引用本文</h3><div><a href="n-a0451b5b2af1c0.html">竞态</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-17574e41ad2dd6.html">AQS</a><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a></section>
 <div class="adj"><a href="n-60c773eb9bfa78.html">← 上一篇<b>原子类</b></a><a href="n-2c288d8cd90bde.html">下一篇 →<b>累加器</b></a></div></article>

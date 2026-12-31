@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程</div><h1>volatile</h1>
-<div class="info">约 4 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-8ceedcf641f0d9.html">在图谱中探索 ↗</a></div>
+<div class="info">约 4 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-8ceedcf641f0d9.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s1">为什么 `a &gt; b` 会变成 true？</a><a href="#s67">核心知识点拆解</a><a href="#s83">如何观察到这个现象？</a><a href="#s106">总结</a><a href="#s112">Java 21 使用要点</a><a href="#s118">来源</a></details>
@@ -101,7 +101,164 @@ public class Interesting {
 <ul>
 <li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java 语言规范第 17 章</a></li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>两次读取 ready，结果一定相同吗？</h2><p>发布线程先写 plain = 42，再写 volatile 标记 ready。读线程进入 while (!ready) 后，能断言 ready 仍为 false 吗？</p>
+ <details><summary>核对结果与原理</summary><p>不能。循环条件和断言分别读取一次，中间允许发布线程写入 true。保存本次读取的值，只对这个局部值推理。读到 true 后，发布线程在写标记之前的写入对当前线程可见。</p><pre><code>中间态 a=2 b=1
+中间态 a大于b=true
+中间态 a小于b=false
+完成后 a等于b=true
+交错读取 第一次a=100 第二次b=200 比较=false 顺序=ABC
+再次读取 第一次a=200 第二次b=200 比较=true
+volatile发布后 plain=42
+单写者结束 a等于b=true
+先读a再读b 满足a小于等于b加1=true
+双线程volatile自增未超出次数上界=true</code></pre></details>
+ <details><summary>面试追问 · 把计数器也声明为 volatile，为什么自增仍可能丢失更新？</summary><p>读取、加一、写回分成多个动作。两个线程都读到 7，再各自写回 8，最终只增加了一次。</p></details>
+ <details><summary>完整源码 · VolatileNoteCheck.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea VolatileNoteCheck.java</code></pre><pre><code>public class VolatileNoteCheck {
+    static volatile int a = 1;
+    static volatile int b = 1;
+    static volatile int counter = 0;
+    static int plain = 0;
+    static volatile boolean ready = false;
+    static String evalOrder = &quot;&quot;;
+
+    static int readA() {
+        evalOrder = evalOrder + &quot;A&quot;;
+        return a;
+    }
+
+    static int readB() {
+        evalOrder = evalOrder + &quot;B&quot;;
+        return b;
+    }
+
+    static boolean compareAGreaterThanB() {
+        evalOrder = evalOrder + &quot;C&quot;;
+        return a &gt; b;
+    }
+
+    static void join(Thread thread) {
+        try {
+            thread.join();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(&quot;工作线程被中断&quot;);
+        }
+    }
+
+    public static void main(String[] args) {
+        boolean assertionsEnabled = false;
+        assert assertionsEnabled = true;
+        if (!assertionsEnabled) {
+            throw new AssertionError(&quot;断言未启用&quot;);
+        }
+
+        a++;
+        assert a == 2;
+        assert b == 1;
+        assert a &gt; b;
+        assert !(a &lt; b);
+        b++;
+        assert a == 2;
+        assert b == 2;
+        assert !(a &gt; b);
+        assert a == b;
+
+        a = 100;
+        b = 101;
+        evalOrder = &quot;&quot;;
+        int firstA = readA();
+        a = 200;
+        b = 200;
+        int secondB = readB();
+        boolean thirdCompare = compareAGreaterThanB();
+        assert firstA == 100;
+        assert secondB == 200;
+        assert thirdCompare == false;
+        assert &quot;ABC&quot;.equals(evalOrder);
+
+        a = 200;
+        b = 200;
+        evalOrder = &quot;&quot;;
+        firstA = readA();
+        secondB = readB();
+        a++;
+        thirdCompare = compareAGreaterThanB();
+        assert firstA == 200;
+        assert secondB == 200;
+        assert thirdCompare == true;
+        assert a == 201;
+        assert b == 200;
+        assert &quot;ABC&quot;.equals(evalOrder);
+
+        Thread publisher = new Thread(() -&gt; {
+            plain = 42;
+            ready = true;
+        });
+        publisher.start();
+        boolean observedReady = ready;
+        while (!observedReady) {
+            assert observedReady == false;
+            observedReady = ready;
+        }
+        assert observedReady;
+        assert plain == 42;
+        join(publisher);
+
+        a = 1;
+        b = 1;
+        final int rounds = 10000;
+        Thread writer = new Thread(() -&gt; {
+            for (int i = 0; i &lt; rounds; i++) {
+                a++;
+                b++;
+            }
+        });
+        writer.start();
+        boolean writerAlive = writer.isAlive();
+        while (writerAlive) {
+            int observedA = a;
+            int observedB = b;
+            assert observedA &lt;= observedB + 1;
+            writerAlive = writer.isAlive();
+        }
+        join(writer);
+        int finishedA = a;
+        int finishedB = b;
+        assert finishedA == 1 + rounds;
+        assert finishedB == 1 + rounds;
+        assert finishedA == finishedB;
+
+        counter = 0;
+        Thread left = new Thread(() -&gt; {
+            for (int i = 0; i &lt; rounds; i++) {
+                counter++;
+            }
+        });
+        Thread right = new Thread(() -&gt; {
+            for (int i = 0; i &lt; rounds; i++) {
+                counter++;
+            }
+        });
+        left.start();
+        right.start();
+        join(left);
+        join(right);
+        int finishedCounter = counter;
+        assert finishedCounter &gt;= 1;
+        assert finishedCounter &lt;= rounds * 2;
+
+        System.out.println(&quot;中间态 a=2 b=1&quot;);
+        System.out.println(&quot;中间态 a大于b=true&quot;);
+        System.out.println(&quot;中间态 a小于b=false&quot;);
+        System.out.println(&quot;完成后 a等于b=true&quot;);
+        System.out.println(&quot;交错读取 第一次a=100 第二次b=200 比较=false 顺序=ABC&quot;);
+        System.out.println(&quot;再次读取 第一次a=200 第二次b=200 比较=true&quot;);
+        System.out.println(&quot;volatile发布后 plain=42&quot;);
+        System.out.println(&quot;单写者结束 a等于b=true&quot;);
+        System.out.println(&quot;先读a再读b 满足a小于等于b加1=true&quot;);
+        System.out.println(&quot;双线程volatile自增未超出次数上界=true&quot;);
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-761c46b5b8a13a.html">可见性</a><a href="n-09a2f19a2b39d8.html">有序性</a></div></div><div><h3>路线下一篇</h3><div><a href="n-b65b4ff38a6fa8.html">synchronized</a><a href="n-1a040f6a8890f7.html">可见性与丢失更新</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-445f4a3a824cbc.html">Java 内存模型 (JMM) 与并发 (Concurrency)</a><a href="n-22716b885e5bbc.html">CAS</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a><a href="n-2b3dffac4bfeab.html">临界区</a><a href="n-4941f6cb49e702.html">信号量</a></section>
 <div class="adj"><a href="n-b65b4ff38a6fa8.html">← 上一篇<b>synchronized</b></a><a href="n-2b3dffac4bfeab.html">下一篇 →<b>临界区</b></a></div></article>

@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库</div><h1>Unicode 与字符串长度</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-42d2963758b7cc.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-42d2963758b7cc.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">先明确限制对象</a><a href="#s9">JDK 17 实验</a><a href="#s20">截断边界</a><a href="#s26">来源</a></details>
@@ -42,7 +42,100 @@ A中😀
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html">Java SE 17 · String</a></li>
 <li>《Java性能调优实战》第 03 讲第 3 页。</li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>三个字符为什么占四个位置？</h2><p>对字符串 A中😀 分别计算 Java length、码点数和 UTF-8 字节数。</p>
+ <details><summary>核对结果与原理</summary><p>结果依次是 4、3、8。表情由两个 UTF-16 代码单元组成，UTF-8 编码则占四个字节。</p><pre><code>UTF16长度=4
+码点数=3
+UTF8字节=8
+错误截断长度=3
+错误截断末尾为高代理=true
+安全结束下标=4
+安全截取=A中😀
+分解形长度=2
+组合形长度=1
+旗帜UTF16长度=4
+旗帜码点数=2
+家庭表情UTF16长度=11
+家庭表情码点数=7
+往返重建长度=4</code></pre></details>
+ <details><summary>面试追问 · 按码点截取就能保留每个用户看到的字符吗？</summary><p>不一定。组合附加符号和由多个码点构成的表情仍可能被拆开。显示层还需要考虑字素簇。</p></details>
+ <details><summary>完整源码 · UnicodeLengthDemo.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea UnicodeLengthDemo.java</code></pre><pre><code>public class UnicodeLengthDemo {
+    public static void main(String[] args) {
+        String s = &quot;A\u4E2D\uD83D\uDE00&quot;;
+        int utf16 = s.length();
+        int points = s.codePointCount(0, s.length());
+        byte[] utf8Bytes = s.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        int utf8 = utf8Bytes.length;
+        assert utf16 == 4;
+        assert points == 3;
+        assert utf8 == 8;
+        assert utf16 != points;
+        assert Character.codePointAt(s, 0) == 0x41;
+        assert Character.codePointAt(s, 1) == 0x4E2D;
+        assert Character.codePointAt(s, 2) == 0x1F600;
+        assert Character.charCount(0x41) == 1;
+        assert Character.charCount(0x4E2D) == 1;
+        assert Character.charCount(0x1F600) == 2;
+        assert &quot;A&quot;.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 1;
+        assert &quot;\u4E2D&quot;.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 3;
+        assert &quot;\uD83D\uDE00&quot;.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 4;
+        String cut = s.substring(0, 3);
+        assert cut.length() == 3;
+        assert Character.isHighSurrogate(cut.charAt(2));
+        assert cut.codePointCount(0, cut.length()) == 3;
+        assert !Character.isSurrogatePair(cut.charAt(1), cut.charAt(2));
+        int twoEnd = s.offsetByCodePoints(0, 2);
+        assert twoEnd == 2;
+        assert s.substring(0, twoEnd).equals(&quot;A\u4E2D&quot;);
+        int end = s.offsetByCodePoints(0, points);
+        assert end == utf16;
+        String safe = s.substring(0, end);
+        assert safe.equals(s);
+        assert !cut.equals(safe);
+        boolean overflow = false;
+        try {
+            s.offsetByCodePoints(0, points + 1);
+        } catch (IndexOutOfBoundsException ex) {
+            overflow = true;
+        }
+        assert overflow;
+        String roundTrip = new String(utf8Bytes, java.nio.charset.StandardCharsets.UTF_8);
+        String fromChars = new String(s.toCharArray());
+        assert roundTrip.equals(s);
+        assert fromChars.equals(s);
+        assert roundTrip.length() == utf16;
+        assert fromChars.length() == utf16;
+        String nfd = &quot;e\u0301&quot;;
+        String nfc = java.text.Normalizer.normalize(nfd, java.text.Normalizer.Form.NFC);
+        assert nfd.length() == 2;
+        assert nfd.codePointCount(0, nfd.length()) == 2;
+        assert nfc.equals(&quot;\u00E9&quot;);
+        assert nfc.length() == 1;
+        assert !nfd.equals(nfc);
+        assert java.text.Normalizer.normalize(nfc, java.text.Normalizer.Form.NFD).equals(nfd);
+        String flag = &quot;\uD83C\uDDE8\uD83C\uDDF3&quot;;
+        assert flag.length() == 4;
+        assert flag.codePointCount(0, flag.length()) == 2;
+        assert flag.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 8;
+        String family = &quot;\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67\u200D\uD83D\uDC66&quot;;
+        assert family.length() == 11;
+        assert family.codePointCount(0, family.length()) == 7;
+        assert family.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 25;
+        System.out.println(&quot;UTF16长度=&quot; + utf16);
+        System.out.println(&quot;码点数=&quot; + points);
+        System.out.println(&quot;UTF8字节=&quot; + utf8);
+        System.out.println(&quot;错误截断长度=&quot; + cut.length());
+        System.out.println(&quot;错误截断末尾为高代理=&quot; + Character.isHighSurrogate(cut.charAt(2)));
+        System.out.println(&quot;安全结束下标=&quot; + end);
+        System.out.println(&quot;安全截取=&quot; + safe);
+        System.out.println(&quot;分解形长度=&quot; + nfd.length());
+        System.out.println(&quot;组合形长度=&quot; + nfc.length());
+        System.out.println(&quot;旗帜UTF16长度=&quot; + flag.length());
+        System.out.println(&quot;旗帜码点数=&quot; + flag.codePointCount(0, flag.length()));
+        System.out.println(&quot;家庭表情UTF16长度=&quot; + family.length());
+        System.out.println(&quot;家庭表情码点数=&quot; + family.codePointCount(0, family.length()));
+        System.out.println(&quot;往返重建长度=&quot; + roundTrip.length());
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>Java 表示</h3><div><a href="n-b4bf1a75e75ed6.html">String</a></div></div><div><h3>路线前一篇</h3><div><a href="n-b4bf1a75e75ed6.html">String</a></div></div><div><h3>路线下一篇</h3><div><a href="n-95445151f654b8.html">对象布局与引用大小</a></div></div><div><h3>文中引用</h3><div><a href="n-b4bf1a75e75ed6.html">String</a><a href="n-fe313ebc4b193e.html">HTTP 报文</a></div></div><div><h3>引用本文</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-b51162f5793bb6.html">BigDecimal</a><a href="n-3719b0e202ed76.html">整数溢出与金额计算</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a></section>
 <div class="adj"><a href="n-b4bf1a75e75ed6.html">← 上一篇<b>String</b></a><a href="n-3719b0e202ed76.html">下一篇 →<b>整数溢出与金额计算</b></a></div></article>

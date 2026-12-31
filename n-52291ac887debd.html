@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java语言级别的基础</div><h1>资源关闭与异常链</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-52291ac887debd.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-52291ac887debd.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关闭顺序</a><a href="#s9">JDK 17 实验</a><a href="#s20">反向练习</a><a href="#s26">来源</a></details>
@@ -46,7 +46,127 @@ c1
 <li><a rel="noreferrer" href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html">Java SE 17 · JLS 14.20.3</a></li>
 <li>《Java业务开发常见错误100例》第 12 讲第 1 页。</li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>业务和关闭都失败，哪个异常会被抛出？</h2><p>按顺序打开两个资源。业务抛出 biz，两个 close 也分别抛出 c1 和 c2。</p>
+ <details><summary>核对结果与原理</summary><p>biz 保持为主异常。资源按逆序关闭，getSuppressed() 中依次是 c2 和 c1。只打印 getCause() 会遗漏这两次失败。</p><pre><code>bodyFail.primary=biz
+bodyFail.cause=null
+bodyFail.suppressedCount=2
+bodyFail.suppressed[0]=c2
+bodyFail.suppressed[0].cause=null
+bodyFail.suppressed[1]=c1
+bodyFail.suppressed[1].cause=null
+bodyFail.events=init1,init2,close2,close1
+bodyOk.primary=c2
+bodyOk.cause=null
+bodyOk.suppressedCount=1
+bodyOk.suppressed[0]=c1
+bodyOk.suppressed[0].cause=null
+bodyOk.events=init1,init2,close2,close1
+initFail.primary=i2
+initFail.cause=null
+initFail.suppressedCount=1
+initFail.suppressed[0]=c1
+initFail.suppressed[0].cause=null
+initFail.events=init1,init2,close1
+ok</code></pre></details>
+ <details><summary>面试追问 · 如果业务正常结束呢？</summary><p>第一个关闭失败的异常成为主异常，后续关闭失败的异常被记入它的 suppressed 列表。</p></details>
+ <details><summary>完整源码 · ResourceCloseChainDemo.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea ResourceCloseChainDemo.java</code></pre><pre><code>public class ResourceCloseChainDemo {
+    static final class Res implements AutoCloseable {
+        static final java.util.ArrayList&lt;String&gt; events = new java.util.ArrayList&lt;String&gt;();
+        final int id;
+        final boolean failClose;
+        Res(int id, boolean failInit, boolean failClose) throws Exception {
+            this.id = id;
+            this.failClose = failClose;
+            events.add(&quot;init&quot; + id);
+            if (failInit) {
+                throw new Exception(&quot;i&quot; + id);
+            }
+        }
+        void run() throws Exception {
+            throw new Exception(&quot;biz&quot;);
+        }
+        public void close() throws Exception {
+            events.add(&quot;close&quot; + id);
+            if (failClose) {
+                throw new Exception(&quot;c&quot; + id);
+            }
+        }
+    }
+    static void dump(String tag, Throwable e) {
+        System.out.println(tag + &quot;.primary=&quot; + e.getMessage());
+        System.out.println(tag + &quot;.cause=&quot; + (e.getCause() == null ? &quot;null&quot; : e.getCause().getMessage()));
+        Throwable[] s = e.getSuppressed();
+        System.out.println(tag + &quot;.suppressedCount=&quot; + s.length);
+        for (int i = 0; i &lt; s.length; i++) {
+            System.out.println(tag + &quot;.suppressed[&quot; + i + &quot;]=&quot; + s[i].getMessage());
+            System.out.println(tag + &quot;.suppressed[&quot; + i + &quot;].cause=&quot; + (s[i].getCause() == null ? &quot;null&quot; : s[i].getCause().getMessage()));
+        }
+    }
+    static String joinEvents() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; Res.events.size(); i++) {
+            if (i &gt; 0) {
+                sb.append(',');
+            }
+            sb.append(Res.events.get(i));
+        }
+        return sb.toString();
+    }
+    public static void main(String[] args) {
+        boolean assertionsOn = false;
+        assert assertionsOn = true;
+        if (!assertionsOn) {
+            throw new AssertionError(&quot;assertions-off&quot;);
+        }
+        Res.events.clear();
+        Exception bodyEx = null;
+        try (Res a = new Res(1, false, true); Res b = new Res(2, false, true)) {
+            try {
+                a.run();
+            } catch (Exception ex) {
+                bodyEx = ex;
+                throw ex;
+            }
+        } catch (Exception e) {
+            assert e == bodyEx;
+            assert &quot;biz&quot;.equals(e.getMessage());
+            assert e.getCause() == null;
+            assert e.getSuppressed().length == 2;
+            assert &quot;c2&quot;.equals(e.getSuppressed()[0].getMessage());
+            assert &quot;c1&quot;.equals(e.getSuppressed()[1].getMessage());
+            assert e.getSuppressed()[0].getCause() == null;
+            assert e.getSuppressed()[1].getCause() == null;
+            dump(&quot;bodyFail&quot;, e);
+        }
+        assert &quot;init1,init2,close2,close1&quot;.equals(joinEvents());
+        System.out.println(&quot;bodyFail.events=&quot; + joinEvents());
+        Res.events.clear();
+        try (Res a = new Res(1, false, true); Res b = new Res(2, false, true)) {
+        } catch (Exception e) {
+            assert &quot;c2&quot;.equals(e.getMessage());
+            assert e.getCause() == null;
+            assert e.getSuppressed().length == 1;
+            assert &quot;c1&quot;.equals(e.getSuppressed()[0].getMessage());
+            assert e.getSuppressed()[0].getCause() == null;
+            dump(&quot;bodyOk&quot;, e);
+        }
+        assert &quot;init1,init2,close2,close1&quot;.equals(joinEvents());
+        System.out.println(&quot;bodyOk.events=&quot; + joinEvents());
+        Res.events.clear();
+        try (Res a = new Res(1, false, true); Res b = new Res(2, true, true)) {
+            assert false;
+        } catch (Exception e) {
+            assert &quot;i2&quot;.equals(e.getMessage());
+            assert e.getCause() == null;
+            assert e.getSuppressed().length == 1;
+            assert &quot;c1&quot;.equals(e.getSuppressed()[0].getMessage());
+            dump(&quot;initFail&quot;, e);
+        }
+        assert &quot;init1,init2,close1&quot;.equals(joinEvents());
+        System.out.println(&quot;initFail.events=&quot; + joinEvents());
+        System.out.println(&quot;ok&quot;);
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-46193858d755d9.html">异常的优雅处理方式</a></div></div><div><h3>路线下一篇</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a></div></div><div><h3>文中引用</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a><a href="n-46193858d755d9.html">异常的优雅处理方式</a></div></div><div><h3>引用本文</h3><div><a href="n-8b8b32f39525b3.html">Java-IO</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-04ab7bf081a357.html">Java-final关键字</a><a href="n-cb66f1cc033447.html">Java-static关键字</a><a href="n-3f2afefa8d7ace.html">Java对象</a><a href="n-172da089ffbc0a.html">Java序列化漏洞</a><a href="n-819628f7a4837d.html">Java的序列化</a></section>
 <div class="adj"><a href="n-ded643a97fe6af.html">← 上一篇<b>注解</b></a><span></span></div></article>

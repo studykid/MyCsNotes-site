@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java需要注意踩坑的地方</div><h1>NullPointerException</h1>
-<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-3432f6f6978b75.html">在图谱中探索 ↗</a></div>
+<div class="info">约 1 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-3432f6f6978b75.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">关键约束</a><a href="#s9">订单练习</a><a href="#s15">推导与验证</a><a href="#s21">来源</a></details>
@@ -22,7 +22,113 @@
 <li>《Java业务开发常见错误100例》第 11 讲。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/NullPointerException.html">Java · npe</a></li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>没有写点号，也能触发空指针吗？</h2><p>Integer amount = null。执行 int value = amount 时会发生什么？</p>
+ <details><summary>核对结果与原理</summary><p>赋值需要自动拆箱，等价于读取 amount.intValue()。引用为空，因此在赋值前就抛出 NullPointerException。</p><pre><code>assign-null-Integer-to-int=java.lang.NullPointerException
+add-null-Integer=java.lang.NullPointerException
+read-discount-on-null-bill=java.lang.NullPointerException
+read-static-default-on-null-bill=static-field=3
+explicit-intValue-on-null=java.lang.NullPointerException
+assign-known-Integer-to-int=8
+assign-zero-Integer-to-int=0
+missing-discount-reference-null=true
+null-not-equal-boxed-zero=true</code></pre></details>
+ <details><summary>面试追问 · 能把所有空金额都改成零吗？</summary><p>先区分未提供、未知和确实为零。只有业务语义允许时才能使用默认值。</p></details>
+ <details><summary>完整源码 · NullUnboxAccess.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea NullUnboxAccess.java</code></pre><pre><code>public class NullUnboxAccess {
+    static final class Bill {
+        Integer discountAmount;
+        static int defaultDiscount = 3;
+    }
+
+    public static void main(String[] args) {
+        Integer missingDiscount = null;
+
+        String assignResult = assignToInt(missingDiscount);
+        System.out.println(&quot;assign-null-Integer-to-int=&quot; + assignResult);
+        assert &quot;java.lang.NullPointerException&quot;.equals(assignResult);
+
+        String addResult = addZero(missingDiscount);
+        System.out.println(&quot;add-null-Integer=&quot; + addResult);
+        assert &quot;java.lang.NullPointerException&quot;.equals(addResult);
+
+        String fieldResult = readDiscount(null);
+        System.out.println(&quot;read-discount-on-null-bill=&quot; + fieldResult);
+        assert &quot;java.lang.NullPointerException&quot;.equals(fieldResult);
+
+        String staticFieldResult = readDefaultDiscount(null);
+        System.out.println(&quot;read-static-default-on-null-bill=&quot; + staticFieldResult);
+        assert &quot;static-field=3&quot;.equals(staticFieldResult);
+
+        String invokeResult = callIntValue(missingDiscount);
+        System.out.println(&quot;explicit-intValue-on-null=&quot; + invokeResult);
+        assert &quot;java.lang.NullPointerException&quot;.equals(invokeResult);
+
+        int knownDiscount = assignKnown(Integer.valueOf(8));
+        System.out.println(&quot;assign-known-Integer-to-int=&quot; + knownDiscount);
+        assert knownDiscount == 8;
+
+        int zeroDiscount = assignKnown(Integer.valueOf(0));
+        System.out.println(&quot;assign-zero-Integer-to-int=&quot; + zeroDiscount);
+        assert zeroDiscount == 0;
+
+        boolean missingIsNull = missingDiscount == null;
+        System.out.println(&quot;missing-discount-reference-null=&quot; + missingIsNull);
+        assert missingIsNull;
+
+        boolean nullNotEqualZeroObject = !Integer.valueOf(0).equals(missingDiscount);
+        System.out.println(&quot;null-not-equal-boxed-zero=&quot; + nullNotEqualZeroObject);
+        assert nullNotEqualZeroObject;
+    }
+
+    static String assignToInt(Integer discountAmount) {
+        try {
+            int amount = discountAmount;
+            return &quot;assigned=&quot; + amount;
+        } catch (NullPointerException ex) {
+            return ex.getClass().getName();
+        }
+    }
+
+    static String addZero(Integer discountAmount) {
+        try {
+            int amount = discountAmount + 0;
+            return &quot;sum=&quot; + amount;
+        } catch (NullPointerException ex) {
+            return ex.getClass().getName();
+        }
+    }
+
+    static String readDiscount(Bill bill) {
+        try {
+            Integer discountAmount = bill.discountAmount;
+            return &quot;field=&quot; + discountAmount;
+        } catch (NullPointerException ex) {
+            return ex.getClass().getName();
+        }
+    }
+
+    static String readDefaultDiscount(Bill bill) {
+        try {
+            int defaultDiscount = bill.defaultDiscount;
+            return &quot;static-field=&quot; + defaultDiscount;
+        } catch (NullPointerException ex) {
+            return ex.getClass().getName();
+        }
+    }
+
+    static String callIntValue(Integer discountAmount) {
+        try {
+            int amount = discountAmount.intValue();
+            return &quot;intValue=&quot; + amount;
+        } catch (NullPointerException ex) {
+            return ex.getClass().getName();
+        }
+    }
+
+    static int assignKnown(Integer discountAmount) {
+        int amount = discountAmount;
+        return amount;
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>文中引用</h3><div><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a><a href="n-c14d5a4c6651c4.html">异常</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-22284967bb6681.html">Java 服务迁移到 Kubernetes 的排查清单</a><a href="n-e45dd794706a01.html">容器中的 JVM 资源预算</a><a href="n-793c2fc43da323.html">坑满地的List列表操作</a><a href="n-740b160f63972a.html">Java 版本迁移与常见 API 误区</a><a href="n-8065ba94438c2c.html">Java 线上排障：DNS、连接与堆外内存</a></section>
 <div class="adj"><span></span><a href="n-22284967bb6681.html">下一篇 →<b>Java 服务迁移到 Kubernetes 的排查清单</b></a></div></article>

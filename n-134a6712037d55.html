@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC　/　写时复制</div><h1>CopyOnWriteArrayList</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-134a6712037d55.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-134a6712037d55.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">JDK 17 实验</a><a href="#s14">快照保护的是引用序列</a><a href="#s23">来源</a></details>
@@ -40,7 +40,74 @@ public class SnapshotList {
 <li>《程序员内功修炼》课程主题：并发容器与写时复制（文件 47）。</li>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html">Java SE 17 · CopyOnWriteArrayList</a></li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>快照复制的是引用还是对象？</h2><p>列表只有 A。创建迭代器后追加 B，再修改 A 的字段。旧迭代器会看到哪些变化？</p>
+ <details><summary>核对结果与原理</summary><p>旧迭代器看不到新追加的 B，但原数组中的引用仍指向 A。在这个单线程实验中，字段修改可见。快照保存的是当时的引用序列。</p><pre><code>snapshot=A
+current=[A, B]
+mutated=N2
+removeUnsupported=true</code></pre></details>
+ <details><summary>面试追问 · 能通过旧迭代器删除 A 吗？</summary><p>不能。该迭代器不支持 remove，调用会抛出 UnsupportedOperationException。</p></details>
+ <details><summary>完整源码 · CowSnapshotCheck.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea CowSnapshotCheck.java</code></pre><pre><code>import java.util.Iterator;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class CowSnapshotCheck {
+    static final class Node {
+        String label;
+
+        Node(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    public static void main(String[] args) {
+        CopyOnWriteArrayList&lt;String&gt; listeners = new CopyOnWriteArrayList&lt;String&gt;();
+        listeners.add(&quot;A&quot;);
+        Iterator&lt;String&gt; before = listeners.iterator();
+        boolean addedFirst = listeners.addIfAbsent(&quot;B&quot;);
+        boolean addedAgain = listeners.addIfAbsent(&quot;B&quot;);
+        assert addedFirst : &quot;first addIfAbsent should insert B&quot;;
+        assert !addedAgain : &quot;second addIfAbsent should reject duplicate B&quot;;
+        assert listeners.size() == 2 : &quot;list should contain A and B&quot;;
+
+        StringBuilder snapshot = new StringBuilder();
+        before.forEachRemaining(item -&gt; {
+            if (snapshot.length() &gt; 0) {
+                snapshot.append(',');
+            }
+            snapshot.append(item);
+        });
+        System.out.println(&quot;snapshot=&quot; + snapshot);
+        System.out.println(&quot;current=&quot; + listeners);
+        assert &quot;A&quot;.equals(snapshot.toString()) : &quot;iterator created before add should only see A&quot;;
+        assert &quot;[A, B]&quot;.equals(listeners.toString()) : &quot;current list should show A and B&quot;;
+
+        CopyOnWriteArrayList&lt;Node&gt; nodes = new CopyOnWriteArrayList&lt;Node&gt;();
+        Node node = new Node(&quot;N1&quot;);
+        nodes.add(node);
+        Iterator&lt;Node&gt; nodeIt = nodes.iterator();
+        node.label = &quot;N2&quot;;
+        Node seen = nodeIt.next();
+        System.out.println(&quot;mutated=&quot; + seen);
+        assert seen == node : &quot;snapshot should keep the same element reference&quot;;
+        assert &quot;N2&quot;.equals(seen.toString()) : &quot;mutating the element should be visible through the snapshot&quot;;
+
+        Iterator&lt;String&gt; removeIt = listeners.iterator();
+        removeIt.next();
+        boolean unsupported = false;
+        try {
+            removeIt.remove();
+        } catch (UnsupportedOperationException ex) {
+            unsupported = true;
+        }
+        System.out.println(&quot;removeUnsupported=&quot; + unsupported);
+        assert unsupported : &quot;CopyOnWriteArrayList iterator remove should be unsupported&quot;;
+        assert listeners.size() == 2 : &quot;failed remove should not change the list&quot;;
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-d817078e0ce544.html">写时复制介绍</a><a href="n-0b1037f63d55a3.html">ConcurrentHashMap</a></div></div><div><h3>路线下一篇</h3><div><a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a><a href="n-2038ae4d7e091c.html">并发映射复合操作</a></div></div><div><h3>文中引用</h3><div><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></div></div><div><h3>引用本文</h3><div><a href="n-327d04df8fa21e.html">迭代器与结构修改</a><a href="n-765a9897ff730a.html">CopyOnWriteArraySet</a><a href="n-4b9bebc410cc9a.html">copyonwritearraylist</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-f3e5f987296c9c.html">ConcurrentLinkedQueue</a><a href="n-0029d26dacc46f.html">ConcurrentLinkedDeque</a></section>
 <div class="adj"><span></span><a href="n-765a9897ff730a.html">下一篇 →<b>CopyOnWriteArraySet</b></a></div></article>

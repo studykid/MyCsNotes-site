@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java基础　/　Java核心库</div><h1>整数溢出与金额计算</h1>
-<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-3719b0e202ed76.html">在图谱中探索 ↗</a></div>
+<div class="info">约 3 分钟阅读 · 更新于 2026-12-29 <a id="explore" href="index.html?v=graph&amp;n=n-3719b0e202ed76.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s3">看运算发生在哪里</a><a href="#s9">JDK 17 实验</a><a href="#s20">练习</a><a href="#s26">来源</a></details>
@@ -41,7 +41,105 @@ multiplyExact:overflow
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Math.html">Java SE 17 · Math.multiplyExact</a></li>
 <li>《Java业务开发常见错误100例》第 09 讲第 1 页。</li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>把结果存到 long 就不会溢出吗？</h2><p>两个 int 的值都是 50,000。比较 long x = a * b 和 long y = (long) a * b。</p>
+ <details><summary>核对结果与原理</summary><p>x 为 -1794967296，y 为 2500000000。第一种写法先按 int 计算，赋给 long 时已经回绕了。第二种在乘法前完成类型提升。</p><pre><code>-1794967296
+-1794967296
+-1794967296
+2500000000
+2500000000
+-1794967296
+multiplyExact:overflow
+20000
+-2
+multiplyExactLong:overflow
+0.75000
+0.75
+3.03
+3.02</code></pre></details>
+ <details><summary>面试追问 · 如果要求检测溢出而非接受回绕呢？</summary><p>使用 Math.multiplyExact，并按目标范围选择 int 或 long 重载。乘积超出该类型范围时会抛出 ArithmeticException。</p></details>
+ <details><summary>完整源码 · IntOverflowAmountDemo.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea IntOverflowAmountDemo.java</code></pre><pre><code>import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class IntOverflowAmountDemo {
+    public static void main(String[] args) {
+        boolean assertionsOn = false;
+        assert assertionsOn = true;
+        if (!assertionsOn) {
+            throw new AssertionError(&quot;assertions&quot;);
+        }
+
+        int priceFen = 50000;
+        int qty = 50000;
+
+        int intProduct = priceFen * qty;
+        long widenAfterAssign = intProduct;
+        long castAfterMultiply = (long) (priceFen * qty);
+        long widenLeftThenMultiply = (long) priceFen * qty;
+        long widenRightThenMultiply = priceFen * (long) qty;
+        long assignProductToLong = priceFen * qty;
+
+        assert Integer.MAX_VALUE == 2147483647;
+        assert 50000L * 50000L == 2500000000L;
+        assert 2500000000L &gt; Integer.MAX_VALUE;
+        assert intProduct == -1794967296;
+        assert widenAfterAssign == -1794967296L;
+        assert castAfterMultiply == -1794967296L;
+        assert assignProductToLong == -1794967296L;
+        assert widenLeftThenMultiply == 2500000000L;
+        assert widenRightThenMultiply == 2500000000L;
+        assert intProduct != 2500000000L;
+
+        boolean intExactOverflow = false;
+        try {
+            Math.multiplyExact(priceFen, qty);
+        } catch (ArithmeticException ex) {
+            intExactOverflow = true;
+        }
+        assert intExactOverflow;
+        assert Math.multiplyExact(100, 200) == 20000;
+
+        long longProduct = Long.MAX_VALUE * 2L;
+        assert longProduct == -2L;
+        boolean longExactOverflow = false;
+        try {
+            Math.multiplyExact(Long.MAX_VALUE, 2L);
+        } catch (ArithmeticException ex) {
+            longExactOverflow = true;
+        }
+        assert longExactOverflow;
+
+        BigDecimal amount = new BigDecimal(&quot;10.00&quot;);
+        BigDecimal rate = new BigDecimal(&quot;0.075&quot;);
+        BigDecimal taxRaw = amount.multiply(rate);
+        BigDecimal taxScaled = taxRaw.setScale(2, RoundingMode.HALF_UP);
+        assert taxRaw.scale() == 5;
+        assert taxRaw.compareTo(new BigDecimal(&quot;0.75&quot;)) == 0;
+        assert taxScaled.compareTo(new BigDecimal(&quot;0.75&quot;)) == 0;
+
+        BigDecimal unit = new BigDecimal(&quot;1.005&quot;);
+        BigDecimal count = new BigDecimal(&quot;3&quot;);
+        BigDecimal roundThenMul = unit.setScale(2, RoundingMode.HALF_UP).multiply(count);
+        BigDecimal mulThenRound = unit.multiply(count).setScale(2, RoundingMode.HALF_UP);
+        assert roundThenMul.compareTo(new BigDecimal(&quot;3.03&quot;)) == 0;
+        assert mulThenRound.compareTo(new BigDecimal(&quot;3.02&quot;)) == 0;
+        assert roundThenMul.compareTo(mulThenRound) != 0;
+
+        System.out.println(intProduct);
+        System.out.println(widenAfterAssign);
+        System.out.println(castAfterMultiply);
+        System.out.println(widenLeftThenMultiply);
+        System.out.println(widenRightThenMultiply);
+        System.out.println(assignProductToLong);
+        System.out.println(&quot;multiplyExact:overflow&quot;);
+        System.out.println(Math.multiplyExact(100, 200));
+        System.out.println(longProduct);
+        System.out.println(&quot;multiplyExactLong:overflow&quot;);
+        System.out.println(taxRaw.toPlainString());
+        System.out.println(taxScaled.toPlainString());
+        System.out.println(roundThenMul.toPlainString());
+        System.out.println(mulThenRound.toPlainString());
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-3f2afefa8d7ace.html">Java对象</a></div></div><div><h3>路线下一篇</h3><div><a href="n-b51162f5793bb6.html">BigDecimal</a></div></div><div><h3>文中引用</h3><div><a href="n-b51162f5793bb6.html">BigDecimal</a></div></div><div><h3>引用本文</h3><div><a href="n-461d78d7e846ca.html">121. 买卖股票的最佳时机 · Q32_02</a><a href="n-a5348f36ebae6e.html">191. 位1的个数 · Q32_06</a><a href="n-9dc79293b4d071.html">231. 2 的幂 · Q32_15</a><a href="n-9e63d6bf1efe54.html">238. 除自身以外数组的乘积 · Q32_03</a><a href="n-e3191fe84bc281.html">461. 汉明距离 · Q32_07</a><a href="n-d9b5640d74b71d.html">53. 最大子序和 · Q32_01</a><a href="n-89d813f54382d1.html">剑指 Offer 56 - I. 数组中数字出现的次数 · Q32_12</a><a href="n-7920f91a212eaa.html">剑指 Offer 56 - II. 数组中数字出现的次数 II · Q32_13</a><a href="n-2dc921554bc766.html">练习 32 · 前缀累计与位运算</a><a href="n-c3434365a19008.html">面试题 05.01. 插入 · Q32_10</a><a href="n-02a448e49b0020.html">面试题 05.03. 翻转数位 · Q32_04</a><a href="n-46737f2af28fad.html">面试题 05.06. 整数转换 · Q32_08</a><a href="n-acdb111e7757f1.html">面试题 05.07. 配对交换 · Q32_09</a><a href="n-a41030f8817f77.html">面试题 16.01. 交换数字 · Q32_14</a><a href="n-dd1ac7fbe2e7b1.html">面试题 17.04. 消失的数字 · Q32_11</a><a href="n-52afa263c5a30f.html">函数式编程</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-b4bf1a75e75ed6.html">String</a><a href="n-42d2963758b7cc.html">Unicode 与字符串长度</a><a href="n-802b66b9ed4bb8.html">装箱与数值相等性</a></section>
 <div class="adj"><a href="n-42d2963758b7cc.html">← 上一篇<b>Unicode 与字符串长度</b></a><a href="n-802b66b9ed4bb8.html">下一篇 →<b>装箱与数值相等性</b></a></div></article>

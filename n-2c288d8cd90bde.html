@@ -6,7 +6,7 @@
 <button id="theme" aria-label="切换明暗主题">◐</button><div id="meter"></div></header>
 <div class="layout">
 <main class="reading"><article><a id="back" href="index.html">← 返回学习路线</a><div class="crumb">编程与算法　/　编程语言　/　Java　/　Java多线程　/　JUC</div><h1>累加器</h1>
-<div class="info">约 6 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-2c288d8cd90bde.html">在图谱中探索 ↗</a></div>
+<div class="info">约 6 分钟阅读 · 更新于 2026-12-28 <a id="explore" href="index.html?v=graph&amp;n=n-2c288d8cd90bde.html">在图谱中探索 ↗</a> <a href="#java-check">动手验证 ↓</a></div>
 
 
 <details class="mobiletoc"><summary>本文目录</summary><a href="#s0">一、线程安全累加的三种基础实现方式</a><a href="#s23">二、LongAdder 累加器的核心优势与基本用法</a><a href="#s48">三、LongAdder 高性能的底层优化手段</a><a href="#s54">1. 数据分片</a><a href="#s96">2. 哈希优化</a><a href="#s116">3. 去伪共享</a><a href="#s131">4. 非准确求和</a><a href="#s146">四、相关同类工具类</a><a href="#s169">五、课后思考题及解答</a><a href="#s184">Java 21 使用要点</a><a href="#s190">来源</a></details>
@@ -78,7 +78,80 @@
 <ul>
 <li><a rel="noreferrer" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html">Oracle Java 21 · util.concurrent.atomic.LongAdder</a></li>
 </ul>
-</div>
+</div><section id="java-check" class="java-check" aria-label="Java 实验"><small>JAVA 17　/　动手验证</small><h2>什么时候可以核对计数总数？</h2><p>4 个线程各自累加 10,000 次。所有线程都 join 返回后，sum 应该是多少？</p>
+ <details><summary>核对结果与原理</summary><p>没有其他写入或重置时，结果为 40,000。等待所有写入完成是这个断言成立的前提。</p><pre><code>threads=4
+perThread=10000
+expectedTotal=40000
+longAdderSumAfterJoin=40000
+longAdderSumAgainAfterJoin=40000
+atomicLongAfterJoin=40000
+synchronizedCounterAfterJoin=40000
+quiescentReadsExact=true</code></pre></details>
+ <details><summary>面试追问 · 同样的计数器能直接用于并发限额吗？</summary><p>并发更新期间 sum 不保证原子快照。先检查再递增也不是原子操作，严格限额需要把判断和更新放入同一个原子操作。</p></details>
+ <details><summary>完整源码 · LongAdderQuiescentSumDemo.java</summary><p>保存为同名文件，使用 JDK 17 启用断言运行。</p><pre><code>java -ea LongAdderQuiescentSumDemo.java</code></pre><pre><code>import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.LongAdder;
+
+public class LongAdderQuiescentSumDemo {
+    public static void main(String[] args) throws InterruptedException {
+        final int threads = 4;
+        final int perThread = 10000;
+        final long expectedTotal = (long) threads * perThread;
+
+        final LongAdder adder = new LongAdder();
+        final AtomicLong atomic = new AtomicLong();
+        final SyncCounter locked = new SyncCounter();
+
+        Thread[] workers = new Thread[threads];
+        for (int i = 0; i &lt; threads; i++) {
+            workers[i] = new Thread(new Runnable() {
+                public void run() {
+                    for (int j = 0; j &lt; perThread; j++) {
+                        adder.add(1L);
+                        atomic.incrementAndGet();
+                        locked.add();
+                    }
+                }
+            });
+            workers[i].start();
+        }
+        for (int i = 0; i &lt; threads; i++) {
+            workers[i].join();
+        }
+
+        long adderSum = adder.sum();
+        long atomicGet = atomic.get();
+        long lockedGet = locked.get();
+        long adderSumAgain = adder.sum();
+
+        assert adderSum == expectedTotal;
+        assert atomicGet == expectedTotal;
+        assert lockedGet == expectedTotal;
+        assert adderSumAgain == expectedTotal;
+        assert adderSum == atomicGet;
+        assert atomicGet == lockedGet;
+
+        System.out.println(&quot;threads=&quot; + threads);
+        System.out.println(&quot;perThread=&quot; + perThread);
+        System.out.println(&quot;expectedTotal=&quot; + expectedTotal);
+        System.out.println(&quot;longAdderSumAfterJoin=&quot; + adderSum);
+        System.out.println(&quot;longAdderSumAgainAfterJoin=&quot; + adderSumAgain);
+        System.out.println(&quot;atomicLongAfterJoin=&quot; + atomicGet);
+        System.out.println(&quot;synchronizedCounterAfterJoin=&quot; + lockedGet);
+        System.out.println(&quot;quiescentReadsExact=true&quot;);
+    }
+
+    static final class SyncCounter {
+        private long value;
+
+        synchronized void add() {
+            value++;
+        }
+
+        synchronized long get() {
+            return value;
+        }
+    }
+}</code></pre></details></section>
 <section class="connections" aria-label="知识关联"><h2>知识关联</h2><div><h3>路线前一篇</h3><div><a href="n-60c773eb9bfa78.html">原子类</a></div></div><div><h3>路线下一篇</h3><div><a href="n-17574e41ad2dd6.html">AQS</a></div></div></section>
 <section class="related"><h2>关联阅读</h2><a href="n-64d1a9a6e1dc21.html">CountDownLatch</a><a href="n-14a9d9a6b53c84.html">CyclicBarrier</a><a href="n-2a59313cb295c5.html">LOCK</a><a href="n-215a3d3529858f.html">ThreadLocal</a><a href="n-2038ae4d7e091c.html">并发映射复合操作</a></section>
 <div class="adj"><a href="n-2038ae4d7e091c.html">← 上一篇<b>并发映射复合操作</b></a><span></span></div></article>
