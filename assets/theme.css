@@ -377,3 +377,9 @@ aside{
 .java-check details{border-top:1px solid var(--line)}
 .java-check summary{padding:13px 0;cursor:pointer;color:var(--accent);font-weight:600}
 .java-check pre{padding:16px;overflow:auto;max-height:65vh;background:var(--bg);border-radius:8px;font-size:14px;line-height:1.6}
+
+.interview-card{display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:12px}
+.interview-card .case-link{border:0;flex:1}
+.interview-refs{display:flex;gap:12px;justify-content:space-between;padding:10px 18px;color:var(--accent);font-size:13px;border-top:1px solid var(--line)}
+.interview-card:hover{border-color:var(--accent)}
+@media(max-width:530px){header>.brand{font-size:0;gap:0}header>nav#links{gap:2px}header>nav#links a{padding:8px 6px;white-space:nowrap}}

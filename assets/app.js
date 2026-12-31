@@ -13,7 +13,7 @@ for(const note of notes){
  sameTitle.get(key).push(note)
 }
 const drills=window.catalog.drills||[]
-const drillUrl=d=>'index.html?track=R03&drill='+d.id
+const drillUrl=d=>'index.html?v=interview&drill='+d.id
 const drillKey=d=>'cs-be-score:'+d.id
 const score=d=>read(drillKey(d),0)
 function drillEntry(){
@@ -68,7 +68,7 @@ function showDrill(d,root){
  }
  const links=el('div','','drill-links')
  links.append(link(d.note,(d.id==='BE-02'?'看 Java 实验 · ':'复习 · ')+map.get(d.note).title),
-  link('index.html?v=graph&n='+d.note,'在图谱中探索 ↗'))
+  link('index.html?v=graph&n='+d.note,'在图谱中探索 ↗'),link('index.html?track=R03','后端开发路线'))
  const i=drills.indexOf(d),foot=el('div','','drill-links')
  if(i)foot.append(link(drillUrl(drills[i-1]),'← 上一题'))
  foot.append(link(drillUrl(drills[(i+1)%drills.length]),i===drills.length-1?'回到第一题 ↗':'下一题 · '+drills[i+1].topic+' →','cta'))
@@ -76,7 +76,7 @@ function showDrill(d,root){
   el('strong','追问 · 3 分钟展开'),el('p',d.follow),answer,links,
   el('strong','给这次回答打分'),buttons,saved,foot)
  const heading=el('div','','drill-heading')
- heading.append(link('index.html?track=R03','← 后端开发路线'),el('b','Java 后端面试自测'),status)
+ heading.append(link(view('interview'),'← 面试知识'),el('b','Java 后端面试自测'),status)
  box.append(heading,topics,panel)
  root.append(box)
  refresh()
@@ -118,7 +118,7 @@ if(!home){
   if(last&&/^index\.html\?/.test(last)){
    $('#back').href=last
    const from=new URLSearchParams(last.split('?')[1])
-   $('#back').textContent=from.has('drill')?'← 返回面试自测':from.has('q')?'← 返回搜索结果':from.get('v')==='graph'?'← 返回知识图谱':'← 返回学习路线'
+   $('#back').textContent=from.has('drill')?'← 返回面试自测':from.get('v')==='interview'?'← 返回面试知识':from.has('q')?'← 返回搜索结果':from.get('v')==='graph'?'← 返回知识图谱':'← 返回学习路线'
   }
  }catch{}
  for(const pre of all('.body pre')){
@@ -177,25 +177,38 @@ if(!home){
   }
   return grid
  }
+ function showInterview(){
+  const head=el('section','','track-head')
+  head.append(el('h1','面试知识'),el('p','先独立回答，再用实验验证。遇到不熟悉的概念，回到学习路线补课，或沿知识图谱继续探索。'))
+  if(drills.length)head.append(drillEntry())
+  intro.append(head)
+  function section(title,items,key){
+   if(!items.length)return
+   const box=el('section','','case-index'),grid=el('div','','case-grid')
+   box.id=key
+   box.append(el('h2',title+' · '+items.length))
+   for(const {id,anchor,question} of items){
+    const note=map.get(id),card=el('div','','interview-card')
+    const a=link(id+(anchor?'#'+anchor:''),'','case-link')
+    a.append(el('small',question?note.title:'面试问答'),el('b',question||note.title))
+    const refs=el('div','','interview-refs')
+    const targets=[id,...(graph[id]?.topics||[])]
+    const route=tracks.find(t=>t.stages.some(s=>targets.some(x=>s.ids.includes(x))))
+    refs.append(link(route?'index.html?track='+route.id:view('paths'),route?route.title:'学习路线'),link('index.html?v=graph&n='+id,'知识图谱 ↗'))
+    card.append(a,refs);grid.append(card)
+   }
+   box.append(grid);list.append(box)
+  }
+  section('Java 面试推演',window.catalog.cases||[],'cases')
+  section('动手验证',window.catalog.experiments||[],'experiments')
+  section('常见面试题',notes.filter(x=>x.interview),'questions')
+  if(location.hash==='#cases')requestAnimationFrame(()=>$('#cases')?.scrollIntoView())
+ }
  function showTrack(track){
   const head=el('section','','track-head'),done=completed()
   const {bar,label,update}=meter(track,done)
   head.append(link(view('paths'),'← 全部学习路线'),el('h1',track.title),el('p',track.desc),bar,label,el('small','完成后勾选文章。进度保存在当前浏览器，同一篇文章在各路线共享。'))
-  if(track.id==='R03'&&drills.length)head.append(drillEntry())
-  if(track.id==='R03'&&window.catalog.cases?.length){
-   const practice=el('section','','case-index')
-   practice.id='cases'
-   practice.append(el('h2','Java 面试推演 · '+window.catalog.cases.length+' 题'),el('p','先预测结果，再读推导，最后对照 Java 17 实验。'))
-   const grid=el('div','','case-grid')
-   for(const {id,anchor,question} of window.catalog.cases){
-    const a=link(id+'#'+anchor,'','case-link')
-    a.append(el('small',map.get(id).title),el('b',question))
-    grid.append(a)
-   }
-   practice.append(grid)
-   head.append(practice)
-   if(location.hash==='#cases')requestAnimationFrame(()=>practice.scrollIntoView())
-  }
+  if(['R03','R10'].includes(track.id))head.append(link(view('interview'),'面试知识 ↗','drill-back'))
   intro.append(head)
   track.stages.forEach(({title,goal,ids},i)=>{
    const phase=el('section','','phase')
@@ -340,25 +353,25 @@ function drawGraph(focus){
 
  async function draw(){
  const n=++rev,p=params(),q=p.get('q')||'',r=routes[p.get('route')],track=tracks.find(t=>t.id===p.get('track'))
+ const interviewMode=p.get('v')==='interview'||(track?.id==='R03'&&(p.has('drill')||location.hash==='#cases'))
  const graphMode=p.get('v')==='graph'&&!track&&!r
  input.value=q;intro.replaceChildren();list.replaceChildren()
  all('#links a').forEach(a=>{
-  const on=a.dataset.key===(graphMode?'graph':'paths')
+  const on=a.dataset.key===(interviewMode?'interview':graphMode?'graph':'paths')
   a.classList.toggle('active',on)
   if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  })
  const recent=window.CSProgress?.recent()||[],seen=new Map(recent.map(x=>[x.id,x.percent]))
  const drill=drills.find(d=>d.id===p.get('drill'))
- if(track?.id==='R03'&&!q&&drill)return showDrill(drill,intro)
+ if(interviewMode&&!q)return drill?showDrill(drill,intro):showInterview()
  if(track&&!q)return showTrack(track)
  if(graphMode&&!q)return drawGraph(p.get('n'))
  if(!r&&!q){
   const hero=el('section','','hero'),box=el('div')
-  box.append(el('small','MYCSNOTES   /   01 — 08'),el('h1','学习路线'),el('p','选择方向，按阶段学习。相同文章在不同路线共享完成进度。'))
+  box.append(el('small','MYCSNOTES   /   01 — '+tracks.length),el('h1','学习路线'),el('p','选择方向，按阶段学习。相同文章在不同路线共享完成进度。'))
   const last=map.get(recent[0]?.id)
   if(last)box.append(link(last.id,'继续阅读 · '+last.title+' →','cta'))
-  if(window.catalog.cases?.length)box.append(link('index.html?track=R03#cases','Java 面试推演 · '+window.catalog.cases.length+' 题 →','drill-back'))
-  hero.append(box);intro.append(hero,...(drills.length?[drillEntry()]:[]),trackCards(),el('h2','专题练习'),topicLinksFor(routes.map((_,i)=>i)))
+  hero.append(box);intro.append(hero,trackCards())
   return
  }
  let data=[],terms=[],heading=''
@@ -409,7 +422,7 @@ function drawGraph(focus){
  }
  let timer
  $('form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);go()}
- function go(){history.replaceState(null,'',(params().get('v')==='graph'?'?v=graph':'?v=paths')+(input.value.trim()?'&q='+encodeURIComponent(input.value.trim().slice(0,100)):''));scrollTo(0,0);draw()}
+ function go(){history.replaceState(null,'',('?v='+(['graph','interview'].includes(params().get('v'))?params().get('v'):'paths'))+(input.value.trim()?'&q='+encodeURIComponent(input.value.trim().slice(0,100)):''));scrollTo(0,0);draw()}
  input.oninput=()=>{clearTimeout(timer);timer=setTimeout(go,220)}
  document.addEventListener('click',e=>{if(e.target.closest('a'))try{sessionStorage.setItem('cs-last','index.html'+(location.search||'?v=home'))}catch{}})
  addEventListener('pageshow',ev=>{if(ev.persisted)draw()})
